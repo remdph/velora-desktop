@@ -14,11 +14,12 @@ members = [
     "velora-settings",
     "velora-setup",
     "velora-spaces",
+    "velora-store",
     "velora-terminal",
 ]
 
 [workspace.package]
-version = "0.1.2"
+version = "0.2.1"
 edition = "2024"
 publish = false
 license = "GPL-3.0-or-later"

@@ -24,6 +24,7 @@ pub mod material;
 pub mod menu;
 pub mod mirror;
 pub mod openers;
+pub mod net;
 pub mod notices;
 pub mod packages;
 pub mod power;

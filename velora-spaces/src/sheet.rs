@@ -4,8 +4,10 @@
 //! The pictures come from a function of DWM without public description, the one behind the previews of Windows
 //! itself. Where it is missing, [`crate::stage`] shows plain thumbnails, which cannot have anything between them.
 
+use std::cell::Cell;
 use velora_core::gfx::{Gfx, RectF, Surface};
 use velora_core::shadow::Cast;
+use velora_core::theme::Color;
 use velora_core::thumbnail::Thumbnail;
 use windows::Win32::Foundation::{HWND, RECT};
 use windows::Win32::Graphics::DirectComposition::*;
@@ -100,6 +102,66 @@ impl Small {
     }
 }
 
+/// The line around the window that is chosen. It goes over the windows and their shadows, and always has the same
+/// thickness: four corners with their curve, and four sides that stretch.
+struct Ring {
+    holder: IDCompositionVisual2,
+    corners: [IDCompositionVisual2; 4],
+    sides: [IDCompositionVisual2; 4],
+    /// What the corners were made for.
+    look: Cell<Option<Look>>,
+}
+
+/// How the line around a window is.
+#[derive(Clone, Copy, PartialEq)]
+pub struct Look {
+    /// Of the corners of the window, as it is seen.
+    pub radius: f32,
+    /// In whole pixels.
+    pub thick: f32,
+    pub color: Color,
+}
+
+/// Pixels of the line that are over the window, so that nothing is seen between them.
+const OVER: f32 = 2.0;
+
+impl Look {
+    fn outer(&self) -> f32 {
+        (self.radius - OVER).max(0.0) + self.thick
+    }
+
+    /// Side of the squares of the corners.
+    fn side(&self) -> u32 {
+        self.outer().ceil() as u32
+    }
+
+    /// How much of the line there is in a pixel of the top left corner.
+    fn covers(&self, x: u32, y: u32) -> f32 {
+        let outer = self.outer();
+        let away = |at: u32| (outer - at as f32 - 0.5).max(0.0);
+        let far = away(x).hypot(away(y));
+        let inner = outer - self.thick;
+        let inside = if inner > 0.0 { (far - inner + 0.5).clamp(0.0, 1.0) } else { 1.0 };
+        (outer - far + 0.5).clamp(0.0, 1.0) * inside
+    }
+
+    fn pixel(&self, much: f32) -> u32 {
+        let c = self.color;
+        let byte = |v: f32| (v * c.a * much * 255.0).round() as u32;
+        byte(1.0) << 24 | byte(c.r) << 16 | byte(c.g) << 8 | byte(c.b)
+    }
+
+    /// The four corners, from the top left one and clockwise.
+    fn corners(&self) -> [Vec<u32>; 4] {
+        let side = self.side();
+        let last = side - 1;
+        [(false, false), (true, false), (true, true), (false, true)].map(|(right, below)| {
+            let turned = |at: u32, turn: bool| if turn { last - at } else { at };
+            (0..side * side).map(|i| self.pixel(self.covers(turned(i % side, right), turned(i / side, below)))).collect()
+        })
+    }
+}
+
 pub struct Sheet {
     glass: HWND,
     device: IDCompositionDesktopDevice,
@@ -108,6 +170,7 @@ pub struct Sheet {
     /// One for each monitor, that shows nothing out of it.
     backs: Vec<(IDCompositionVisual2, Option<Back>)>,
     layers: Vec<IDCompositionVisual2>,
+    ring: Ring,
     tiles: Vec<IDCompositionVisual2>,
     /// For what the user holds.
     top: IDCompositionVisual2,
@@ -144,10 +207,17 @@ impl Sheet {
             let tiles = (0..spaces).map(|_| device.CreateVisual()).collect::<Result<Vec<_>>>()?;
             let (middle, top) = (device.CreateVisual()?, device.CreateVisual()?);
             middle.SetContent(drawn.content())?;
-            for visual in backs.iter().map(|b| &b.0).chain([&middle]).chain(&layers).chain(&tiles).chain([&top]) {
+            let four = || -> Result<[IDCompositionVisual2; 4]> {
+                Ok([device.CreateVisual()?, device.CreateVisual()?, device.CreateVisual()?, device.CreateVisual()?])
+            };
+            let ring = Ring { holder: device.CreateVisual()?, corners: four()?, sides: four()?, look: Cell::default() };
+            for visual in ring.sides.iter().chain(&ring.corners) {
+                on_top(&ring.holder, visual)?;
+            }
+            for visual in backs.iter().map(|b| &b.0).chain([&middle]).chain(&layers).chain([&ring.holder]).chain(&tiles).chain([&top]) {
                 on_top(&root, visual)?;
             }
-            Ok(Self { glass, device, _target: target, root, backs, layers, tiles, top, create })
+            Ok(Self { glass, device, _target: target, root, backs, layers, ring, tiles, top, create })
         }
     }
 
@@ -311,16 +381,59 @@ impl Sheet {
         Ok(Small { holder, _picture: picture })
     }
 
-    /// Where the picture of a space is, or nowhere.
-    pub fn place_tile(&self, space: usize, r: Option<RectF>) {
+    /// Where the picture of a space is, or nowhere, and the corner its windows are counted from.
+    pub fn place_tile(&self, space: usize, place: Option<(RectF, (f32, f32))>) {
         let Some(tile) = self.tiles.get(space) else { return };
         unsafe {
-            if let Some(r) = r {
-                let _ = tile.SetClip2(&RectF { left: 0.0, top: 0.0, right: r.right - r.left, bottom: r.bottom - r.top });
-                let _ = tile.SetOffsetX2(r.left);
-                let _ = tile.SetOffsetY2(r.top);
+            if let Some((r, (x, y))) = place {
+                let _ = tile.SetClip2(&RectF { left: r.left - x, top: r.top - y, right: r.right - x, bottom: r.bottom - y });
+                let _ = tile.SetOffsetX2(x);
+                let _ = tile.SetOffsetY2(y);
             }
-            let _ = tile.cast::<IDCompositionVisual3>().and_then(|v| v.SetVisible(r.is_some()));
+            let _ = tile.cast::<IDCompositionVisual3>().and_then(|v| v.SetVisible(place.is_some()));
+        }
+    }
+
+    /// The line around a window that is seen at `r`, or none.
+    pub fn surround(&self, gfx: &Gfx, window: Option<(RectF, Look)>, opacity: f32) {
+        let ring = &self.ring;
+        let place = || -> Result<()> {
+            let holder: IDCompositionVisual3 = ring.holder.cast()?;
+            unsafe { holder.SetVisible(window.is_some())? };
+            let Some((r, look)) = window else { return Ok(()) };
+            let side = look.side();
+            if ring.look.replace(None) != Some(look) {
+                for (visual, pixels) in ring.corners.iter().zip(look.corners()) {
+                    unsafe { visual.SetContent(&gfx.still(&self.device, (side, side), &pixels)?)? };
+                }
+                let plain = gfx.still(&self.device, (4, 4), &[look.pixel(1.0); 16])?;
+                for visual in &ring.sides {
+                    unsafe { visual.SetContent(&plain)? };
+                }
+            }
+            ring.look.set(Some(look));
+            let (thick, out, side) = (look.thick, look.thick - OVER, side as f32);
+            let (left, top, right, bottom) = (r.left.round() - out, r.top.round() - out, r.right.round() + out, r.bottom.round() + out);
+            unsafe {
+                holder.SetOpacity2(opacity)?;
+                for (visual, (x, y)) in ring.corners.iter().zip([(left, top), (right - side, top), (right - side, bottom - side), (left, bottom - side)]) {
+                    visual.SetOffsetX2(x)?;
+                    visual.SetOffsetY2(y)?;
+                }
+                let (across, down) = ((right - left - 2.0 * side).max(0.0), (bottom - top - 2.0 * side).max(0.0));
+                for (visual, (x, y, w, h)) in ring.sides.iter().zip([
+                    (left + side, top, across, thick),
+                    (left + side, bottom - thick, across, thick),
+                    (left, top + side, thick, down),
+                    (right - thick, top + side, thick, down),
+                ]) {
+                    visual.SetTransform2(&placed(w / 4.0, h / 4.0, (x, y)))?;
+                }
+            }
+            Ok(())
+        };
+        if let Err(e) = place() {
+            velora_core::log!("line around a window: {e}");
         }
     }
 
@@ -332,6 +445,37 @@ impl Sheet {
     pub fn commit(&self) {
         if let Err(e) = unsafe { self.device.Commit() } {
             velora_core::log!("sheet: {e}");
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_line_has_the_same_thickness_everywhere() {
+        for radius in [0.0, 3.4, 7.6, 12.0] {
+            let look = Look { radius, thick: 4.0, color: Color::rgb(255, 255, 255) };
+            let side = look.side();
+            // Along the last row and the last column it is a straight line.
+            let along: f32 = (0..side).map(|i| look.covers(side - 1, i)).sum();
+            let down: f32 = (0..side).map(|i| look.covers(i, side - 1)).sum();
+            assert!((along - 4.0).abs() < 0.3 && (along - down).abs() < 0.001, "{radius}: {along} {down}");
+            // And across the curve, going from its centre at forty-five degrees.
+            let outer = look.outer();
+            let steps = 400;
+            let across: f32 = (0..steps)
+                .map(|i| {
+                    let far = i as f32 / steps as f32 * (outer + 2.0);
+                    let at = outer - far * std::f32::consts::FRAC_1_SQRT_2;
+                    if at < 0.0 { 0.0 } else { look.covers(at as u32, at as u32) * (outer + 2.0) / steps as f32 }
+                })
+                .sum();
+            assert!((across - 4.0).abs() < 0.9, "{radius}: {across}");
+            let corners = look.corners();
+            assert_eq!(corners[0][1], corners[1][side as usize - 2]);
+            assert_eq!(corners[0][side as usize], corners[3][(side * (side - 2)) as usize]);
         }
     }
 }

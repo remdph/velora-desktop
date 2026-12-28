@@ -120,8 +120,8 @@ const DESKTOP: &[Card] = &[
         '\u{E787}',
         ("Clock and notifications", "Reloj y notificaciones"),
         (
-            "Click the clock to see the calendar, the time in other cities and the latest notifications, and to clear them.",
-            "Haz clic en el reloj para ver el calendario, la hora de otras ciudades y las últimas notificaciones, y para limpiarlas.",
+            "What programs tell appears under the clock for a moment. Click the clock to see the calendar and all of it, and the bell to silence it.",
+            "Lo que avisan los programas aparece un momento bajo el reloj. Haz clic en él para ver el calendario y todos los avisos, y en la campana para silenciarlos.",
         ),
         ("", ""),
     ),
@@ -223,6 +223,12 @@ const APPS: &[Card] = &[
         ("Monitor", "Monitor"),
         ("What the processor, memory, graphics and disk are doing.", "Qué hacen el procesador, la memoria, la gráfica y el disco."),
         ("", "Cmd Alt Esc"),
+    ),
+    app(
+        "velora:store",
+        ("Store", "Store"),
+        ("The apps of the Microsoft Store: find them, install them and keep them up to date.", "Las aplicaciones de la Microsoft Store: para buscarlas, instalarlas y tenerlas al día."),
+        ("", ""),
     ),
     app(
         "velora:intelligence",

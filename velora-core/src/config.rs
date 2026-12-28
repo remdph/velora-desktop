@@ -53,6 +53,25 @@ pub struct CalendarOptions {
     pub cities: String,
 }
 
+/// What programs tell, when they do.
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+pub struct NotificationOptions {
+    /// Over the other windows, for a moment.
+    pub banners: bool,
+    /// Nobody appears until this is off again.
+    pub mute: bool,
+    /// Not while something fills the screen or is being recorded.
+    pub quiet: bool,
+    /// Programs that never appear, separated by commas.
+    pub silent: String,
+}
+
+impl NotificationOptions {
+    pub fn is_silent(&self, app: &str) -> bool {
+        self.silent.split(',').any(|name| !app.is_empty() && name.trim().to_lowercase() == app.trim().to_lowercase())
+    }
+}
+
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 pub struct SpacesOptions {
     pub animation: bool,
@@ -334,6 +353,7 @@ pub struct Config {
     pub appearance: Appearance,
     pub bar: BarOptions,
     pub calendar: CalendarOptions,
+    pub notifications: NotificationOptions,
     pub spaces: SpacesOptions,
     pub tiling: TilingOptions,
     pub dock: DockOptions,

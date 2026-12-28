@@ -116,12 +116,13 @@ pub struct Tray {
     pub icons: RefCell<Vec<TrayIcon>>,
     /// The last one at the end.
     pub balloons: RefCell<Vec<Balloon>>,
-    on_change: Box<dyn Fn()>,
+    /// With the key of a balloon that has just arrived, if it is that.
+    on_change: Box<dyn Fn(Option<u64>)>,
     closing: Cell<bool>,
 }
 
 impl Tray {
-    pub fn new(on_change: impl Fn() + 'static) -> Result<Rc<Self>> {
+    pub fn new(on_change: impl Fn(Option<u64>) + 'static) -> Result<Rc<Self>> {
         const TRAY: windows::core::PCWSTR = w!("Shell_TrayWnd");
         const NOTIFY: windows::core::PCWSTR = w!("TrayNotifyWnd");
         register_class(TRAY, WNDCLASS_STYLES(0), Some(wndproc));
@@ -166,7 +167,7 @@ impl Tray {
         let before = self.icons.borrow().len();
         self.icons.borrow_mut().retain(|i| unsafe { IsWindow(Some(i.hwnd)) }.as_bool());
         if self.icons.borrow().len() != before {
-            (self.on_change)();
+            (self.on_change)(None);
         }
     }
 
@@ -208,7 +209,7 @@ impl Tray {
             (NIM_DELETE, Some(index)) => {
                 icons.remove(index);
                 drop(icons);
-                (self.on_change)();
+                (self.on_change)(None);
                 return true;
             }
             (NIM_SETVERSION, Some(index)) => {
@@ -235,19 +236,20 @@ impl Tray {
             icon.pixels = gfx::wic_factory().and_then(|wic| gfx::pixels_from_icon(&wic, handle)).ok();
             icon.bitmap = None;
         }
+        let mut fresh = None;
         if flags.contains(NIF_INFO) {
             // Without text, it takes the balloon out.
             let text = from_wide(&data.info);
             if !text.is_empty() {
-                self.told(icon, from_wide(&data.info_title), text);
+                fresh = Some(self.told(icon, from_wide(&data.info_title), text));
             }
         }
         drop(icons);
-        (self.on_change)();
+        (self.on_change)(fresh);
         true
     }
 
-    fn told(&self, icon: &TrayIcon, title: String, text: String) {
+    fn told(&self, icon: &TrayIcon, title: String, text: String) -> u64 {
         let program = process_path(window_pid(icon.hwnd));
         let name = program.as_ref().and_then(|p| file_description(p).or_else(|| Some(p.file_stem()?.to_string_lossy().into_owned())));
         let mut balloons = self.balloons.borrow_mut();
@@ -264,6 +266,7 @@ impl Tray {
         });
         let extra = balloons.len().saturating_sub(BALLOONS);
         balloons.drain(..extra);
+        key
     }
 
     /// Tells the program that the user has chosen its balloon.

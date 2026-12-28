@@ -4,7 +4,7 @@
 
 use crate::arrange::arrange;
 use crate::model::{Id, Model};
-use crate::sheet::{Card, Sheet, Small};
+use crate::sheet::{Card, Look, Sheet, Small};
 use crate::windows_now::{hwnd as window, id, loose, parts_of, rect_of, unpack};
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -155,6 +155,8 @@ pub struct Stage {
     at: Cell<Spring>,
     goal: Cell<f32>,
     count: Cell<usize>,
+    /// How many of them have their place in the row at the top. It has a fraction while a new one comes.
+    grown: Cell<Spring>,
     /// How much of the overview is there, from 0 to 1.
     open: Cell<f32>,
     clock: Clock,
@@ -172,7 +174,7 @@ pub struct Stage {
     dropped: Cell<Option<(Id, usize)>>,
     /// The picture of a window that has just gone to another space, where it was left. The new one of Windows takes a
     /// moment to have something in it.
-    landed: RefCell<Option<(Vec<Item>, Instant)>>,
+    landed: RefCell<Option<(Vec<Item>, Instant, usize)>>,
     opening: Cell<Spring>,
     /// The free side, in `Mode::Beside`.
     free: Cell<RectF>,
@@ -199,6 +201,7 @@ impl Stage {
             at: Cell::default(),
             goal: Cell::default(),
             count: Cell::new(1),
+            grown: Cell::new(Spring::at(1.0)),
             open: Cell::default(),
             clock: Clock::default(),
             bar: Cell::default(),
@@ -313,7 +316,7 @@ impl Stage {
         let sheet = view.as_ref().and_then(|v| v.sheet.as_ref());
         if let Some(sheet) = sheet {
             sheet.clear();
-            for item in self.landed.borrow_mut().iter_mut().flat_map(|(there, _)| there) {
+            for item in self.landed.borrow_mut().iter_mut().flat_map(|(there, ..)| there) {
                 if let Picture::Card(card) = &mut item.picture {
                     sheet.lift(card);
                 }
@@ -493,6 +496,7 @@ impl Stage {
         self.collect(model, true, None, Vec::new());
         self.at.set(Spring::at(model.current as f32));
         self.goal.set(model.current as f32);
+        self.grown.set(Spring::at(model.spaces.len() as f32));
         self.open.set(0.0);
         self.hover.set(None);
         self.selected.set(None);
@@ -612,7 +616,9 @@ impl Stage {
                     let scale = (r.right - r.left) / (home.right - home.left).max(1.0);
                     for item in items.iter_mut().filter(|o| o.owner == owner) {
                         let own = item.home;
-                        item.goal = rect(r.left + (own.left - home.left) * scale, r.top + (own.top - home.top) * scale, (own.right - own.left) * scale, (own.bottom - own.top) * scale);
+                        let goal = rect(r.left + (own.left - home.left) * scale, r.top + (own.top - home.top) * scale, (own.right - own.left) * scale, (own.bottom - own.top) * scale);
+                        // In whole pixels, for its edges to be sharp and what goes around them even.
+                        item.goal = RectF { left: goal.left.round(), top: goal.top.round(), right: goal.right.round(), bottom: goal.bottom.round() };
                     }
                 }
             }
@@ -722,7 +728,15 @@ impl Stage {
         opening.go(wanted, elapsed, SOFT, 0.002);
         self.opening.set(opening);
         self.open.set(opening.value);
-        let mut moving = at != Spring::at(self.goal.get()) || opening != Spring::at(wanted);
+        let count = self.count.get() as f32;
+        let mut grown = self.grown.get();
+        if grown.value > count {
+            // One has gone.
+            grown = Spring::at(count);
+        }
+        grown.go(count, elapsed, SOFT, 0.002);
+        self.grown.set(grown);
+        let mut moving = at != Spring::at(self.goal.get()) || opening != Spring::at(wanted) || grown != Spring::at(count);
         let drag = self.drag.get().filter(|d| d.moved);
         if let Some(mut drag) = drag {
             let size = self.held_size(&drag);
@@ -811,7 +825,7 @@ impl Stage {
         self.dropped.set(None);
         let (there, others) = self.items.take().into_iter().partition(|i| i.owner == id);
         self.items.replace(others);
-        self.landed.replace(Some((there, Instant::now())));
+        self.landed.replace(Some((there, Instant::now(), space)));
         (self.listener)(Choice::Send(id, space));
         true
     }
@@ -820,7 +834,7 @@ impl Stage {
     fn let_go(&self) -> bool {
         const PATIENCE: Duration = Duration::from_millis(260);
         let mut landed = self.landed.borrow_mut();
-        let Some((there, since)) = &*landed else { return false };
+        let Some((there, since, _)) = &*landed else { return false };
         if since.elapsed() < PATIENCE {
             return true;
         }
@@ -850,15 +864,22 @@ impl Stage {
         let list = self.monitors.borrow();
         let Some(first) = list.first() else { return Default::default() };
         let (s, whole) = (first.scale, self.local(&first.rect));
-        let h = (TILE * s).round();
-        let w = (h * width(&first.rect) as f32 / height(&first.rect) as f32).round();
+        let (w, h) = tile_size(first);
         let (gap, plus) = (16.0 * s, h * 0.6);
-        let count = self.count.get();
-        let total = count as f32 * (w + gap) + plus;
-        let left = (whole.left + (whole.right - whole.left - total) / 2.0).round();
         let top = (self.strip_top() - (1.0 - self.open.get()) * (TILE + LABEL + TOP + 60.0) * s).round();
-        let tiles = (0..count).map(|i| rect(left + i as f32 * (w + gap), top, w, h)).collect();
-        (tiles, rect(left + count as f32 * (w + gap), top, plus, h))
+        row(self.count.get(), self.grown.get().value, (whole.left + whole.right) / 2.0, top, (w, h), gap, plus)
+    }
+
+    /// The corner of the picture of a space as if it had all its size already. What is in it does not grow: the picture
+    /// opens around it.
+    fn corner(&self, tile: &RectF) -> (f32, f32) {
+        let (w, h) = self.monitors.borrow().first().map_or((0.0, 0.0), tile_size);
+        ((tile.left + tile.right - w) / 2.0, (tile.top + tile.bottom - h) / 2.0)
+    }
+
+    /// How much of a space there is in the row at the top, from 0 to 1.
+    fn presence(&self, space: usize) -> f32 {
+        (self.grown.get().value - space as f32).clamp(0.0, 1.0)
     }
 
     /// How much smaller the picture of a space is.
@@ -910,15 +931,47 @@ impl Stage {
             // On the sheet they go with the picture of their space.
             if let (Some(SmallPicture::Plain(small)), Some(tile)) = (&item.small, item.space.and_then(|s| tiles.get(s))) {
                 let place = self.on_tile(&item.home, self.tile_scale());
-                let place = RectF { left: place.left + tile.left, top: place.top + tile.top, right: place.right + tile.left, bottom: place.bottom + tile.top };
+                let (x, y) = self.corner(tile);
+                let place = RectF { left: place.left + x, top: place.top + y, right: place.right + x, bottom: place.bottom + y };
                 small.show_within(place, *tile, item.size, if open > 0.02 { 1.0 } else { 0.0 });
             }
         }
-        if let Some(sheet) = self.view.borrow().as_ref().and_then(|v| v.sheet.as_ref()) {
+        if let Some(view) = &*self.view.borrow()
+            && let Some(sheet) = &view.sheet
+        {
             let shown = open > 0.02 && !beside;
-            (0..crate::model::MOST).for_each(|i| sheet.place_tile(i, tiles.get(i).copied().filter(|_| shown)));
+            let window = if open > 0.0 { self.chosen(&view.theme, &list) } else { None };
+            sheet.surround(&view.gfx, window, open);
+            (0..crate::model::MOST).for_each(|i| sheet.place_tile(i, tiles.get(i).filter(|_| shown).map(|t| (*t, self.corner(t)))));
+            // A window that has just gone into a space goes with the picture of it, which may still be on its way.
+            if let Some((there, _, space)) = &*self.landed.borrow()
+                && let Some(tile) = tiles.get(*space)
+            {
+                let (x, y) = self.corner(tile);
+                for item in there {
+                    if let Picture::Card(card) = &item.picture {
+                        let r = self.on_tile(&item.home, self.tile_scale());
+                        card.place(RectF { left: x + r.left, top: y + r.top, right: x + r.right, bottom: y + r.bottom }, 1.0);
+                    }
+                }
+            }
             sheet.commit();
         }
+    }
+
+    fn is_chosen(&self, item: &Item) -> bool {
+        self.hover.get() == Some(Spot::Window(item.owner)) || self.selected.get() == Some(item.owner)
+    }
+
+    /// Where the window that is chosen is seen, and how the line around it is.
+    fn chosen(&self, theme: &Theme, list: &[Monitor]) -> Option<(RectF, Look)> {
+        let items = self.items.borrow();
+        let item = items.iter().find(|i| i.part == window(i.owner) && self.is_chosen(i))?;
+        let monitor = self.local(&list.get(item.monitor)?.rect);
+        let dx = self.shift(item.space, &monitor);
+        let r = RectF { left: item.shown.left + dx, right: item.shown.right + dx, ..item.shown };
+        let look = Look { radius: bend(item), thick: (LINE * self.scale()).round().max(2.0), color: theme.colors.accent.alpha(1.0) };
+        (dx.abs() < monitor.right - monitor.left).then_some((r, look))
     }
 
     /// The desktop goes with its space, and the next one comes with its own.
@@ -988,11 +1041,13 @@ impl Stage {
     fn draw_window(&self, c: &Canvas, view: &View, item: &Item, r: RectF) {
         let (s, open) = (self.scale(), self.open.get());
         let white = Color::rgb(255, 255, 255);
-        let chosen = self.hover.get() == Some(Spot::Window(item.owner)) || self.selected.get() == Some(item.owner);
-        if chosen {
-            let edge = 4.0 * s;
-            c.fill_round(inset(r, -edge, -edge), 8.0 * s, view.theme.colors.accent.alpha(1.0).faded(open));
-        } else if !self.has_sheet() {
+        let chosen = self.is_chosen(item);
+        if self.has_sheet() {
+            // The line around it goes over the windows.
+        } else if chosen {
+            let edge = (LINE * s).round();
+            c.fill_round(inset(r, -edge, -edge), bend(item) + edge, view.theme.colors.accent.alpha(1.0).faded(open));
+        } else {
             // A soft edge, so that dark windows are seen on a dark desktop. On the sheet they have their shadow.
             for (out, much) in [(5.0, 0.05), (3.0, 0.08), (1.0, 0.16)] {
                 c.fill_round(inset(r, -out * s, -out * s), (out + 6.0) * s, Color::rgb(0, 0, 0).alpha(much * open));
@@ -1025,15 +1080,16 @@ impl Stage {
         for (i, tile) in tiles.iter().enumerate() {
             let hot = matches!(self.hover.get(), Some(Spot::Space(n) | Spot::RemoveSpace(n)) if n == i);
             let edge = if i == current || hot { 3.0 * s } else { 1.0 * s };
+            let there = self.presence(i);
             let color = if i == current { view.theme.colors.accent.alpha(1.0) } else { white.faded(if hot { 0.9 } else { 0.35 }) };
-            c.fill_round(inset(*tile, -edge, -edge), 7.0 * s, color);
+            c.fill_round(inset(*tile, -edge, -edge), 7.0 * s, color.faded(there));
             match &view.paper {
-                Some(paper) => c.image(paper, *tile, 1.0),
-                None => c.fill(*tile, Color::rgb(24, 32, 44)),
+                Some(paper) => c.image(paper, *tile, there),
+                None => c.fill(*tile, Color::rgb(24, 32, 44).faded(there)),
             }
             let name = format!("{} {}", tr("Desktop", "Escritorio"), i + 1);
             let line = RectF { left: tile.left, right: tile.right, top: tile.bottom + 5.0 * s, bottom: tile.bottom + LABEL * s };
-            self.write(c, view, &name, i == current, line, white.faded(if i == current || hot { 1.0 } else { 0.75 }));
+            self.write(c, view, &name, i == current, line, white.faded(there * if i == current || hot { 1.0 } else { 0.75 }));
             if hot && tiles.len() > 1 {
                 let r = remove_button(tile, s);
                 if self.hover.get() == Some(Spot::RemoveSpace(i)) {
@@ -1059,9 +1115,10 @@ impl Stage {
         c.fill_round(self.free.get(), 10.0 * s, back.alpha(0.82 * open));
         c.stroke_round(self.free.get(), 10.0 * s, s.round().max(1.0), t.colors.text.alpha(0.14 * open));
         for item in self.items.borrow().iter() {
-            let chosen = self.hover.get() == Some(Spot::Window(item.owner)) || self.selected.get() == Some(item.owner);
-            if chosen {
-                c.fill_round(inset(item.shown, -4.0 * s, -4.0 * s), 8.0 * s, t.colors.accent.alpha(1.0).faded(open));
+            let chosen = self.is_chosen(item);
+            if chosen && !self.has_sheet() {
+                let edge = (LINE * s).round();
+                c.fill_round(inset(item.shown, -edge, -edge), bend(item) + edge, t.colors.accent.alpha(1.0).faded(open));
             }
             let titles = self.titles.borrow();
             let title = titles.iter().find(|(id, _)| *id == item.owner).map_or("", |(_, t)| t.as_str());
@@ -1300,6 +1357,41 @@ impl Stage {
 /// How fast everything goes to its place: it starts slowly, and arrives slowly.
 const SOFT: f32 = 17.0;
 
+/// Thickness of the line around the window that is chosen, in device-independent pixels.
+const LINE: f32 = 2.5;
+
+/// The curve of the corners of a window, as large as they are seen now.
+fn bend(item: &Item) -> f32 {
+    let zoom = (item.shown.right - item.shown.left) / (item.home.right - item.home.left).max(1.0);
+    match item.shadow {
+        Some((scale, _)) if is_windows_11() => 8.0 * scale * zoom,
+        _ => 0.0,
+    }
+}
+
+/// How large the picture of a space is in the row at the top.
+fn tile_size(monitor: &Monitor) -> (f32, f32) {
+    let h = (TILE * monitor.scale).round();
+    ((h * width(&monitor.rect) as f32 / height(&monitor.rect) as f32).round(), h)
+}
+
+/// The row of spaces around `middle`, and the button at its end. `grown` is how many of the `count` have their place:
+/// the last one begins as large as half of it, where the button was, and the others make room for it.
+fn row(count: usize, grown: f32, middle: f32, top: f32, (w, h): (f32, f32), gap: f32, plus: f32) -> (Vec<RectF>, RectF) {
+    let left = (middle - (grown * (w + gap) + plus) / 2.0).round();
+    let place = |i: usize| {
+        let there = (grown - i as f32).clamp(0.0, 1.0);
+        let x = left + i as f32 * (w + gap);
+        if there == 1.0 {
+            return rect(x, top, w, h);
+        }
+        // From the middle of the button to the middle of its place.
+        let (x, size) = (x + (plus + (w - plus) * there) / 2.0, 0.5 + 0.5 * there);
+        rect(x - w * size / 2.0, top + h * (1.0 - size) / 2.0, w * size, h * size)
+    };
+    ((0..count).map(place).collect(), rect(left + grown * (w + gap), top, plus, h))
+}
+
 /// Where a part of a window goes when the window, which is at `home`, has its corner at a point and another size.
 fn laid(part: &RectF, home: &RectF, (left, top): (f32, f32), size: f32) -> RectF {
     rect(left + (part.left - home.left) * size, top + (part.top - home.top) * size, (part.right - part.left) * size, (part.bottom - part.top) * size)
@@ -1444,6 +1536,29 @@ unsafe extern "system" fn glass_proc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM)
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_new_space_comes_from_the_button_and_the_others_make_room() {
+        let at = |count, grown| row(count, grown, 1000.0, 50.0, (160.0, 90.0), 16.0, 54.0);
+        let middle = |r: &RectF| (r.left + r.right) / 2.0;
+        let (before, button) = at(2, 2.0);
+        // It begins where the button was, and nothing else moves yet.
+        let (first, _) = at(3, 2.0);
+        assert_eq!((first[0].left, first[1].left), (before[0].left, before[1].left));
+        assert!((middle(&first[2]) - middle(&button)).abs() < 1.0 && first[2].right - first[2].left == 80.0);
+        // On the way everything goes to one side only, and it grows.
+        let mut last = first;
+        for i in 1..=20 {
+            let (now, _) = at(3, 2.0 + i as f32 / 20.0);
+            assert!(now[0].left <= last[0].left && now[1].left <= last[1].left);
+            assert!(now[2].right - now[2].left > last[2].right - last[2].left);
+            last = now;
+        }
+        // And it ends as if it had always been there.
+        let (after, end) = at(3, 3.0);
+        assert_eq!(last[2].left, after[2].left);
+        assert_eq!((after[2].right - after[2].left, after[2].left - after[1].left, end.left - after[2].left), (160.0, 176.0, 176.0));
+    }
 
     #[test]
     fn dialogs_go_with_the_window_that_is_held() {

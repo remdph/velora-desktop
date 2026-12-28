@@ -5,6 +5,7 @@ use serde_json::json;
 use std::sync::Mutex;
 use velora_core::config::{self, Config};
 use velora_core::i18n::tr;
+use velora_core::ipc;
 use velora_core::process;
 use velora_core::releases::{self, REPOSITORY, Release, VERSION};
 
@@ -51,7 +52,13 @@ fn look() {
         let mut state = STATE.lock().unwrap();
         state.phase = Phase::Idle;
         match answer {
-            Ok(found) => state.found = Some(found),
+            Ok(found) => {
+                if found.is_some() {
+                    // For its sign in the bar.
+                    ipc::send(ipc::DESKTOP_CLASS, ipc::Command::NewVersion);
+                }
+                state.found = Some(found);
+            }
             Err(trouble) => state.trouble = trouble,
         }
     });

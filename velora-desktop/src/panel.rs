@@ -45,6 +45,8 @@ pub trait Content {
     fn draw(&self, p: &mut Pass);
     /// Called twenty times per second. Returns whether anything changed.
     fn tick(&self, count: u32) -> bool;
+    /// Something it shows has changed elsewhere.
+    fn hurry(&self) {}
     /// Called before every frame, to take it further. While it returns true there is another one right after.
     fn moving(&self) -> bool {
         false
@@ -176,6 +178,11 @@ impl Panel {
         }
     }
 
+    pub fn hurry(&self) {
+        self.content.hurry();
+        self.invalidate();
+    }
+
     pub fn is_open(&self) -> bool {
         !self.closing.get()
     }
@@ -268,6 +275,7 @@ impl Panel {
             self.fit();
             self.invalidate();
         } else if moving || velora_core::ui::restless() {
+            app::app().catch_up();
             self.invalidate();
         }
     }

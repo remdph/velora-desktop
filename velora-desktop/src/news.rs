@@ -1,8 +1,9 @@
 //! Looks for new versions of Velora from time to time, and puts them in place when nobody is using the computer.
 
 use std::path::PathBuf;
-use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Mutex, OnceLock};
+use std::thread::Thread;
 use std::time::{Duration, Instant};
 use velora_core::config::Config;
 use velora_core::log;
@@ -16,9 +17,15 @@ use windows::Win32::UI::WindowsAndMessaging::PostMessageW;
 static FOUND: Mutex<Option<String>> = Mutex::new(None);
 /// Something is going on that a new version would interrupt.
 static BUSY: AtomicBool = AtomicBool::new(false);
+/// The one that looks, and whether it has been asked to do it now.
+static LOOKER: OnceLock<Thread> = OnceLock::new();
+static NOW: AtomicBool = AtomicBool::new(false);
 
-const FIRST: Duration = Duration::from_secs(3 * 60);
-const EVERY: Duration = Duration::from_secs(6 * 3600);
+/// The network may take a moment to be there after signing in.
+const FIRST: Duration = Duration::from_secs(20);
+const EVERY: Duration = Duration::from_secs(2 * 3600);
+/// After a time that it could not look.
+const AGAIN: Duration = Duration::from_secs(5 * 60);
 /// Nobody has touched the computer for this long.
 const ALONE: Duration = Duration::from_secs(10 * 60);
 
@@ -30,6 +37,14 @@ pub fn set_busy(busy: bool) {
     BUSY.store(busy, Ordering::Relaxed);
 }
 
+/// Someone else has seen that there is one.
+pub fn look_now() {
+    NOW.store(true, Ordering::Relaxed);
+    if let Some(looker) = LOOKER.get() {
+        looker.unpark();
+    }
+}
+
 fn quiet_for() -> Duration {
     let mut last = LASTINPUTINFO { cbSize: size_of::<LASTINPUTINFO>() as u32, dwTime: 0 };
     let known = unsafe { GetLastInputInfo(&mut last) }.as_bool();
@@ -38,28 +53,27 @@ fn quiet_for() -> Duration {
     if known { Duration::from_millis(elapsed as u64) } else { Duration::ZERO }
 }
 
-/// Waits a while in steps, because the computer may sleep meanwhile.
-fn wait(long: Duration) {
-    let until = Instant::now() + long;
-    while Instant::now() < until {
-        std::thread::sleep(Duration::from_secs(30));
-    }
-}
-
 /// Starts looking. `message` arrives at `window` when there is something new.
 pub fn start(window: HWND, message: u32) {
-    if REPOSITORY.is_empty() || cfg!(debug_assertions) {
+    if cfg!(debug_assertions) {
+        // To see how it looks without one.
+        *FOUND.lock().unwrap() = std::fs::read_to_string(log::data_dir().join("new-version.txt")).ok();
+        return;
+    }
+    if REPOSITORY.is_empty() {
         return;
     }
     let window = window.0 as isize;
     std::thread::spawn(move || {
-        wait(FIRST);
+        let _ = LOOKER.set(std::thread::current());
+        std::thread::park_timeout(FIRST);
         let mut ready: Option<(Release, PathBuf)> = None;
-        let mut looked: Option<Instant> = None;
+        let mut next = Instant::now();
         loop {
             let mode = Config::load().updates.velora;
-            if mode != "off" && looked.is_none_or(|l| l.elapsed() >= EVERY) {
-                looked = Some(Instant::now());
+            let asked = NOW.swap(false, Ordering::Relaxed);
+            if asked || mode != "off" && Instant::now() >= next {
+                next = Instant::now() + EVERY;
                 match releases::newer() {
                     Ok(Some(new)) if FOUND.lock().unwrap().as_ref() != Some(&new.version) => {
                         log!("there is a new version, {}", new.version);
@@ -74,7 +88,10 @@ pub fn start(window: HWND, message: u32) {
                         }
                     }
                     Ok(_) => {}
-                    Err(e) => log!("new version: {e}"),
+                    Err(e) => {
+                        next = Instant::now() + AGAIN;
+                        log!("new version: {e}");
+                    }
                 }
             }
             if mode == "auto"
@@ -87,7 +104,7 @@ pub fn start(window: HWND, message: u32) {
                     log!("new version: {e}");
                 }
             }
-            std::thread::sleep(Duration::from_secs(60));
+            std::thread::park_timeout(Duration::from_secs(60));
         }
     });
 }

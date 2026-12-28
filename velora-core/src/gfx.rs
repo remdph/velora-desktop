@@ -76,8 +76,8 @@ fn copy_pixels(wic: &IWICImagingFactory, source: &IWICBitmapSource) -> Result<Pi
     }
 }
 
-/// Decodes an image that comes with the program, such as a PNG.
-pub fn pixels_from_memory(wic: &IWICImagingFactory, data: &'static [u8]) -> Result<Pixels> {
+/// Decodes an image that is in memory, such as a PNG. Nothing keeps the data afterwards.
+pub fn pixels_from_memory(wic: &IWICImagingFactory, data: &[u8]) -> Result<Pixels> {
     unsafe {
         let stream = wic.CreateStream()?;
         stream.InitializeFromMemory(data)?;
@@ -183,6 +183,19 @@ fn file(wic: &IWICImagingFactory, pixels: &Pixels, quality: Option<f32>) -> Resu
         let mut data = vec![0u8; size as usize];
         stream.Read(data.as_mut_ptr().cast(), size as u32, None).ok()?;
         Ok(data)
+    }
+}
+
+/// The same picture, square and with another side. It is only made smaller.
+pub fn shrunk(wic: &IWICImagingFactory, pixels: Pixels, side: u32) -> Result<Pixels> {
+    if pixels.width <= side {
+        return Ok(pixels);
+    }
+    unsafe {
+        let whole = wic.CreateBitmapFromMemory(pixels.width, pixels.height, &GUID_WICPixelFormat32bppPBGRA, pixels.width * 4, &pixels.data)?;
+        let scaler = wic.CreateBitmapScaler()?;
+        scaler.Initialize(&whole, side, side, WICBitmapInterpolationModeFant)?;
+        copy_pixels(wic, &scaler.cast()?)
     }
 }
 
@@ -749,6 +762,22 @@ impl Canvas<'_> {
                 None,
             )
         };
+    }
+
+    /// The same with round corners.
+    pub fn image_round(&self, bitmap: &Bitmap, dest: RectF, radius: f32) {
+        let (w, h) = bitmap_size(bitmap);
+        let (across, down) = ((dest.right - dest.left) / w.max(1.0), (dest.bottom - dest.top) / h.max(1.0));
+        let look = D2D1_BITMAP_BRUSH_PROPERTIES1 {
+            extendModeX: D2D1_EXTEND_MODE_CLAMP,
+            extendModeY: D2D1_EXTEND_MODE_CLAMP,
+            interpolationMode: D2D1_INTERPOLATION_MODE_HIGH_QUALITY_CUBIC,
+        };
+        unsafe {
+            let Ok(brush) = self.dc.CreateBitmapBrush(bitmap, Some(&look), None) else { return self.image(bitmap, dest, 1.0) };
+            brush.SetTransform(&Matrix3x2 { m11: across, m12: 0.0, m21: 0.0, m22: down, m31: dest.left, m32: dest.top });
+            self.dc.FillRoundedRectangle(&D2D1_ROUNDED_RECT { rect: dest, radiusX: radius, radiusY: radius }, &brush);
+        }
     }
 
     /// Draws at native size without filtering.

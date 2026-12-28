@@ -544,6 +544,12 @@ impl Content for Calendar {
         self.notices.as_ref().is_some_and(|n| n.tick(count))
     }
 
+    fn hurry(&self) {
+        if let Some(notices) = &self.notices {
+            notices.hurry();
+        }
+    }
+
     /// The second hand never stops, and pages slide.
     fn moving(&self) -> bool {
         let elapsed = self.clock.frame();

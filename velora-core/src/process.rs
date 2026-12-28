@@ -110,6 +110,10 @@ pub fn open(owner: Option<HWND>, target: &str, arguments: &str) -> bool {
     if target.starts_with("ms-settings:") && !explorer_is_shell() {
         return open_velora_settings(settings_page(target));
     }
+    // So is the store.
+    if target.starts_with("ms-windows-store:") && !explorer_is_shell() {
+        return open_velora_store(product_of(target));
+    }
     // Applications of the Store go through Explorer, which is not there.
     if let Some(aumid) = target.strip_prefix(r"shell:AppsFolder\").filter(|id| id.contains('!'))
         && !explorer_is_shell()
@@ -128,6 +132,9 @@ pub fn open(owner: Option<HWND>, target: &str, arguments: &str) -> bool {
 fn open_package(aumid: &str, arguments: &str) -> bool {
     if aumid.starts_with("windows.immersivecontrolpanel_") {
         return open_velora_settings("");
+    }
+    if aumid.starts_with("Microsoft.WindowsStore_") {
+        return open_velora_store("");
     }
     let _ = unsafe { AllowSetForegroundWindow(ASFW_ANY) };
     match packages::open(aumid, arguments) {
@@ -271,6 +278,7 @@ pub fn open_terminal(folder: Option<&str>) -> bool {
 }
 
 pub const MONITOR: &str = "velora-monitor.exe";
+pub const STORE: &str = "velora-store.exe";
 pub const SETTINGS: &str = "velora-settings.exe";
 /// Makes Settings show the introduction instead of its window.
 pub const INTRODUCTION: &str = "--intro";
@@ -356,6 +364,7 @@ fn settings_page(uri: &str) -> &'static str {
         ("devices", &["bluetooth", "devices", "connecteddevices", "mousetouchpad", "printers", "usb", "autoplay", "mobile-devices", "pen"]),
         ("display", &["display", "nightlight", "project", "screenrotation"]),
         ("sound", &["sound", "apps-volume"]),
+        ("notifications", &["notifications", "quiethours", "quietmomentshome"]),
         ("network", &["network", "datausage", "proximity"]),
         ("power", &["powersleep", "battery", "energyrecommendations"]),
         ("storage", &["storage", "disksandvolumes", "savelocations"]),
@@ -390,9 +399,26 @@ pub fn open_windows_page(uri: &str) -> bool {
     })
 }
 
-/// Opens Microsoft Store. The app needs Explorer as the shell, so with Velora it is the store's web site.
+/// Opens the store: that of Velora, which works with either shell.
 pub fn open_store() -> bool {
-    open_unless_velora("ms-windows-store:").unwrap_or_else(|| open(None, "https://apps.microsoft.com", ""))
+    open_velora_store("")
+}
+
+/// Opens Velora Store in a product, or as it is without one. When it is missing, the web of the store.
+fn open_velora_store(product: &str) -> bool {
+    let _ = unsafe { AllowSetForegroundWindow(ASFW_ANY) };
+    match component(STORE) {
+        Some(store) => spawn(&store, product).inspect_err(|e| crate::log!("store: {e}")).is_ok(),
+        None if product.is_empty() => open(None, "https://apps.microsoft.com", ""),
+        None => open(None, &format!("https://apps.microsoft.com/detail/{product}"), ""),
+    }
+}
+
+/// The product in an address of the store, such as `ms-windows-store://pdp/?productid=9NCBCSZSJRSB`.
+fn product_of(uri: &str) -> &str {
+    let parts = uri.split(['?', '&', '/']);
+    let mut named = parts.filter_map(|p| p.split_once('=')).filter(|(name, _)| name.eq_ignore_ascii_case("productid"));
+    named.next().map_or("", |(_, id)| id.trim()).split(|c: char| !c.is_ascii_alphanumeric()).next().unwrap_or_default()
 }
 
 /// Every Control Panel page, as a folder.
@@ -401,6 +427,19 @@ pub const NETWORK_CONNECTIONS: &str = "::{7007ACC7-3202-11D1-AAD2-00805FC1270E}"
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn products_are_found_in_the_addresses_of_the_store() {
+        for (uri, product) in [
+            ("ms-windows-store:", ""),
+            ("ms-windows-store://home", ""),
+            ("ms-windows-store://pdp/?productid=9NCBCSZSJRSB", "9NCBCSZSJRSB"),
+            ("ms-windows-store://pdp/?referrer=x&ProductId=XPDC2RH70K22MN&mode=mini", "XPDC2RH70K22MN"),
+            ("ms-windows-store://pdp/?productid=9NCB --apply", "9NCB"),
+        ] {
+            assert_eq!(super::product_of(uri), product, "{uri}");
+        }
+    }
+
     #[test]
     fn pages_of_windows_lead_to_those_of_velora() {
         for (uri, page) in [

@@ -46,7 +46,7 @@ pub static PAGES: LazyLock<Vec<Page>> = LazyLock::new(|| {
     windows.chain(OWN).collect()
 });
 
-const OWN: [Page; 16] = [
+const OWN: [Page; 17] = [
     Page { name: "themes", title: ("Themes", "Temas"), glyph: '\u{E771}', config: &[], theme: &[], panel: None },
     Page {
         name: "colors",
@@ -62,6 +62,14 @@ const OWN: [Page; 16] = [
         glyph: '\u{E8A0}',
         config: schema::CONFIG_BAR,
         theme: schema::THEME_BAR,
+        panel: None,
+    },
+    Page {
+        name: "notifications",
+        title: ("Notifications", "Notificaciones"),
+        glyph: '\u{EA8F}',
+        config: schema::CONFIG_NOTIFICATIONS,
+        theme: &[],
         panel: None,
     },
     Page {

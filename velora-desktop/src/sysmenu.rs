@@ -92,7 +92,7 @@ pub fn show(scene: &Scene, monitor: &Monitor, at: POINT) {
     menu.item(ABOUT, '\u{E946}', tr("About This PC", "Acerca de este PC"))
         .separator()
         .item(SETTINGS, '\u{E713}', tr("System Settings…", "Configuración del sistema…"))
-        .item(STORE, '\u{E719}', "Microsoft Store…")
+        .item(STORE, '\u{E719}', "Store…")
         .separator()
         .submenu('\u{E81C}', tr("Recent Items", "Elementos recientes"), items)
         .separator()

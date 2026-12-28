@@ -2,6 +2,29 @@
 
 What changes in each version of Velora Desktop. The newest one is first.
 
+## 0.2.1 — 2026-12-28
+
+There is no 0.2.0: what was going to be in it is here.
+
+### Added
+
+- **Store:** a new application to find, install and update the apps of the Microsoft Store, whose own window only works with Explorer. It has rankings, categories, search, product pages with screenshots and an *Updates* page. The system menu and the links to the store open it. If the Microsoft Store of Windows is too old for it, it offers to update it.
+- **Notifications:** what programs tell appears at the top right, over the other windows, for as long as Windows is set to show notifications. A click opens the program, and it stays in the panel of the clock. A dot on the clock says that there is something new.
+- **Do not disturb:** the bell in the panel of the clock, or the right-click menu of a notification, silences everything, everything for an hour, or one program. *Settings → Notifications* has the rest. Nothing appears while something fills the screen or is being recorded, unless you change it.
+- **Status bar:** when there is a new version of Velora, a coloured arrow beside the clock leads to the page that updates it.
+
+### Changed
+
+- **Spaces:** in the overview, a new desktop grows from the button that adds it while the others make room. When a window is dropped on that button, its desktop opens around it.
+- **Spaces:** the line around the chosen window in the overview is thin, follows the corners of the window and has the same thickness on every side.
+- **Terminal:** the cursor goes to another line at once. Along the same line it still glides.
+- **Updates:** Velora looks for new versions shortly after starting and every two hours. If Settings finds one first, the bar shows it at once.
+
+### Fixed
+
+- **Search, launcher, Dock and menus:** the icons of Velora's own applications could be missing, or be a blank sheet, if they were asked for while Velora was being updated. They are now read from the programs themselves, and an icon that fails is asked for again.
+- **Status bar:** it was not painted while the panel of the clock was open, so the time stood still.
+
 ## 0.1.2 — 2026-12-28
 
 ### Fixed

@@ -9,7 +9,7 @@
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-2d8cf0.svg)](LICENSE)
 [![Platform: Windows 10 & 11](https://img.shields.io/badge/Windows-10%20%26%2011-0078d6.svg)](#install)
 [![Built with Rust](https://img.shields.io/badge/Built%20with-Rust%20100%25-dea584.svg)](#build-from-source)
-[![Version 0.1.2](https://img.shields.io/badge/version-0.1.2-22a56b.svg)](https://github.com/remdph/velora-desktop/releases)
+[![Version 0.2.1](https://img.shields.io/badge/version-0.2.1-22a56b.svg)](https://github.com/remdph/velora-desktop/releases)
 
 ![Velora desktop in dark mode — Files, Monitor and Terminal over the Northern Tide theme](docs/images/hero-dark.webp)
 
@@ -21,7 +21,7 @@ Velora is a complete graphical shell for Windows. It shuts down the Windows desk
 
 Nothing here is a web view or an Electron wrapper. Every pixel is drawn in Rust with Direct2D, and on Windows 11 every window uses the real acrylic material. Everything that stays running — desktop, Dock, spaces, search, keyboard and agents — takes about 150 MB of private memory in total (measured on one Windows 11 PC with a 4K screen). You keep Windows' colours, fonts and translucency; you gain the Dock, the spaces, the keyboard model and the polish of a Mac.
 
-> **Status: 0.1.2, an early public release.** See the [changelog](CHANGELOG.md). It runs as a daily desktop on Windows 11 and Windows 10 22H2. Releases are currently **unsigned** — see [Install](#install) for what that means for SmartScreen and antivirus.
+> **Status: 0.2.1, an early public release.** See the [changelog](CHANGELOG.md). It runs as a daily desktop on Windows 11 and Windows 10 22H2. Releases are currently **unsigned** — see [Install](#install) for what that means for SmartScreen and antivirus.
 
 <div align="center">
 
@@ -34,7 +34,7 @@ Nothing here is a web view or an Electron wrapper. Every pixel is drawn in Rust 
 - [Highlights](#highlights)
 - [Install](#install)
 - [The applications](#the-applications)
-- [Search & AI](#search--ai) · [Terminal](#terminal) · [Spaces & windows](#spaces--windows) · [Keyboard](#keyboard) · [Capture](#capture) · [Monitor](#monitor) · [Preview](#preview) · [Panels](#status-bar-panels) · [Settings](#settings)
+- [Search & AI](#search--ai) · [Terminal](#terminal) · [Spaces & windows](#spaces--windows) · [Keyboard](#keyboard) · [Capture](#capture) · [Monitor](#monitor) · [Preview](#preview) · [Store](#store) · [Panels](#status-bar-panels) · [Settings](#settings)
 - [Themes](#themes)
 - [Build from source](#build-from-source)
 - [How the shell switch works](#how-the-shell-switch-works)
@@ -54,7 +54,7 @@ Nothing here is a web view or an Electron wrapper. Every pixel is drawn in Rust 
 
 ## Install
 
-1. Download **`Velora-0.1.2-setup.exe`** from the [latest release](https://github.com/remdph/velora-desktop/releases).
+1. Download **`Velora-0.2.1-setup.exe`** from the [latest release](https://github.com/remdph/velora-desktop/releases).
 2. Run it. A small progress bar appears; when it finishes, Velora is already your desktop. **No administrator is required.**
 
 Velora installs into your own user folder (`%LOCALAPPDATA%\Programs\Velora`). It needs **Windows 11**, or **Windows 10 version 2004 or newer** (tested on 22H2).
@@ -92,6 +92,7 @@ Each component is a standalone executable in its own folder. They all live in th
 | [**Capture**](velora-capture/) | `velora-capture.exe` | Flameshot-style screenshots to annotate, plus MP4 video | ✅ Ready |
 | [**Spaces**](velora-spaces/) | `velora-spaces.exe` | Virtual desktops, an overview of everything open, and window tiling | ✅ Ready |
 | [**Preview**](velora-preview/) | `velora-preview.exe` | PDFs and images — view, annotate, sign; Quick Look with the spacebar | ✅ Ready |
+| [**Store**](velora-store/) | `velora-store.exe` | Find, install and update the apps of the Microsoft Store, without Explorer | ✅ Ready |
 | [**Intelligence**](velora-intelligence/) | `velora-intelligence.exe` | AI agents running in the background | ✅ Ready |
 | [**Control**](velora-control/) | `velora-control.exe` | Control centre | 🔜 Planned |
 | [**Flow**](velora-flow/) | `velora-flow.exe` | Desktop automation | 🔜 Planned |
@@ -112,7 +113,7 @@ Each component is a standalone executable in its own folder. They all live in th
 | Record the screen / stop | `Win+Shift+R` / again, or its bar indicator |
 | Switch apps / windows of one app | `Alt+Tab` / `Alt` + the key above `Tab` |
 
-The system menu mirrors the macOS Apple menu: *About This PC, System Settings, Microsoft Store, Recent Items, Force Quit, Sleep, Restart, Shut Down, Lock Screen, Log Out*.
+The system menu mirrors the macOS Apple menu: *About This PC, System Settings, Store, Recent Items, Force Quit, Sleep, Restart, Shut Down, Lock Screen, Log Out*.
 
 ### Files, with your own right-click menu
 
@@ -227,6 +228,12 @@ PDFs and images that open the way macOS Preview does: thumbnails, outline, searc
 
 </div>
 
+## Store
+
+The Microsoft Store app needs Explorer, so Velora has its own window on it: rankings and categories, search, product pages with screenshots, one-click install of free apps, and an *Updates* page for every Store app on the computer. It talks to the command-line tool that comes with the Microsoft Store of Windows, so everything comes from Microsoft, with your account. Paid apps are bought on the Store's web site.
+
+Links to the Store (`ms-windows-store:`) opened from Velora go there too.
+
 ## Status bar panels
 
 Click any bar icon for a panel — no Windows applets involved:
@@ -236,6 +243,10 @@ Click any bar icon for a panel — no Windows applets involved:
 - **Bluetooth** — toggle, connected devices and their battery, pair and remove.
 - **Battery** — charge, time left, draw, screen brightness and power mode.
 - **Clock** — an analog clock, a calendar you can page through, and a world clock, with the latest **system notifications** and a *Clear all* below.
+
+**Notifications** appear at the top right for a moment, over the other windows, and stay in the clock panel. The bell in that panel turns on *Do not disturb*, and right-clicking a notification silences one program or everything for an hour. They also stay quiet while something fills the screen or is being recorded. A crossed bell in the bar shows that they are off, and a dot on the clock that there is something you haven't seen.
+
+When there is a **new version of Velora**, a coloured arrow appears next to the clock and takes you to the update.
 
 <div align="center">
 
@@ -309,14 +320,15 @@ To run without installing:
 - Most Store apps (WhatsApp, Photos, Paint…) open without Explorer. The few pure-UWP ones (Calculator, Camera) can't — Velora says so and offers to switch to the Windows desktop.
 - On Windows 10, windows have a flat background and icons come from that system's icon font. Many of its Store apps are pure UWP and won't open without Explorer.
 - Windows doesn't expose the CPU temperature; Monitor shows it when HWiNFO or Core Temp is open.
-- Windows' toast notifications and the Start menu depend on Explorer.
+- The Start menu of Windows depends on Explorer. Notifications don't: Velora shows them itself, without the buttons some of them carry.
+- Store needs a recent Microsoft Store in Windows (22611 or newer). If yours is older, it offers to update it with one click.
 - With an **administrator program in the foreground**, Windows won't let Velora read or write keys. `Cmd+Tab` and `Cmd+Space` still work; for the rest (like `Cmd+V`), allow it in Settings → Keyboard (Windows asks once).
 - With multiple monitors, all screens change desktop together.
 - Programs that call `explorer.exe` directly (e.g. "Show in Explorer") still open the Windows Explorer; the desktop stays Velora's.
 
 ## Automatic updates
 
-Velora checks its public GitHub Releases every six hours. By default it installs a new version when nobody is using the computer; in Settings → Updates you can ask it to only notify, or not check at all. **Only releases published on this GitHub repository are accepted** — before installing, Velora downloads the release, verifies the installer's SHA-256 against the digest GitHub reports for the asset, and runs it.
+Velora checks its public GitHub Releases when it starts and every two hours. By default it installs a new version when nobody is using the computer; in Settings → Updates you can ask it to only notify, or not check at all. **Only releases published on this GitHub repository are accepted** — before installing, Velora downloads the release, verifies the installer's SHA-256 against the digest GitHub reports for the asset, and runs it.
 
 Publishing a release: bump the version in `Cargo.toml`, write `docs/releases/<version>.md`, build with `.\installer.ps1 -Public`, and create a GitHub release tagged `v<version>` with the installer and its `.sha256` attached. Its notes become the "What's new" text.
 
@@ -327,6 +339,7 @@ Configuration (`config.json`), themes, added wallpapers, icon positions, pinned 
 **Velora has no telemetry and no account.** This is everything that uses the network:
 
 - **Updates of Velora** — asks GitHub for the latest release and downloads it. You can turn it off in Settings → Updates.
+- **Store** — while it is open, it asks the Microsoft Store through Microsoft's own tool, and brings logos and screenshots from Microsoft's servers.
 - **Windows Update** — when you use its page in Settings, through Windows' own service.
 - **Web searches** — only when you choose one; they open in your browser.
 - **AI agents** — only when you hand them a task. Claude Code, Codex, Gemini or Antigravity send it to their own provider, under your account and their terms.

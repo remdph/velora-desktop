@@ -23,7 +23,7 @@ use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
 use windows::Win32::Globalization::{
     DATE_LONGDATE, ENUM_DATE_FORMATS_FLAGS, GetDateFormatEx, GetTimeFormatEx, TIME_FORMAT_FLAGS, TIME_NOSECONDS,
 };
-use windows::Win32::Graphics::Gdi::{InvalidateRect, ValidateRect};
+use windows::Win32::Graphics::Gdi::{InvalidateRect, UpdateWindow, ValidateRect};
 use windows::Win32::UI::Controls::*;
 use windows::Win32::UI::Input::KeyboardAndMouse::{TME_LEAVE, TRACKMOUSEEVENT, TrackMouseEvent};
 use windows::Win32::UI::WindowsAndMessaging::*;
@@ -52,6 +52,8 @@ enum Zone {
     Spaces,
     /// There is a new version of Velora.
     News,
+    /// Nothing that programs tell appears.
+    Muted,
     /// What is being recorded, which a click stops.
     Recording,
     Clock,
@@ -186,6 +188,10 @@ impl Bar {
         let _ = unsafe { InvalidateRect(Some(self.hwnd), None, false) };
     }
 
+    pub fn catch_up(&self) {
+        let _ = unsafe { UpdateWindow(self.hwnd) };
+    }
+
     /// Steps aside while a full-screen window covers this monitor.
     pub fn yield_to_fullscreen(&self, covered: Option<RECT>) {
         let order = if covered == Some(self.monitor.rect) { HWND_BOTTOM } else { HWND_TOPMOST };
@@ -278,6 +284,24 @@ impl Bar {
             calendar::small_face(c, gfx::rect(left, ((h - line - dial) / 2.0).round(), dial, dial), look.text);
         }
 
+        if app.has_unseen() {
+            // At the corner of the time: something was told, and it is in its panel.
+            let side = (6.0 * s).round();
+            let at = rect((right + clock_width + 2.0 * pad - side - 2.0 * s).round(), ((h - line) * 0.2).round(), side, side);
+            c.fill_round(at, side / 2.0, theme.colors.accent);
+        }
+
+        if crate::news::found().is_some() {
+            // The only one that is full of colour, beside the time: it is there until Velora is up to date.
+            let cell = (icons.status_spacing * s).max(26.0 * s);
+            right -= cell;
+            button(&mut zones, Zone::News, right, cell);
+            let side = (icons.status_size * 1.25 * s).round();
+            let disc = rect((right + (cell - side) / 2.0).round(), ((h - line - side) / 2.0).round(), side, side);
+            c.fill_round(disc, side / 2.0, theme.colors.accent.alpha(1.0));
+            c.text_centred(&scene.gfx, "\u{E74B}", &view.small, disc, velora_core::ui::on(theme.colors.accent));
+        }
+
         // Symbols share the look of the other programs' icons.
         let glyph_color = match icons.style {
             IconStyle::Tint => icons.color,
@@ -285,9 +309,11 @@ impl Bar {
         }
         .faded(icons.opacity / 100.0);
         let battery = app.status.battery().filter(|_| options.battery);
+        let muted = app.is_muted().then_some((Zone::Muted, '\u{E7ED}', 1.0));
         let volume = app.status.volume().filter(|_| options.volume);
         let bluetooth = app.status.bluetooth().filter(|_| options.bluetooth);
         let status = [
+            muted,
             battery.map(|b| (Zone::Battery, b.glyph(), 1.0)),
             volume.map(|v| (Zone::Volume, v.glyph(), 1.0)),
             options.network.then(|| (Zone::Network, app.status.network().glyph(), 1.0)),
@@ -380,14 +406,6 @@ impl Bar {
                 let strength = if self.hover.get() == Some(Zone::Fold) { 1.0 } else { 0.5 };
                 c.text_centred(&scene.gfx, sign, &view.small, rect(right, 0.0, cell, h - line), glyph_color.faded(strength));
             }
-        }
-
-        if crate::news::found().is_some() {
-            let cell = 30.0 * s;
-            right -= cell;
-            button(&mut zones, Zone::News, right, cell);
-            let at = rect(right, 0.0, cell, h - line);
-            c.text_centred(&scene.gfx, "\u{E896}", &view.glyphs, at, theme.colors.accent);
         }
 
         // Last of all, so that nothing else moves when it comes and goes.
@@ -485,6 +503,7 @@ impl Bar {
                 Some(version) => format!("Velora {version} · {}", tr("Click to update", "Clic para actualizar")),
                 None => String::new(),
             },
+            Zone::Muted => tr("Do not disturb · Click to turn it off", "No molestar · Clic para quitarlo").to_owned(),
             Zone::Recording => tr("Recording · Click to stop", "Grabando · Clic para detener").to_owned(),
             Zone::Spaces => match app.spaces() {
                 (_, 1) => tr("Desktops and open windows", "Escritorios y ventanas abiertas").to_owned(),
@@ -550,6 +569,7 @@ impl Bar {
             Some(Zone::News) => {
                 process::open_velora_settings("updates");
             }
+            Some(Zone::Muted) => app::app().mute(false),
             Some(Zone::Recording) => {
                 process::ask_capture(CaptureOrder::Stop);
             }

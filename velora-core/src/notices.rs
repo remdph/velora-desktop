@@ -1,10 +1,14 @@
 //! What programs have told the user through the notifications of Windows.
 //!
 //! Windows keeps them although Explorer, which shows them, is not there. It takes a moment to answer, so none of this is
-//! for the thread of a window. It does not say when there is a new one, so it has to be asked again.
+//! for the thread of a window. It only tells programs of the Store when there is a new one, but it writes down the time
+//! of the last one of each program, and that can be waited for.
 
 use windows::UI::Notifications::Management::{UserNotificationListener, UserNotificationListenerAccessStatus as Access};
 use windows::UI::Notifications::{KnownNotificationBindings, NotificationKinds, UserNotification};
+use crate::reg;
+use std::collections::HashSet;
+use std::time::Duration;
 use windows::Win32::System::SystemInformation::GetSystemTimeAsFileTime;
 use windows::core::Result;
 
@@ -79,6 +83,42 @@ fn made_up(text: &str) -> Vec<Notice> {
         Some(Notice { id: i as u32, aumid, app, title, text, time: now() - age * MINUTE })
     };
     text.lines().enumerate().filter_map(one).collect()
+}
+
+/// Where Windows writes down what each program may do, and when it told something for the last time.
+const SETTINGS: &str = r"Software\Microsoft\Windows\CurrentVersion\Notifications\Settings";
+
+/// Whether the user lets a program show what it tells over the others, in the settings of Windows.
+fn may_be_seen(aumid: &str) -> bool {
+    let allowed = |name: &str| reg::dword(reg::HKCU, &format!(r"{SETTINGS}\{aumid}"), name) != Some(0);
+    allowed("ShowBanner") && allowed("Enabled")
+}
+
+/// Waits for new ones, for as long as the program runs, and gives those that may be seen, the last one at the end.
+pub fn watch(mut told: impl FnMut(Vec<Notice>)) {
+    let all = || read().inspect_err(|e| crate::log!("notices: {e}")).ok().flatten();
+    let mut known: Option<HashSet<u32>> = None;
+    loop {
+        // It begins to listen before reading, so that nothing is lost in between.
+        let Some(change) = reg::Change::of(reg::HKCU, SETTINGS) else {
+            crate::log!("notices: Windows does not tell when there are new ones");
+            return;
+        };
+        // Windows writes it down a little before giving it.
+        for pause in [0, 120, 500] {
+            std::thread::sleep(Duration::from_millis(if known.is_some() { pause } else { 0 }));
+            let Some(now) = all() else { continue };
+            let fresh: Vec<Notice> = match &known {
+                Some(known) => now.iter().rev().filter(|n| !known.contains(&n.id)).cloned().collect(),
+                None => Vec::new(),
+            };
+            known = Some(now.iter().map(|n| n.id).collect());
+            if !fresh.is_empty() {
+                told(fresh.into_iter().filter(|n| may_be_seen(&n.aumid)).collect());
+            }
+        }
+        change.wait();
+    }
 }
 
 pub fn remove(id: u32) -> Result<()> {

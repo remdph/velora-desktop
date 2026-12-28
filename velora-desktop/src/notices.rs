@@ -12,28 +12,120 @@ use velora_core::notices::{self, MINUTE, Notice};
 use velora_core::shell::images::app_icon;
 use velora_core::ui::{Align, id};
 use velora_core::{log, process};
-use windows::Win32::Foundation::HWND;
-use windows::Win32::System::Com::{COINIT_APARTMENTTHREADED, CoInitializeEx};
+use windows::Win32::Foundation::{HWND, LPARAM, WPARAM};
+use windows::Win32::Graphics::Imaging::IWICImagingFactory;
+use windows::Win32::System::Com::{COINIT_APARTMENTTHREADED, COINIT_MULTITHREADED, CoInitializeEx};
+use windows::Win32::UI::WindowsAndMessaging::PostMessageW;
 
 /// Programs that are seen before asking for the rest.
 const FEW: usize = 3;
 
 /// One of Windows, or one that a program told through its icon.
 #[derive(Clone, PartialEq)]
-enum Origin {
+pub enum Origin {
     Windows(u32),
     Icon(u64),
 }
 
 #[derive(Clone)]
-struct Told {
+pub struct Told {
     origin: Origin,
     /// What puts together those of a program.
     group: String,
-    app: String,
-    title: String,
-    text: String,
+    pub app: String,
+    pub title: String,
+    pub text: String,
     time: i64,
+}
+
+impl Told {
+    pub fn says_the_same(&self, other: &Self) -> bool {
+        (&self.group, &self.title, &self.text) == (&other.group, &other.title, &other.text)
+    }
+}
+
+impl From<&Notice> for Told {
+    fn from(n: &Notice) -> Self {
+        Self { origin: Origin::Windows(n.id), group: n.aumid.clone(), app: n.app.clone(), title: n.title.clone(), text: n.text.clone(), time: n.time }
+    }
+}
+
+impl From<&Balloon> for Told {
+    fn from(b: &Balloon) -> Self {
+        Self { origin: Origin::Icon(b.key), group: format!("icon:{}", b.app), app: b.app.clone(), title: b.title.clone(), text: b.text.clone(), time: b.time }
+    }
+}
+
+/// One that has just arrived, with the icon of its program.
+pub type Fresh = (Told, Option<Pixels>);
+
+/// Has to be used in a thread where COM lives alone.
+fn icon_of(wic: &IWICImagingFactory, aumid: &str) -> Option<Pixels> {
+    app_icon(wic, &format!(r"shell:AppsFolder\{aumid}"), aumid, HWND::default(), 48).ok()
+}
+
+/// Waits for what programs tell through Windows. `message` arrives at `window` with each one, to be given to [`receive`].
+pub fn watch(window: HWND, message: u32) {
+    let window = window.0 as isize;
+    std::thread::spawn(move || {
+        let _ = unsafe { CoInitializeEx(None, COINIT_MULTITHREADED) };
+        notices::watch(|fresh| {
+            std::thread::spawn(move || {
+                let _ = unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED) };
+                let wic = gfx::wic_factory().ok();
+                for notice in &fresh {
+                    let one: Box<Fresh> = Box::new((notice.into(), wic.as_ref().and_then(|w| icon_of(w, &notice.aumid))));
+                    let given = LPARAM(Box::into_raw(one) as isize);
+                    if unsafe { PostMessageW(Some(HWND(window as *mut _)), message, WPARAM(0), given) }.is_err() {
+                        drop(unsafe { Box::from_raw(given.0 as *mut Fresh) });
+                    }
+                }
+            });
+        });
+    });
+}
+
+/// # Safety
+/// `l` has to come from the message of [`watch`], and only once.
+pub unsafe fn receive(l: LPARAM) -> Fresh {
+    *unsafe { Box::from_raw(l.0 as *mut Fresh) }
+}
+
+/// Goes to the program that told it.
+pub fn open(told: &Told) {
+    match told.origin {
+        Origin::Windows(_) => {
+            process::open(None, &format!(r"shell:AppsFolder\{}", told.group), "");
+        }
+        Origin::Icon(key) => {
+            if let Some(tray) = app::app().tray() {
+                tray.balloon_clicked(key);
+            }
+        }
+    }
+    forget(std::slice::from_ref(told));
+}
+
+/// Takes them out of where they are kept. Returns those of Windows, which may still give them once more.
+fn forget(these: &[Told]) -> Vec<u32> {
+    let mut ids = Vec::new();
+    for told in these {
+        match told.origin {
+            Origin::Windows(id) => ids.push(id),
+            Origin::Icon(key) => {
+                if let Some(tray) = app::app().tray() {
+                    tray.balloons.borrow_mut().retain(|b| b.key != key);
+                }
+            }
+        }
+    }
+    let gone = ids.clone();
+    std::thread::spawn(move || {
+        for id in ids {
+            let _ = notices::remove(id).inspect_err(|e| log!("notices: {e}"));
+        }
+    });
+    gone
 }
 
 type Icons = Vec<(String, Option<Pixels>)>;
@@ -97,14 +189,19 @@ impl Notices {
             if let Ok(wic) = gfx::wic_factory() {
                 for notice in found.iter().flatten() {
                     if !known.contains(&notice.aumid) && !icons.iter().any(|(k, _)| *k == notice.aumid) {
-                        let source = format!(r"shell:AppsFolder\{}", notice.aumid);
-                        icons.push((notice.aumid.clone(), app_icon(&wic, &source, &notice.aumid, HWND::default(), 48).ok()));
+                        icons.push((notice.aumid.clone(), icon_of(&wic, &notice.aumid)));
                     }
                 }
             }
             let _ = sender.send((found, icons));
         });
         self.asked.replace(Some(receiver));
+    }
+
+    /// There is a new one.
+    pub fn hurry(&self) {
+        self.asked.take();
+        self.ask();
     }
 
     /// Returns whether anything changed.
@@ -127,22 +224,14 @@ impl Notices {
     fn told(&self) -> Vec<Told> {
         let gone = self.gone.borrow();
         let windows = self.windows.borrow();
-        let mut all: Vec<Told> = windows.iter().flatten().filter(|n| !gone.contains(&n.id)).map(|n| Told {
-            origin: Origin::Windows(n.id),
-            group: n.aumid.clone(),
-            app: n.app.clone(),
-            title: n.title.clone(),
-            text: n.text.clone(),
-            time: n.time,
-        }).collect();
+        let mut all: Vec<Told> = windows.iter().flatten().filter(|n| !gone.contains(&n.id)).map(Told::from).collect();
         if let Some(tray) = app::app().tray() {
             let mut icons = self.icons.borrow_mut();
             let scene = app::app().scene();
             for b in tray.balloons.borrow().iter() {
-                let Balloon { key, app, title, text, time, .. } = b;
-                let group = format!("icon:{app}");
-                icons.entry(group.clone()).or_insert_with(|| b.picture.as_ref().and_then(|p| scene.gfx.bitmap(p).ok()));
-                all.push(Told { origin: Origin::Icon(*key), group, app: app.clone(), title: title.clone(), text: text.clone(), time: *time });
+                let told = Told::from(b);
+                icons.entry(told.group.clone()).or_insert_with(|| b.picture.as_ref().and_then(|p| scene.gfx.bitmap(p).ok()));
+                all.push(told);
             }
         }
         all.sort_by_key(|t| std::cmp::Reverse(t.time));
@@ -150,23 +239,7 @@ impl Notices {
     }
 
     fn remove(&self, these: &[Told]) {
-        let mut ids = Vec::new();
-        for told in these {
-            match told.origin {
-                Origin::Windows(id) => ids.push(id),
-                Origin::Icon(key) => {
-                    if let Some(tray) = app::app().tray() {
-                        tray.balloons.borrow_mut().retain(|b| b.key != key);
-                    }
-                }
-            }
-        }
-        self.gone.borrow_mut().extend(&ids);
-        std::thread::spawn(move || {
-            for id in ids {
-                let _ = notices::remove(id).inspect_err(|e| log!("notices: {e}"));
-            }
-        });
+        self.gone.borrow_mut().extend(forget(these));
     }
 
     fn clear(&self) {
@@ -179,37 +252,42 @@ impl Notices {
         });
     }
 
-    /// Goes to the program that told it.
-    fn open(&self, told: &Told) {
-        match told.origin {
-            Origin::Windows(_) => {
-                process::open(None, &format!(r"shell:AppsFolder\{}", told.group), "");
-            }
-            Origin::Icon(key) => {
-                if let Some(tray) = app::app().tray() {
-                    tray.balloon_clicked(key);
-                }
-            }
-        }
-        self.remove(std::slice::from_ref(told));
-    }
-
     pub fn draw(&self, p: &mut Pass) {
         let s = p.s();
         let t = p.ui.t;
         let groups = together(self.told());
         let r = p.row(34.0);
         p.ui.text(tr("Notifications", "Notificaciones"), &p.ui.fonts.strong, r, t.colors.text, Align::Left);
+        let muted = app::app().is_muted();
+        let mut right = r.right;
+        let bell = |p: &mut Pass, right: f32| {
+            let at = rect(right - 30.0 * s, r.top + 4.0 * s, 30.0 * s, 26.0 * s);
+            let touch = p.ui.touch(id("mute notices"), at);
+            let (back, ink) = match muted {
+                true => (t.colors.accent.faded(if touch.hover { 0.88 } else { 1.0 }), velora_core::ui::on(t.colors.accent)),
+                false => (if touch.hover { t.colors.selection } else { t.colors.hover }, t.colors.text),
+            };
+            p.ui.fill(at, 13.0, back);
+            p.ui.text(if muted { "\u{E7ED}" } else { "\u{EA8F}" }, &p.ui.fonts.small_glyphs, at, ink, Align::Center);
+            if touch.clicked {
+                app::app().mute(!muted);
+            }
+        };
         if !groups.is_empty() {
             let label = tr("Clear all", "Borrar todo");
             let w = p.ui.measure(label, &p.ui.fonts.small) + 22.0 * s;
             let at = rect(r.right - w, r.top + 4.0 * s, w, 26.0 * s);
+            right = at.left - 6.0 * s;
             let touch = p.ui.touch(id("clear notices"), at);
             p.ui.fill(at, 13.0, if touch.hover { t.colors.selection } else { t.colors.hover });
             p.ui.text(label, &p.ui.fonts.small, at, t.colors.text, Align::Center);
             if touch.clicked {
                 self.clear();
             }
+        }
+        bell(p, right);
+        if muted {
+            p.note(tr("Do not disturb: they only arrive here.", "No molestar: solo llegan aquí."));
         }
         if self.windows.borrow().is_none() {
             return p.note(tr("Windows does not let them be seen.", "Windows no deja verlas."));
@@ -316,7 +394,8 @@ impl Notices {
                 open.insert(told.group.clone());
             }
         } else if touch.clicked {
-            self.open(told);
+            open(told);
+            self.remove(std::slice::from_ref(told));
         }
     }
 }

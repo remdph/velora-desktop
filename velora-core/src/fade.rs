@@ -88,6 +88,12 @@ fn set(hwnd: HWND, much: f32) -> bool {
     unsafe { SetLayeredWindowAttributes(hwnd, COLORREF(0), (much.clamp(0.0, 1.0) * 255.0).round() as u8, LWA_ALPHA) }.is_ok()
 }
 
+/// For who moves a window on its own: how much of it is seen, from 0 to 1.
+pub fn hold(hwnd: HWND, much: f32) {
+    see_through(hwnd, false);
+    set(hwnd, much);
+}
+
 /// Whether the user has asked Windows for fewer animations.
 pub fn wanted() -> bool {
     let mut on = BOOL(1);

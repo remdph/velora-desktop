@@ -27,6 +27,12 @@
     "notifications": true,
     "cities": ""
   },
+  "notifications": {
+    "banners": true,
+    "mute": false,
+    "quiet": true,
+    "silent": ""
+  },
   "spaces": {
     "animation": true,
     "follow": true,

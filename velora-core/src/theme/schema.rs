@@ -469,9 +469,24 @@ pub const CONFIG_BAR: &[Section] = &[
                 ],
             ),
             switch("calendar.week_numbers", ("Week numbers", "Números de semana")),
-            switch("calendar.notifications", ("Notifications under the calendar", "Notificaciones bajo el calendario")),
             Item { path: "calendar.cities", label: ("Cities of the world clock", "Ciudades de la hora mundial"), kind: Kind::Text },
         ],
+    },
+];
+
+pub const CONFIG_NOTIFICATIONS: &[Section] = &[
+    Section {
+        title: ("When a program tells something", "Cuando un programa avisa de algo"),
+        items: &[
+            switch("notifications.mute", ("Do not disturb: nothing appears until you turn it off", "No molestar: no aparece nada hasta que lo quites")),
+            switch("notifications.banners", ("Show it over the windows for a moment", "Mostrarlo un momento sobre las ventanas")),
+            switch("notifications.quiet", ("Not while something fills the screen or is being recorded", "No mientras algo ocupa toda la pantalla o se está grabando")),
+            Item { path: "notifications.silent", label: ("Programs that never appear, separated by commas", "Programas que nunca aparecen, separados por comas"), kind: Kind::Text },
+        ],
+    },
+    Section {
+        title: ("In the panel of the clock", "En el panel del reloj"),
+        items: &[switch("calendar.notifications", ("Keep them under the calendar", "Guardarlos bajo el calendario"))],
     },
 ];
 
@@ -1110,6 +1125,7 @@ pub const CONFIG_MONITOR: &[Section] = &[Section {
 pub const CONFIG: &[&[Section]] = &[
     CONFIG_APPEARANCE,
     CONFIG_BAR,
+    CONFIG_NOTIFICATIONS,
     CONFIG_DOCK,
     CONFIG_DESKTOP,
     CONFIG_SPACES,

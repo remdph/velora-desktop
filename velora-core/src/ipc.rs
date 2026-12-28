@@ -197,11 +197,13 @@ pub enum Command {
     ShowNetwork = 7,
     /// Desktop: open the keyboard layer again, because which one to use has changed.
     RestartKeyboard = 8,
+    /// Desktop: there is a new version of Velora, which someone else has seen first.
+    NewVersion = 9,
 }
 
 impl Command {
     pub fn from_wparam(w: WPARAM) -> Option<Self> {
-        let all = [Self::UseVelora, Self::UseExplorer, Self::Toggle, Self::Quit, Self::HandOver, Self::NeedsExplorer, Self::ShowNetwork, Self::RestartKeyboard];
+        let all = [Self::UseVelora, Self::UseExplorer, Self::Toggle, Self::Quit, Self::HandOver, Self::NeedsExplorer, Self::ShowNetwork, Self::RestartKeyboard, Self::NewVersion];
         all.into_iter().find(|c| *c as usize == w.0)
     }
 }

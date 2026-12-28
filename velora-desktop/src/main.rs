@@ -18,6 +18,7 @@ mod input;
 mod items;
 mod network;
 mod news;
+mod banners;
 mod notices;
 mod panel;
 mod place;

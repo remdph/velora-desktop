@@ -1,11 +1,12 @@
 //! Minimal registry access.
 
-use windows::Win32::Foundation::{ERROR_FILE_NOT_FOUND, ERROR_SUCCESS, WIN32_ERROR};
+use windows::Win32::Foundation::{CloseHandle, ERROR_FILE_NOT_FOUND, ERROR_SUCCESS, HANDLE, WIN32_ERROR};
 pub use windows::Win32::System::Registry::{HKEY, HKEY_CURRENT_USER as HKCU, HKEY_LOCAL_MACHINE as HKLM};
 use windows::Win32::System::Registry::{
-    KEY_READ, KEY_WRITE, REG_BINARY, REG_DWORD, REG_OPTION_VOLATILE, REG_ROUTINE_FLAGS, REG_SZ, RRF_RT_REG_BINARY, RRF_RT_REG_DWORD, RRF_RT_REG_SZ, RegCloseKey, RegCreateKeyExW, RegDeleteKeyValueW,
-    RegDeleteKeyW, RegEnumKeyExW, RegEnumValueW, RegGetValueW, RegOpenKeyExW, RegQueryInfoKeyW, RegSetKeyValueW,
+    KEY_NOTIFY, KEY_READ, KEY_WRITE, REG_BINARY, REG_DWORD, REG_NOTIFY_CHANGE_LAST_SET, REG_NOTIFY_CHANGE_NAME, REG_OPTION_VOLATILE, REG_ROUTINE_FLAGS, REG_SZ, RRF_RT_REG_BINARY, RRF_RT_REG_DWORD, RRF_RT_REG_SZ, RegCloseKey, RegCreateKeyExW, RegDeleteKeyValueW,
+    RegDeleteKeyW, RegEnumKeyExW, RegEnumValueW, RegGetValueW, RegOpenKeyExW, RegNotifyChangeKeyValue, RegQueryInfoKeyW, RegSetKeyValueW,
 };
+use windows::Win32::System::Threading::{CreateEventW, INFINITE, WaitForSingleObject};
 use windows::core::HSTRING;
 
 fn read(root: HKEY, key: &str, name: &str, kind: REG_ROUTINE_FLAGS) -> Option<Vec<u8>> {
@@ -37,6 +38,44 @@ pub fn string(root: HKEY, key: &str, name: &str) -> Option<String> {
     let data = read(root, key, name, RRF_RT_REG_SZ)?;
     let wide: Vec<u16> = data.as_chunks::<2>().0.iter().map(|c| u16::from_le_bytes(*c)).collect();
     Some(crate::win::from_wide(&wide))
+}
+
+/// Something that is about to change in a key, or in those inside it.
+pub struct Change {
+    key: HKEY,
+    event: HANDLE,
+}
+
+impl Change {
+    /// From now on. The thread that asks has to be the one that waits.
+    pub fn of(root: HKEY, key: &str) -> Option<Self> {
+        unsafe {
+            let mut open = HKEY::default();
+            if RegOpenKeyExW(root, &HSTRING::from(key), None, KEY_NOTIFY, &mut open) != ERROR_SUCCESS {
+                return None;
+            }
+            let Ok(event) = CreateEventW(None, true, false, None) else {
+                let _ = RegCloseKey(open);
+                return None;
+            };
+            let change = Self { key: open, event };
+            let what = REG_NOTIFY_CHANGE_NAME | REG_NOTIFY_CHANGE_LAST_SET;
+            (RegNotifyChangeKeyValue(open, true, what, Some(event), true) == ERROR_SUCCESS).then_some(change)
+        }
+    }
+
+    pub fn wait(self) {
+        let _ = unsafe { WaitForSingleObject(self.event, INFINITE) };
+    }
+}
+
+impl Drop for Change {
+    fn drop(&mut self) {
+        unsafe {
+            let _ = RegCloseKey(self.key);
+            let _ = CloseHandle(self.event);
+        }
+    }
 }
 
 /// Names of the keys inside another.

@@ -39,6 +39,7 @@ pub const ALL: &[Component] = &[
     },
     app("velora:capture", ("Capture", "Capturas"), process::CAPTURE),
     app("velora:monitor", ("Monitor", "Monitor"), process::MONITOR),
+    app("velora:store", ("Store", "Store"), process::STORE),
     app("velora:settings", ("Settings", "Configuración"), "velora-settings.exe"),
     app("velora:spaces", ("Spaces", "Escritorios"), process::SPACES),
     app("velora:control", ("Control", "Control"), "velora-control.exe"),

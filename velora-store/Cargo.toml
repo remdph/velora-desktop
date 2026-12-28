@@ -1,0 +1,16 @@
+[package]
+name = "velora-store"
+description = "Velora Store: find, install and update the applications of the Microsoft Store"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+velora-core.workspace = true
+serde_json.workspace = true
+windows.workspace = true
+
+[build-dependencies]
+winresource.workspace = true

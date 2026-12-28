@@ -92,6 +92,38 @@ struct Find {
     current: Option<usize>,
 }
 
+/// Where the cursor is seen.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Caret {
+    /// From the corner of the pane.
+    at: (f32, f32),
+    /// The line it is on, counted from the first one there is.
+    line: i32,
+    /// When it came to that line.
+    since: Instant,
+    /// Shells hide it for a moment with every key. It comes back where it has to be, but it has not changed lines.
+    hidden: bool,
+}
+
+impl Caret {
+    /// A moment later, on its way to `goal`. It only glides along its own line: to another one it goes at once.
+    /// `full` is whether the history has no more room, so that lines do not change their number when there is a new one.
+    fn follow(self, goal: Caret, full: bool, cell: f32, elapsed: f32) -> Self {
+        /// The shell writes its prompt right after a new line, and the cursor goes to the end of it: that is still the
+        /// same jump.
+        const ARRIVING: Duration = Duration::from_millis(150);
+        let returns = full && goal.at.0 < self.at.0 - 1.5 * cell;
+        if self.line != goal.line || returns {
+            return goal;
+        }
+        if self.hidden || goal.since.duration_since(self.since) < ARRIVING {
+            return Self { since: self.since, ..goal };
+        }
+        let near = |now: f32, goal: f32| approach(now, goal, elapsed, 45.0, 0.5);
+        Self { at: (near(self.at.0, goal.at.0), near(self.at.1, goal.at.1)), since: self.since, ..goal }
+    }
+}
+
 struct Pane {
     id: u32,
     session: Session,
@@ -100,8 +132,7 @@ struct Pane {
     title: RefCell<String>,
     /// Lines the text still has to move to be where it belongs.
     glide: Cell<f32>,
-    /// Where the cursor is seen, from the corner of the pane.
-    caret: Cell<Option<(f32, f32)>>,
+    caret: Cell<Option<Caret>>,
     wheel: Cell<f32>,
     /// When it last moved, to show the bar for a moment.
     scrolled: Cell<Option<Instant>>,
@@ -831,13 +862,13 @@ impl Window {
 
         // The cursor goes to its place in a moment, so that the eye can follow it.
         let point = term.grid().cursor.point;
-        let goal = (point.column.0 as f32 * cw, (point.line.0 as f32 + offset) * ch);
-        let shown = term.mode().contains(TermMode::SHOW_CURSOR) && goal.1 < area.bottom - area.top;
-        let seen = pane.caret.get().filter(|_| shown && options.smooth).map_or(goal, |now| {
-            (approach(now.0, goal.0, elapsed, 45.0, 0.5), approach(now.1, goal.1, elapsed, 45.0, 0.5))
-        });
-        pane.caret.set(shown.then_some(seen));
-        *moving |= shown && seen != goal;
+        let history = term.history_size();
+        let goal = Caret { at: (point.column.0 as f32 * cw, (point.line.0 as f32 + offset) * ch), line: history as i32 + point.line.0, since: Instant::now(), hidden: false };
+        let shown = term.mode().contains(TermMode::SHOW_CURSOR) && goal.at.1 < area.bottom - area.top;
+        let full = history as f64 >= options.scrollback;
+        let seen = pane.caret.get().filter(|_| shown && options.smooth).map_or(goal, |now| now.follow(goal, full, cw, elapsed));
+        pane.caret.set(if shown { Some(seen) } else { pane.caret.get().map(|c| Caret { hidden: true, ..c }) });
+        *moving |= shown && seen.at != goal.at;
 
         let ghost = (options.suggestions && active && offset == 0.0)
             .then(|| state.typed().and_then(|typed| suggest(&self.history.borrow(), &typed)))
@@ -852,7 +883,7 @@ impl Window {
                 area,
                 offset,
                 focused: self.focused.get() && active && self.palette.borrow().is_none(),
-                cursor: shown.then_some((area.left + seen.0, area.top + seen.1)),
+                cursor: shown.then_some((area.left + seen.at.0, area.top + seen.at.1)),
                 lit: self.lit.get() || !options.cursor_blink,
                 ghost: ghost.as_deref(),
                 matches: find.as_ref().map_or(&[], |f| &f.matches),
@@ -2142,6 +2173,37 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) ->
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_cursor_glides_along_a_line_and_not_between_lines() {
+        let (cell, moment) = (10.0, 0.016);
+        let start = Instant::now();
+        let later = |ms: u64, x: f32, y: f32, line| Caret { at: (x, y), line, since: start + Duration::from_millis(ms), hidden: false };
+        let at = |x: f32, y: f32, line| later(if (x, y) == (200.0, 40.0) { 0 } else { 1000 }, x, y, line);
+        // Writing, deleting and the start of the line: little by little, in both ways.
+        for goal in [at(210.0, 40.0, 2), at(0.0, 40.0, 2)] {
+            let seen = at(200.0, 40.0, 2).follow(goal, false, cell, moment);
+            assert!(seen != goal && seen.at.0 != 200.0 && seen.at.1 == 40.0, "{seen:?}");
+        }
+        // The next line and the one before, at once.
+        for goal in [at(0.0, 60.0, 3), at(700.0, 20.0, 1)] {
+            assert_eq!(at(200.0, 40.0, 2).follow(goal, false, cell, moment), goal);
+        }
+        // At the bottom everything goes up and the cursor stays: the line is another one all the same.
+        assert_eq!(at(200.0, 500.0, 90).follow(at(0.0, 500.0, 91), false, cell, moment), at(0.0, 500.0, 91));
+        assert_eq!(at(200.0, 500.0, 1024).follow(at(0.0, 500.0, 1024), true, cell, moment), at(0.0, 500.0, 1024));
+        // The prompt comes a moment after the line, and is part of the same jump. Writing after it is not.
+        let new = later(0, 0.0, 60.0, 3);
+        let after = new.follow(later(40, 160.0, 60.0, 3), false, cell, moment);
+        assert_eq!((after.at.0, after.since), (160.0, new.since));
+        assert_ne!(after.follow(later(400, 170.0, 60.0, 3), false, cell, moment).at.0, 170.0);
+        // Hidden for a moment by a key: it comes back in its place, and from there it goes on gliding.
+        let back = Caret { hidden: true, ..at(200.0, 40.0, 2) }.follow(at(210.0, 40.0, 2), false, cell, moment);
+        assert_eq!((back.at.0, back.since, back.hidden), (210.0, start, false));
+        assert_ne!(back.follow(at(260.0, 40.0, 2), false, cell, moment).at.0, 260.0);
+        // The wheel moves the text with its cursor.
+        assert_ne!(at(200.0, 40.0, 2).follow(at(200.0, 100.0, 2), false, cell, moment).at.1, 100.0);
+    }
 
     #[test]
     fn suggestions_come_from_the_latest_command() {

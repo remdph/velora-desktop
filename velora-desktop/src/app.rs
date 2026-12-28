@@ -4,11 +4,13 @@ use crate::active::Tracker;
 use crate::aside::Aside;
 use crate::alt_tab::AltTab;
 use crate::audio::Audio;
+use crate::banners::Banners;
 use crate::bar::{self, Bar};
 use crate::desktop::Desktop;
 use crate::input::Input;
 use crate::items;
 use crate::network::Net;
+use crate::notices::{self, Told};
 use crate::panel::{self, Panel};
 use crate::recent::Recent;
 use crate::calendar::Calendar;
@@ -21,7 +23,7 @@ use std::cell::{Cell, OnceCell, RefCell};
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 use velora_core::backdrop::{self, Monitor};
-use velora_core::gfx::{Bitmap, Gfx};
+use velora_core::gfx::{Bitmap, Gfx, Pixels};
 use velora_core::ipc::{self, CaptureOrder, Command, Recording};
 use velora_core::log;
 use velora_core::menu;
@@ -47,6 +49,7 @@ pub const MSG_SWITCHER: u32 = WM_APP + 4;
 const MSG_CONFIG_FILES: u32 = WM_APP + 5;
 const MSG_APP_ICON: u32 = WM_APP + 6;
 const MSG_NEWS: u32 = WM_APP + 7;
+const MSG_TOLD: u32 = WM_APP + 8;
 
 const TIMER_CLOCK: usize = 1;
 const TIMER_REBUILD: usize = 2;
@@ -111,6 +114,11 @@ pub struct App {
     pub recent: Recent,
     pub alt_tab: AltTab,
     panel: RefCell<Option<Rc<Panel>>>,
+    pub banners: Banners,
+    /// Nobody appears before this time, besides what the options say.
+    hush: Cell<i64>,
+    /// How many things were told that the user has not looked at.
+    unseen: Cell<u32>,
     pub loader: ImageLoader,
     /// Dock window and the space it needs.
     reserved: Cell<(HWND, i32)>,
@@ -189,6 +197,9 @@ pub fn start(preview: Option<Monitor>, first: bool) -> std::result::Result<(), S
         recent: Recent::load(),
         alt_tab: AltTab::new(hwnd, MSG_APP_ICON),
         panel: RefCell::default(),
+        banners: Banners::default(),
+        hush: Cell::default(),
+        unseen: Cell::default(),
         loader: ImageLoader::new(hwnd, MSG_ICON, 1),
         reserved: Cell::default(),
         absent: Default::default(),
@@ -219,8 +230,11 @@ pub fn start(preview: Option<Monitor>, first: bool) -> std::result::Result<(), S
     if app.preview.is_none() || cfg!(debug_assertions) {
         remote::start();
     }
-    if app.preview.is_none() {
+    if app.preview.is_none() || cfg!(debug_assertions) {
         crate::news::start(hwnd, MSG_NEWS);
+    }
+    if app.preview.is_none() || cfg!(debug_assertions) {
+        crate::notices::watch(hwnd, MSG_TOLD);
     }
     app.enter()?;
     if first {
@@ -321,7 +335,13 @@ impl App {
         self.claim_shell();
         self.build_bars().map_err(text)?;
         if !self.preview() {
-            let tray = Tray::new(|| app().repaint_bars()).map_err(text)?;
+            let tray = Tray::new(|balloon| {
+                let app = app();
+                app.repaint_bars();
+                if let Some(key) = balloon {
+                    app.balloon(key);
+                }
+            }).map_err(text)?;
             self.tray.replace(Some(tray.clone()));
             tray.announce();
         }
@@ -377,6 +397,7 @@ impl App {
         self.reserved.set(Default::default());
         self.alt_tab.stop();
         self.close_panel();
+        self.banners.clear();
         self.tracker.stop();
         unsafe {
             let _ = KillTimer(Some(self.hwnd), TIMER_CLOCK);
@@ -462,6 +483,7 @@ impl App {
                 remote::stop();
                 remote::start();
             }
+            (Command::NewVersion, _) => crate::news::look_now(),
             (Command::Quit, _) => self.quit(),
             (Command::HandOver, _) => self.hand_over(),
             _ => {}
@@ -556,6 +578,7 @@ impl App {
         if new_device {
             self.alt_tab.forget_icons();
             self.close_panel();
+            self.banners.clear();
             if let Some(d) = &desktop {
                 d.detach();
             }
@@ -634,6 +657,9 @@ impl App {
             return;
         }
         let scene = self.scene();
+        if scene.config.notifications.mute {
+            self.banners.clear();
+        }
         if scene.config.terminal.hotkey != old.config.terminal.hotkey && !self.preview() {
             self.terminal_hotkey();
         }
@@ -675,6 +701,12 @@ impl App {
         self.bars.borrow().iter().for_each(|b| b.invalidate());
     }
 
+    /// Paints the bars that are waiting to. What moves all the time, such as the panel of the clock, asks to be painted
+    /// again right after, and Windows would never get to them.
+    pub fn catch_up(&self) {
+        self.bars.borrow().clone().iter().for_each(|b| b.catch_up());
+    }
+
     fn active_changed(&self) {
         let active = self.tracker.get();
         if !self.preview() && !active.hwnd.is_invalid() {
@@ -690,6 +722,9 @@ impl App {
             place::uncover(active.hwnd, &self.scene().monitors, |m| self.work_area(m));
         }
         let covered = active.fullscreen;
+        if covered.is_some() && self.scene().config.notifications.quiet {
+            self.banners.clear();
+        }
         for bar in self.bars.borrow().iter() {
             bar.yield_to_fullscreen(covered);
             bar.invalidate();
@@ -1051,12 +1086,86 @@ impl App {
             panel::Kind::Network => Box::new(Net::new()),
             panel::Kind::Bluetooth => Box::new(crate::bluetooth::Devices::new()),
             panel::Kind::Battery => Box::new(crate::battery::Charge::new()),
-            panel::Kind::Clock => Box::new(Calendar::new()),
+            panel::Kind::Clock => {
+                self.unseen.set(0);
+                self.banners.clear();
+                self.repaint_bars();
+                Box::new(Calendar::new())
+            }
         };
         match Panel::open(kind, content, &scene, monitor, right) {
             Ok(panel) => drop(self.panel.replace(Some(panel))),
             Err(e) => log!("panel: {e}"),
         }
+    }
+
+    // What programs tell.
+
+    fn balloon(&self, key: u64) {
+        let Some(tray) = self.tray() else { return };
+        let fresh = tray.balloons.borrow().iter().find(|b| b.key == key).map(|b| (Told::from(b), b.picture.clone()));
+        if let Some((told, picture)) = fresh {
+            self.told(told, picture);
+        }
+    }
+
+    fn told(&self, told: Told, picture: Option<Pixels>) {
+        let panel = self.panel.borrow().clone().filter(|p| p.is_open() && p.kind == panel::Kind::Clock);
+        if let Some(panel) = panel {
+            return panel.hurry();
+        }
+        // Explorer shows its own.
+        if self.mode.get() != Mode::Velora {
+            return;
+        }
+        let scene = self.scene();
+        // Without a place to look at them, the sign would never go.
+        if scene.config.calendar.notifications {
+            self.unseen.set(self.unseen.get() + 1);
+            self.repaint_bars();
+        }
+        let options = &scene.config.notifications;
+        let busy = options.quiet && (self.tracker.get().fullscreen.is_some() || self.recording.get().0 != Recording::None);
+        if !options.banners || self.is_muted() || busy || options.is_silent(&told.app) {
+            return;
+        }
+        let monitor = scene.monitors.iter().find(|m| m.primary).or(scene.monitors.first());
+        if let Some(monitor) = monitor {
+            self.banners.show(told, picture.as_ref(), &scene, *monitor);
+        }
+    }
+
+    /// Whether something was told that the user has not looked at.
+    pub fn has_unseen(&self) -> bool {
+        self.unseen.get() > 0
+    }
+
+    /// The user has gone to one of them.
+    pub fn saw_one(&self) {
+        self.unseen.set(self.unseen.get().saturating_sub(1));
+        self.repaint_bars();
+    }
+
+    /// Whether what programs tell only goes to the panel of the clock.
+    pub fn is_muted(&self) -> bool {
+        self.scene().config.notifications.mute || velora_core::notices::now() < self.hush.get()
+    }
+
+    pub fn mute(&self, on: bool) {
+        self.hush.set(0);
+        if on {
+            self.banners.clear();
+        }
+        if self.scene().config.notifications.mute != on {
+            config::set("notifications.mute", on.into());
+        }
+        self.repaint_bars();
+    }
+
+    pub fn mute_for(&self, minutes: i64) {
+        self.hush.set(velora_core::notices::now() + minutes * velora_core::notices::MINUTE);
+        self.banners.clear();
+        self.repaint_bars();
     }
 
     /// Puts all windows aside, or brings them back.
@@ -1127,6 +1236,10 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) ->
         MSG_SWITCHER => switcher::on_event(hwnd, l.0 as u32 & 0xFFFF),
         WM_TIMER => app.on_timer(w.0),
         MSG_NEWS => app.repaint_bars(),
+        MSG_TOLD => {
+            let (told, picture) = unsafe { notices::receive(l) };
+            app.told(told, picture);
+        }
         MSG_APP_ICON => unsafe { app.alt_tab.set_icon(l, &app.scene().gfx) },
         WM_HOTKEY if app.mode.get() == Mode::Velora && app.alt_tab.on_hotkey(w.0 as i32, &app.scene()) => {}
         WM_HOTKEY => match w.0 as i32 {
