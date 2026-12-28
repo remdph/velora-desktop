@@ -1,5 +1,6 @@
 //! The applications installed, with their categories and how much each one is used.
 
+use crate::installed;
 use crate::rank::{Query, fold, score_app};
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -162,12 +163,45 @@ pub struct App {
     pub store: bool,
     pub category: Category,
     pub item: Pidl,
+    /// The shortcut that opens it, when Windows does not have it in its list yet.
+    pub link: String,
 }
 
 impl App {
     /// What starts it, and where its icon comes from.
     pub fn launch(&self) -> String {
-        if self.own().is_some() { self.target.clone() } else { format!(r"shell:AppsFolder\{}", self.id) }
+        match self.link.as_str() {
+            _ if self.own().is_some() => self.target.clone(),
+            "" => format!(r"shell:AppsFolder\{}", self.id),
+            link => link.to_owned(),
+        }
+    }
+
+    /// What the dock needs to keep it.
+    pub fn pin(&self) -> &str {
+        if self.link.is_empty() { &self.id } else { &self.link }
+    }
+
+    /// One known by its shortcut, if it is an application.
+    pub fn of_link(name: String, id: String, target: String, link: String) -> Option<Self> {
+        // The tools of Windows are in its list since it was installed, except those it leaves out on purpose. A
+        // console with something in it is what development kits bring.
+        let of_windows = std::env::var("SystemRoot").is_ok_and(|root| target.to_lowercase().starts_with(&(root.to_lowercase() + "\\")));
+        let console = ["\\cmd.exe", "\\powershell.exe"].iter().any(|c| target.to_lowercase().ends_with(c));
+        if !is_application(&name, &id, &target) || of_windows && !console {
+            return None;
+        }
+        let item = Pidl::parse(&link).ok()?;
+        Some(Self { folded: fold(&name), category: guess(&name, &target), name, id, target, store: false, item, link })
+    }
+
+    /// One from the Store. `picture` is a file, for when Windows cannot give its icon yet.
+    pub fn of_package(name: String, id: String, picture: &str, store: bool) -> Option<Self> {
+        if !is_application(&name, &id, "") {
+            return None;
+        }
+        let item = Pidl::parse(&format!(r"shell:AppsFolder\{id}")).or_else(|_| Pidl::parse(picture)).ok()?;
+        Some(Self { folded: fold(&name), category: guess(&name, &id), name, id, target: String::new(), store, item, link: String::new() })
     }
 
     /// The application of Velora that this is, if it is one.
@@ -208,7 +242,7 @@ fn read(item: &IShellItem) -> Result<Option<App>> {
         let store = more.GetUInt32(&HOST).is_ok_and(|v| v == 1);
         let category = guess(&name, if target.is_empty() { &id } else { &target });
         let item = Pidl::from_raw(SHGetIDListFromObject(item)?);
-        Ok(Some(App { folded: fold(&name), name, id, target, store, category, item }))
+        Ok(Some(App { folded: fold(&name), name, id, target, store, category, item, link: String::new() }))
     }
 }
 
@@ -220,12 +254,12 @@ fn own() -> impl Iterator<Item = App> {
         let name = component.title().to_owned();
         // They are also found by the name of the whole.
         let folded = fold(&if name.contains("Velora") { name.clone() } else { format!("{name} Velora") });
-        Some(App { name, folded, id: component.id.into(), target, store: false, category: Category::Velora, item })
+        Some(App { name, folded, id: component.id.into(), target, store: false, category: Category::Velora, item, link: String::new() })
     })
 }
 
-/// Every application, by name.
-fn list() -> Result<Vec<App>> {
+/// Those in the list of Windows, which may be an old one.
+pub(crate) fn of_windows() -> Result<Vec<App>> {
     let folder = Pidl::parse("shell:AppsFolder")?.item()?;
     let items: IEnumShellItems = unsafe { folder.BindToHandler(None, &BHID_EnumItems)? };
     let mut apps = Vec::new();
@@ -237,6 +271,13 @@ fn list() -> Result<Vec<App>> {
             apps.push(app);
         }
     }
+    Ok(apps)
+}
+
+/// Every application, by name.
+pub(crate) fn list() -> Result<Vec<App>> {
+    let mut apps = of_windows()?;
+    installed::complete(&mut apps);
     apps.extend(own());
     apps.sort_by(|a, b| a.folded.cmp(&b.folded));
     // Some programs leave the same entry twice.

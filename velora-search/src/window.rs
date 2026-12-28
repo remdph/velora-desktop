@@ -2,6 +2,7 @@
 
 use crate::apps::{self, App, Category, Habits};
 use crate::files::{self, Files, Found, Kind};
+use crate::installed;
 use crate::keys;
 use crate::page::{self, Act, Filter, Metrics, Page, Picture, Row};
 use crate::rank::{Query, matches};
@@ -10,7 +11,7 @@ use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::rc::Rc;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 use velora_core::agents::{self, Agent, Order, State, Task};
 use velora_core::anim::{Clock, Glide};
 use velora_core::fade;
@@ -118,6 +119,9 @@ pub struct Window {
     busy: Cell<bool>,
     before: Cell<HWND>,
     apps: RefCell<Vec<App>>,
+    /// When they were last read, and whether Windows tells when they change.
+    listed: Cell<Instant>,
+    watched: Cell<bool>,
     habits: Habits,
     files: Files,
     turn: Cell<u64>,
@@ -184,6 +188,8 @@ impl Window {
             busy: Cell::default(),
             before: Cell::default(),
             apps: RefCell::default(),
+            listed: Cell::new(Instant::now()),
+            watched: Cell::default(),
             habits: Habits::load(),
             files: Files::new(hwnd, MSG_FILES),
             turn: Cell::default(),
@@ -216,6 +222,8 @@ impl Window {
         // Everything slow happens now, so that the first time opens as fast as the rest.
         window.dress(backdrop::monitors()[0])?;
         apps::load(hwnd, MSG_APPS);
+        let target = hwnd.0 as isize;
+        window.watched.set(installed::watch(move || apps::load(HWND(target as *mut _), MSG_APPS)));
         window.files.refresh(&window.config(|c| c.search.folders.clone()));
         if attached {
             unsafe { SetTimer(Some(hwnd), TIMER_WATCH, 2000, None) };
@@ -311,8 +319,11 @@ impl Window {
             self.talk.take();
             self.found.borrow_mut().clear();
             self.kinds.borrow_mut().clear();
-            // Both notice what was installed or saved since the last time, without making anyone wait.
-            apps::load(self.hwnd, MSG_APPS);
+            // What was saved since the last time is noticed without making anyone wait. The applications are already
+            // up to date, unless something moved without a trace in the Start menu.
+            if !self.watched.get() || self.listed.get().elapsed() > Duration::from_secs(1800) {
+                apps::load(self.hwnd, MSG_APPS);
+            }
             self.files.refresh(&self.config(|c| c.search.folders.clone()));
         }
         self.pointer.set(cursor());
@@ -863,7 +874,7 @@ impl Window {
             }
             Some(PIN) => {
                 if let Some(app) = app {
-                    ipc::pin_to_dock(&app.name, &app.id, &app.target);
+                    ipc::pin_to_dock(&app.name, app.pin(), &app.target);
                 }
             }
             Some(STOP) => {
@@ -1808,6 +1819,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) ->
             }
             MSG_APPS => {
                 let mut apps = *Box::from_raw(l.0 as *mut Vec<App>);
+                window.listed.set(Instant::now());
                 window.habits.apply(&mut apps);
                 let same = |a: &[App], b: &[App]| a.len() == b.len() && a.iter().zip(b).all(|(a, b)| a.id == b.id);
                 if !same(&apps, &window.apps.borrow()) {

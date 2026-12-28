@@ -2,6 +2,21 @@
 
 What changes in each version of Velora Desktop. The newest one is first.
 
+## 0.1.2 — 2026-12-28
+
+### Fixed
+
+- **Search and launcher:** programs that have just been installed appear within a few seconds, and those that are removed go away. Windows only updates its own list while Explorer runs, so Velora now also reads the Start menu, and Windows tells it when something changes: nothing is checked in the meantime.
+- **Menus, panels and dialogs:** their shadow fades together with them. On Windows 10, and with themes that have their own corner radius, the outline stayed behind for a moment.
+- **Settings:** after an update, a window of the previous version stayed open and went on offering the version that was already installed. The installer now opens the new one in its place.
+- **Capture:** opened from the search, the launcher or a menu, it waits until they are gone before it freezes the screen.
+- **Search:** files that were deleted a moment ago are not offered any more.
+
+### Changed
+
+- **Settings → Updates:** Velora is at the top, before Windows.
+- **Licences:** the text of the licence of Velora and the notices of the libraries it is made with are installed with it, and can be read in *Settings → About → Licences*.
+
 ## 0.1.1 — 2026-12-28
 
 ### Added

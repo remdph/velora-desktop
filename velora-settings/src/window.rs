@@ -766,6 +766,10 @@ impl Window {
             Action::OpenThemes => {
                 process::open_folder(&theme::folder().to_string_lossy());
             }
+            Action::Licences => {
+                let file = std::env::current_exe().map(|p| p.with_file_name("velora-libraries-license.txt")).unwrap_or_default();
+                process::open(None, &file.to_string_lossy(), "");
+            }
             Action::OpenData => {
                 process::open_folder(&log::data_dir().to_string_lossy());
             }

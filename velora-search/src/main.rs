@@ -5,6 +5,7 @@
 mod apps;
 mod calc;
 mod files;
+mod installed;
 mod keys;
 mod markdown;
 mod page;

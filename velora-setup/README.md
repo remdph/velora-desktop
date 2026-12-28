@@ -43,7 +43,7 @@ Starting with Windows (your user's `Shell` value) and the default file explorer 
 | `--uninstall` | Uninstalls. This is what Windows runs |
 | `--pack <folder> <file>` | Creates an installer with the programs in a folder |
 
-`velora-ffmpeg.exe` and `velora-pdfium.dll` are not part of Velora: each comes with its license, `velora-ffmpeg-license.txt` and `velora-pdfium-license.txt`, which are also installed. Do not remove a program without removing its license, or the other way round.
+`velora-ffmpeg.exe` and `velora-pdfium.dll` are not part of Velora: each comes with its license, `velora-ffmpeg-license.txt` and `velora-pdfium-license.txt`, which are also installed. Do not remove a program without removing its license, or the other way round. The license of Velora (`velora-desktop-license.txt`) and the notices of its libraries (`velora-libraries-license.txt`, gathered by `licenses.ps1`) go with them.
 
 The installer refuses to package a program that needs a DLL that does not come with Windows: it would start on this computer, but not on others.
 

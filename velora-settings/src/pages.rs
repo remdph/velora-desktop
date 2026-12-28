@@ -191,6 +191,7 @@ pub enum Action {
     KeepChanges,
     DiscardChanges,
     OpenData,
+    Licences,
     OpenConfig,
     /// Changes the account of an agent.
     SignIn(String),
@@ -938,11 +939,13 @@ impl Builder<'_, '_> {
         self.y += 10.0 * s;
         self.subheading("Velora Desktop");
         self.fact(tr("Version", "Versión"), env!("CARGO_PKG_VERSION"));
+        self.fact(tr("Licence", "Licencia"), tr("GNU GPL 3.0 or later, without any warranty", "GNU GPL 3.0 o posterior, sin ninguna garantía"));
         self.y += 8.0 * s;
         self.buttons(&[
             (tr("See the introduction", "Ver la introducción"), Action::Introduction),
             (tr("Open settings folder", "Abrir la carpeta de ajustes"), Action::OpenData),
             (tr("Edit config.json", "Editar config.json"), Action::OpenConfig),
+            (tr("Licences", "Licencias"), Action::Licences),
         ]);
     }
 

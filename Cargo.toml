@@ -18,7 +18,7 @@ members = [
 ]
 
 [workspace.package]
-version = "0.1.1"
+version = "0.1.2"
 edition = "2024"
 publish = false
 license = "GPL-3.0-or-later"
@@ -40,6 +40,7 @@ windows-numerics = "0.101"
 version = "0.101"
 features = [
     "ApplicationModel",
+    "ApplicationModel_Core",
     "Devices_Bluetooth",
     "Devices_Enumeration",
     "Devices_Radios",

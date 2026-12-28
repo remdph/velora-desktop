@@ -228,6 +228,14 @@ impl Apps {
 
     /// Keeps an application chosen in Velora Search.
     pub fn pin_app(&mut self, name: &str, id: &str, program: &str) {
+        // One that has just been installed comes with its shortcut.
+        if id.to_lowercase().ends_with(".lnk") && Path::new(id).is_file() {
+            let last = self.list.iter().filter(|a| a.pinned).count();
+            if let Err(e) = self.pin_file(Path::new(id), last) {
+                log!("pin {id}: {e}");
+            }
+            return;
+        }
         // Windows does not know the programs of Velora.
         let own = components::find(id).is_some();
         let aumid = if own { String::new() } else { id.to_owned() };

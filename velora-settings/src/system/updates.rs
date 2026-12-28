@@ -452,11 +452,11 @@ fn read() -> Shown {
         let row = Row::new("restart", tr("Restart to finish", "Reinicia para terminar"), careful(tr("Restart now", "Reiniciar ahora"), question));
         rows.push(row.detail(tr("What was installed starts working then.", "Lo instalado empezará a funcionar entonces.")).glyph('\u{E777}'));
     }
-    let mut groups = vec![Group::new("Windows", rows)];
+    let mut groups: Vec<Group> = releases::groups().into_iter().collect();
+    groups.push(Group::new("Windows", rows));
     groups.push(Group::new(tr("Ready to install", "Listas para instalar"), needed.iter().map(|f| row(f, busy)).collect()));
     let note = tr("Windows does not need them. Install them if something does not work well.", "Windows no las necesita. Instálalas si algo no va bien.");
     groups.push(Group::new(tr("Optional", "Opcionales"), optional.iter().map(|f| row(f, busy)).collect()).note(note));
-    groups.extend(releases::groups());
     groups.push(options());
     groups.push(Group::new(tr("History", "Historial"), history()));
     let again = busy.then_some(400).or(releases::is_busy().then_some(400));

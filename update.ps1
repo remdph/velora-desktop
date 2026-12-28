@@ -12,6 +12,14 @@ if (Test-Path $build) {
         catch { Rename-Item $file.FullName "$($file.BaseName).en-uso-$(Get-Date -Format HHmmssfff).exe" }
     }
 }
+# Tampoco se puede borrar mientras sea la única copia, como pasa al cambiar de versión. Con otro enlace, sí.
+$kept = 'target\release\en-uso'
+New-Item -ItemType Directory -Force $kept | Out-Null
+Get-ChildItem $kept -Filter *.exe | Remove-Item -Force -ErrorAction SilentlyContinue
+foreach ($file in Get-ChildItem 'target\release\velora-*.exe' -ErrorAction SilentlyContinue) {
+    try { [IO.File]::Open($file.FullName, 'Open', 'ReadWrite').Close() }
+    catch { New-Item -ItemType HardLink -Path "$kept\$($file.BaseName)-$(Get-Date -Format HHmmssfff).exe" -Target $file.FullName | Out-Null }
+}
 $ErrorActionPreference = 'Continue'
 cargo build --release
 exit $LASTEXITCODE

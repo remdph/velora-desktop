@@ -6,6 +6,8 @@ param([switch]$Public)
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 
+& powershell -NoProfile -ExecutionPolicy Bypass -File licenses.ps1
+if ($LASTEXITCODE) { exit $LASTEXITCODE }
 & powershell -NoProfile -ExecutionPolicy Bypass -File update.ps1
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
 

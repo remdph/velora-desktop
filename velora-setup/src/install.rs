@@ -11,15 +11,15 @@ use velora_core::reg::{self, HKCU};
 use velora_core::win::{DESKTOP_LEFT, Handle, process_path, window_pid};
 use velora_core::{integration, log, process};
 use velora_keyboard::everywhere;
-use windows::Win32::Foundation::{HANDLE, HWND, LPARAM, WAIT_OBJECT_0, WPARAM};
+use windows::Win32::Foundation::{FILETIME, HANDLE, HWND, LPARAM, WAIT_OBJECT_0, WPARAM};
 use windows::Win32::Security::{GetTokenInformation, TOKEN_ELEVATION_TYPE, TOKEN_QUERY, TokenElevationType, TokenElevationTypeFull};
 use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED, CoCreateInstance, CoInitializeEx, CoTaskMemFree, IPersistFile};
 use windows::Win32::System::Threading::{
-    GetCurrentProcess, OpenProcess, OpenProcessToken, PROCESS_SYNCHRONIZE, PROCESS_TERMINATE, TerminateProcess, WaitForSingleObject,
+    GetCurrentProcess, GetProcessTimes, OpenProcess, OpenProcessToken, PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_SYNCHRONIZE, PROCESS_TERMINATE, TerminateProcess, WaitForSingleObject,
 };
 use windows::Win32::UI::Shell::{FOLDERID_Programs, IShellLinkW, KF_FLAG_DEFAULT, SHGetKnownFolderPath, ShellLink};
 use windows::Win32::UI::WindowsAndMessaging::{EnumWindows, GetShellWindow, PostMessageW, WM_CLOSE};
-use windows::core::{BOOL, HSTRING, Interface};
+use windows::core::{BOOL, HSTRING, Interface, PCWSTR, w};
 
 pub const SETUP: &str = "velora-setup.exe";
 pub const DESKTOP: &str = "velora-desktop.exe";
@@ -75,6 +75,7 @@ pub fn install(options: &Options, progress: Progress) -> Result<(), String> {
     progress(0.7);
     if options.start {
         start(folder, progress)?;
+        reopen_settings(folder);
         // What the version before was using until now.
         clean(folder);
     }
@@ -261,6 +262,33 @@ pub fn forget_this_copy() {
     if own.file_name().is_some_and(|n| n.to_string_lossy().starts_with(COPY)) {
         let line = format!("/d /c \"ping -n 3 127.0.0.1 >nul & del \"{}\"\"", own.display());
         let _ = std::process::Command::new("cmd.exe").raw_arg(line).creation_flags(CREATE_NO_WINDOW).spawn();
+    }
+}
+
+/// When a program started, to compare it with another.
+fn born(process: HANDLE) -> u64 {
+    let [mut start, mut a, mut b, mut c] = [FILETIME::default(); 4];
+    let known = unsafe { GetProcessTimes(process, &mut start, &mut a, &mut b, &mut c) }.is_ok();
+    if known { (start.dwHighDateTime as u64) << 32 | start.dwLowDateTime as u64 } else { 0 }
+}
+
+/// The settings that were open are still those of the version before, and go on saying that there is a new one. The new
+/// ones take their place, where they say which one this is.
+fn reopen_settings(folder: &Path) {
+    const CLASS: PCWSTR = if cfg!(debug_assertions) { w!("VeloraSettingsDev") } else { w!("VeloraSettings") };
+    let Some(hwnd) = ipc::find(CLASS) else { return };
+    let access = PROCESS_SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION;
+    let Ok(program) = unsafe { OpenProcess(access, false, window_pid(hwnd)) }.map(Handle) else { return };
+    // Those that were open when this began.
+    if born(program.0) > born(unsafe { GetCurrentProcess() }) {
+        return;
+    }
+    let _ = unsafe { PostMessageW(Some(hwnd), WM_CLOSE, WPARAM(0), LPARAM(0)) };
+    if unsafe { WaitForSingleObject(program.0, 5000) } != WAIT_OBJECT_0 {
+        return log!("the settings of before did not close");
+    }
+    if let Err(e) = process::spawn(&folder.join(process::SETTINGS), "updates") {
+        log!("settings: {}", e.message());
     }
 }
 

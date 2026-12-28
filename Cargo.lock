@@ -478,7 +478,7 @@ checksum = "ca718471876992059f251e33aafc334346ada08042b7661dd1fe313a9bced557"
 
 [[package]]
 name = "velora-capture"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "serde",
  "serde_json",
@@ -491,7 +491,7 @@ dependencies = [
 
 [[package]]
 name = "velora-core"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "serde",
  "serde_json",
@@ -503,7 +503,7 @@ dependencies = [
 
 [[package]]
 name = "velora-desktop"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "velora-core",
  "velora-keyboard",
@@ -515,7 +515,7 @@ dependencies = [
 
 [[package]]
 name = "velora-dock"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "velora-core",
  "windows",
@@ -526,7 +526,7 @@ dependencies = [
 
 [[package]]
 name = "velora-files"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "velora-core",
  "velora-keyboard",
@@ -538,7 +538,7 @@ dependencies = [
 
 [[package]]
 name = "velora-intelligence"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "serde_json",
  "velora-core",
@@ -548,7 +548,7 @@ dependencies = [
 
 [[package]]
 name = "velora-keyboard"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "velora-core",
  "windows",
@@ -557,7 +557,7 @@ dependencies = [
 
 [[package]]
 name = "velora-monitor"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "velora-core",
  "velora-keyboard",
@@ -569,7 +569,7 @@ dependencies = [
 
 [[package]]
 name = "velora-preview"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "serde",
  "serde_json",
@@ -583,7 +583,7 @@ dependencies = [
 
 [[package]]
 name = "velora-search"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "velora-core",
  "windows",
@@ -594,7 +594,7 @@ dependencies = [
 
 [[package]]
 name = "velora-settings"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "serde_json",
  "velora-core",
@@ -607,7 +607,7 @@ dependencies = [
 
 [[package]]
 name = "velora-setup"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "velora-core",
  "velora-keyboard",
@@ -617,7 +617,7 @@ dependencies = [
 
 [[package]]
 name = "velora-spaces"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "serde",
  "serde_json",
@@ -630,7 +630,7 @@ dependencies = [
 
 [[package]]
 name = "velora-terminal"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "alacritty_terminal",
  "serde_json",

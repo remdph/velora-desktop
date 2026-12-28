@@ -6,6 +6,7 @@
 
 use crate::win::{create_window, height, is_windows_11, register_class, width};
 use std::cell::{Cell, RefCell};
+use std::sync::Mutex;
 use windows::Win32::Foundation::{COLORREF, HWND, LPARAM, LRESULT, POINT, RECT, SIZE, WPARAM};
 use windows::Win32::Graphics::Gdi::*;
 use windows::Win32::UI::Shell::{DefSubclassProc, RemoveWindowSubclass, SetWindowSubclass};
@@ -163,6 +164,26 @@ fn picture(size: (i32, i32), margins: [i32; 3], radius: f32, scale: f32, dark: b
     }
 }
 
+/// Each window with its shadow, and how much of it is seen, from 0 to 255. Windows fade in a thread of their own.
+static ALL: Mutex<Vec<(isize, isize, u8)>> = Mutex::new(Vec::new());
+
+fn blend(alpha: u8) -> BLENDFUNCTION {
+    BLENDFUNCTION { BlendOp: AC_SRC_OVER as u8, SourceConstantAlpha: alpha, AlphaFormat: AC_SRC_ALPHA as u8, ..Default::default() }
+}
+
+/// Makes the shadow of a window as visible as the window. Otherwise its outline would be left behind while it fades.
+pub fn fade(owner: HWND, much: f32) {
+    let alpha = (much.clamp(0.0, 1.0) * 255.0).round() as u8;
+    let window = ALL.lock().unwrap().iter_mut().find(|(o, ..)| *o == owner.0 as isize).map(|(_, window, now)| {
+        *now = alpha;
+        HWND(*window as *mut _)
+    });
+    if let Some(window) = window {
+        // Without a picture, it keeps the one it has.
+        let _ = unsafe { UpdateLayeredWindow(window, None, None, None, None, None, COLORREF(0), Some(&blend(alpha)), ULW_ALPHA) };
+    }
+}
+
 struct State {
     owner: HWND,
     window: HWND,
@@ -223,9 +244,9 @@ impl State {
             if let Ok(bitmap) = CreateDIBSection(Some(dc), &info, DIB_RGB_COLORS, &mut bits, None, 0) {
                 std::ptr::copy_nonoverlapping(pixels.as_ptr(), bits.cast(), pixels.len());
                 let old = SelectObject(dc, bitmap.into());
-                let blend = BLENDFUNCTION { BlendOp: AC_SRC_OVER as u8, SourceConstantAlpha: 255, AlphaFormat: AC_SRC_ALPHA as u8, ..Default::default() };
+                let alpha = ALL.lock().unwrap().iter().find(|(_, window, _)| *window == self.window.0 as isize).map_or(255, |s| s.2);
                 let (to, from) = (POINT { x: at.0, y: at.1 }, POINT::default());
-                if let Err(e) = UpdateLayeredWindow(self.window, None, Some(&to), Some(&whole), Some(dc), Some(&from), COLORREF(0), Some(&blend), ULW_ALPHA) {
+                if let Err(e) = UpdateLayeredWindow(self.window, None, Some(&to), Some(&whole), Some(dc), Some(&from), COLORREF(0), Some(&blend(alpha)), ULW_ALPHA) {
                     crate::log!("shadow: {e}");
                 }
                 SelectObject(dc, old);
@@ -265,6 +286,7 @@ impl Shadow {
             place: Cell::default(),
             pixels: RefCell::default(),
         });
+        ALL.lock().unwrap().push((owner.0 as isize, window.0 as isize, 255));
         let _ = unsafe { SetWindowSubclass(owner, Some(watch), ID, &raw const *state as usize) };
         state.follow();
         Some(Self(state))
@@ -277,6 +299,7 @@ impl Shadow {
 
 impl Drop for Shadow {
     fn drop(&mut self) {
+        ALL.lock().unwrap().retain(|(_, window, _)| *window != self.0.window.0 as isize);
         unsafe {
             let _ = RemoveWindowSubclass(self.0.owner, Some(watch), ID);
             let _ = DestroyWindow(self.0.window);

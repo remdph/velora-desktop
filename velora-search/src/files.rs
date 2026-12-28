@@ -414,11 +414,13 @@ impl Files {
                 let (turn, query) = (request.turn, &request.query);
                 let all = if query.is_empty() { recent(40) } else { index.search(query, None, 400) };
                 let kinds = all.iter().map(|f| f.kind).collect();
-                let found = match request.kind {
+                let mut found = match request.kind {
                     None => all,
                     Some(kind) if query.is_empty() => all.into_iter().filter(|f| f.kind == kind).collect(),
                     kind => index.search(query, kind, 100),
                 };
+                // Something may have been deleted since the disk was read.
+                found.retain(|f: &Found| std::path::Path::new(&f.path).exists());
                 post(target, message, 0, Answer { turn, found, kinds });
             }
         });

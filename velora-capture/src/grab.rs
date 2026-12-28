@@ -3,6 +3,7 @@
 use std::sync::Mutex;
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
+use velora_core::fade;
 use velora_core::gfx::Pixels;
 use velora_core::win::{height, width};
 use windows::Win32::Foundation::{POINT, RECT};
@@ -23,7 +24,11 @@ static EARLY: Mutex<Option<(Instant, JoinHandle<Result<Pixels>>)>> = Mutex::new(
 /// Starts looking at the screen before anything else: getting ready to show it takes longer than that, and what was
 /// there when the key was pressed may be gone.
 pub fn look_now() {
-    let look = std::thread::spawn(|| screen(&everything(), velora_core::config::Config::load().capture.pointer));
+    let look = std::thread::spawn(|| {
+        // The search, the launcher or the menu it was opened from.
+        fade::wait_for_those_leaving();
+        screen(&everything(), velora_core::config::Config::load().capture.pointer)
+    });
     EARLY.lock().unwrap().replace((Instant::now(), look));
 }
 
@@ -32,7 +37,10 @@ pub fn whole(pointer: bool) -> Result<Pixels> {
     let early = EARLY.lock().unwrap().take().filter(|(when, _)| when.elapsed() < Duration::from_secs(2));
     match early.and_then(|(_, look)| look.join().ok()) {
         Some(Ok(seen)) => Ok(seen),
-        _ => screen(&everything(), pointer),
+        _ => {
+            fade::wait_for_those_leaving();
+            screen(&everything(), pointer)
+        }
     }
 }
 
