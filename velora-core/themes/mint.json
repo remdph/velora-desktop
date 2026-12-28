@@ -1,0 +1,80 @@
+{
+  "name": "Mint",
+  "_name_es": "Menta",
+  "author": "Velora",
+  "base": "light",
+  "colors": {
+    "accent": "#12783C",
+    "text": "#16231A",
+    "text_secondary": "#213327B8",
+    "text_disabled": "#21332766"
+  },
+  "bar": {
+    "text": "#16231A",
+    "icons": {
+      "color": "#4C5D51"
+    },
+    "material": {
+      "tint": "#D6EDDD",
+      "tint_opacity": 58,
+      "luminosity": 90
+    }
+  },
+  "dock": {
+    "indicator": {
+      "running": "#21332772"
+    },
+    "material": {
+      "tint": "#D6EDDD",
+      "tint_opacity": 58,
+      "luminosity": 90
+    }
+  },
+  "menu": {
+    "material": {
+      "tint": "#E8F8ED",
+      "tint_opacity": 40,
+      "luminosity": 90
+    }
+  },
+  "switcher": {
+    "material": {
+      "tint": "#E8F8ED",
+      "tint_opacity": 40,
+      "luminosity": 90
+    }
+  },
+  "search": {
+    "material": {
+      "tint": "#E8F8ED",
+      "tint_opacity": 40,
+      "luminosity": 90
+    }
+  },
+  "terminal": {
+    "background": "#F5FCF7",
+    "text": "#16231A",
+    "black": "#1C2D25",
+    "red": "#B2473B",
+    "green": "#297A31",
+    "yellow": "#826814",
+    "blue": "#0669AE",
+    "purple": "#754AA6",
+    "cyan": "#0D7676",
+    "white": "#657870",
+    "bright_black": "#51645C",
+    "bright_red": "#C4564D",
+    "bright_green": "#358F3F",
+    "bright_yellow": "#977B1B",
+    "bright_blue": "#207FC8",
+    "bright_purple": "#8A5EBD",
+    "bright_cyan": "#178B8C",
+    "bright_white": "#7F948A"
+  },
+  "window": {
+    "tint": "#D6EDDDCC",
+    "body": "#F7FDF8",
+    "layer": "#E2F6E8B3",
+    "control": "#F0FAF3"
+  }
+}

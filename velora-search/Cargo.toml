@@ -1,0 +1,17 @@
+[package]
+name = "velora-search"
+description = "Velora Search: files, applications and tasks for AI agents from one box"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+velora-core.workspace = true
+windows.workspace = true
+windows-core.workspace = true
+windows-numerics.workspace = true
+
+[build-dependencies]
+winresource.workspace = true

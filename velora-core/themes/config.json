@@ -1,0 +1,181 @@
+{
+  "appearance": {
+    "theme": "auto",
+    "light": "light",
+    "dark": "dark"
+  },
+  "bar": {
+    "app_name": true,
+    "tray": true,
+    "input": true,
+    "network": true,
+    "volume": true,
+    "bluetooth": true,
+    "battery": true,
+    "show_desktop": true,
+    "spaces": true,
+    "date": true,
+    "date_format": "ddd d MMM",
+    "clock": "system",
+    "seconds": false,
+    "clock_style": "digital",
+    "all_monitors": true
+  },
+  "calendar": {
+    "first_day": "system",
+    "week_numbers": false,
+    "notifications": true,
+    "cities": ""
+  },
+  "spaces": {
+    "animation": true,
+    "follow": true,
+    "carry": true
+  },
+  "tiling": {
+    "edges": true,
+    "layouts": true,
+    "gap": 8,
+    "beside": true,
+    "keys": true
+  },
+  "dock": {
+    "auto_hide": false,
+    "tooltips": true,
+    "previews": "always",
+    "click_minimizes": true,
+    "recycle_bin": true,
+    "stack_order": "modified"
+  },
+  "desktop": {
+    "wallpaper": "velora:caribbean-wave",
+    "fit": "cover",
+    "icons": true,
+    "side": "right",
+    "recycle_bin": false
+  },
+  "files": {
+    "default_explorer": true,
+    "start": "home",
+    "hidden": "windows"
+  },
+  "search": {
+    "web": "google",
+    "folders": ""
+  },
+  "launcher": {
+    "layout": "grid",
+    "group": "category"
+  },
+  "ai": {
+    "agent": "auto",
+    "account": "own",
+    "claude_model": "",
+    "codex_model": "",
+    "gemini_model": "",
+    "agy_model": "",
+    "effort": "own",
+    "permissions": "admin",
+    "instructions": "",
+    "folder": "",
+    "ready": true,
+    "claude_profile": "",
+    "codex_profile": ""
+  },
+  "keyboard": {
+    "shortcuts": "auto",
+    "devices": {},
+    "command_alone": true,
+    "right_option": "fn",
+    "symbols": false,
+    "caps_lock": "same",
+    "text_keys": true,
+    "window_keys": true,
+    "capture_keys": true,
+    "desktop_keys": true,
+    "control_keys": true,
+    "fkeys": "media",
+    "brightness_step": 10,
+    "excluded": "VALORANT-Win64-Shipping.exe, League of Legends.exe",
+    "excluded_titles": "VALORANT, League of Legends (TM) Client"
+  },
+  "terminal": {
+    "scheme": "theme",
+    "material": "acrylic",
+    "opacity": 72,
+    "font": "Cascadia Mono",
+    "font_size": 14,
+    "line_height": 1.3,
+    "padding": 16,
+    "cursor": "bar",
+    "cursor_blink": true,
+    "smooth": true,
+    "shell": "auto",
+    "command": "",
+    "linux": true,
+    "prompt": "linux",
+    "folder": "",
+    "suggestions": true,
+    "marks": true,
+    "copy_on_select": false,
+    "confirm": true,
+    "scrollback": 10000,
+    "hotkey": true
+  },
+  "capture": {
+    "accept": "both",
+    "at_once": false,
+    "folder": "",
+    "name": "",
+    "format": "png",
+    "jpeg_quality": 90,
+    "pointer": false,
+    "shade": 45,
+    "magnifier": true,
+    "last_area": false,
+    "notice": true,
+    "print_screen": true
+  },
+  "record": {
+    "quality": "balanced",
+    "loss": 23,
+    "codec": "h264",
+    "encoder": "auto",
+    "fps": "30",
+    "size": "original",
+    "sound": true,
+    "microphone": false,
+    "pointer": true,
+    "clicks": false,
+    "countdown": "3",
+    "folder": ""
+  },
+  "preview": {
+    "opens": true,
+    "space": true,
+    "side": "auto",
+    "pages": "continuous",
+    "zoom": "auto",
+    "remember": true,
+    "folder": true,
+    "read": true,
+    "quality": 92,
+    "slideshow": 5
+  },
+  "monitor": {
+    "all": false,
+    "group": true,
+    "interval": "1000",
+    "degrees": "celsius",
+    "confirm": true
+  },
+  "updates": {
+    "velora": "auto"
+  },
+  "system": {
+    "language": "windows",
+    "start_with_windows": true,
+    "windows_key": "launcher",
+    "alt_tab_all_windows": true
+  }
+}

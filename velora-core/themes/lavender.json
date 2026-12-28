@@ -1,0 +1,80 @@
+{
+  "name": "Lavender",
+  "_name_es": "Lavanda",
+  "author": "Velora",
+  "base": "light",
+  "colors": {
+    "accent": "#6A4BD0",
+    "text": "#211D29",
+    "text_secondary": "#302B3CB8",
+    "text_disabled": "#302B3C66"
+  },
+  "bar": {
+    "text": "#211D29",
+    "icons": {
+      "color": "#5A5566"
+    },
+    "material": {
+      "tint": "#E8E2F8",
+      "tint_opacity": 58,
+      "luminosity": 90
+    }
+  },
+  "dock": {
+    "indicator": {
+      "running": "#302B3C72"
+    },
+    "material": {
+      "tint": "#E8E2F8",
+      "tint_opacity": 58,
+      "luminosity": 90
+    }
+  },
+  "menu": {
+    "material": {
+      "tint": "#F5F1FE",
+      "tint_opacity": 40,
+      "luminosity": 90
+    }
+  },
+  "switcher": {
+    "material": {
+      "tint": "#F5F1FE",
+      "tint_opacity": 40,
+      "luminosity": 90
+    }
+  },
+  "search": {
+    "material": {
+      "tint": "#F5F1FE",
+      "tint_opacity": 40,
+      "luminosity": 90
+    }
+  },
+  "terminal": {
+    "background": "#FAF9FE",
+    "text": "#211D29",
+    "black": "#292635",
+    "red": "#B73F59",
+    "green": "#377751",
+    "yellow": "#876541",
+    "blue": "#2B5FC6",
+    "purple": "#7D3BBC",
+    "cyan": "#2B718D",
+    "white": "#727184",
+    "bright_black": "#5E5D6F",
+    "bright_red": "#C94E6A",
+    "bright_green": "#438C60",
+    "bright_yellow": "#9C774A",
+    "bright_blue": "#3D76DE",
+    "bright_purple": "#9251D3",
+    "bright_cyan": "#3485A3",
+    "bright_white": "#908FA2"
+  },
+  "window": {
+    "tint": "#E8E2F8CC",
+    "body": "#FBFAFE",
+    "layer": "#F2EDFEB3",
+    "control": "#F8F5FE"
+  }
+}

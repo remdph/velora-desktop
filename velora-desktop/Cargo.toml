@@ -1,0 +1,18 @@
+[package]
+name = "velora-desktop"
+description = "Velora shell host: desktop, icons, status bar and the switch to and from Windows Explorer"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+velora-core.workspace = true
+velora-keyboard.workspace = true
+windows.workspace = true
+windows-core.workspace = true
+windows-numerics.workspace = true
+
+[build-dependencies]
+winresource.workspace = true

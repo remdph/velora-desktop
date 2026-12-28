@@ -1,0 +1,80 @@
+{
+  "name": "Sand",
+  "_name_es": "Arena",
+  "author": "Velora",
+  "base": "light",
+  "colors": {
+    "accent": "#A3570F",
+    "text": "#251E12",
+    "text_secondary": "#362C1CB8",
+    "text_disabled": "#362C1C66"
+  },
+  "bar": {
+    "text": "#251E12",
+    "icons": {
+      "color": "#615746"
+    },
+    "material": {
+      "tint": "#F0E5D2",
+      "tint_opacity": 58,
+      "luminosity": 90
+    }
+  },
+  "dock": {
+    "indicator": {
+      "running": "#362C1C72"
+    },
+    "material": {
+      "tint": "#F0E5D2",
+      "tint_opacity": 58,
+      "luminosity": 90
+    }
+  },
+  "menu": {
+    "material": {
+      "tint": "#FBF2E5",
+      "tint_opacity": 40,
+      "luminosity": 90
+    }
+  },
+  "switcher": {
+    "material": {
+      "tint": "#FBF2E5",
+      "tint_opacity": 40,
+      "luminosity": 90
+    }
+  },
+  "search": {
+    "material": {
+      "tint": "#FBF2E5",
+      "tint_opacity": 40,
+      "luminosity": 90
+    }
+  },
+  "terminal": {
+    "background": "#FEFAF3",
+    "text": "#251E12",
+    "black": "#2D281E",
+    "red": "#C03A36",
+    "green": "#4B762B",
+    "yellow": "#926203",
+    "blue": "#3965AD",
+    "purple": "#8443A3",
+    "cyan": "#3F7373",
+    "white": "#787268",
+    "bright_black": "#645E54",
+    "bright_red": "#D24A48",
+    "bright_green": "#588C3A",
+    "bright_yellow": "#A7750B",
+    "bright_blue": "#4B7BC5",
+    "bright_purple": "#9A58BA",
+    "bright_cyan": "#4A8788",
+    "bright_white": "#979085"
+  },
+  "window": {
+    "tint": "#F0E5D2CC",
+    "body": "#FEFBF5",
+    "layer": "#F9EFDEB3",
+    "control": "#FBF6EE"
+  }
+}

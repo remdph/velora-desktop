@@ -1,0 +1,79 @@
+{
+  "name": "Coral",
+  "author": "Velora",
+  "base": "light",
+  "colors": {
+    "accent": "#CB3F33",
+    "text": "#2A1B18",
+    "text_secondary": "#3C2824B8",
+    "text_disabled": "#3C282466"
+  },
+  "bar": {
+    "text": "#2A1B18",
+    "icons": {
+      "color": "#67524F"
+    },
+    "material": {
+      "tint": "#FADFDB",
+      "tint_opacity": 58,
+      "luminosity": 90
+    }
+  },
+  "dock": {
+    "indicator": {
+      "running": "#3C282472"
+    },
+    "material": {
+      "tint": "#FADFDB",
+      "tint_opacity": 58,
+      "luminosity": 90
+    }
+  },
+  "menu": {
+    "material": {
+      "tint": "#FFF0ED",
+      "tint_opacity": 40,
+      "luminosity": 90
+    }
+  },
+  "switcher": {
+    "material": {
+      "tint": "#FFF0ED",
+      "tint_opacity": 40,
+      "luminosity": 90
+    }
+  },
+  "search": {
+    "material": {
+      "tint": "#FFF0ED",
+      "tint_opacity": 40,
+      "luminosity": 90
+    }
+  },
+  "terminal": {
+    "background": "#FEF9F7",
+    "text": "#2A1B18",
+    "black": "#332423",
+    "red": "#C6333A",
+    "green": "#567530",
+    "yellow": "#99600F",
+    "blue": "#4664B0",
+    "purple": "#8B3FA6",
+    "cyan": "#4C7176",
+    "white": "#7F6F6F",
+    "bright_black": "#6A5B5A",
+    "bright_red": "#D8454C",
+    "bright_green": "#638B3E",
+    "bright_yellow": "#AF7216",
+    "bright_blue": "#587AC8",
+    "bright_purple": "#A154BD",
+    "bright_cyan": "#57868B",
+    "bright_white": "#9E8C8B"
+  },
+  "window": {
+    "tint": "#FADFDBCC",
+    "body": "#FEFAF9",
+    "layer": "#FDECE9B3",
+    "control": "#FDF5F3"
+  }
+}

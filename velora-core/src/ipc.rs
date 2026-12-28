@@ -1,0 +1,346 @@
+//! Window messages Velora components use to talk to each other.
+
+use std::sync::OnceLock;
+use windows::Win32::Foundation::{HWND, LPARAM, WPARAM};
+use windows::Win32::System::DataExchange::COPYDATASTRUCT;
+use windows::Win32::UI::WindowsAndMessaging::{
+    FindWindowW, HWND_BROADCAST, PostMessageW, RegisterWindowMessageW, SMTO_ABORTIFHUNG, SendMessageTimeoutW,
+    WM_COPYDATA,
+};
+use windows::core::{PCWSTR, w};
+
+/// Hidden window that receives commands for Velora Desktop.
+///
+/// Debug builds use their own names, so they can run while the release build is in use.
+pub const DESKTOP_CLASS: PCWSTR =
+    if cfg!(debug_assertions) { w!("Velora.Desktop.Controller.Dev") } else { w!("Velora.Desktop.Controller") };
+pub const DOCK_CLASS: PCWSTR = if cfg!(debug_assertions) { w!("Velora.Dock.Dev") } else { w!("Velora.Dock") };
+
+pub const SEARCH_CLASS: PCWSTR =
+    if cfg!(debug_assertions) { w!("Velora.Search.Dev") } else { w!("Velora.Search") };
+/// Hidden window that receives orders for Velora Intelligence.
+pub const AGENTS_CLASS: PCWSTR =
+    if cfg!(debug_assertions) { w!("Velora.Agents.Host.Dev") } else { w!("Velora.Agents.Host") };
+
+/// Hidden window that receives orders for Velora Spaces.
+pub const SPACES_CLASS: PCWSTR =
+    if cfg!(debug_assertions) { w!("Velora.Spaces.Host.Dev") } else { w!("Velora.Spaces.Host") };
+
+/// What Velora Spaces is asked for.
+#[derive(Clone, Copy, Debug, PartialEq)]
+#[repr(usize)]
+pub enum SpacesOrder {
+    /// See every window and every space, or stop seeing them.
+    Overview = 1,
+    Previous = 2,
+    Next = 3,
+    New = 4,
+    /// Take the current space out.
+    Remove = 5,
+    /// Take the window in front to the space beside.
+    SendPrevious = 6,
+    SendNext = 7,
+    /// Put the window in front on a side of the screen.
+    TileLeft = 10,
+    TileRight = 11,
+    TileUp = 12,
+    TileDown = 13,
+    Fill = 14,
+    Restore = 15,
+    /// Go straight to one of the first spaces.
+    To1 = 21,
+    To2 = 22,
+    To3 = 23,
+    To4 = 24,
+    To5 = 25,
+    To6 = 26,
+}
+
+impl SpacesOrder {
+    pub fn from_wparam(w: WPARAM) -> Option<Self> {
+        let all = [
+            Self::Overview, Self::Previous, Self::Next, Self::New, Self::Remove, Self::SendPrevious, Self::SendNext, Self::TileLeft,
+            Self::TileRight, Self::TileUp, Self::TileDown, Self::Fill, Self::Restore, Self::To1, Self::To2, Self::To3, Self::To4, Self::To5,
+            Self::To6,
+        ];
+        all.into_iter().find(|o| *o as usize == w.0)
+    }
+
+    /// The space it leads to, counted from 0, if it is one of those.
+    pub fn space(self) -> Option<usize> {
+        (self as usize).checked_sub(Self::To1 as usize)
+    }
+
+    /// Whether it is about where a window goes, and not about spaces.
+    pub fn is_tile(self) -> bool {
+        (Self::TileLeft as usize..=Self::Restore as usize).contains(&(self as usize))
+    }
+}
+
+/// To Velora Spaces. `wParam`: a [`SpacesOrder`].
+pub fn spaces_message() -> u32 {
+    static ID: OnceLock<u32> = OnceLock::new();
+    *ID.get_or_init(|| unsafe { RegisterWindowMessageW(w!("Velora.Spaces.Order")) })
+}
+
+/// To Desktop, from Velora Spaces, when it changes. `wParam`: the space on screen, from 0. `lParam`: how many.
+pub fn spaces_state_message() -> u32 {
+    static ID: OnceLock<u32> = OnceLock::new();
+    *ID.get_or_init(|| unsafe { RegisterWindowMessageW(w!("Velora.Spaces.State")) })
+}
+
+/// Hidden window that receives orders for Velora Capture, while it has something on screen.
+pub const CAPTURE_CLASS: PCWSTR =
+    if cfg!(debug_assertions) { w!("Velora.Capture.Host.Dev") } else { w!("Velora.Capture.Host") };
+
+/// What Velora Capture is asked for.
+#[derive(Clone, Copy, Debug, PartialEq)]
+#[repr(usize)]
+pub enum CaptureOrder {
+    /// Choose a part of the screen, and write on it.
+    Area = 1,
+    /// The same, to the clipboard as soon as it is chosen.
+    CopyArea = 2,
+    /// Everything there is on screen, at once.
+    Screen = 3,
+    CopyScreen = 4,
+    /// Choose what to record, or stop recording.
+    Video = 5,
+    Stop = 6,
+    /// Choose a part of the screen in three seconds, to catch what closes with a key.
+    Later = 7,
+}
+
+impl CaptureOrder {
+    const ALL: [(Self, &str); 7] = [
+        (Self::Area, "--area"),
+        (Self::CopyArea, "--copy-area"),
+        (Self::Screen, "--screen"),
+        (Self::CopyScreen, "--copy-screen"),
+        (Self::Video, "--video"),
+        (Self::Stop, "--stop"),
+        (Self::Later, "--later"),
+    ];
+
+    pub fn from_wparam(w: WPARAM) -> Option<Self> {
+        Self::ALL.into_iter().map(|(order, _)| order).find(|o| *o as usize == w.0)
+    }
+
+    pub fn from_argument(argument: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|(_, name)| *name == argument).map(|(order, _)| order)
+    }
+
+    pub fn argument(self) -> &'static str {
+        Self::ALL.into_iter().find(|(order, _)| *order == self).map_or("", |(_, name)| name)
+    }
+}
+
+/// To Velora Capture. `wParam`: a [`CaptureOrder`].
+pub fn capture_message() -> u32 {
+    static ID: OnceLock<u32> = OnceLock::new();
+    *ID.get_or_init(|| unsafe { RegisterWindowMessageW(w!("Velora.Capture.Order")) })
+}
+
+/// How a recording is going.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+#[repr(usize)]
+pub enum Recording {
+    #[default]
+    None = 0,
+    Running = 1,
+    Paused = 2,
+}
+
+impl Recording {
+    pub fn from_wparam(w: WPARAM) -> Self {
+        [Self::Running, Self::Paused].into_iter().find(|r| *r as usize == w.0).unwrap_or_default()
+    }
+}
+
+/// To Desktop, from Velora Capture, every second and when it changes. `wParam`: a [`Recording`]. `lParam`: seconds.
+pub fn recording_message() -> u32 {
+    static ID: OnceLock<u32> = OnceLock::new();
+    *ID.get_or_init(|| unsafe { RegisterWindowMessageW(w!("Velora.Capture.Recording")) })
+}
+
+/// What Velora Search opens with.
+#[derive(Clone, Copy, Debug, PartialEq)]
+#[repr(usize)]
+pub enum SearchMode {
+    Everything = 1,
+    Apps = 2,
+    Files = 3,
+    Ai = 4,
+}
+
+impl SearchMode {
+    pub fn from_wparam(w: WPARAM) -> Option<Self> {
+        [Self::Everything, Self::Apps, Self::Files, Self::Ai].into_iter().find(|m| *m as usize == w.0)
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+#[repr(usize)]
+pub enum Command {
+    /// Desktop: replace Explorer. Dock: no effect.
+    UseVelora = 1,
+    /// Desktop: bring Explorer back and wait in the background.
+    UseExplorer = 2,
+    Toggle = 3,
+    /// Close the component. Desktop restores Explorer first.
+    Quit = 4,
+    /// Desktop: close without restoring anything, because a newer version is about to take its place.
+    HandOver = 5,
+    /// Desktop: say that an application only works with Explorer.
+    NeedsExplorer = 6,
+    /// Desktop: open its network panel.
+    ShowNetwork = 7,
+    /// Desktop: open the keyboard layer again, because which one to use has changed.
+    RestartKeyboard = 8,
+}
+
+impl Command {
+    pub fn from_wparam(w: WPARAM) -> Option<Self> {
+        let all = [Self::UseVelora, Self::UseExplorer, Self::Toggle, Self::Quit, Self::HandOver, Self::NeedsExplorer, Self::ShowNetwork, Self::RestartKeyboard];
+        all.into_iter().find(|c| *c as usize == w.0)
+    }
+}
+
+/// `wParam`: a [`Command`].
+pub fn command_message() -> u32 {
+    static ID: OnceLock<u32> = OnceLock::new();
+    *ID.get_or_init(|| unsafe { RegisterWindowMessageW(w!("Velora.Command")) })
+}
+
+/// Key that follows [`keyboard_message`]. Windows only lets a program open something in front of the others when it
+/// has just received a key.
+pub const KEYBOARD_KEY: u8 = 0x87; // F24, which keyboards do not have.
+
+/// Window of the keyboard layer.
+pub const KEYS_CLASS: PCWSTR = if cfg!(debug_assertions) { w!("Velora.Keys.Dev") } else { w!("Velora.Keys") };
+
+/// What Desktop asks the keyboard layer for.
+#[derive(Clone, Copy, Debug, PartialEq)]
+#[repr(usize)]
+pub enum KeysOrder {
+    /// Read the configuration again.
+    Reload = 1,
+    TogglePause = 2,
+    /// Let go of every key and close.
+    Stop = 3,
+}
+
+impl KeysOrder {
+    pub fn from_wparam(w: WPARAM) -> Option<Self> {
+        [Self::Reload, Self::TogglePause, Self::Stop].into_iter().find(|o| *o as usize == w.0)
+    }
+}
+
+/// To the keyboard layer. `wParam`: a [`KeysOrder`].
+pub fn keys_order_message() -> u32 {
+    static ID: OnceLock<u32> = OnceLock::new();
+    *ID.get_or_init(|| unsafe { RegisterWindowMessageW(w!("Velora.Keys.Order")) })
+}
+
+/// To the keyboard layer when it reaches everything, from who does not: move a window of administrator. `wParam`:
+/// the window. `lParam`: its place, 16 bits for each coordinate.
+pub fn keys_move_message() -> u32 {
+    static ID: OnceLock<u32> = OnceLock::new();
+    *ID.get_or_init(|| unsafe { RegisterWindowMessageW(w!("Velora.Keys.Move")) })
+}
+
+/// Some keyboard needs it, and it is listening.
+pub const KEYS_ON: usize = 1;
+pub const KEYS_PAUSED: usize = 2;
+/// It also reaches the windows of administrator.
+pub const KEYS_EVERYWHERE: usize = 4;
+
+/// To Desktop, from the keyboard layer, whenever it changes. `wParam`: the bits above.
+pub fn keys_state_message() -> u32 {
+    static ID: OnceLock<u32> = OnceLock::new();
+    *ID.get_or_init(|| unsafe { RegisterWindowMessageW(w!("Velora.Keys.State")) })
+}
+
+/// To Desktop, when the user begins to type on a keyboard with another layout. `wParam`: a global atom with its
+/// name, which the receiver deletes, or zero.
+pub fn keys_layout_message() -> u32 {
+    static ID: OnceLock<u32> = OnceLock::new();
+    *ID.get_or_init(|| unsafe { RegisterWindowMessageW(w!("Velora.Keys.Layout")) })
+}
+
+/// To Desktop, from the keyboard layer. `wParam`: which action.
+pub fn keyboard_message() -> u32 {
+    static ID: OnceLock<u32> = OnceLock::new();
+    *ID.get_or_init(|| unsafe { RegisterWindowMessageW(w!("Velora.Keyboard.Action")) })
+}
+
+/// Dock to Desktop. `wParam`: dock window. `lParam`: pixels to keep free at the bottom of the primary monitor.
+///
+/// Only Desktop sets the work area, so that components never overwrite each other's reservation.
+pub fn reserve_message() -> u32 {
+    static ID: OnceLock<u32> = OnceLock::new();
+    *ID.get_or_init(|| unsafe { RegisterWindowMessageW(w!("Velora.Reserve")) })
+}
+
+/// To Velora Search. `wParam`: a [`SearchMode`]. Asking again for the one on screen closes it.
+pub fn search_message() -> u32 {
+    static ID: OnceLock<u32> = OnceLock::new();
+    *ID.get_or_init(|| unsafe { RegisterWindowMessageW(w!("Velora.Search.Open")) })
+}
+
+/// To Velora Search, when the tasks of the agents change. `wParam` is 1 when only a conversation grew.
+pub fn agents_message() -> u32 {
+    static ID: OnceLock<u32> = OnceLock::new();
+    *ID.get_or_init(|| unsafe {
+        RegisterWindowMessageW(if cfg!(debug_assertions) { w!("Velora.Agents.Dev") } else { w!("Velora.Agents") })
+    })
+}
+
+/// Sent to every window when the configuration or the theme changes.
+pub fn config_message() -> u32 {
+    static ID: OnceLock<u32> = OnceLock::new();
+    *ID.get_or_init(|| unsafe {
+        RegisterWindowMessageW(if cfg!(debug_assertions) { w!("Velora.Config.Dev") } else { w!("Velora.Config") })
+    })
+}
+
+pub fn announce_config() {
+    let _ = unsafe { PostMessageW(Some(HWND_BROADCAST), config_message(), WPARAM(0), LPARAM(0)) };
+}
+
+/// Asks the dock to keep an application. The parts travel separated by tabs, which none of them can contain.
+pub fn pin_to_dock(name: &str, id: &str, program: &str) -> bool {
+    let text = format!("{name}\t{id}\t{program}");
+    let data = COPYDATASTRUCT { dwData: PIN, cbData: text.len() as u32, lpData: text.as_ptr() as *mut _ };
+    let l = LPARAM(&raw const data as isize);
+    let send = |dock| unsafe { SendMessageTimeoutW(dock, WM_COPYDATA, WPARAM(0), l, SMTO_ABORTIFHUNG, 1000, None) };
+    find(DOCK_CLASS).is_some_and(|dock| send(dock).0 != 0)
+}
+
+const PIN: usize = 1;
+
+/// Reads what [`pin_to_dock`] sent: name, identity and program.
+///
+/// # Safety
+/// `l` must be the `lParam` of a `WM_COPYDATA`.
+pub unsafe fn pinned(l: LPARAM) -> Option<[String; 3]> {
+    let data = unsafe { &*(l.0 as *const COPYDATASTRUCT) };
+    if data.dwData != PIN {
+        return None;
+    }
+    let bytes = unsafe { std::slice::from_raw_parts(data.lpData as *const u8, data.cbData as usize) };
+    let parts: Vec<String> = std::str::from_utf8(bytes).ok()?.split('\t').map(str::to_owned).collect();
+    parts.try_into().ok()
+}
+
+pub fn find(class: PCWSTR) -> Option<HWND> {
+    unsafe { FindWindowW(class, None) }.ok().filter(|h| !h.is_invalid())
+}
+
+pub fn send(class: PCWSTR, command: Command) -> bool {
+    post(class, command_message(), WPARAM(command as usize), LPARAM(0))
+}
+
+pub fn post(class: PCWSTR, message: u32, w: WPARAM, l: LPARAM) -> bool {
+    find(class).is_some_and(|hwnd| unsafe { PostMessageW(Some(hwnd), message, w, l) }.is_ok())
+}

@@ -1,0 +1,80 @@
+{
+  "name": "Caribbean",
+  "_name_es": "Caribe",
+  "author": "Velora",
+  "base": "light",
+  "colors": {
+    "accent": "#007C94",
+    "text": "#112325",
+    "text_secondary": "#1A3235B8",
+    "text_disabled": "#1A323566"
+  },
+  "bar": {
+    "text": "#112325",
+    "icons": {
+      "color": "#455D60"
+    },
+    "material": {
+      "tint": "#D0ECF0",
+      "tint_opacity": 58,
+      "luminosity": 90
+    }
+  },
+  "dock": {
+    "indicator": {
+      "running": "#1A323572"
+    },
+    "material": {
+      "tint": "#D0ECF0",
+      "tint_opacity": 58,
+      "luminosity": 90
+    }
+  },
+  "menu": {
+    "material": {
+      "tint": "#E4F8FA",
+      "tint_opacity": 40,
+      "luminosity": 90
+    }
+  },
+  "switcher": {
+    "material": {
+      "tint": "#E4F8FA",
+      "tint_opacity": 40,
+      "luminosity": 90
+    }
+  },
+  "search": {
+    "material": {
+      "tint": "#E4F8FA",
+      "tint_opacity": 40,
+      "luminosity": 90
+    }
+  },
+  "terminal": {
+    "background": "#F2FCFD",
+    "text": "#112325",
+    "black": "#172D30",
+    "red": "#B3484C",
+    "green": "#277B44",
+    "yellow": "#826A30",
+    "blue": "#0567BD",
+    "purple": "#7748B3",
+    "cyan": "#0C7683",
+    "white": "#5C757B",
+    "bright_black": "#4C6469",
+    "bright_red": "#C5575D",
+    "bright_green": "#339152",
+    "bright_yellow": "#977C38",
+    "bright_blue": "#247DD5",
+    "bright_purple": "#8C5CCA",
+    "bright_cyan": "#178B99",
+    "bright_white": "#7B9399"
+  },
+  "window": {
+    "tint": "#D0ECF0CC",
+    "body": "#F5FDFE",
+    "layer": "#DCF6F9B3",
+    "control": "#EEF9FB"
+  }
+}

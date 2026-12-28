@@ -1,0 +1,19 @@
+[package]
+name = "velora-capture"
+description = "Velora Capture: pictures of the screen to write on, and videos of it"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+velora-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+windows.workspace = true
+windows-core.workspace = true
+windows-numerics.workspace = true
+
+[build-dependencies]
+winresource.workspace = true

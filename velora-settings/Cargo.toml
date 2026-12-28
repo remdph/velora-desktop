@@ -1,0 +1,19 @@
+[package]
+name = "velora-settings"
+description = "Velora Settings: themes and options of every component"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+serde_json.workspace = true
+velora-core.workspace = true
+velora-keyboard.workspace = true
+windows.workspace = true
+windows-core.workspace = true
+windows-numerics.workspace = true
+
+[build-dependencies]
+winresource.workspace = true

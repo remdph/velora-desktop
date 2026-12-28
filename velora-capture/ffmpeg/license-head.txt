@@ -1,0 +1,14 @@
+velora-ffmpeg.exe is a program of its own that comes with Velora. Velora Capture runs it to compress videos.
+It is not part of Velora, and has its own licence: the GNU General Public License, version 3 or later, below.
+
+It was built, without changes, from the source code of:
+
+  FFmpeg 9.1     https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz
+  x264 r3222     https://code.videolan.org/videolan/x264 (b35605a, as packaged by MSYS2)
+  x265 4.2       https://bitbucket.org/multicoreware/x265_git/downloads/x265_4.2.tar.gz
+
+The script that builds it, with the options used, is velora-capture/ffmpeg/build.sh in the source code of Velora.
+FFmpeg is a trademark of Fabrice Bellard, originator of the FFmpeg project.
+
+--------------------------------------------------------------------------------
+

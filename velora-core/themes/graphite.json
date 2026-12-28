@@ -1,0 +1,80 @@
+{
+  "name": "Graphite",
+  "_name_es": "Grafito",
+  "author": "Velora",
+  "base": "dark",
+  "colors": {
+    "accent": "#AEB9C9",
+    "text": "#F6F7FA",
+    "text_secondary": "#E6E8ECC5",
+    "text_disabled": "#E6E8EC5D"
+  },
+  "bar": {
+    "text": "#F6F7FA",
+    "icons": {
+      "color": "#D3D4D8"
+    },
+    "material": {
+      "tint": "#1D1E20",
+      "tint_opacity": 74,
+      "luminosity": 94
+    }
+  },
+  "dock": {
+    "indicator": {
+      "running": "#E6E8EC8C"
+    },
+    "material": {
+      "tint": "#1D1E20",
+      "tint_opacity": 74,
+      "luminosity": 94
+    }
+  },
+  "menu": {
+    "material": {
+      "tint": "#292A2C",
+      "tint_opacity": 40,
+      "luminosity": 94
+    }
+  },
+  "switcher": {
+    "material": {
+      "tint": "#292A2C",
+      "tint_opacity": 40,
+      "luminosity": 94
+    }
+  },
+  "search": {
+    "material": {
+      "tint": "#292A2C",
+      "tint_opacity": 40,
+      "luminosity": 94
+    }
+  },
+  "terminal": {
+    "background": "#0E0E10",
+    "text": "#DCDEE2",
+    "black": "#2F3136",
+    "red": "#EA787C",
+    "green": "#92D07D",
+    "yellow": "#E6C079",
+    "blue": "#6DABEE",
+    "purple": "#C292EA",
+    "cyan": "#66CCD4",
+    "white": "#CACCD1",
+    "bright_black": "#62666B",
+    "bright_red": "#F49398",
+    "bright_green": "#AAE296",
+    "bright_yellow": "#F2D394",
+    "bright_blue": "#8DC0F6",
+    "bright_purple": "#D4AFF6",
+    "bright_cyan": "#87E1E8",
+    "bright_white": "#FFFFFF"
+  },
+  "window": {
+    "tint": "#1D1E20B3",
+    "body": "#161719",
+    "layer": "#47484A73",
+    "control": "#2A2B2D"
+  }
+}

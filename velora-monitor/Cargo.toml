@@ -1,0 +1,18 @@
+[package]
+name = "velora-monitor"
+description = "Velora Monitor: what the processor, graphics, memory and disks are doing, and who is using them"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+velora-core.workspace = true
+velora-keyboard.workspace = true
+windows.workspace = true
+windows-core.workspace = true
+windows-numerics.workspace = true
+
+[build-dependencies]
+winresource.workspace = true

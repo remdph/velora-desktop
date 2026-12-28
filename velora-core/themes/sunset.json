@@ -1,0 +1,80 @@
+{
+  "name": "Sunset",
+  "_name_es": "Atardecer",
+  "author": "Velora",
+  "base": "dark",
+  "colors": {
+    "accent": "#FF9166",
+    "text": "#FFF4F1",
+    "text_secondary": "#F4E4DEC5",
+    "text_disabled": "#F4E4DE5D"
+  },
+  "bar": {
+    "text": "#FFF4F1",
+    "icons": {
+      "color": "#DED1CD"
+    },
+    "material": {
+      "tint": "#2D1426",
+      "tint_opacity": 74,
+      "luminosity": 94
+    }
+  },
+  "dock": {
+    "indicator": {
+      "running": "#F4E4DE8C"
+    },
+    "material": {
+      "tint": "#2D1426",
+      "tint_opacity": 74,
+      "luminosity": 94
+    }
+  },
+  "menu": {
+    "material": {
+      "tint": "#3A2033",
+      "tint_opacity": 40,
+      "luminosity": 94
+    }
+  },
+  "switcher": {
+    "material": {
+      "tint": "#3A2033",
+      "tint_opacity": 40,
+      "luminosity": 94
+    }
+  },
+  "search": {
+    "material": {
+      "tint": "#3A2033",
+      "tint_opacity": 40,
+      "luminosity": 94
+    }
+  },
+  "terminal": {
+    "background": "#190714",
+    "text": "#E9DAD5",
+    "black": "#3E293C",
+    "red": "#F46F6C",
+    "green": "#A6CB6A",
+    "yellow": "#F3B964",
+    "blue": "#82A8E1",
+    "purple": "#CE8DDD",
+    "cyan": "#80C8C6",
+    "white": "#DEC3D9",
+    "bright_black": "#745D72",
+    "bright_red": "#FF8B88",
+    "bright_green": "#BDDD84",
+    "bright_yellow": "#FECD85",
+    "bright_blue": "#A0BCE9",
+    "bright_purple": "#E1AAE9",
+    "bright_cyan": "#9DDCD9",
+    "bright_white": "#FFFFFF"
+  },
+  "window": {
+    "tint": "#2D1426B3",
+    "body": "#230F1E",
+    "layer": "#5B3C5273",
+    "control": "#3B2134"
+  }
+}

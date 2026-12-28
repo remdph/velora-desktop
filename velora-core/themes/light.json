@@ -1,0 +1,184 @@
+{
+  "name": "Velora Light",
+  "author": "Velora",
+  "base": "light",
+  "colors": {
+    "accent": "system",
+    "text": "#000000E4",
+    "text_secondary": "#0000009E",
+    "text_disabled": "#0000005C",
+    "hover": "#FFFFFFB3",
+    "pressed": "#FFFFFF66",
+    "stroke": "#00000014",
+    "selection": "accent/24",
+    "selection_hover": "accent/34",
+    "attention": "#F78B2D",
+    "danger": "#C42B1C"
+  },
+  "fonts": {
+    "text": "Segoe UI Variable Text",
+    "desktop": "Segoe UI",
+    "icons": "Segoe Fluent Icons"
+  },
+  "shape": {
+    "radius": 4,
+    "line": 1
+  },
+  "bar": {
+    "height": 32,
+    "padding": 6,
+    "font_size": 12.5,
+    "bold_app_name": true,
+    "text": "#000000E4",
+    "button_padding": 9,
+    "button_inset": 3,
+    "bottom_line": true,
+    "logo": { "visible": true, "color": "accent", "size": 14.5 },
+    "icons": {
+      "style": "tint",
+      "color": "#5A5A5A",
+      "opacity": 90,
+      "contrast": 65,
+      "same_size": true,
+      "tray_size": 14,
+      "tray_spacing": 28,
+      "status_size": 14,
+      "status_spacing": 30
+    },
+    "material": { "kind": "acrylic", "tint": "#F3F3F3", "tint_opacity": 0, "luminosity": 90 }
+  },
+  "dock": {
+    "height": 60,
+    "icon_size": 30,
+    "button_width": 50,
+    "button_inset": 7,
+    "padding": 5,
+    "separator": 11,
+    "margin": 8,
+    "radius": 8,
+    "indicator": {
+      "height": 3,
+      "active_width": 16,
+      "running_width": 6,
+      "active": "accent",
+      "running": "#00000072"
+    },
+    "material": { "kind": "acrylic", "tint": "#F3F3F3", "tint_opacity": 0, "luminosity": 90 }
+  },
+  "menu": {
+    "row_height": 40,
+    "font_size": 14,
+    "icon_size": 18,
+    "icons": true,
+    "min_width": 290,
+    "padding": 6,
+    "radius": 8,
+    "highlight": "#0000000D",
+    "material": { "kind": "acrylic", "tint": "#FCFCFC", "tint_opacity": 15, "luminosity": 88 }
+  },
+  "switcher": {
+    "icon_size": 72,
+    "spacing": 24,
+    "padding": 14,
+    "radius": 8,
+    "font_size": 14,
+    "window_height": 150,
+    "highlight": "#0000000F",
+    "border": "accent",
+    "material": { "kind": "acrylic", "tint": "#FCFCFC", "tint_opacity": 15, "luminosity": 88 }
+  },
+  "search": {
+    "width": 720,
+    "bar_height": 58,
+    "font_size": 20,
+    "row_height": 44,
+    "icon_size": 26,
+    "text_size": 14,
+    "radius": 8,
+    "highlight": "#0000000F",
+    "material": { "kind": "acrylic", "tint": "#FCFCFC", "tint_opacity": 15, "luminosity": 88 }
+  },
+  "launcher": {
+    "width": 860,
+    "height": 620,
+    "icon_size": 56,
+    "cell_width": 116,
+    "text_size": 12.5
+  },
+  "talk": {
+    "height": 620,
+    "text_size": 14,
+    "bubble": "accent/30",
+    "code_font": "Cascadia Mono",
+    "code": "#0000000D"
+  },
+  "terminal": {
+    "background": "#FBFBFC",
+    "text": "#24292F",
+    "cursor": "accent",
+    "selection": "accent/30",
+    "black": "#24292F",
+    "red": "#C5313B",
+    "green": "#2C7A2F",
+    "yellow": "#8F6400",
+    "blue": "#0B62C4",
+    "purple": "#8038B8",
+    "cyan": "#0E7580",
+    "white": "#6B7480",
+    "bright_black": "#57606A",
+    "bright_red": "#DB4650",
+    "bright_green": "#3A9440",
+    "bright_yellow": "#A87A0A",
+    "bright_blue": "#2A7DE1",
+    "bright_purple": "#9A52D4",
+    "bright_cyan": "#1A8E9A",
+    "bright_white": "#8A929C"
+  },
+  "monitor": {
+    "cpu": "#0067C0",
+    "gpu": "#7A4FD8",
+    "memory": "#0F8A5F",
+    "disk": "#B26A00",
+    "network": "#C43A6B",
+    "warm": "#C26A00",
+    "hot": "#C42B1C"
+  },
+  "stack": {
+    "columns": 4,
+    "rows": 4,
+    "icon_size": 56,
+    "cell_width": 104,
+    "font_size": 12,
+    "radius": 8
+  },
+  "desktop": {
+    "icon_size": 48,
+    "spacing_x": 28,
+    "spacing_y": 50,
+    "margin": 6,
+    "font_size": 12,
+    "text": "#FFFFFF",
+    "shadow": 100,
+    "hover": "#FFFFFF1F",
+    "selected": "#FFFFFF33"
+  },
+  "window": {
+    "material": "mica_alt",
+    "tint": "#F3F3F300",
+    "body": "#FFFFFF",
+    "layer": "#FFFFFFB3",
+    "control": "#FBFBFB",
+    "item_hover": "#00000009",
+    "font_size": 13,
+    "sidebar_row": 32,
+    "sidebar_icon": 16
+  },
+  "files": {
+    "row_height": 32,
+    "row_icon": 16,
+    "tile_width": 260,
+    "tile_height": 66,
+    "tile_icon": 48,
+    "icon_spacing": 32
+  }
+}

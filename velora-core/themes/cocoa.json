@@ -1,0 +1,80 @@
+{
+  "name": "Cocoa",
+  "_name_es": "Cacao",
+  "author": "Velora",
+  "base": "dark",
+  "colors": {
+    "accent": "#E8AE74",
+    "text": "#FEF5EF",
+    "text_secondary": "#F3E5DCC5",
+    "text_disabled": "#F3E5DC5D"
+  },
+  "bar": {
+    "text": "#FEF5EF",
+    "icons": {
+      "color": "#DDD2CB"
+    },
+    "material": {
+      "tint": "#261B14",
+      "tint_opacity": 74,
+      "luminosity": 94
+    }
+  },
+  "dock": {
+    "indicator": {
+      "running": "#F3E5DC8C"
+    },
+    "material": {
+      "tint": "#261B14",
+      "tint_opacity": 74,
+      "luminosity": 94
+    }
+  },
+  "menu": {
+    "material": {
+      "tint": "#332720",
+      "tint_opacity": 40,
+      "luminosity": 94
+    }
+  },
+  "switcher": {
+    "material": {
+      "tint": "#332720",
+      "tint_opacity": 40,
+      "luminosity": 94
+    }
+  },
+  "search": {
+    "material": {
+      "tint": "#332720",
+      "tint_opacity": 40,
+      "luminosity": 94
+    }
+  },
+  "terminal": {
+    "background": "#140C07",
+    "text": "#E8DBD3",
+    "black": "#372F2C",
+    "red": "#F1756E",
+    "green": "#9FCF6D",
+    "yellow": "#EFBD67",
+    "blue": "#7AABE3",
+    "purple": "#CA92DF",
+    "cyan": "#76CBC8",
+    "white": "#D5CAC4",
+    "bright_black": "#6C6460",
+    "bright_red": "#FC908A",
+    "bright_green": "#B7E186",
+    "bright_yellow": "#FBD084",
+    "bright_blue": "#99C0EB",
+    "bright_purple": "#DDAEEB",
+    "bright_cyan": "#95E0DC",
+    "bright_white": "#FFFFFF"
+  },
+  "window": {
+    "tint": "#261B14B3",
+    "body": "#1E150F",
+    "layer": "#52443B73",
+    "control": "#342921"
+  }
+}

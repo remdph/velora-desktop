@@ -1,0 +1,80 @@
+{
+  "name": "Northern Tide",
+  "_name_es": "Marea Boreal",
+  "author": "Velora",
+  "base": "dark",
+  "colors": {
+    "accent": "#6AA8FF",
+    "text": "#F4F7FC",
+    "text_secondary": "#E2E8F5C5",
+    "text_disabled": "#E2E8F55D"
+  },
+  "bar": {
+    "text": "#F4F7FC",
+    "icons": {
+      "color": "#D0D4DF"
+    },
+    "material": {
+      "tint": "#121C3A",
+      "tint_opacity": 74,
+      "luminosity": 94
+    }
+  },
+  "dock": {
+    "indicator": {
+      "running": "#E2E8F58C"
+    },
+    "material": {
+      "tint": "#121C3A",
+      "tint_opacity": 74,
+      "luminosity": 94
+    }
+  },
+  "menu": {
+    "material": {
+      "tint": "#1D2848",
+      "tint_opacity": 40,
+      "luminosity": 94
+    }
+  },
+  "switcher": {
+    "material": {
+      "tint": "#1D2848",
+      "tint_opacity": 40,
+      "luminosity": 94
+    }
+  },
+  "search": {
+    "material": {
+      "tint": "#1D2848",
+      "tint_opacity": 40,
+      "luminosity": 94
+    }
+  },
+  "terminal": {
+    "background": "#060C23",
+    "text": "#D9DEEA",
+    "black": "#25304E",
+    "red": "#E27887",
+    "green": "#85CF8A",
+    "yellow": "#DCBF86",
+    "blue": "#61A8F7",
+    "purple": "#B990F2",
+    "cyan": "#54C9DD",
+    "white": "#BCCCF1",
+    "bright_black": "#566587",
+    "bright_red": "#EB92A2",
+    "bright_green": "#9DE1A3",
+    "bright_yellow": "#E8D2A1",
+    "bright_blue": "#84BDFD",
+    "bright_purple": "#CBAEFD",
+    "bright_cyan": "#78DEF1",
+    "bright_white": "#FFFFFF"
+  },
+  "window": {
+    "tint": "#121C3AB3",
+    "body": "#0D152E",
+    "layer": "#38466C73",
+    "control": "#1E2949"
+  }
+}

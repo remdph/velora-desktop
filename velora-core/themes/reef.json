@@ -1,0 +1,80 @@
+{
+  "name": "Reef",
+  "_name_es": "Arrecife",
+  "author": "Velora",
+  "base": "dark",
+  "colors": {
+    "accent": "#3FDCA0",
+    "text": "#EFFAF5",
+    "text_secondary": "#DCECE6C5",
+    "text_disabled": "#DCECE65D"
+  },
+  "bar": {
+    "text": "#EFFAF5",
+    "icons": {
+      "color": "#CBD8D3"
+    },
+    "material": {
+      "tint": "#032422",
+      "tint_opacity": 74,
+      "luminosity": 94
+    }
+  },
+  "dock": {
+    "indicator": {
+      "running": "#DCECE68C"
+    },
+    "material": {
+      "tint": "#032422",
+      "tint_opacity": 74,
+      "luminosity": 94
+    }
+  },
+  "menu": {
+    "material": {
+      "tint": "#10302E",
+      "tint_opacity": 40,
+      "luminosity": 94
+    }
+  },
+  "switcher": {
+    "material": {
+      "tint": "#10302E",
+      "tint_opacity": 40,
+      "luminosity": 94
+    }
+  },
+  "search": {
+    "material": {
+      "tint": "#10302E",
+      "tint_opacity": 40,
+      "luminosity": 94
+    }
+  },
+  "terminal": {
+    "background": "#011211",
+    "text": "#D3E2DC",
+    "black": "#1A3738",
+    "red": "#E38075",
+    "green": "#83D575",
+    "yellow": "#DDC66F",
+    "blue": "#5AB1E9",
+    "purple": "#B99AE5",
+    "cyan": "#4CD1CE",
+    "white": "#B4D3D4",
+    "bright_black": "#4D6C6D",
+    "bright_red": "#ED9B91",
+    "bright_green": "#9CE88E",
+    "bright_yellow": "#E9D98C",
+    "bright_blue": "#7DC6F1",
+    "bright_purple": "#CAB7F1",
+    "bright_cyan": "#73E6E2",
+    "bright_white": "#FFFFFF"
+  },
+  "window": {
+    "tint": "#032422B3",
+    "body": "#021C1A",
+    "layer": "#2B4F4D73",
+    "control": "#11312F"
+  }
+}

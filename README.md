@@ -1,0 +1,348 @@
+<div align="center">
+
+# Velora Desktop
+
+### A desktop environment for Windows, written entirely in Rust.
+
+**The look of Windows. The feel of macOS. Not a theme — a real shell that replaces `explorer.exe`.**
+
+[![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-2d8cf0.svg)](LICENSE)
+[![Platform: Windows 10 & 11](https://img.shields.io/badge/Windows-10%20%26%2011-0078d6.svg)](#install)
+[![Built with Rust](https://img.shields.io/badge/Built%20with-Rust%20100%25-dea584.svg)](#build-from-source)
+[![Version 0.1.0](https://img.shields.io/badge/version-0.1.0-22a56b.svg)](https://github.com/remdph/velora-desktop/releases)
+
+![Velora desktop in dark mode — Files, Monitor and Terminal over the Northern Tide theme](docs/images/hero-dark.webp)
+
+</div>
+
+---
+
+Velora is a complete graphical shell for Windows. It shuts down the Windows desktop (`explorer.exe`) and takes its place: it paints your wallpaper and icons, a macOS-style **menu bar** along the top and a floating **Dock** along the bottom, and it brings its own file manager, terminal, settings, screenshot tool, resource monitor, PDF viewer, window switcher, virtual desktops and search — each a separate native executable, all sharing one Direct2D rendering core.
+
+Nothing here is a web view or an Electron wrapper. Every pixel is drawn in Rust with Direct2D, and on Windows 11 every window uses the real acrylic material. Everything that stays running — desktop, Dock, spaces, search, keyboard and agents — takes about 150 MB of private memory in total (measured on one Windows 11 PC with a 4K screen). You keep Windows' colours, fonts and translucency; you gain the Dock, the spaces, the keyboard model and the polish of a Mac.
+
+> **Status: 0.1.0, the first public release.** It runs as a daily desktop on Windows 11 and Windows 10 22H2. Releases are currently **unsigned** — see [Install](#install) for what that means for SmartScreen and antivirus.
+
+<div align="center">
+
+![Velora desktop in light mode — the Caribbean Wave theme](docs/images/hero-light.webp)
+
+</div>
+
+## Table of contents
+
+- [Highlights](#highlights)
+- [Install](#install)
+- [The applications](#the-applications)
+- [Search & AI](#search--ai) · [Terminal](#terminal) · [Spaces & windows](#spaces--windows) · [Keyboard](#keyboard) · [Capture](#capture) · [Monitor](#monitor) · [Preview](#preview) · [Panels](#status-bar-panels) · [Settings](#settings)
+- [Themes](#themes)
+- [Build from source](#build-from-source)
+- [How the shell switch works](#how-the-shell-switch-works)
+- [Known limitations](#known-limitations)
+- [Automatic updates](#automatic-updates)
+- [Data & privacy](#data--privacy)
+- [License & third-party software](#license--third-party-software)
+
+## Highlights
+
+| | |
+| --- | --- |
+| 🦀 **100% Rust, 0% web.** Direct2D rendering, native Win32 windows, real DWM acrylic. No Electron, no Chromium, no WebView. | 🪟 **Keeps the Windows look.** Your accent colour, Segoe UI, light/dark mode and transparency — Velora follows them, and switching a Velora theme switches Windows too. |
+| 🍎 **macOS where it matters.** A top menu bar, a floating Dock with window previews, Mission-Control spaces, `Cmd`-key shortcuts, Spotlight-style search and Quick Look. | 🔌 **Drop-in, reversible.** One unsigned installer, no admin required. Switch back to the Windows desktop any time with `Ctrl+Alt+Shift+V`. Uninstall restores Explorer and keeps your settings. |
+| ⌨️ **A keyboard that travels.** Turn a Windows keyboard into a Mac layout (`Alt`→`Cmd`), or plug in a real Apple keyboard and pick its layout. Per-device, with the full macOS shortcut set. | 🤖 **AI built in.** Press `Tab` in search to hand a task to Claude Code, Codex, Gemini or Antigravity. It runs in the background; click it to keep chatting. |
+| 🎨 **12 themes, fully editable.** Six dark, six light — each a JSON file with more than 150 options for colours, sizes, spacing, fonts and translucency. | 🛡️ **Built to survive.** A watchdog restarts the desktop if it crashes and falls back to Explorer. Installers can't kill it. If all else fails, one Task Manager command brings Explorer back. |
+
+## Install
+
+1. Download **`Velora-0.1.0-setup.exe`** from the [latest release](https://github.com/remdph/velora-desktop/releases).
+2. Run it. A small progress bar appears; when it finishes, Velora is already your desktop. **No administrator is required.**
+
+Velora installs into your own user folder (`%LOCALAPPDATA%\Programs\Velora`). It needs **Windows 11**, or **Windows 10 version 2004 or newer** (tested on 22H2).
+
+> [!IMPORTANT]
+> **These first releases are not code-signed.** Two things follow from that:
+> - **SmartScreen** may show *"Windows protected your PC"* when you run the installer. Click **More info → Run anyway**. This is expected for a new, unsigned program and goes away as the project builds reputation.
+> - **Windows Security (Defender)** can mistake an unsigned program that becomes your shell for a threat. The installer does not touch any security setting. If something gets quarantined, you can review it and restore it in *Windows Security → Virus & threat protection → Protection history*.
+>
+> The SHA-256 of every installer is published next to it. You can also [build it yourself](#build-from-source) from this source.
+
+**The first time Velora starts**, a short welcome walks you through choosing a theme and learning the desktop:
+
+<div align="center">
+
+![The four-page welcome tour, starting with the theme picker](docs/images/intro.webp)
+
+</div>
+
+**Updating** — run a newer installer over the top, even while Velora is running. **Uninstalling** — Windows Settings → *Installed apps*, or Control Panel → *Programs and Features*. Your configuration and themes are kept.
+
+## The applications
+
+Each component is a standalone executable in its own folder. They all live in the same directory and find each other there.
+
+| Application | Executable | What it does | Status |
+| --- | --- | --- | --- |
+| [**Desktop**](velora-desktop/) | `velora-desktop.exe` | Wallpaper, icons, the top status bar, and the switch between Velora and Explorer | ✅ 0.1.0 |
+| [**Dock**](velora-dock/) | `velora-dock.exe` | Floating application dock with live window previews | ✅ 0.1.0 |
+| [**Files**](velora-files/) | `velora-files.exe` | Tabbed file manager with your native right-click menu | ✅ 0.1.0 |
+| [**Settings**](velora-settings/) | `velora-settings.exe` | Velora's options **and** a native Windows Settings built on the Win32 APIs | ✅ 0.1.0 |
+| [**Search**](velora-search/) | `velora-search.exe` | Files + apps search, the launcher, and the way into the AI agents | ✅ 0.1.0 |
+| [**Terminal**](velora-terminal/) | `velora-terminal.exe` | A modern terminal: PowerShell underneath, a Linux look on top | ✅ 0.1.0 |
+| [**Monitor**](velora-monitor/) | `velora-monitor.exe` | CPU, GPU, memory, disk, temperatures and processes | ✅ 0.1.0 |
+| [**Capture**](velora-capture/) | `velora-capture.exe` | Flameshot-style screenshots to annotate, plus MP4 video | ✅ 0.1.0 |
+| [**Spaces**](velora-spaces/) | `velora-spaces.exe` | Virtual desktops, an overview of everything open, and window tiling | ✅ 0.1.0 |
+| [**Preview**](velora-preview/) | `velora-preview.exe` | PDFs and images — view, annotate, sign; Quick Look with the spacebar | ✅ 0.1.0 |
+| [**Intelligence**](velora-intelligence/) | `velora-intelligence.exe` | AI agents running in the background | ✅ 0.1.0 |
+| [**Control**](velora-control/) | `velora-control.exe` | Control centre | 🔜 Planned |
+| [**Flow**](velora-flow/) | `velora-flow.exe` | Desktop automation | 🔜 Planned |
+
+[`velora-keyboard`](velora-keyboard/) holds the keyboard shortcuts and layouts (it listens in its own process, `velora-keys.exe`). [`velora-setup`](velora-setup/) is the installer. [`velora-core`](velora-core/) is the shared library every component is built on — themes, config, Direct2D rendering, the acrylic material, menus and inter-process messaging.
+
+### Everyday shortcuts
+
+| Action | How |
+| --- | --- |
+| Switch between Velora and Explorer | `Ctrl+Alt+Shift+V`, right-click the desktop, or Settings → System |
+| Return to Velora from Explorer | The Velora icon in the system tray |
+| Search | `Win+Space` |
+| Launcher (all apps) | The `Windows` key, or its Dock icon |
+| System menu | Click the logo (optionally bound to the `Windows` key) |
+| Run / Files / Terminal | `Win+R` / `Win+E` / `Ctrl+Alt+T` |
+| Capture a region / the whole screen | `Win+Shift+S` or `PrintScreen` / `Win+PrintScreen` |
+| Record the screen / stop | `Win+Shift+R` / again, or its bar indicator |
+| Switch apps / windows of one app | `Alt+Tab` / `Alt` + the key above `Tab` |
+
+The system menu mirrors the macOS Apple menu: *About This PC, System Settings, Microsoft Store, Recent Items, Force Quit, Sleep, Restart, Shut Down, Lock Screen, Log Out*.
+
+### Files, with your own right-click menu
+
+Tabs, thumbnails, list and icon views, search as you type, and the spacebar for Quick Look. The right-click menu is drawn by Velora but filled by Windows: the entries your programs add are there too, in the same style as the rest of the desktop.
+
+<div align="center">
+
+![The right-click menu in Velora Files, with the entries of the installed programs](docs/images/context-menu.webp)
+
+</div>
+
+## Search & AI
+
+`Win+Space` opens a Spotlight-style box that searches apps and files at once. It also does maths (`15% of 85`), converts units (`5 miles in km`), and offers to search the web or hand the task to an AI agent. The launcher view (`Windows` key) follows macOS: suggested apps on top, categories, and type-to-filter. Velora's own apps get their own first category.
+
+<div align="center">
+
+![The launcher with Velora's apps, and Spotlight-style search](docs/images/launcher.webp)
+![Searching files and apps at once](docs/images/search.webp)
+
+</div>
+
+**AI mode** (`Tab` in search) hands your question or task to the first installed agent it finds — **Claude Code, Codex, Gemini CLI or Antigravity (`agy`)** — and runs it in the background. The answer appears right in the search box; running tasks sit below it with their status. Click one to open its conversation, read it, or give more instructions. Closing search doesn't stop the agent. In **Settings → Intelligence** you choose the agent, account, model, effort, working folder and permissions — by default it can do anything that doesn't need an administrator, and only asks for elevation.
+
+## Terminal
+
+A minimalist terminal with no menus and no status bar: **PowerShell underneath, a Linux look on top.** The prompt shows `user@host:~$` with the git branch; `ls`, `grep`, `sed`, `nano`, `vim` and friends work, and `apt` maps to winget. It opens WSL, Git Bash and cmd too. Transparency, tabs, split panes, search, clickable links, and a command palette (`Ctrl+Shift+P`) with twelve live-preview colour schemes.
+
+<div align="center">
+
+![Velora Terminal with split panes and the Linux-style prompt](docs/images/terminal.webp)
+
+</div>
+
+| Action | Shortcut |
+| --- | --- |
+| Command palette | `Ctrl+Shift+P` |
+| New tab / next tab | `Ctrl+Shift+T` / `Ctrl+Tab` |
+| Split right / down / close pane | `Ctrl+Shift+D` / `Ctrl+Shift+E` / `Ctrl+Shift+W` |
+| Find / clear | `Ctrl+Shift+F` / `Ctrl+Shift+K` |
+| Previous / next command | `Ctrl+↑` / `Ctrl+↓` |
+
+A dot beside each command shows whether it succeeded. With macOS shortcuts, `Cmd` replaces `Ctrl+Shift` and `Ctrl` is left free for the shell.
+
+## Spaces & windows
+
+Velora brings its own **virtual desktops and Mission Control** — Windows' own belong to Explorer. Open the overview, create and remove spaces, and **drag a window onto a small desktop**: it shrinks and glides into place, exactly like macOS. The whole desktop — wallpaper, icons and windows — slides as one when you switch.
+
+<div align="center">
+
+![Dragging a window into another desktop in the overview](docs/images/spaces.webp)
+
+</div>
+
+| Action | Windows shortcuts | macOS shortcuts |
+| --- | --- | --- |
+| Overview of all windows & desktops | `Win+Tab` | `Ctrl+↑` |
+| Move to the next / previous space | `Ctrl+Win+←/→` | `Cmd+Shift+←/→`, or `Ctrl+←/→` |
+| Jump to one of the first six | `Ctrl+Win+1…6` | `Cmd+1…6` |
+| Send the window to the next space | `Ctrl+Win+Alt+←/→`, or hold it at the edge | hold it at the edge |
+| Tile to half / quarter / fill | `Ctrl+Alt+←→` / `+↑↓` / `+Enter` | `Ctrl+Option+…` |
+
+Drag a window to a side (half), a corner (quarter), the bottom (a third) or the very top (full screen); near the top centre, seven layouts appear to choose from. **Resting the mouse on a Dock icon shows thumbnails of all that app's windows.**
+
+<div align="center">
+
+![Resting the mouse on a Dock icon shows a thumbnail of each window](docs/images/dock-peek.webp)
+
+</div>
+
+A thin transparent strip in the corner of the screen hides every window to show the desktop, and brings them back.
+
+## Keyboard
+
+The language chip in the bar switches input language and layout. **Settings → Keyboard** has two independent choices:
+
+- **System shortcuts** — Windows, macOS, or follow the keyboard. Applies to every keyboard.
+- **Each connected keyboard** — Velora detects Apple vs. Windows (you can correct it), lets you choose what the keys next to the space bar do, and sets its physical layout automatically. On a **Windows keyboard with macOS shortcuts**, the keys take a Mac's positions: `Alt` becomes `Cmd` on both sides of the space bar, and `Windows` becomes `Option` (which types what `AltGr` used to).
+
+| With macOS shortcuts | |
+| --- | --- |
+| Copy, paste, undo… | `Cmd+C`, `Cmd+V`, `Cmd+Z` |
+| Switch app / window | `Cmd+Tab` / `Cmd`+the key above `Tab` |
+| Search / launcher | `Cmd+Space` / `Cmd` alone |
+| Close, minimise, hide, hide others | `Cmd+Q`, `Cmd+M`, `Cmd+H`, `Cmd+Opt+H` |
+| Show desktop / hide the Dock | `Cmd+F3` / `Cmd+Opt+D` |
+| Screenshots / screen recording | `Cmd+Shift+3/4` / `Cmd+Shift+5` |
+| Resource Monitor / Lock | `Cmd+Opt+Esc` / `Ctrl+Cmd+Q` |
+| Suspend / resume all key handling | `Ctrl+Opt+Cmd+P` |
+
+## Capture
+
+Screenshots with the toolset of Flameshot — pen, arrows, shapes, text, numbered steps, highlighter, pixelate — plus **screen recording to MP4** (region, window or full screen; system and microphone audio; pause). Compression is done on your GPU (H.264 or H.265) with a quality you pick, and ffmpeg is bundled. `Enter` copies and saves; you can also pin the shot on top or open it elsewhere.
+
+<div align="center">
+
+![Annotating a screenshot with the Capture toolbar](docs/images/capture.webp)
+
+</div>
+
+## Monitor
+
+A live view of CPU, GPU, memory, disk and network with graphs and temperatures, and one page per resource. The process list shows **your** processes, grouped by app; *All* adds the system's. Sort by any column, search as you type, and close a process with the row's `×` (polite) or `Del` (forced, with confirmation). The CPU temperature needs HWiNFO or Core Temp open, because Windows doesn't expose it otherwise.
+
+## Preview
+
+PDFs and images that open the way macOS Preview does: thumbnails, outline, search, loupe, and annotation — highlight, draw, add text and shapes, and **sign a PDF**. Insert, rotate, extract and reorder pages. Quick Look any file by selecting it and pressing the spacebar.
+
+<div align="center">
+
+![Preview showing a PDF with its page thumbnails](docs/images/preview.webp)
+
+</div>
+
+## Status bar panels
+
+Click any bar icon for a panel — no Windows applets involved:
+
+- **Sound** — output and input device, per-app volume, balance, live level, mic test.
+- **Network** — Wi-Fi connect/forget, adapter details, static or automatic IP & DNS, VPNs.
+- **Bluetooth** — toggle, connected devices and their battery, pair and remove.
+- **Battery** — charge, time left, draw, screen brightness and power mode.
+- **Clock** — an analog clock, a calendar you can page through, and a world clock, with the latest **system notifications** and a *Clear all* below.
+
+<div align="center">
+
+![The clock panel with calendar and notifications](docs/images/clock.webp)
+![The network panel](docs/images/panel-network.webp)
+
+</div>
+
+The small arrow at the left of the tray icons collapses them, and remembers its state.
+
+## Settings
+
+Velora's options **and** a full Windows settings, rebuilt by Velora on the Win32 APIs because the real Settings app needs Explorer: Windows Update, display, sound, network, Bluetooth, power, storage, date & region, apps, accounts, privacy & security, accessibility, and an *Advanced* page that opens the classic Windows dialogs. Anything that needs an administrator runs in a small separate helper.
+
+<div align="center">
+
+![The themes page in Velora Settings](docs/images/settings-themes.webp)
+
+</div>
+
+## Themes
+
+Twelve themes ship in the box — **six dark** (Velora Dark, Northern Tide, Reef, Sunset, Graphite, Cocoa) and **six light** (Velora Light, Caribbean, Sand, Coral, Lavender, Mint). Choosing one also switches Windows to light or dark, so the apps that follow Windows come along. With *"Same as Windows"*, Velora follows Windows instead.
+
+<div align="center">
+
+![The twelve built-in themes](docs/images/themes.webp)
+
+</div>
+
+Themes are JSON files with more than 150 options — colours, icon sizes, spacing, fonts, translucency, corner radii. Create your own in Settings or any text editor; Velora applies your edits the moment you save. See the [**theme guide**](docs/themes.md). Four wallpapers are included (Caribbean Wave, Reef, Sunset, Northern Tide), and you can add your own.
+
+## Build from source
+
+Requires stable Rust (`x86_64-pc-windows-msvc`) and the Visual Studio Build Tools with the Windows SDK.
+
+```powershell
+cargo build --release
+```
+
+If Velora is running, use `.\update.ps1` — Windows won't overwrite a program in use, so the script moves it aside first. To build the installer, use `.\installer.ps1` ([details](velora-setup/)). The executables land in `target\release` and must stay together.
+
+To run without installing:
+
+```powershell
+.\target\release\velora-desktop.exe
+```
+
+| Flag | Effect |
+| --- | --- |
+| `--explorer` | Restore Explorer and put Velora on standby (also a rescue if no desktop is up) |
+| `--velora`, `--toggle` | Return to Velora, or toggle |
+| `--quit` | Restore Explorer and close Velora |
+| `--preview` | Show the desktop and bar in a window, without touching Explorer |
+
+`--preview --theme=light` and `velora-dock.exe --theme=dark` show the other theme without changing Windows' setting.
+
+## How the shell switch works
+
+- On sign-in, Windows launches Velora instead of Explorer via your user's `Shell` registry value — **no administrator**. Velora also starts your startup programs (nobody else would, without Explorer) and respects the ones you disabled in Task Manager. Turn it off in Settings → System.
+- If Velora can't start, or no desktop appears within 90 seconds, Explorer comes back and Windows boots with it next time.
+- If an antivirus removes that registry value, Velora doesn't fight it — it starts *after* Explorer, as an ordinary startup program.
+- Installers that ask to close programs can't close Velora.
+- A second process (`--guard`) watches the desktop: if it exits unexpectedly it reopens it, and after repeated failures it restores Explorer.
+- Last resort: `Ctrl+Shift+Esc` → *Run new task* → `explorer.exe`.
+
+**Default file explorer** — when enabled (it is by default), programs that ask Windows to open a folder use Velora Files. It only writes to your user's registry and is undone in Settings → *Files and windows*, or with `velora-files.exe --unregister`. Turn it off before deleting or moving the executables.
+
+## Known limitations
+
+- Most Store apps (WhatsApp, Photos, Paint…) open without Explorer. The few pure-UWP ones (Calculator, Camera) can't — Velora says so and offers to switch to the Windows desktop.
+- On Windows 10, windows have a flat background and icons come from that system's icon font. Many of its Store apps are pure UWP and won't open without Explorer.
+- Windows doesn't expose the CPU temperature; Monitor shows it when HWiNFO or Core Temp is open.
+- Windows' toast notifications and the Start menu depend on Explorer.
+- With an **administrator program in the foreground**, Windows won't let Velora read or write keys. `Cmd+Tab` and `Cmd+Space` still work; for the rest (like `Cmd+V`), allow it in Settings → Keyboard (Windows asks once).
+- With multiple monitors, all screens change desktop together.
+- Programs that call `explorer.exe` directly (e.g. "Show in Explorer") still open the Windows Explorer; the desktop stays Velora's.
+
+## Automatic updates
+
+Velora checks its public GitHub Releases every six hours. By default it installs a new version when nobody is using the computer; in Settings → Updates you can ask it to only notify, or not check at all. **Only releases published on this GitHub repository are accepted** — before installing, Velora downloads the release, verifies the installer's SHA-256 against the digest GitHub reports for the asset, and runs it.
+
+Publishing a release: bump the version in `Cargo.toml`, write `docs/releases/<version>.md`, build with `.\installer.ps1 -Public`, and create a GitHub release tagged `v<version>` with the installer and its `.sha256` attached. Its notes become the "What's new" text.
+
+## Data & privacy
+
+Configuration (`config.json`), themes, added wallpapers, icon positions, pinned apps and logs live in `%LOCALAPPDATA%\Velora`. Development builds use `%LOCALAPPDATA%\Velora Dev` so they never mix. 
+
+**Velora has no telemetry and no account.** This is everything that uses the network:
+
+- **Updates of Velora** — asks GitHub for the latest release and downloads it. You can turn it off in Settings → Updates.
+- **Windows Update** — when you use its page in Settings, through Windows' own service.
+- **Web searches** — only when you choose one; they open in your browser.
+- **AI agents** — only when you hand them a task. Claude Code, Codex, Gemini or Antigravity send it to their own provider, under your account and their terms.
+- **`apt` in the terminal** — runs winget, like any other program you start there.
+
+## License & third-party software
+
+Velora is free software under the [**GNU General Public License v3.0**](LICENSE). Bundled components keep their own licenses:
+
+- **FFmpeg** (recording) — GPL; its license ships beside the executable.
+- **PDFium** (PDF rendering) — BSD-3-Clause.
+
+---
+
+<div align="center">
+
+Made with Rust and a lot of Direct2D. **[Download the latest release →](https://github.com/remdph/velora-desktop/releases)**
+
+</div>
