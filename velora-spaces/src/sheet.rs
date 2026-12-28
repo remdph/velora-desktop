@@ -238,6 +238,18 @@ impl Sheet {
         }
     }
 
+    /// Puts a card that [`Sheet::clear`] took out on top of those already on a monitor, with the picture it had.
+    pub fn put_back(&self, card: &mut Card, monitor: Option<usize>) {
+        card.raise(monitor.map_or(Some(&self.top), |m| self.layers.get(m).or(self.layers.first())));
+    }
+
+    /// The same with a small one, on the picture of a space.
+    pub fn put_back_small(&self, small: &Small, space: usize) {
+        if let Some(tile) = self.tiles.get(space) {
+            let _ = on_top(tile, &small.holder);
+        }
+    }
+
     /// Gives a card its shadow, or another one. It is only around the window, which may be seen through.
     pub fn cast(&self, gfx: &Gfx, card: &Card, shadow: Option<&Cast>) -> Result<()> {
         unsafe { card.shadow.RemoveAllVisuals()? };

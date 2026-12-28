@@ -130,6 +130,14 @@ pub fn data_object(pidls: &[Pidl]) -> Result<windows::Win32::System::Com::IDataO
     handler(pidls, &BHID_DataObject)
 }
 
+/// The items inside something that is being dragged or was copied.
+pub fn items_in(data: &windows::Win32::System::Com::IDataObject) -> Result<Vec<Pidl>> {
+    unsafe {
+        let items: IShellItemArray = SHCreateShellItemArrayFromDataObject(data)?;
+        (0..items.GetCount()?).map(|i| Ok(Pidl(SHGetIDListFromObject(&items.GetItemAt(i)?)?))).collect()
+    }
+}
+
 /// Drop target of a single folder or program.
 pub fn drop_target(pidl: &Pidl) -> Result<windows::Win32::System::Ole::IDropTarget> {
     unsafe { pidl.item()?.BindToHandler(None, &BHID_SFUIObject) }

@@ -10,7 +10,8 @@ Minimal terminal with PowerShell underneath and a Linux look. It has no menus or
 | `actions.rs` | Everything that can be done, its shortcuts and the palette |
 | `paint.rs`, `boxes.rs` | Draw the text cell by cell, and lines and blocks |
 | `session.rs` | A shell and what it has written |
-| `pty.rs` | The windowless console (ConPTY) it runs in |
+| `pty.rs` | The windowless console (ConPTY) it runs in, which starts in the background |
+| `early.rs` | What is seen until the shell is there: its prompt and what is already being typed |
 | `marks.rs` | Where each command starts and how it ends (OSC 133) |
 | `shell.rs`, `linux.ps1` | Which shell is opened, and what makes PowerShell look like Linux |
 | `keys.rs`, `links.rs`, `panes.rs` | What each key sends, links and splits |

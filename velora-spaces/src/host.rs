@@ -314,6 +314,11 @@ impl Host {
     fn play(&self) {
         self.begin();
         self.stage.run();
+        self.arrive();
+    }
+
+    /// Everything has stopped: if it was on its way to a space, the real windows are already there.
+    fn arrive(&self) {
         if !self.stage.is_still() {
             return;
         }
@@ -324,7 +329,15 @@ impl Host {
         }
     }
 
+    /// A window that the user has just dropped into a space goes there before anything else is done.
+    fn deliver(&self) {
+        if let Some((id, space)) = self.stage.take_dropped() {
+            self.chosen(Choice::Send(id, space));
+        }
+    }
+
     fn go(&self, to: usize, wanted: Option<Id>) {
+        self.deliver();
         if to >= self.model.borrow().spaces.len() {
             return;
         }
@@ -351,6 +364,7 @@ impl Host {
 
     /// The overview stays, and shows another space.
     fn turn(&self, to: usize) {
+        self.deliver();
         self.commit(to);
         self.stage.turn(to);
         self.announce();
@@ -377,6 +391,9 @@ impl Host {
     }
 
     fn chosen(&self, choice: Choice) {
+        if !matches!(choice, Choice::Send(..) | Choice::Still) {
+            self.deliver();
+        }
         let current = self.model.borrow().current;
         match choice {
             Choice::Leave if self.stage.mode.get() == Mode::Beside => self.stage.hide(),
@@ -395,6 +412,7 @@ impl Host {
                 self.play();
             }
             Choice::Space(i) => self.go(i, None),
+            Choice::Still => self.arrive(),
             Choice::AddSpace => {
                 self.model.borrow_mut().add();
                 self.changed();

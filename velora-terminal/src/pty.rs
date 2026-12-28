@@ -3,7 +3,8 @@
 use std::fs::File;
 use std::io::{Read, Write};
 use std::os::windows::io::{FromRawHandle, OwnedHandle};
-use std::sync::mpsc::{Sender, channel};
+use std::sync::mpsc::{Receiver, Sender, channel};
+use std::sync::{Arc, Mutex};
 use windows::Win32::Foundation::HANDLE;
 use windows::Win32::System::Console::*;
 use windows::Win32::System::JobObjects::*;
@@ -11,11 +12,24 @@ use windows::Win32::System::Pipes::CreatePipe;
 use windows::Win32::System::Threading::*;
 use windows::core::{HSTRING, PCWSTR, PWSTR, Result};
 
-pub struct Pty {
+/// What there is once it has started.
+struct Running {
     console: HPCON,
     /// Everything started from the shell closes with it.
     _job: OwnedHandle,
     pid: u32,
+}
+
+struct Inner {
+    size: (usize, usize),
+    running: Option<Running>,
+    /// Nobody wants it any more.
+    closed: bool,
+}
+
+/// Starting takes up to a second the first time, so it happens in a thread. What is written meanwhile waits.
+pub struct Pty {
+    inner: Arc<Mutex<Inner>>,
     input: Sender<Vec<u8>>,
 }
 
@@ -33,15 +47,38 @@ fn raw(handle: &OwnedHandle) -> HANDLE {
 }
 
 impl Pty {
-    /// Starts a command line. `output` gets what the program writes, and `end` is called once it closes.
+    /// Starts a command line. `output` gets what the program writes, and `end` is called once it closes. If it cannot
+    /// start, `failed` gets the reason.
     pub fn start(
         command: &str,
         folder: Option<&str>,
-        variables: &[(&str, String)],
-        (columns, lines): (usize, usize),
+        variables: &[(&'static str, String)],
+        size: (usize, usize),
+        output: impl FnMut(&[u8]) + Send + 'static,
+        end: impl FnOnce() + Send + 'static,
+        failed: impl FnOnce(windows::core::Error) + Send + 'static,
+    ) -> Self {
+        let inner = Arc::new(Mutex::new(Inner { size, running: None, closed: false }));
+        let (input, pending) = channel::<Vec<u8>>();
+        let (command, folder, variables, place) = (command.to_owned(), folder.map(str::to_owned), variables.to_vec(), inner.clone());
+        std::thread::spawn(move || {
+            if let Err(e) = Self::open(&command, folder.as_deref(), &variables, &place, pending, output, end) {
+                failed(e);
+            }
+        });
+        Self { inner, input }
+    }
+
+    fn open(
+        command: &str,
+        folder: Option<&str>,
+        variables: &[(&'static str, String)],
+        place: &Mutex<Inner>,
+        pending: Receiver<Vec<u8>>,
         mut output: impl FnMut(&[u8]) + Send + 'static,
         end: impl FnOnce() + Send + 'static,
-    ) -> Result<Self> {
+    ) -> Result<()> {
+        let (columns, lines) = place.lock().unwrap().size;
         unsafe {
             // Whoever opened the terminal may have been told to ignore Ctrl+C, and that would go on to the shell.
             let _ = SetConsoleCtrlHandler(None, false);
@@ -127,7 +164,6 @@ impl Pty {
                 end();
             });
             // A program that does not read its input would block whoever writes to it.
-            let (input, pending) = channel::<Vec<u8>>();
             let mut writer = File::from(in_write);
             std::thread::spawn(move || {
                 while let Ok(data) = pending.recv() {
@@ -136,7 +172,16 @@ impl Pty {
                     }
                 }
             });
-            Ok(Self { console, _job: job, pid: info.dwProcessId, input })
+            let mut inner = place.lock().unwrap();
+            if inner.closed {
+                close(console);
+            } else {
+                if inner.size != (columns, lines) {
+                    let _ = ResizePseudoConsole(console, self::size(inner.size.0, inner.size.1));
+                }
+                inner.running = Some(Running { console, _job: job, pid: info.dwProcessId });
+            }
+            Ok(())
         }
     }
 
@@ -145,19 +190,31 @@ impl Pty {
     }
 
     pub fn resize(&self, columns: usize, lines: usize) {
-        let _ = unsafe { ResizePseudoConsole(self.console, size(columns, lines)) };
+        let mut inner = self.inner.lock().unwrap();
+        inner.size = (columns, lines);
+        if let Some(running) = &inner.running {
+            let _ = unsafe { ResizePseudoConsole(running.console, size(columns, lines)) };
+        }
     }
 
     /// Whether the shell has anything running inside it.
     pub fn is_busy(&self) -> bool {
-        velora_core::process::children(self.pid).iter().any(|name| !name.eq_ignore_ascii_case("conhost.exe"))
+        let Some(pid) = self.inner.lock().unwrap().running.as_ref().map(|r| r.pid) else { return false };
+        velora_core::process::children(pid).iter().any(|name| !name.eq_ignore_ascii_case("conhost.exe"))
     }
+}
+
+/// It waits for whoever reads the output, which goes on in its own thread.
+fn close(console: HPCON) {
+    std::thread::spawn(move || unsafe { ClosePseudoConsole(console) });
 }
 
 impl Drop for Pty {
     fn drop(&mut self) {
-        // It waits for whoever reads the output, which goes on in its own thread.
-        let console = self.console;
-        std::thread::spawn(move || unsafe { ClosePseudoConsole(console) });
+        let mut inner = self.inner.lock().unwrap();
+        inner.closed = true;
+        if let Some(running) = inner.running.take() {
+            close(running.console);
+        }
     }
 }

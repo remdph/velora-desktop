@@ -7,6 +7,7 @@ mod images;
 mod layout;
 mod model;
 mod paint;
+mod pins;
 mod settings;
 mod tab;
 mod window;

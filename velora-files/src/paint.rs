@@ -254,7 +254,12 @@ impl Painter<'_> {
         let mut y = r.top + 6.0 * s - self.files.side_scroll.get();
         let here = tab.location.name();
         let items = self.files.side.borrow();
+        let (first, gap) = (items.iter().position(SideItem::is_pinned).unwrap_or(2), self.files.gap.get());
+        let mut line = None;
         for (i, item) in items.iter().enumerate() {
+            if gap.is_some_and(|gap| first + gap == i) {
+                line = Some(y);
+            }
             let SideItem::Place { name, location, .. } = item else {
                 self.c.fill(rect(r.left + 12.0 * s, y + 5.0 * s, width(&r) - 24.0 * s, s.floor()), self.t.colors.stroke);
                 y += 11.0 * s;
@@ -276,6 +281,11 @@ impl Painter<'_> {
                 self.text(name, &self.view.text, label, self.t.colors.text, Align::Left)?;
             }
             y += row;
+        }
+        if let Some(y) = line {
+            // Where the folders that are being dragged would go.
+            let thick = (2.0 * s).round();
+            self.c.fill_round(rect(r.left + 10.0 * s, (y - s - thick / 2.0).round(), width(&r) - 20.0 * s, thick), thick / 2.0, self.t.colors.accent);
         }
         let edge = rect(r.right - 3.0 * s, r.top, 6.0 * s, height(&r));
         self.zones.push((Zone::SideEdge, edge));

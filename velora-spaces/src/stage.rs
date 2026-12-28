@@ -5,7 +5,7 @@
 use crate::arrange::arrange;
 use crate::model::{Id, Model};
 use crate::sheet::{Card, Sheet, Small};
-use crate::windows_now::{hwnd as window, id, loose, parts_of, rect_of, root, unpack};
+use crate::windows_now::{hwnd as window, id, loose, parts_of, rect_of, unpack};
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::time::{Duration, Instant};
@@ -20,9 +20,9 @@ use velora_core::theme::{self, Color, Theme};
 use velora_core::thumbnail::Thumbnail;
 use velora_core::ui::{Fonts, inset};
 use velora_core::win::*;
-use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
+use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM};
 use windows::Win32::Graphics::Dwm::{DWMWA_USE_IMMERSIVE_DARK_MODE, DwmFlush, DwmGetWindowAttribute};
-use windows::Win32::Graphics::Gdi::{BLACK_BRUSH, ClientToScreen, GetStockObject, FillRect, HBRUSH, HDC, ValidateRect};
+use windows::Win32::Graphics::Gdi::{BLACK_BRUSH, GetStockObject, FillRect, HBRUSH, HDC, ValidateRect};
 use windows::Win32::UI::Input::KeyboardAndMouse::*;
 use windows::Win32::UI::WindowsAndMessaging::*;
 use windows::core::{PCWSTR, Result, w};
@@ -74,6 +74,8 @@ pub enum Choice {
     /// Put a window in the free side.
     Beside(Id),
     Leave,
+    /// Not a choice: what the mouse had set in motion has stopped, and meanwhile the user may have gone somewhere.
+    Still,
 }
 
 /// The picture of a window, on the sheet or as a plain thumbnail.
@@ -111,8 +113,6 @@ struct Item {
     picture: Picture,
     /// Scale of its monitor, and whether its title is dark. `None` when Windows gives it no shadow.
     shadow: Option<(f32, bool)>,
-    /// Whether it has the shadow of the window in use.
-    active: bool,
     /// The one in the row of spaces.
     small: Option<SmallPicture>,
 }
@@ -305,8 +305,9 @@ impl Stage {
         })
     }
 
-    /// Takes a picture of every window of every space.
-    fn collect(&self, model: &Model, minis: bool, held: Option<Id>) {
+    /// Takes a picture of every window of every space. The ones in `before` that are still good stay: Windows takes a
+    /// moment to have something in a new one, and what is already on screen would blink.
+    fn collect(&self, model: &Model, minis: bool, held: Option<Id>, mut before: Vec<Item>) {
         self.items.replace(Vec::new());
         let view = self.view.borrow();
         let sheet = view.as_ref().and_then(|v| v.sheet.as_ref());
@@ -318,10 +319,11 @@ impl Stage {
                 }
             }
         }
-        let front = unsafe { GetForegroundWindow() };
         let known: Vec<(Id, u32)> = model.windows.iter().map(|(id, w)| (*id, w.pid)).collect();
         let list = self.monitors.borrow();
         let mut items: Vec<Item> = Vec::new();
+        // Whether each one still needs its shadow.
+        let mut bare: Vec<bool> = Vec::new();
         let parts = parts_of(&known);
         // Those of no space only matter while everything else moves, and only Windows 10 changes to the real windows at
         // once. Here they come little by little with the rest.
@@ -345,13 +347,23 @@ impl Stage {
             let monitor = list.iter().position(holds).unwrap_or(0);
             let Some((thumbnail, size)) = Thumbnail::new(self.glass, part).and_then(|t| t.size().map(|s| (t, s))) else { continue };
             let (home, cut) = pictured(part, &place, &now, size, sheet.is_some());
-            let picture = match sheet {
-                Some(sheet) => sheet.add(part, cut, space.map(|_| monitor)).ok().map(Picture::Card),
-                None => Some(Picture::Plain(thumbnail)),
-            };
-            let Some(picture) = picture else { continue };
             let home = self.local(&home);
             let scale = list.get(monitor).map_or(1.0, |m| m.scale);
+            let shadow = has_shadow(part).then(|| (scale, has_dark_title(part)));
+            let (mut small, mut is_bare) = (None, true);
+            let same = |i: &Item| i.part == part && i.size == size && i.cut == cut && matches!(i.picture, Picture::Card(_));
+            let picture = match (sheet, before.iter().position(same).map(|at| before.swap_remove(at))) {
+                (Some(sheet), Some(Item { picture: Picture::Card(mut card), small: old, home: was, shadow: had, .. })) => {
+                    sheet.put_back(&mut card, space.map(|_| monitor));
+                    is_bare = was != home || had != shadow;
+                    small = old.filter(|_| was == home && monitor == 0);
+                    Some(Picture::Card(card))
+                }
+                (Some(sheet), _) => sheet.add(part, cut, space.map(|_| monitor)).ok().map(Picture::Card),
+                (None, _) => Some(Picture::Plain(thumbnail)),
+            };
+            let Some(picture) = picture else { continue };
+            bare.push(is_bare);
             items.push(Item {
                 part,
                 owner,
@@ -367,28 +379,25 @@ impl Stage {
                 size,
                 cut,
                 picture,
-                shadow: has_shadow(part).then(|| (scale, has_dark_title(part))),
-                active: space.is_none_or(|s| s == model.current) && (part == front || part == root(front)),
-                small: None,
+                shadow,
+                small,
             });
-        }
-        // The first of each of the others will be the one in use when it comes.
-        for space in (0..model.spaces.len()).filter(|s| *s != model.current) {
-            if let Some(first) = items.iter_mut().rev().find(|i| i.space == Some(space)) {
-                first.active = true;
-            }
         }
         #[cfg(debug_assertions)]
         for i in &items {
-            log!("PICTURE {:?} {:?} space {:?} active {} shadow {:?} front {front:?} {}", i.part, [i.home.left, i.home.top, i.home.right, i.home.bottom].map(|v| v as i32), i.space, i.active, i.shadow, class_name(i.part));
+            log!("PICTURE {:?} {:?} space {:?} shadow {:?} {}", i.part, [i.home.left, i.home.top, i.home.right, i.home.bottom].map(|v| v as i32), i.space, i.shadow, class_name(i.part));
         }
         if let Some((view, sheet)) = view.as_ref().zip(sheet) {
-            items.iter().for_each(|i| cast(&view.gfx, sheet, i));
+            items.iter().zip(bare).filter(|(_, is_bare)| *is_bare).for_each(|(i, _)| cast(&view.gfx, sheet, i));
         }
         if minis {
             // After the others, to be on top of them.
             let scale = self.tile_scale();
             for item in items.iter_mut().filter(|i| i.monitor == 0) {
+                if let (Some(sheet), Some(SmallPicture::Sheet(small))) = (sheet, &item.small) {
+                    sheet.put_back_small(small, item.space.unwrap_or_default());
+                    continue;
+                }
                 item.small = match sheet {
                     Some(sheet) => sheet.add_small(item.part, item.cut, item.space.unwrap_or_default(), self.on_tile(&item.home, scale)).ok().map(SmallPicture::Sheet),
                     None => Thumbnail::new(self.glass, item.part).map(SmallPicture::Plain),
@@ -400,20 +409,13 @@ impl Stage {
         self.count.set(model.spaces.len());
     }
 
-    /// Makes a window the one in use, on top of the others: the one asked for, or the first of a space.
+    /// Puts on top of the others the window that will be in use: the one asked for, or the first of a space.
     fn crown(&self, space: usize, wanted: Option<Id>) {
-        let view = self.view.borrow();
-        let Some((view, sheet)) = view.as_ref().and_then(|v| Some((v, v.sheet.as_ref()?))) else { return };
         let mut items = self.items.borrow_mut();
         let chosen = wanted.or_else(|| items.iter().rev().find(|i| i.space == Some(space)).map(|i| i.owner));
-        for item in items.iter_mut().filter(|i| i.space.is_some()) {
-            let active = Some(item.owner) == chosen;
-            if active && let Picture::Card(card) = &mut item.picture {
+        for item in items.iter_mut().filter(|i| i.space.is_some() && Some(i.owner) == chosen) {
+            if let Picture::Card(card) = &mut item.picture {
                 card.raise(None);
-            }
-            if item.active != active {
-                item.active = active;
-                cast(&view.gfx, sheet, item);
             }
         }
     }
@@ -475,7 +477,7 @@ impl Stage {
     pub fn slide(&self, model: &Model, to: usize, held: Option<Id>) -> Result<()> {
         if self.mode.get() == Mode::Hidden {
             self.prepare()?;
-            self.collect(model, false, held);
+            self.collect(model, false, held, Vec::new());
             self.at.set(Spring::at(model.current as f32));
             self.mode.set(Mode::Sliding);
             self.open.set(0.0);
@@ -488,7 +490,7 @@ impl Stage {
 
     pub fn overview(&self, model: &Model) -> Result<()> {
         self.prepare()?;
-        self.collect(model, true, None);
+        self.collect(model, true, None, Vec::new());
         self.at.set(Spring::at(model.current as f32));
         self.goal.set(model.current as f32);
         self.open.set(0.0);
@@ -506,7 +508,7 @@ impl Stage {
     /// The other windows, to fill the side that one has left free.
     pub fn beside(&self, model: &Model, taken: Id, free: RECT) -> Result<bool> {
         self.prepare()?;
-        self.collect(model, false, None);
+        self.collect(model, false, None, Vec::new());
         self.items.borrow_mut().retain(|i| i.space == Some(model.current) && i.owner != taken && i.part == window(i.owner));
         if self.items.borrow().is_empty() {
             return Ok(false);
@@ -552,12 +554,13 @@ impl Stage {
 
     /// The model changed while the overview is on screen.
     pub fn follow(&self, model: &Model) {
-        let kept: Vec<(HWND, RectF)> = self.items.borrow().iter().map(|i| (i.part, i.shown)).collect();
-        self.collect(model, true, None);
+        let before = self.items.take();
+        let kept: Vec<(HWND, RectF, [Spring; 4])> = before.iter().map(|i| (i.part, i.shown, i.sides)).collect();
+        self.collect(model, true, None, before);
         for item in self.items.borrow_mut().iter_mut() {
-            // From where it was seen, if it was.
-            if let Some((_, shown)) = kept.iter().find(|(part, _)| *part == item.part) {
-                item.shown = *shown;
+            // From where it was seen, if it was, and without stopping.
+            if let Some((_, shown, sides)) = kept.iter().find(|(part, ..)| *part == item.part) {
+                (item.shown, item.sides) = (*shown, *sides);
             }
         }
         self.goal.set(model.current as f32);
@@ -648,6 +651,16 @@ impl Stage {
         #[cfg(debug_assertions)]
         log!("FRAMES {frames} in {} ms, the longest {worst} ms, {:?}", start.elapsed().as_millis(), self.mode.get());
         self.running.set(false);
+    }
+
+    /// For what begins here and not in who owns this. If the user goes to a space before it stops, whoever answers
+    /// finds everything already moving and leaves: without this, the picture would stay in front of the real windows.
+    fn run_and_tell(&self) {
+        let own = self.is_still();
+        self.run();
+        if own {
+            (self.listener)(Choice::Still);
+        }
     }
 
     /// Looks at the windows that have just come to the screen, before anything moves.
@@ -781,6 +794,11 @@ impl Stage {
         }
         self.dropped.set(Some((id, space)));
         self.arrange_all();
+    }
+
+    /// The window that is still on its way into a space, and the space. It is not any more.
+    pub fn take_dropped(&self) -> Option<(Id, usize)> {
+        self.dropped.take()
     }
 
     /// Once the window is in its place, it really goes to that space. Returns whether it has just happened.
@@ -1140,7 +1158,7 @@ impl Stage {
             if drag.moved {
                 self.hover.set(self.hit_space(x, y));
                 self.clock.wake();
-                self.run();
+                self.run_and_tell();
             }
             return;
         }
@@ -1191,7 +1209,7 @@ impl Stage {
                 _ => {}
             }
             self.clock.wake();
-            return self.run();
+            return self.run_and_tell();
         }
         let choice = match (self.hit(x, y), self.mode.get()) {
             (Some(Spot::Window(id)), Mode::Beside) => Choice::Beside(id),
@@ -1333,25 +1351,6 @@ fn has_shadow(hwnd: HWND) -> bool {
     (style.contains(WS_THICKFRAME) || style.contains(WS_CAPTION)) && !unsafe { IsZoomed(hwnd) }.as_bool()
 }
 
-/// Whether a window has the larger shadow, being the one in use or not. Some programs that draw their own title do not
-/// tell Windows when they are in use, and others say they always are.
-fn is_raised(hwnd: HWND, in_use: bool) -> bool {
-    let class = class_name(hwnd);
-    if class == "VeloraTerminal" {
-        return true;
-    }
-    if class != "Chrome_WidgetWin_1" || !in_use {
-        return in_use;
-    }
-    const BROWSERS: [&str; 6] = ["chrome.exe", "msedge.exe", "brave.exe", "vivaldi.exe", "opera.exe", "chromium.exe"];
-    let program = process_path(window_pid(hwnd)).and_then(|p| Some(p.file_name()?.to_string_lossy().to_lowercase()));
-    // With the title of Windows, what the program draws begins below it.
-    let mut corner = POINT::default();
-    let _ = unsafe { ClientToScreen(hwnd, &mut corner) };
-    let own_title = corner.y - rect_of(hwnd).top < 12;
-    !own_title || program.is_some_and(|p| BROWSERS.contains(&p.as_str()))
-}
-
 /// Windows makes the shadow of windows with a dark title darker.
 fn has_dark_title(hwnd: HWND) -> bool {
     let mut dark = 0i32;
@@ -1361,7 +1360,7 @@ fn has_dark_title(hwnd: HWND) -> bool {
 fn cast(gfx: &Gfx, sheet: &Sheet, item: &Item) {
     let Picture::Card(card) = &item.picture else { return };
     let size = (item.home.right - item.home.left, item.home.bottom - item.home.top);
-    let shadow = item.shadow.map(|(scale, dark)| shadow::of_window(size, scale, is_raised(item.part, item.active), dark));
+    let shadow = item.shadow.map(|(scale, dark)| shadow::of_window(size, scale, dark));
     if let Err(e) = sheet.cast(gfx, card, shadow.as_ref()) {
         log!("shadow of a picture: {e}");
     }

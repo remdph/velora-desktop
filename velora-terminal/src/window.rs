@@ -1,6 +1,7 @@
 //! The window: tabs, panes, and everything the user does with them.
 
 use crate::actions::{self, Action, Palette, ROWS};
+use crate::early::{Early, Held};
 use crate::keys::{self, Mods};
 use crate::links::{self, Link};
 use crate::paint::{Look, Scene, to_rgb};
@@ -15,7 +16,7 @@ use alacritty_terminal::term::TermMode;
 use alacritty_terminal::term::search::{Match, RegexIter, RegexSearch};
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 use velora_core::anim::{Clock, approach};
 use velora_core::backdrop::{Monitor, monitors};
 use velora_core::config::{self, Config, TerminalOptions};
@@ -47,6 +48,7 @@ const TIMER_SIZE: usize = 2;
 const TIMER_REBUILD: usize = 3;
 const TIMER_SCROLL: usize = 4;
 const TIMER_FIND: usize = 5;
+const TIMER_HELD: usize = 6;
 
 /// Device-independent pixels.
 const STRIP: f32 = 40.0;
@@ -105,6 +107,11 @@ struct Pane {
     scrolled: Cell<Option<Instant>>,
     find: RefCell<Option<Find>>,
     ghost: RefCell<Option<String>>,
+    /// Until the shell is there.
+    early: RefCell<Option<Early>>,
+    held: RefCell<Held>,
+    /// The line as it will be when the console shows what has just been written, and since when.
+    ahead: RefCell<Option<(String, Instant)>>,
 }
 
 struct Tab {
@@ -396,10 +403,11 @@ impl Window {
         tabs.iter().find_map(|t| t.panes.borrow().iter().find(|p| p.id == id).map(|p| (t.clone(), p.clone())))
     }
 
-    fn start(&self, folder: Option<&str>, shell: Option<&str>) -> Option<Rc<Pane>> {
+    fn start(&self, folder: Option<&str>, shell: Option<&str>) -> Rc<Pane> {
         let options = self.options.borrow();
         let id = self.next.replace(self.next.get() + 1);
-        let (command, variables) = shell::command(&options, shell.unwrap_or(&options.shell));
+        let shell = shell.unwrap_or(&options.shell);
+        let (command, variables) = shell::command(&options, shell);
         let folder = shell::folder(folder, &options);
         let size = self.tab().and_then(|t| t.pane()).map_or((100, 30), |p| p.size.get());
         let hwnd = self.hwnd.0 as isize;
@@ -407,10 +415,8 @@ impl Window {
             let _ = unsafe { PostMessageW(Some(HWND(hwnd as *mut _)), MSG_OUTPUT, WPARAM(id as usize), LPARAM(0)) };
         };
         let size = Size { columns: size.0, lines: size.1 };
-        let session = Session::start(&command, folder.as_deref(), &variables, &options, size, wake)
-            .inspect_err(|e| log!("{command}: {e}"))
-            .ok()?;
-        Some(Rc::new(Pane {
+        let session = Session::start(&command, folder.as_deref(), &variables, &options, size, wake);
+        Rc::new(Pane {
             id,
             session,
             area: Cell::default(),
@@ -422,11 +428,14 @@ impl Window {
             scrolled: Cell::default(),
             find: RefCell::default(),
             ghost: RefCell::default(),
-        }))
+            early: RefCell::new(Some(Early::new(&options, shell, folder.as_deref()))),
+            held: RefCell::default(),
+            ahead: RefCell::default(),
+        })
     }
 
     fn add_tab(&self, folder: Option<&str>, shell: Option<&str>) {
-        let Some(pane) = self.start(folder, shell) else { return };
+        let pane = self.start(folder, shell);
         let tab = Tab { root: RefCell::new(Node::Pane(pane.id)), focus: Cell::new(pane.id), panes: RefCell::new(vec![pane]) };
         self.tabs.borrow_mut().push(Rc::new(tab));
         self.show_tab(self.tabs.borrow().len() - 1);
@@ -445,7 +454,7 @@ impl Window {
         let Some(tab) = self.tab() else { return };
         let Some(from) = tab.pane() else { return };
         let folder = from.session.state().folder.clone();
-        let Some(pane) = self.start(folder.as_deref(), None) else { return };
+        let pane = self.start(folder.as_deref(), None);
         tab.root.borrow_mut().split(from.id, pane.id, down);
         tab.focus.set(pane.id);
         tab.panes.borrow_mut().push(pane);
@@ -608,6 +617,7 @@ impl Window {
         if ended {
             return self.close_pane(id);
         }
+        self.release(&pane);
         for command in finished {
             // The dock says so when it took a while and the user is somewhere else.
             if !self.focused.get() && command.took.is_some_and(|t| t.as_secs() >= 8) {
@@ -630,6 +640,28 @@ impl Window {
         }
         self.clock.wake();
         self.invalidate();
+    }
+
+    /// Gives the shell what was written while it could not take it.
+    fn release(&self, pane: &Pane) {
+        if !pane.held.borrow().is_waiting() {
+            return;
+        }
+        let (prompts, running) = {
+            let state = pane.session.state();
+            // Some shells do not say when they give a prompt: from the first thing they write, everything is for them.
+            let silent = state.commands.is_empty() && pane.early.borrow_mut().as_mut().is_none_or(|e| e.is_over(&state));
+            let running = if silent { Some(Duration::MAX) } else { None }.or_else(|| state.running.then(|| state.commands.last().and_then(|c| c.started).map_or(Duration::ZERO, |t| t.elapsed())));
+            (state.commands.len(), running)
+        };
+        let text = pane.held.borrow_mut().release(prompts, running);
+        if !text.is_empty() {
+            pane.session.pty.write(text);
+        }
+        if pane.held.borrow().is_waiting() {
+            // A program that says nothing would never wake it.
+            unsafe { SetTimer(Some(self.hwnd), TIMER_HELD, 200, None) };
+        }
     }
 
     fn event(&self, pane: &Pane, event: Event) {
@@ -778,7 +810,18 @@ impl Window {
         let s = view.scale;
         let area = self.text_area(pane);
         let options = self.options.borrow();
-        let state = pane.session.state();
+        let real = pane.session.state();
+        let mut early = pane.early.borrow_mut();
+        if early.as_mut().is_some_and(|e| e.is_over(&real)) {
+            *early = None;
+        }
+        let state = match early.as_mut() {
+            Some(early) => {
+                *moving |= early.is_ending();
+                early.picture(&options, pane.size.get())
+            }
+            None => &*real,
+        };
         let (cw, ch) = view.look.cell;
         let term = &state.term;
         let glide = approach(pane.glide.get(), 0.0, elapsed, 24.0, 0.01);
@@ -805,7 +848,7 @@ impl Window {
             Scene {
                 gfx: &view.gfx,
                 look: &view.look,
-                state: &state,
+                state,
                 area,
                 offset,
                 focused: self.focused.get() && active && self.palette.borrow().is_none(),
@@ -843,7 +886,7 @@ impl Window {
                 *moving = true;
             }
         }
-        drop(state);
+        drop((early, real));
         drop(find);
         self.draw_find(c, view, pane, active, spots)
     }
@@ -1092,9 +1135,37 @@ impl Window {
             state.term.scroll_display(Scroll::Bottom);
         }
         pane.glide.set(0.0);
-        pane.session.pty.write(text);
+        // Only what is added at the end can be known.
+        let plain = !text.chars().any(char::is_control);
+        let line = self.line(pane).filter(|_| plain).map(|line| (line + text, Instant::now()));
+        pane.ahead.replace(line);
+        let early = pane.early.borrow_mut().as_mut().map(|early| early.wrote(text)).is_some();
+        let text = pane.held.borrow_mut().pass(text, early);
+        if !text.is_empty() {
+            pane.session.pty.write(text);
+        }
         self.lit.set(true);
         self.typed_at.set(Instant::now());
+    }
+
+    /// What the user has written so far, even if the console does not show it yet.
+    fn line(&self, pane: &Pane) -> Option<String> {
+        if let Some(early) = &*pane.early.borrow() {
+            return Some(early.line().to_owned());
+        }
+        let seen = pane.session.state().typed();
+        let ahead = pane.ahead.borrow();
+        match &*ahead {
+            Some((line, since)) if since.elapsed().as_millis() < 300 && seen.as_ref().is_none_or(|s| line.starts_with(s.as_str())) => Some(line.clone()),
+            _ => seen,
+        }
+    }
+
+    /// The rest of the command that is being suggested.
+    fn suggestion(&self, pane: &Pane) -> Option<String> {
+        // Without one on screen there is nothing to accept.
+        pane.ghost.borrow().as_ref()?;
+        suggest(&self.history.borrow(), &self.line(pane)?)
     }
 
     fn scroll(&self, pane: &Pane, lines: i32) {
@@ -1250,10 +1321,11 @@ impl Window {
             }
         }
         // The rest of a suggestion, or its next word.
-        let ghost = pane.ghost.borrow().clone();
-        if let Some(ghost) = ghost {
+        if matches!(key, VK_RIGHT | VK_END | VK_TAB)
+            && let Some(ghost) = self.suggestion(&pane)
+        {
             let taken = match key {
-                VK_RIGHT | VK_END if mods.none() => Some(ghost.as_str()),
+                VK_RIGHT | VK_END | VK_TAB if mods.none() => Some(ghost.as_str()),
                 VK_RIGHT if mods.ctrl && !mods.shift && !mods.alt => Some(first_word(&ghost)),
                 _ => None,
             };
@@ -1880,6 +1952,11 @@ impl Window {
                 }
             }
             TIMER_SCROLL => self.autoscroll(),
+            TIMER_HELD => {
+                let _ = unsafe { KillTimer(Some(self.hwnd), TIMER_HELD) };
+                let panes: Vec<Rc<Pane>> = self.tabs.borrow().iter().flat_map(|t| t.panes.borrow().clone()).collect();
+                panes.iter().for_each(|p| self.release(p));
+            }
             TIMER_FIND => {
                 let _ = unsafe { KillTimer(Some(self.hwnd), TIMER_FIND) };
                 if let Some(pane) = self.pane() {

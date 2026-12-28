@@ -4,6 +4,7 @@ use crate::images::Images;
 use crate::layout::{HEADER, Style};
 use crate::model::{self, Batch, Column, Location, RECYCLE_BIN, Sort, THIS_PC};
 use crate::paint::{Painter, scroll_thumb};
+use crate::pins;
 use crate::settings::Settings;
 use crate::tab::{Tab, Visit};
 use std::cell::{Cell, RefCell};
@@ -24,10 +25,10 @@ use velora_core::{edit, frame, ipc, log, material, preview, process};
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
 use windows::Win32::Graphics::Gdi::{ClientToScreen, InvalidateRect, ScreenToClient, ValidateRect};
 use windows::Win32::Storage::FileSystem::{FILE_ATTRIBUTE_DIRECTORY, FILE_ATTRIBUTE_NORMAL};
-use windows::Win32::System::Com::{CLSCTX_ALL, CoCreateInstance};
+use windows::Win32::System::Com::{CLSCTX_ALL, CoCreateInstance, IDataObject};
 use windows::Win32::System::DataExchange::{AddClipboardFormatListener, IsClipboardFormatAvailable, RegisterClipboardFormatW};
 use windows::Win32::System::Ole::{
-    CF_HDROP, DROPEFFECT_COPY, DROPEFFECT_LINK, DROPEFFECT_MOVE, IDropTarget, RegisterDragDrop, RevokeDragDrop,
+    CF_HDROP, DROPEFFECT, DROPEFFECT_COPY, DROPEFFECT_LINK, DROPEFFECT_MOVE, IDropTarget, RegisterDragDrop, RevokeDragDrop,
 };
 use windows::Win32::System::SystemServices::{MK_LBUTTON, SFGAO_DROPTARGET};
 use windows::Win32::UI::Controls::WM_MOUSELEAVE;
@@ -125,13 +126,18 @@ pub enum Field {
 }
 
 pub enum SideItem {
-    Place { name: String, location: Location, id: String },
+    /// `pinned`: the user can take it out.
+    Place { name: String, location: Location, id: String, pinned: bool },
     Separator,
 }
 
 impl SideItem {
     fn new(location: Location) -> Self {
-        Self::Place { name: location.title(), id: location.name(), location }
+        Self::Place { name: location.title(), id: location.name(), location, pinned: false }
+    }
+
+    pub fn is_pinned(&self) -> bool {
+        matches!(self, Self::Place { pinned: true, .. })
     }
 
     pub fn name_id(&self) -> &str {
@@ -204,6 +210,10 @@ pub struct Files {
     hover: Cell<Option<Zone>>,
     press: RefCell<Press>,
     drop: Cell<Option<Zone>>,
+    /// The folders that are being dragged over the window, if there is nothing else among them.
+    carried: RefCell<Vec<Pidl>>,
+    /// Where they would be pinned: before the pinned folder with this number.
+    pub gap: Cell<Option<usize>>,
     edit: Cell<Option<(HWND, Field)>>,
     crumbs: RefCell<(String, Vec<(String, Location)>)>,
     clock: Clock,
@@ -251,6 +261,8 @@ impl Files {
             hover: Cell::default(),
             press: RefCell::new(Press::None),
             drop: Cell::default(),
+            carried: RefCell::default(),
+            gap: Cell::default(),
             edit: Cell::default(),
             crumbs: RefCell::default(),
             clock: Clock::default(),
@@ -330,29 +342,44 @@ impl Files {
         let known = |id: &windows::core::GUID| Pidl::known(id).ok().map(Location::Folder).map(SideItem::new);
         let named = |name| Location::parse(name).ok().map(SideItem::new);
         let mut items = vec![SideItem::new(Location::Home), SideItem::Separator];
-        let pinned = model::pinned_folders();
-        if pinned.is_empty() {
-            let usual = [
-                FOLDERID_Desktop,
-                FOLDERID_Downloads,
-                FOLDERID_Documents,
-                FOLDERID_Pictures,
-                FOLDERID_Music,
-                FOLDERID_Videos,
-            ];
-            items.extend(usual.iter().filter_map(known));
-        } else {
-            items.extend(pinned.into_iter().map(|(name, pidl)| SideItem::Place {
-                name,
-                id: pidl.parsing_name(),
-                location: Location::Folder(pidl),
-            }));
-        }
+        items.extend(pins::names().into_iter().filter_map(|id| {
+            let pidl = Pidl::parse(&id).ok()?;
+            Some(SideItem::Place { name: pidl.display_name(), id: pidl.parsing_name(), location: Location::Folder(pidl), pinned: true })
+        }));
         items.push(SideItem::Separator);
         items.extend(named(THIS_PC));
         items.extend(known(&FOLDERID_NetworkFolder));
         items.extend(named(RECYCLE_BIN));
         self.side.replace(items);
+    }
+
+    /// Puts folders in the navigation pane, before another or at the end.
+    fn pin(&self, folders: &[Pidl], before: Option<&str>) {
+        let names: Vec<String> = folders.iter().map(Pidl::parsing_name).filter(|n| !n.is_empty()).collect();
+        pins::add(&names, before);
+        pins::announce(CLASS);
+    }
+
+    fn unpin(&self, folders: &[Pidl]) {
+        pins::remove(&folders.iter().map(Pidl::parsing_name).collect::<Vec<_>>());
+        pins::announce(CLASS);
+    }
+
+    /// Pins what is not pinned yet, or takes it all out if everything is.
+    fn toggle_pin(&self, folders: &[Pidl]) {
+        if all_pinned(folders) { self.unpin(folders) } else { self.pin(folders, None) }
+    }
+
+    /// Between which pinned folders a point is. In the middle of one, what is dropped goes into it instead.
+    fn gap_at(&self, p: POINT) -> Option<usize> {
+        let side = self.areas().side;
+        let (x, y) = (p.x as f32, p.y as f32);
+        if !contains(&side, x, y) {
+            return None;
+        }
+        let (items, zones) = (self.side.borrow(), self.zones.borrow());
+        let rows: Vec<(bool, RectF)> = zones.iter().filter_map(|(z, r)| if let Zone::Side(i) = z { Some((items.get(*i)?.is_pinned(), *r)) } else { None }).collect();
+        gap_in(&rows, y)
     }
 
     // Geometry.
@@ -888,6 +915,11 @@ impl Files {
                 process::open_terminal(folder.as_deref());
             }
             ID_PROPERTIES => self.properties(),
+            ID_PIN => {
+                if let Some(folder) = self.with_tab(|t| t.location.folder().cloned()) {
+                    self.toggle_pin(&[folder]);
+                }
+            }
             ID_SELECT_ALL => self.select_all(),
             ID_EXPLORER => {
                 let folder = self.with_tab(|t| t.location.folder().map(Pidl::parsing_name));
@@ -985,8 +1017,12 @@ impl Files {
             }
             true
         };
-        if let Choice::Rename = shellmenu::for_items(self.hwnd, &selection, at, &intercept) {
-            self.begin_rename();
+        let folders = self.with_tab(|t| t.selection().all(|e| e.folder));
+        let own = folders.then(|| pin_option(&selection));
+        match shellmenu::for_items_with(self.hwnd, &selection, at, own, &intercept) {
+            Choice::Rename => self.begin_rename(),
+            Choice::Own(ID_PIN) => self.toggle_pin(&selection),
+            _ => {}
         }
         self.after_menu();
     }
@@ -1008,7 +1044,12 @@ impl Files {
             return self.own_command(menu.popup(self.hwnd, at.x, at.y, TPM_LEFTALIGN));
         };
         let on_disk = self.with_tab(|t| t.location.folder().is_some_and(|p| p.path().is_some()));
+        let here = self.with_tab(|t| t.location.folder().cloned());
         let after = |menu: &Menu| {
+            if let Some(here) = &here {
+                let pin = pin_option(std::slice::from_ref(here));
+                menu.item(pin.id, pin.label).glyph(pin.glyph);
+            }
             menu.item_if(on_disk, ID_TERMINAL, tr("Open in Terminal", "Abrir en Terminal")).glyph('\u{E756}');
             menu.item(ID_EXPLORER, tr("Open in Windows File Explorer", "Abrir en el Explorador de Windows")).glyph('\u{EC50}');
         };
@@ -1457,10 +1498,18 @@ impl Files {
                 menu.item(1, tr("Open", "Abrir"))
                     .item(2, tr("Open in new tab", "Abrir en una pestaña nueva"))
                     .item(3, tr("Open in new window", "Abrir en una ventana nueva"));
+                // What is always in the pane cannot be taken out, nor put there twice.
+                let fixed = matches!(zone, Zone::Side(i) if !self.side.borrow().get(i).is_some_and(SideItem::is_pinned));
+                let folder = location.folder().filter(|_| !fixed).cloned();
+                if let Some(folder) = &folder {
+                    let pin = pin_option(std::slice::from_ref(folder));
+                    menu.separator().item(pin.id, pin.label).glyph(pin.glyph);
+                }
                 match menu.popup(self.hwnd, at.x, at.y, TPM_LEFTALIGN) {
                     1 => self.navigate(location),
                     2 => self.add_tab(location, Vec::new()),
                     3 => self.new_window(&location.name()),
+                    ID_PIN => folder.iter().for_each(|f| self.toggle_pin(std::slice::from_ref(f))),
                     _ => {}
                 }
             }
@@ -1787,6 +1836,38 @@ const ID_TERMINAL: u32 = OWN_IDS + 32;
 const ID_PROPERTIES: u32 = OWN_IDS + 33;
 const ID_SELECT_ALL: u32 = OWN_IDS + 34;
 const ID_EXPLORER: u32 = OWN_IDS + 35;
+const ID_PIN: u32 = OWN_IDS + 36;
+
+fn all_pinned(folders: &[Pidl]) -> bool {
+    pins::has_all(&folders.iter().map(Pidl::parsing_name).collect::<Vec<_>>())
+}
+
+/// Pins folders in the navigation pane, or takes them out. The same option of Windows is about its own list.
+fn pin_option(folders: &[Pidl]) -> shellmenu::Own {
+    let there = all_pinned(folders);
+    shellmenu::Own {
+        id: ID_PIN,
+        label: if there { tr("Unpin from the sidebar", "Desanclar del menú lateral") } else { tr("Pin to the sidebar", "Anclar al menú lateral") },
+        glyph: if there { '\u{E77A}' } else { '\u{E718}' },
+        instead_of: &["pintohome", "unpinfromhome"],
+    }
+}
+
+/// `rows` are those of the pane from top to bottom, and whether each one is a pinned folder.
+fn gap_in(rows: &[(bool, RectF)], y: f32) -> Option<usize> {
+    let pinned: Vec<RectF> = rows.iter().filter(|r| r.0).map(|r| r.1).collect();
+    if let Some(i) = pinned.iter().position(|r| (r.top..r.bottom).contains(&y)) {
+        let r = pinned[i];
+        let part = (y - r.top) / (r.bottom - r.top).max(1.0);
+        return if part < 0.28 { Some(i) } else if part > 0.72 { Some(i + 1) } else { None };
+    }
+    if rows.iter().any(|(_, r)| (r.top..r.bottom).contains(&y)) {
+        return None; // One of those that are always there.
+    }
+    let above = pinned.iter().filter(|r| r.bottom <= y).count();
+    // Below everything there is room, and it is easier to reach than the last gap.
+    Some(if rows.last().is_none_or(|r| y >= r.1.bottom) { pinned.len() } else { above })
+}
 
 const STYLES: [(Style, (&str, &str)); 4] = [
     (Style::Icons(192.0), ("Extra large icons", "Iconos muy grandes")),
@@ -1848,6 +1929,8 @@ fn expand(text: &str) -> String {
 /// Drop spots: the folder being shown, its entries, and places in the navigation pane.
 const HERE: Spot = Spot::MAX;
 const SIDE: Spot = 1 << 40;
+/// Between two pinned folders of the pane.
+const GAP: Spot = 1 << 41;
 
 impl DropHost for Files {
     fn hwnd(&self) -> HWND {
@@ -1856,6 +1939,9 @@ impl DropHost for Files {
     fn spot_at(&self, screen: POINT) -> Option<Spot> {
         let mut p = screen;
         let _ = unsafe { ScreenToClient(self.hwnd, &mut p) };
+        if let Some(gap) = self.gap_at(p).filter(|_| !self.carried.borrow().is_empty()) {
+            return Some(GAP | gap as Spot);
+        }
         match self.hit(p) {
             Some(Zone::Side(i)) => Some(SIDE | i as Spot),
             Some(Zone::Item(index)) => {
@@ -1874,6 +1960,9 @@ impl DropHost for Files {
             let folder = self.with_tab(|t| t.location.folder().cloned())?;
             return unsafe { folder.folder().ok()?.CreateViewObject(self.hwnd) }.ok();
         }
+        if spot & GAP != 0 {
+            return None;
+        }
         let pidl = if spot & SIDE != 0 {
             self.place(Zone::Side((spot & !SIDE) as usize))?.folder()?.clone()
         } else {
@@ -1881,8 +1970,28 @@ impl DropHost for Files {
         };
         shell::drop_target(&pidl).ok()
     }
+    fn entering(&self, data: &IDataObject) {
+        let items = shell::items_in(data).unwrap_or_default();
+        let folders: Option<Vec<Pidl>> = items.iter().map(shell::as_folder).collect();
+        self.carried.replace(folders.unwrap_or_default());
+    }
+    fn accepts(&self, spot: Spot) -> bool {
+        spot != HERE && spot & GAP != 0 && !self.carried.borrow().is_empty()
+    }
+    fn effect(&self) -> DROPEFFECT {
+        DROPEFFECT_LINK
+    }
+    fn drop_here(&self, spot: Spot, _screen: POINT) {
+        let before = self.side.borrow().iter().filter(|i| i.is_pinned()).nth((spot & !GAP) as usize).map(|i| i.name_id().to_owned());
+        let folders = self.carried.take();
+        self.pin(&folders, before.as_deref());
+    }
     fn highlight(&self, spot: Option<Spot>) {
-        let zone = spot.filter(|s| *s != HERE).map(|s| {
+        let gap = spot.filter(|s| *s != HERE && s & GAP != 0).map(|s| (s & !GAP) as usize);
+        if self.gap.replace(gap) != gap {
+            self.invalidate();
+        }
+        let zone = spot.filter(|s| *s != HERE && s & GAP == 0).map(|s| {
             if s & SIDE != 0 { Zone::Side((s & !SIDE) as usize) } else { Zone::Item(s as usize) }
         });
         if self.drop.replace(zone) != zone {
@@ -2000,6 +2109,13 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) ->
                 files.forget_cut();
             }
             m if m == ipc::config_message() => files.restyle(),
+            m if m == pins::changed_message() => {
+                files.build_side();
+                files.invalidate();
+                if files.with_tab(|t| matches!(t.location, Location::Home)) {
+                    files.refresh_soon();
+                }
+            }
             WM_CTLCOLOREDIT => return edit::colors(w),
             WM_COMMAND if (w.0 >> 16) as u32 == EN_CHANGE => {
                 if let Some(Field::Search) = files.editing() {
@@ -2068,6 +2184,23 @@ impl Files {
 
 #[cfg(test)]
 mod tests {
+    use super::{RectF, gap_in, rect};
+
+    #[test]
+    fn folders_are_pinned_between_others() {
+        // Home, a line, three pinned folders, another line and what is always there.
+        let row = |y: f32| rect(0.0, y, 200.0, 30.0);
+        let rows: Vec<(bool, RectF)> = [(false, 0.0), (true, 43.0), (true, 75.0), (true, 107.0), (false, 150.0), (false, 182.0)].map(|(p, y)| (p, row(y))).to_vec();
+        let at = |y| gap_in(&rows, y);
+        assert_eq!((at(36.0), at(45.0), at(70.0), at(74.0), at(78.0)), (Some(0), Some(0), Some(1), Some(1), Some(1)));
+        assert_eq!((at(135.0), at(143.0), at(400.0)), (Some(3), Some(3), Some(3)));
+        // Into a folder, and on those that do not move.
+        assert_eq!((at(58.0), at(10.0), at(160.0)), (None, None, None));
+        // Nothing is pinned.
+        let bare = [(false, row(0.0)), (false, row(52.0))];
+        assert_eq!((gap_in(&bare, 40.0), gap_in(&bare, 300.0), gap_in(&bare, 60.0)), (Some(0), Some(0), None));
+    }
+
     #[test]
     fn variables_expand_and_lone_percent_signs_survive() {
         unsafe { std::env::set_var("VELORA_TEST", r"C:\x") };

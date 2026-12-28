@@ -25,7 +25,6 @@ const CLASS: PCWSTR = w!("Velora.Peek");
 const HEIGHT: f32 = 132.0;
 const TITLE: f32 = 30.0;
 const EDGE: f32 = 8.0;
-const RISE: f32 = 12.0;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Spot {
@@ -65,8 +64,8 @@ pub struct Peek {
 }
 
 impl Peek {
-    /// `anchor` is the middle of the icon, over the dock. With `still`, it does not come up: another was there already.
-    pub fn open(app: &App, icon: Option<Bitmap>, anchor: POINT, gfx: Rc<Gfx>, theme: &Theme, monitor: &Monitor, still: bool) -> Result<Rc<Self>> {
+    /// `anchor` is the middle of the icon, over the dock. It is there at once, without any movement.
+    pub fn open(app: &App, icon: Option<Bitmap>, anchor: POINT, gfx: Rc<Gfx>, theme: &Theme, monitor: &Monitor) -> Result<Rc<Self>> {
         register_class(CLASS, WNDCLASS_STYLES(0), Some(wndproc));
         let s = monitor.scale;
         let ex = WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | WS_EX_NOREDIRECTIONBITMAP;
@@ -124,9 +123,6 @@ impl Peek {
             SetWindowLongPtrW(hwnd, GWLP_USERDATA, Rc::into_raw(peek.clone()) as isize);
             let _ = SetWindowPos(hwnd, None, place.x, place.y, w, h, SWP_NOZORDER | SWP_NOACTIVATE);
             peek.paint();
-            if !still {
-                fade::appear(hwnd, (0, (RISE * s) as i32));
-            }
             let _ = ShowWindow(hwnd, SW_SHOWNOACTIVATE);
         }
         Ok(peek)

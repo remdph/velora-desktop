@@ -9,7 +9,7 @@
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-2d8cf0.svg)](LICENSE)
 [![Platform: Windows 10 & 11](https://img.shields.io/badge/Windows-10%20%26%2011-0078d6.svg)](#install)
 [![Built with Rust](https://img.shields.io/badge/Built%20with-Rust%20100%25-dea584.svg)](#build-from-source)
-[![Version 0.1.0](https://img.shields.io/badge/version-0.1.0-22a56b.svg)](https://github.com/remdph/velora-desktop/releases)
+[![Version 0.1.1](https://img.shields.io/badge/version-0.1.1-22a56b.svg)](https://github.com/remdph/velora-desktop/releases)
 
 ![Velora desktop in dark mode — Files, Monitor and Terminal over the Northern Tide theme](docs/images/hero-dark.webp)
 
@@ -21,7 +21,7 @@ Velora is a complete graphical shell for Windows. It shuts down the Windows desk
 
 Nothing here is a web view or an Electron wrapper. Every pixel is drawn in Rust with Direct2D, and on Windows 11 every window uses the real acrylic material. Everything that stays running — desktop, Dock, spaces, search, keyboard and agents — takes about 150 MB of private memory in total (measured on one Windows 11 PC with a 4K screen). You keep Windows' colours, fonts and translucency; you gain the Dock, the spaces, the keyboard model and the polish of a Mac.
 
-> **Status: 0.1.0, the first public release.** It runs as a daily desktop on Windows 11 and Windows 10 22H2. Releases are currently **unsigned** — see [Install](#install) for what that means for SmartScreen and antivirus.
+> **Status: 0.1.1, an early public release.** See the [changelog](CHANGELOG.md). It runs as a daily desktop on Windows 11 and Windows 10 22H2. Releases are currently **unsigned** — see [Install](#install) for what that means for SmartScreen and antivirus.
 
 <div align="center">
 
@@ -54,7 +54,7 @@ Nothing here is a web view or an Electron wrapper. Every pixel is drawn in Rust 
 
 ## Install
 
-1. Download **`Velora-0.1.0-setup.exe`** from the [latest release](https://github.com/remdph/velora-desktop/releases).
+1. Download **`Velora-0.1.1-setup.exe`** from the [latest release](https://github.com/remdph/velora-desktop/releases).
 2. Run it. A small progress bar appears; when it finishes, Velora is already your desktop. **No administrator is required.**
 
 Velora installs into your own user folder (`%LOCALAPPDATA%\Programs\Velora`). It needs **Windows 11**, or **Windows 10 version 2004 or newer** (tested on 22H2).
@@ -82,17 +82,17 @@ Each component is a standalone executable in its own folder. They all live in th
 
 | Application | Executable | What it does | Status |
 | --- | --- | --- | --- |
-| [**Desktop**](velora-desktop/) | `velora-desktop.exe` | Wallpaper, icons, the top status bar, and the switch between Velora and Explorer | ✅ 0.1.0 |
-| [**Dock**](velora-dock/) | `velora-dock.exe` | Floating application dock with live window previews | ✅ 0.1.0 |
-| [**Files**](velora-files/) | `velora-files.exe` | Tabbed file manager with your native right-click menu | ✅ 0.1.0 |
-| [**Settings**](velora-settings/) | `velora-settings.exe` | Velora's options **and** a native Windows Settings built on the Win32 APIs | ✅ 0.1.0 |
-| [**Search**](velora-search/) | `velora-search.exe` | Files + apps search, the launcher, and the way into the AI agents | ✅ 0.1.0 |
-| [**Terminal**](velora-terminal/) | `velora-terminal.exe` | A modern terminal: PowerShell underneath, a Linux look on top | ✅ 0.1.0 |
-| [**Monitor**](velora-monitor/) | `velora-monitor.exe` | CPU, GPU, memory, disk, temperatures and processes | ✅ 0.1.0 |
-| [**Capture**](velora-capture/) | `velora-capture.exe` | Flameshot-style screenshots to annotate, plus MP4 video | ✅ 0.1.0 |
-| [**Spaces**](velora-spaces/) | `velora-spaces.exe` | Virtual desktops, an overview of everything open, and window tiling | ✅ 0.1.0 |
-| [**Preview**](velora-preview/) | `velora-preview.exe` | PDFs and images — view, annotate, sign; Quick Look with the spacebar | ✅ 0.1.0 |
-| [**Intelligence**](velora-intelligence/) | `velora-intelligence.exe` | AI agents running in the background | ✅ 0.1.0 |
+| [**Desktop**](velora-desktop/) | `velora-desktop.exe` | Wallpaper, icons, the top status bar, and the switch between Velora and Explorer | ✅ Ready |
+| [**Dock**](velora-dock/) | `velora-dock.exe` | Floating application dock with live window previews | ✅ Ready |
+| [**Files**](velora-files/) | `velora-files.exe` | Tabbed file manager with your native right-click menu | ✅ Ready |
+| [**Settings**](velora-settings/) | `velora-settings.exe` | Velora's options **and** a native Windows Settings built on the Win32 APIs | ✅ Ready |
+| [**Search**](velora-search/) | `velora-search.exe` | Files + apps search, the launcher, and the way into the AI agents | ✅ Ready |
+| [**Terminal**](velora-terminal/) | `velora-terminal.exe` | A modern terminal: PowerShell underneath, a Linux look on top | ✅ Ready |
+| [**Monitor**](velora-monitor/) | `velora-monitor.exe` | CPU, GPU, memory, disk, temperatures and processes | ✅ Ready |
+| [**Capture**](velora-capture/) | `velora-capture.exe` | Flameshot-style screenshots to annotate, plus MP4 video | ✅ Ready |
+| [**Spaces**](velora-spaces/) | `velora-spaces.exe` | Virtual desktops, an overview of everything open, and window tiling | ✅ Ready |
+| [**Preview**](velora-preview/) | `velora-preview.exe` | PDFs and images — view, annotate, sign; Quick Look with the spacebar | ✅ Ready |
+| [**Intelligence**](velora-intelligence/) | `velora-intelligence.exe` | AI agents running in the background | ✅ Ready |
 | [**Control**](velora-control/) | `velora-control.exe` | Control centre | 🔜 Planned |
 | [**Flow**](velora-flow/) | `velora-flow.exe` | Desktop automation | 🔜 Planned |
 
@@ -116,7 +116,7 @@ The system menu mirrors the macOS Apple menu: *About This PC, System Settings, M
 
 ### Files, with your own right-click menu
 
-Tabs, thumbnails, list and icon views, search as you type, and the spacebar for Quick Look. The right-click menu is drawn by Velora but filled by Windows: the entries your programs add are there too, in the same style as the rest of the desktop.
+Tabs, thumbnails, list and icon views, search as you type, and the spacebar for Quick Look. Drag a folder between two others in the sidebar to pin it there, or use *Pin to the sidebar* in its menu. The right-click menu is drawn by Velora but filled by Windows: the entries your programs add are there too, in the same style as the rest of the desktop.
 
 <div align="center">
 
@@ -139,7 +139,7 @@ Tabs, thumbnails, list and icon views, search as you type, and the spacebar for 
 
 ## Terminal
 
-A minimalist terminal with no menus and no status bar: **PowerShell underneath, a Linux look on top.** The prompt shows `user@host:~$` with the git branch; `ls`, `grep`, `sed`, `nano`, `vim` and friends work, and `apt` maps to winget. It opens WSL, Git Bash and cmd too. Transparency, tabs, split panes, search, clickable links, and a command palette (`Ctrl+Shift+P`) with twelve live-preview colour schemes.
+A minimalist terminal with no menus and no status bar: **PowerShell underneath, a Linux look on top.** The prompt shows `user@host:~$` with the git branch; `ls`, `grep`, `sed`, `nano`, `vim` and friends work, and `apt` maps to winget. It opens WSL, Git Bash and cmd too. You can start typing the moment the window opens, and `Tab` completes the suggestion from your history. Transparency, tabs, split panes, search, clickable links, and a command palette (`Ctrl+Shift+P`) with twelve live-preview colour schemes.
 
 <div align="center">
 

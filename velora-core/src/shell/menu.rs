@@ -4,7 +4,7 @@ use super::{Pidl, ui_object};
 use crate::flyout::{Flyout, Item, Kind};
 use crate::i18n::tr;
 use crate::menu::Menu;
-use crate::mirror::Guide;
+use crate::mirror::{Guide, symbol};
 use crate::{gfx, log, preview};
 use crate::win::{key_down, lparam_from};
 use std::cell::RefCell;
@@ -18,7 +18,8 @@ use windows::Win32::UI::Shell::{
     GCS_VERBW, IContextMenu, IContextMenu2, IContextMenu3, IShellFolder, IShellItemImageFactory, SHCreateItemFromParsingName,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
-    GetMenuDefaultItem, GetSystemMetrics, InsertMenuItemW, MENUITEMINFOW, MIIM_BITMAP, MIIM_ID, MIIM_STRING, SM_CXMENUCHECK, TPM_LEFTALIGN, SW_SHOWNORMAL, WM_DRAWITEM, WM_INITMENUPOPUP, WM_MEASUREITEM, WM_MENUCHAR,
+    GetMenuDefaultItem, GetMenuItemID, GetMenuState, GetSystemMetrics, InsertMenuItemW, MENUITEMINFOW, MF_BYPOSITION, MF_SEPARATOR, MIIM_BITMAP,
+    MIIM_DATA, MIIM_ID, MIIM_STRING, RemoveMenu, SM_CXMENUCHECK, TPM_LEFTALIGN, SW_SHOWNORMAL, WM_DRAWITEM, WM_INITMENUPOPUP, WM_MEASUREITEM, WM_MENUCHAR,
 };
 use windows::core::{HSTRING, Interface, PCSTR, PCWSTR, PSTR, PWSTR, Result};
 
@@ -251,9 +252,50 @@ fn program_picture(program: &Path, side: i32) -> Result<HBITMAP> {
     }
 }
 
+/// An option of a component in the menu of some items.
+pub struct Own {
+    pub id: u32,
+    pub label: &'static str,
+    pub glyph: char,
+    /// Those of Windows that it takes the place of, by their names.
+    pub instead_of: &'static [&'static str],
+}
+
+fn add_own(menu: &Menu, shell: &IContextMenu, own: &Own) {
+    let mut text: Vec<u16> = own.label.encode_utf16().chain([0]).collect();
+    let info = MENUITEMINFOW {
+        cbSize: size_of::<MENUITEMINFOW>() as u32,
+        fMask: MIIM_ID | MIIM_STRING | MIIM_DATA,
+        wID: own.id,
+        dwTypeData: PWSTR(text.as_mut_ptr()),
+        dwItemData: symbol(own.glyph),
+        ..Default::default()
+    };
+    unsafe {
+        let mut place = None;
+        for at in (0..menu.count()).rev() {
+            let verb = verb_of(shell, GetMenuItemID(menu.handle(), at as i32));
+            if own.instead_of.iter().any(|name| verb.eq_ignore_ascii_case(name)) && RemoveMenu(menu.handle(), at, MF_BYPOSITION).is_ok() {
+                place = Some(at);
+            }
+        }
+        // Without one, at the end of the first group: that of what opens it.
+        let is_line = |at: &u32| GetMenuState(menu.handle(), *at, MF_BYPOSITION) & MF_SEPARATOR.0 != 0;
+        let place = place.or_else(|| (0..menu.count()).find(is_line)).unwrap_or(menu.count());
+        if let Err(e) = InsertMenuItemW(menu.handle(), place, true, &info) {
+            log!("menu: {e}");
+        }
+    }
+}
+
 /// Menu of the given items. `intercept` receives the name of the chosen command, and returns true when it has
 /// taken care of it: opening a folder must not start File Explorer.
 pub fn for_items(hwnd: HWND, pidls: &[Pidl], at: POINT, intercept: &dyn Fn(&str) -> bool) -> Choice {
+    for_items_with(hwnd, pidls, at, None, intercept)
+}
+
+/// The same with one more option, which comes back as [`Choice::Own`].
+pub fn for_items_with(hwnd: HWND, pidls: &[Pidl], at: POINT, own: Option<Own>, intercept: &dyn Fn(&str) -> bool) -> Choice {
     let show = || -> Result<Choice> {
         let shell: IContextMenu = ui_object(pidls)?;
         let menu = Menu::new();
@@ -262,6 +304,9 @@ pub fn for_items(hwnd: HWND, pidls: &[Pidl], at: POINT, intercept: &dyn Fn(&str)
             flags |= CMF_EXTENDEDVERBS;
         }
         unsafe { shell.QueryContextMenu(menu.handle(), 0, FIRST, OWN_IDS - 1, flags).ok()? };
+        if let Some(own) = &own {
+            add_own(&menu, &shell, own);
+        }
         let files: Vec<PathBuf> = pidls.iter().filter_map(|p| p.path().map(Into::into)).collect();
         let picture = (files.len() == pidls.len() && preview::can(&files)).then(|| add_preview(&menu));
         let choice = track(hwnd, &shell, &menu, at, picture, intercept);

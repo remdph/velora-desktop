@@ -4,6 +4,7 @@
 
 mod actions;
 mod boxes;
+mod early;
 mod keys;
 mod links;
 mod marks;

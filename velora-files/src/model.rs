@@ -1,5 +1,6 @@
 //! Folder contents: what an entry is, and how entries are listed, searched and sorted.
 
+use crate::pins;
 use std::cmp::Ordering;
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -224,6 +225,8 @@ struct Lister {
     kinds: HashMap<String, Arc<str>>,
     show_hidden: bool,
     show_system: bool,
+    /// The user has a list of pinned folders in Velora, so those of Windows do not count.
+    pinned_here: bool,
 }
 
 fn property(folder: &IShellFolder2, child: *const ITEMIDLIST, key: &PROPERTYKEY) -> Option<VARIANT> {
@@ -250,6 +253,7 @@ impl Lister {
             kinds: HashMap::new(),
             show_hidden,
             show_system: reg::dword(HKCU, ADVANCED, "ShowSuperHidden") == Some(1),
+            pinned_here: false,
         }
     }
 
@@ -278,9 +282,25 @@ impl Lister {
     }
 
     fn home(&mut self, output: &mut Output) -> Result<()> {
+        let own = pins::own();
+        for name in own.iter().flatten() {
+            if let Some(entry) = self.single(name) {
+                output.push(Entry { group: Group::Pinned, ..entry });
+            }
+        }
+        self.pinned_here = own.is_some();
         let quick = Pidl::parse(QUICK_ACCESS)?;
         self.folder(&quick, Group::Pinned, output)?;
         self.folder(&Pidl::parse(THIS_PC)?, Group::Drives, output)
+    }
+
+    /// One item by its name.
+    fn single(&mut self, name: &str) -> Option<Entry> {
+        let pidl = Pidl::parse(name).ok()?;
+        let parent = pidl.parent()?;
+        let folder = parent.folder().ok()?;
+        let details: Option<IShellFolder2> = folder.cast().ok();
+        unsafe { self.describe(&parent, &folder, details.as_ref(), ILFindLastID(pidl.as_ptr()), parent.path().is_some(), false) }
     }
 
     fn folder(&mut self, pidl: &Pidl, group: Group, output: &mut Output) -> Result<()> {
@@ -310,6 +330,7 @@ impl Lister {
                 ILFree(Some(child));
                 let Some(mut entry) = entry else { continue };
                 entry.group = match group {
+                    Group::Pinned if entry.folder && self.pinned_here => continue,
                     Group::Pinned if entry.folder => Group::Pinned,
                     Group::Pinned => Group::Recent,
                     // This PC also lists phones and the like, which are not drives.
@@ -506,9 +527,9 @@ pub fn start_page() -> Location {
     }
 }
 
-/// Folders the user pinned to quick access, for the navigation pane.
-pub fn pinned_folders() -> Vec<(String, Pidl)> {
-    let read = || -> Result<Vec<(String, Pidl)>> {
+/// Folders the user pinned to the quick access of Windows.
+pub fn pinned_folders() -> Vec<Pidl> {
+    let read = || -> Result<Vec<Pidl>> {
         let quick = Pidl::parse(QUICK_ACCESS)?;
         let folder = quick.folder()?;
         let details: IShellFolder2 = folder.cast()?;
@@ -529,8 +550,7 @@ pub fn pinned_folders() -> Vec<(String, Pidl)> {
                 ILFree(Some(next[0]));
                 if pinned {
                     // Go to the real folder, so that the path shown is the real one.
-                    let real = pidl.path().and_then(|p| Pidl::parse(&p).ok()).unwrap_or(pidl);
-                    out.push((real.display_name(), real));
+                    out.push(pidl.path().and_then(|p| Pidl::parse(&p).ok()).unwrap_or(pidl));
                 }
             }
         }

@@ -13,7 +13,7 @@ use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 use velora_core::config::TerminalOptions;
-use windows::core::Result;
+use velora_core::log;
 
 /// Links that never show: they say where each prompt begins and where the user writes. As part of the cells,
 /// they follow the text wherever it goes when the window changes size.
@@ -118,6 +118,25 @@ impl State {
             ended: false,
             finished: Vec::new(),
         }
+    }
+
+    /// One without a shell, with something written on it.
+    pub fn of(options: &TerminalOptions, size: Size, text: &str) -> Self {
+        let nobody = Shared { events: Mutex::default(), wake: Box::new(|| {}), asked: AtomicBool::new(false) };
+        let mut state = Self::new(options, size, Proxy(Arc::new(nobody)));
+        state.feed(text.as_bytes());
+        state
+    }
+
+    fn has_text(&self, line: Line) -> bool {
+        let row = &self.term.grid()[line];
+        (0..self.term.columns()).any(|c| !matches!(row[Column(c)].c, ' ' | '\0'))
+    }
+
+    /// Whether the shell has said something that is not its prompt.
+    pub fn has_spoken(&self) -> bool {
+        let screen = || (0..self.term.screen_lines() as i32).any(|l| self.has_text(Line(l)));
+        self.commands.is_empty() && self.prompt.is_none() && screen()
     }
 
     fn feed(&mut self, data: &[u8]) {
@@ -246,6 +265,11 @@ impl State {
         if (cursor.column.0..self.term.columns()).any(|c| row[Column(c)].c != ' ') {
             return None;
         }
+        // The list of what could complete it is open below, and the keys are for it.
+        let below = Line(cursor.line.0 + 1);
+        if below <= self.term.bottommost_line() && self.has_text(below) {
+            return None;
+        }
         let mut text = String::new();
         let mut at = start;
         while at < cursor {
@@ -293,13 +317,16 @@ impl Session {
     pub fn start(
         command: &str,
         folder: Option<&str>,
-        variables: &[(&str, String)],
+        variables: &[(&'static str, String)],
         options: &TerminalOptions,
         size: Size,
         wake: impl Fn() + Send + Sync + 'static,
-    ) -> Result<Self> {
+    ) -> Self {
         let shared = Arc::new(Shared { events: Mutex::default(), wake: Box::new(wake), asked: AtomicBool::new(false) });
-        let state = Arc::new(FairMutex::new(State::new(options, size, Proxy(shared.clone()))));
+        let mut state = State::new(options, size, Proxy(shared.clone()));
+        // Until the shell says where it is.
+        state.folder = folder.map(str::to_owned);
+        let state = Arc::new(FairMutex::new(state));
         let (writes, tells) = (state.clone(), shared.clone());
         let read = move |data: &[u8]| {
             writes.lock().feed(data);
@@ -311,8 +338,14 @@ impl Session {
             tells.asked.store(false, Relaxed);
             tells.tell();
         };
-        let pty = Pty::start(command, folder, variables, (size.columns, size.lines), read, end)?;
-        Ok(Self { state, shared, pty })
+        let (says, tells, name) = (state.clone(), shared.clone(), command.to_owned());
+        let failed = move |e: windows::core::Error| {
+            log!("{name}: {e}");
+            says.lock().feed(format!("\x1b[91m{name}\r\n{}\x1b[0m", e.message()).as_bytes());
+            tells.tell();
+        };
+        let pty = Pty::start(command, folder, variables, (size.columns, size.lines), read, end, failed);
+        Self { state, shared, pty }
     }
 
     pub fn state(&self) -> impl std::ops::DerefMut<Target = State> + '_ {
@@ -350,6 +383,29 @@ mod tests {
     fn state() -> State {
         let shared = Shared { events: Mutex::default(), wake: Box::new(|| {}), asked: AtomicBool::new(false) };
         State::new(&Options::default().terminal, Size { columns: 40, lines: 6 }, Proxy(Arc::new(shared)))
+    }
+
+    #[test]
+    fn nothing_is_suggested_over_a_list_of_options() {
+        let mut s = state();
+        s.feed(format!("{PROMPT_TEXT}cd Do").as_bytes());
+        assert_eq!(s.typed().as_deref(), Some("cd Do"));
+        s.feed(b"\x1b7\r\nDocuments/  Downloads/\x1b8");
+        assert_eq!(s.typed(), None);
+    }
+
+    #[test]
+    fn it_knows_when_the_shell_speaks_before_its_prompt() {
+        let mut s = state();
+        assert!(!s.has_spoken());
+        // The prompt can come in pieces, and it is not a message.
+        s.feed(b"\x1b]133;A\x07yo@");
+        assert!(!s.has_spoken());
+        let mut s = state();
+        s.feed(b"Hello from the profile\r\n");
+        assert!(s.has_spoken());
+        s.feed(PROMPT_TEXT.as_bytes());
+        assert!(!s.has_spoken());
     }
 
     const PROMPT_TEXT: &str = "\x1b]133;A\x07yo@pc:~$ \x1b]133;B\x07";
@@ -402,13 +458,41 @@ mod tests {
         assert_eq!(s.prompt_in(s.next_prompt(Line(8), false).unwrap()), Some(1));
     }
 
+    /// What is shown while PowerShell starts has to be what it shows later, or everything would jump.
+    #[test]
+    fn the_prompt_is_known_before_the_shell_says_it() {
+        let folder = env!("CARGO_MANIFEST_DIR");
+        for (style, typed) in [("linux", "git log -n 5 'a b' $x"), ("short", "ls")] {
+            let options = TerminalOptions { prompt: style.into(), ..Options::default().terminal };
+            let (command, variables) = crate::shell::command(&options, "powershell");
+            let session = Session::start(&command, Some(folder), &variables, &options, Size { columns: 120, lines: 30 }, || {});
+            // Written before there is anyone to read it.
+            session.pty.write(typed);
+            let start = Instant::now();
+            while session.state().typed().as_deref() != Some(typed) {
+                assert!(start.elapsed() < Duration::from_secs(20));
+                session.events().into_iter().for_each(|e| if let Event::PtyWrite(text) = e { session.pty.write(text) });
+                std::thread::sleep(Duration::from_millis(10));
+            }
+            let mut early = crate::early::Early::new(&options, "powershell", Some(folder));
+            early.wrote(typed);
+            let (real, shown) = (session.state(), early.picture(&options, (120, 30)));
+            for column in 0..120 {
+                let (a, b) = (&real.term.grid()[Line(0)][Column(column)], &shown.term.grid()[Line(0)][Column(column)]);
+                // The colour of a space is not seen.
+                assert!(a.c == b.c && (a.c == ' ' || (a.fg, a.flags) == (b.fg, b.flags)), "{style}, column {column}: {a:?} {b:?}");
+            }
+            assert_eq!(real.term.grid().cursor.point, shown.term.grid().cursor.point);
+        }
+    }
+
     /// The real thing, without a window: PowerShell as Linux, in its hidden console.
     #[test]
     fn powershell_runs_with_the_look_of_linux() {
         let options = Options::default().terminal;
         let (command, mut variables) = crate::shell::command(&options, &options.shell);
         variables.push(("VELORA_NO_HISTORY", "1".into()));
-        let session = Session::start(&command, Some("C:\\Windows"), &variables, &options, Size { columns: 100, lines: 30 }, || {}).unwrap();
+        let session = Session::start(&command, Some("C:\\Windows"), &variables, &options, Size { columns: 100, lines: 30 }, || {});
         let wait = |what: &str, ready: &dyn Fn(&State) -> bool| {
             let start = Instant::now();
             while !ready(&session.state()) {

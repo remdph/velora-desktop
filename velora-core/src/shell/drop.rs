@@ -27,7 +27,13 @@ pub trait DropHost {
     fn accepts(&self, _spot: Spot) -> bool {
         false
     }
+    /// What the mouse says while the window accepts it.
+    fn effect(&self) -> DROPEFFECT {
+        DROPEFFECT_MOVE
+    }
     fn drop_here(&self, _spot: Spot, _screen: POINT) {}
+    /// Something begins to be dragged over the window.
+    fn entering(&self, _data: &IDataObject) {}
     /// Called while hovering, to scroll near the edges.
     fn hovering(&self, _screen: POINT) {}
     /// Called after the shell received a drop.
@@ -84,7 +90,7 @@ impl State {
             }
             let effect = match (&session.inner, spot) {
                 (Some(_), _) => effect,
-                (None, Some(spot)) if host.accepts(spot) => DROPEFFECT_MOVE,
+                (None, Some(spot)) if host.accepts(spot) => host.effect(),
                 _ => DROPEFFECT_NONE,
             };
             host.highlight(spot.filter(|_| effect != DROPEFFECT_NONE));
@@ -103,6 +109,9 @@ impl IDropTarget_Impl for DropTarget_Impl {
     ) -> Result<()> {
         unsafe {
             let data = data.ok()?.clone();
+            if let Some(host) = self.0.host.upgrade() {
+                host.entering(&data);
+            }
             // No spot yet, so that the first hover enters whatever is there.
             self.0.session.replace(Some(Session { data: data.clone(), spot: None, inner: None }));
             *effect = self.0.hover(keys, pt, *effect);

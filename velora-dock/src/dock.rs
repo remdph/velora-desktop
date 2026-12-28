@@ -37,9 +37,8 @@ const TIMER_WATCH: usize = 2;
 const TIMER_TOOLTIP: usize = 3;
 const TIMER_REBUILD: usize = 4;
 const TIMER_HIDE: usize = 5;
-/// Shows the windows of the icon under the mouse, and looks at whether it is still there.
-const TIMER_PEEK: usize = 6;
-const TIMER_PEEKING: usize = 7;
+/// Looks at whether the mouse is still where the windows of an icon are shown.
+const TIMER_PEEKING: usize = 6;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Target {
@@ -668,9 +667,7 @@ impl Dock {
             } else {
                 unsafe { SetTimer(Some(self.hwnd), TIMER_TOOLTIP, 250, None) };
             }
-            // Going along the dock, the next ones come at once.
-            let wait = if self.peeking() { 60 } else { 450 };
-            unsafe { SetTimer(Some(self.hwnd), TIMER_PEEK, wait, None) };
+            self.show_peek();
         }
         let mut track = TRACKMOUSEEVENT {
             cbSize: size_of::<TRACKMOUSEEVENT>() as u32,
@@ -683,7 +680,6 @@ impl Dock {
 
     fn on_leave(&self) {
         self.hover.set(None);
-        let _ = unsafe { KillTimer(Some(self.hwnd), TIMER_PEEK) };
         self.left_at.set(Some(Instant::now()));
         self.hide_tooltip();
         self.invalidate();
@@ -1112,7 +1108,6 @@ impl Dock {
     }
 
     fn close_peek(&self) {
-        let _ = unsafe { KillTimer(Some(self.hwnd), TIMER_PEEK) };
         let _ = unsafe { KillTimer(Some(self.hwnd), TIMER_PEEKING) };
         let open = self.peek.take();
         if let Some(open) = open {
@@ -1143,7 +1138,6 @@ impl Dock {
         if same {
             return;
         }
-        let was_open = self.peeking();
         let anchor = self.anchor(Target::App(app.id));
         let opened = {
             let (view, mut images) = (self.view.borrow(), self.images.borrow_mut());
@@ -1154,7 +1148,7 @@ impl Dock {
                 }
                 i.bitmap.clone()
             });
-            Peek::open(app, icon, anchor, view.gfx.clone(), &view.theme, &view.monitor, was_open)
+            Peek::open(app, icon, anchor, view.gfx.clone(), &view.theme, &view.monitor)
         };
         self.hide_tooltip();
         match opened {
@@ -1267,10 +1261,6 @@ impl Dock {
                 }
             }
             TIMER_HIDE => self.check_auto_hide(),
-            TIMER_PEEK => {
-                stop(id);
-                self.show_peek();
-            }
             TIMER_PEEKING => self.watch_peek(),
             _ => {}
         }

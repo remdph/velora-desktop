@@ -29,17 +29,15 @@ const LAYERS: [Layer; 2] = [
     Layer { fall: 1.9, blur: 6.35, grow: 1.6, dark: 0.29, light: 0.10 },
 ];
 
-/// Those Windows itself gives to windows with a frame, measured in each system: with the keyboard and without it.
+/// The one Windows itself gives to windows with a frame, measured in each system. That of the window in use is larger,
+/// but among moving windows it would stand out, so all have the same.
 /// Each layer: how far down it falls, how soft it is, how much it grows, and how dark it is.
-fn of_windows(active: bool, dark: bool) -> [[f32; 4]; 2] {
-    match (is_windows_11(), dark, active) {
-        (true, true, true) => [[35.2, 20.6, -2.3, 0.46], [1.1, 10.1, 8.1, 0.25]],
-        (true, true, false) => [[36.4, 20.1, -2.3, 0.29], [1.9, 5.7, 3.1, 0.23]],
-        (true, false, true) => [[37.6, 20.8, -3.4, 0.22], [2.6, 10.3, 9.3, 0.11]],
-        (true, false, false) => [[36.6, 20.2, -2.2, 0.15], [2.0, 5.5, 3.7, 0.08]],
+fn of_windows(dark: bool) -> [[f32; 4]; 2] {
+    match (is_windows_11(), dark) {
+        (true, true) => [[36.4, 20.1, -2.3, 0.29], [1.9, 5.7, 3.1, 0.23]],
+        (true, false) => [[36.6, 20.2, -2.2, 0.15], [2.0, 5.5, 3.7, 0.08]],
         // Windows 10 has a single one, whatever the colours.
-        (false, _, true) => [[1.4, 4.7, 0.0, 0.33], [0.0, 1.0, 0.0, 0.0]],
-        (false, _, false) => [[0.9, 3.7, 0.0, 0.25], [0.0, 1.0, 0.0, 0.0]],
+        (false, _) => [[0.9, 3.7, 0.0, 0.25], [0.0, 1.0, 0.0, 0.0]],
     }
 }
 
@@ -77,9 +75,9 @@ pub struct Cast {
 }
 
 /// `size` is that of the visible part of the window, in pixels.
-pub fn of_window(size: (f32, f32), scale: f32, active: bool, dark: bool) -> Cast {
+pub fn of_window(size: (f32, f32), scale: f32, dark: bool) -> Cast {
     const ZOOM: f32 = 4.0;
-    let layers = of_windows(active, dark);
+    let layers = of_windows(dark);
     let s = scale / ZOOM;
     let reach = |side: fn(&[f32; 4]) -> f32| (layers.iter().filter(|l| l[3] > 0.0).map(side).fold(4.0, f32::max) * s).ceil() as i32;
     let (side, up, down) = (reach(|l| 3.2 * l[1] + l[2]), reach(|l| 3.2 * l[1] + l[2] - l[0]), reach(|l| 3.2 * l[1] + l[2] + l[0]));
@@ -328,7 +326,7 @@ mod tests {
 
     #[test]
     fn windows_have_theirs_only_around_them() {
-        let cast = of_window((1500.0, 1200.0), 1.5, true, true);
+        let cast = of_window((1500.0, 1200.0), 1.5, true);
         assert_eq!(cast.pixels.len(), (cast.size.0 * cast.size.1) as usize);
         assert!(cast.corner.0 < 0.0 && cast.corner.1 < 0.0);
         let at = |x: f32, y: f32| {
