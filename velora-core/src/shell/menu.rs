@@ -309,7 +309,7 @@ pub fn for_items_with(hwnd: HWND, pidls: &[Pidl], at: POINT, own: Option<Own>, i
         }
         let files: Vec<PathBuf> = pidls.iter().filter_map(|p| p.path().map(Into::into)).collect();
         let picture = (files.len() == pidls.len() && preview::can(&files)).then(|| add_preview(&menu));
-        let choice = track(hwnd, &shell, &menu, at, picture, &|verb| set_wallpaper(verb, &files) || intercept(verb));
+        let choice = track(hwnd, &shell, &menu, at, picture, &|verb| set_wallpaper(verb, &files) || open_for_the_store(hwnd, verb, &files) || intercept(verb));
         if let Some(Some(picture)) = picture {
             let _ = unsafe { DeleteObject(picture.into()) };
         }
@@ -337,6 +337,12 @@ fn set_wallpaper(verb: &str, files: &[PathBuf]) -> bool {
         log!("wallpaper: {e}");
     }
     true
+}
+
+/// The same for opening files with an application of the Store.
+fn open_for_the_store(hwnd: HWND, verb: &str, files: &[PathBuf]) -> bool {
+    let ours = verb.eq_ignore_ascii_case("open") && !files.is_empty() && files.iter().all(|f| process::is_for_the_store(f));
+    ours && process::open_documents(hwnd, files).is_empty()
 }
 
 fn background(hwnd: HWND, folder: &IShellFolder) -> Result<IContextMenu> {
@@ -402,8 +408,14 @@ pub fn open(hwnd: HWND, pidls: &[Pidl]) {
     if files.is_some_and(|f| crate::preview::takes(&f) && crate::preview::open(&f)) {
         return;
     }
+    let path = |p: &Pidl| p.path().map(PathBuf::from);
+    let others = process::open_documents(hwnd, &pidls.iter().filter_map(path).collect::<Vec<_>>());
+    let rest: Vec<Pidl> = pidls.iter().filter(|p| path(p).is_none_or(|f| others.contains(&f))).cloned().collect();
+    if rest.is_empty() {
+        return;
+    }
     let run = || -> Result<()> {
-        let shell: IContextMenu = ui_object(pidls)?;
+        let shell: IContextMenu = ui_object(&rest)?;
         let menu = Menu::new();
         unsafe {
             shell.QueryContextMenu(menu.handle(), 0, FIRST, OWN_IDS - 1, CMF_DEFAULTONLY).ok()?;

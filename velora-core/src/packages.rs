@@ -85,6 +85,17 @@ const PRETENDERS: [&str; 1] = ["Microsoft.GamingApp_"];
 
 /// Opens an application by its identifier, such as `Family_hash!App`, without Explorer.
 pub fn open(aumid: &str, arguments: &str) -> std::result::Result<(), Trouble> {
+    let program = find(aumid)?;
+    start(aumid, &program, arguments).map_err(|e| Trouble::Other(e.to_string()))
+}
+
+/// Whether [`open`] can open it.
+pub fn works(aumid: &str) -> bool {
+    find(aumid).is_ok()
+}
+
+/// The program of an application that does not need Explorer.
+fn find(aumid: &str) -> std::result::Result<String, Trouble> {
     let other = |e: &str| Trouble::Other(e.to_owned());
     let (family, id) = aumid.split_once('!').ok_or(other("not a package"))?;
     if PRETENDERS.iter().any(|p| family.get(..p.len()).is_some_and(|f| f.eq_ignore_ascii_case(p))) {
@@ -93,10 +104,7 @@ pub fn open(aumid: &str, arguments: &str) -> std::result::Result<(), Trouble> {
     let folder = folder(family).ok_or(other("not installed"))?;
     let manifest = std::fs::read_to_string(format!(r"{folder}\AppxManifest.xml")).map_err(|e| other(&e.to_string()))?;
     let (program, ordinary) = program(&manifest, id).ok_or(other("not in its package"))?;
-    if !ordinary {
-        return Err(Trouble::NeedsExplorer);
-    }
-    start(aumid, &program, arguments).map_err(|e| other(&e.to_string()))
+    if ordinary { Ok(program) } else { Err(Trouble::NeedsExplorer) }
 }
 
 fn start(aumid: &str, program: &str, arguments: &str) -> Result<()> {

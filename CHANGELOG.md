@@ -2,6 +2,13 @@
 
 What changes in each version of Velora Desktop. The newest one is first.
 
+## 0.3.3 — 2026-12-29
+
+### Fixed
+
+- **Settings:** the lists of options ignored the mouse until the second click, and only the keyboard could choose. The window kept the mouse for itself while the list was open. The same went for the menu of a theme and for the questions that Settings asks.
+- **Opening videos, music, photos and texts:** when their usual program came from the Microsoft Store, as in most Windows 11, double-clicking them hung for most of a minute and could end in an error. The programs that work without Explorer now open at once. Media Player does not, so videos and music play in the window of Quick Look, with a button to open them in another player.
+
 ## 0.3.2 — 2026-12-28
 
 ### Fixed

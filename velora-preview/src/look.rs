@@ -53,8 +53,6 @@ const TEXTS: [&str; 62] = [
     "tsx", "jsx", "py", "rb", "go", "php", "sh", "bash", "ps1", "psm1", "bat", "cmd", "sql", "html", "htm", "css", "scss", "less", "vue", "svelte", "lua", "r", "swift", "dart",
     "gradle", "properties", "gitignore", "editorconfig", "lock", "srt", "vtt", "tex", "rst", "reg", "inf", "diff", "patch",
 ];
-const FILMS: [&str; 17] = ["mp4", "m4v", "mov", "mkv", "webm", "avi", "wmv", "mpg", "mpeg", "3gp", "mp3", "m4a", "wav", "flac", "aac", "wma", "ogg"];
-const SOUNDS: [&str; 7] = ["mp3", "m4a", "wav", "flac", "aac", "wma", "ogg"];
 
 /// Something that is seen or heard as time passes.
 struct Film {
@@ -323,7 +321,7 @@ impl Look {
                     });
                 }
             });
-        } else if FILMS.contains(&kind.as_str()) && self.start_film(&path) {
+        } else if preview::is_film(&path) && self.start_film(&path) {
             self.invalidate();
         } else if TEXTS.contains(&kind.as_str()) || kind.is_empty() && path.is_file() {
             let from = path.clone();
@@ -394,7 +392,7 @@ impl Look {
                 let mut player = std::ptr::null_mut();
                 let name = HSTRING::from(path);
                 create(PCWSTR(name.as_ptr()), true.into(), 0, std::ptr::null_mut(), screen, &mut player).ok().inspect_err(|_| drop(DestroyWindow(screen)))?;
-                Ok(Film { player: IMFPMediaPlayer::from_raw(player), screen, sound: SOUNDS.contains(&extension(path).as_str()), size: Cell::default() })
+                Ok(Film { player: IMFPMediaPlayer::from_raw(player), screen, sound: preview::is_sound(path), size: Cell::default() })
             }
         };
         match run() {
@@ -702,7 +700,7 @@ impl Look {
         }
         let cached = self.name_of.borrow().as_ref().filter(|(f, _)| f == file).map(|(_, n)| n.clone());
         cached.unwrap_or_else(|| {
-            let name = openers::of(file).first().map_or_else(|| tr("Open", "Abrir").to_owned(), |o| with(&o.name));
+            let name = openers::that_works(file).map_or_else(|| tr("Open", "Abrir").to_owned(), |o| with(&o.name));
             self.name_of.replace(Some((file.to_owned(), name.clone())));
             name
         })
@@ -747,6 +745,11 @@ impl Look {
                 }
                 if file.is_dir() {
                     process::open_folder(&file.to_string_lossy());
+                } else if let Some(opener) = openers::that_works(&file).filter(|_| process::is_for_the_store(&file)) {
+                    // Its usual program may be the one that does not open, and then this window is what would come back.
+                    if let Err(e) = opener.launch(&file) {
+                        log!("open {}: {e}", file.display());
+                    }
                 } else {
                     process::open(None, &file.to_string_lossy(), "");
                 }

@@ -33,6 +33,16 @@ pub fn of(path: &Path) -> Vec<Opener> {
     }
 }
 
+/// The usual one, or else the first that opens now: without Explorer, some of the Store do not.
+pub fn that_works(path: &Path) -> Option<Opener> {
+    let free = crate::process::explorer_is_shell();
+    let usual = crate::process::program_for(&path.to_string_lossy());
+    let mut all = of(path);
+    all.retain(|o| free || o.package().is_none_or(|p| crate::packages::works(&p)));
+    let first = all.iter().position(|o| usual.is_some() && o.package() == usual).unwrap_or(0);
+    (first < all.len()).then(|| all.swap_remove(first))
+}
+
 impl Opener {
     /// Opens a file with it, also when it comes from the Store.
     pub fn launch(&self, path: &Path) -> Result<()> {

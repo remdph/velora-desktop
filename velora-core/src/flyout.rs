@@ -863,6 +863,8 @@ fn tall(rows: &[RectF], length: f32, most: f32) -> f32 {
 pub(crate) fn pump_until(done: &Cell<bool>) {
     let mut msg = MSG::default();
     unsafe {
+        // Whoever opened it while a button was being released still has the mouse, and nothing else would get it.
+        let _ = ReleaseCapture();
         while !done.get() && GetMessageW(&mut msg, None, 0, 0).as_bool() {
             let _ = TranslateMessage(&msg);
             DispatchMessageW(&msg);

@@ -39,6 +39,18 @@ pub fn is_pdf(path: &Path) -> bool {
     kind(path) == "pdf"
 }
 
+const FILMS: [&str; 10] = ["mp4", "m4v", "mov", "mkv", "webm", "avi", "wmv", "mpg", "mpeg", "3gp"];
+const SOUNDS: [&str; 7] = ["mp3", "m4a", "wav", "flac", "aac", "wma", "ogg"];
+
+pub fn is_sound(path: &Path) -> bool {
+    SOUNDS.contains(&kind(path).as_str())
+}
+
+/// Something that is seen or heard as time passes.
+pub fn is_film(path: &Path) -> bool {
+    FILMS.contains(&kind(path).as_str()) || is_sound(path)
+}
+
 /// Whether Preview knows how to open these files.
 pub fn can(files: &[PathBuf]) -> bool {
     !files.is_empty() && files.iter().all(|f| is_picture(f) || is_pdf(f)) && process::component(PROGRAM).is_some()
@@ -87,9 +99,16 @@ pub fn is_looking() -> bool {
 /// Shows files without opening them, as the space bar does. The arrows go back to the window that asked, so that it can
 /// choose another and ask again.
 pub fn look(owner: HWND, paths: &[String]) -> bool {
-    if paths.is_empty() || !Config::load().preview.space {
-        return false;
-    }
+    !paths.is_empty() && Config::load().preview.space && show(owner, paths)
+}
+
+/// Plays videos and music, in the same window.
+pub fn play(owner: HWND, files: &[PathBuf]) -> bool {
+    let paths: Vec<String> = files.iter().map(|f| f.to_string_lossy().into_owned()).collect();
+    show(owner, &paths)
+}
+
+fn show(owner: HWND, paths: &[String]) -> bool {
     let _ = unsafe { AllowSetForegroundWindow(ASFW_ANY) };
     if let Ok(host) = unsafe { FindWindowW(HOST_CLASS, PCWSTR::null()) } {
         let data = pack(owner, paths);
@@ -110,6 +129,15 @@ pub fn look(owner: HWND, paths: &[String]) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn videos_and_music_are_known_by_their_ending() {
+        let film = |name: &str| (is_film(Path::new(name)), is_sound(Path::new(name)));
+        assert_eq!(film(r"C:\a\Recording 2026-12-29 012514.MP4"), (true, false));
+        assert_eq!(film("song.flac"), (true, true));
+        assert_eq!(film("mp4"), (false, false));
+        assert_eq!(film("photo.jpg"), (false, false));
+    }
 
     #[test]
     fn what_is_asked_arrives_whole() {

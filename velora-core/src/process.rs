@@ -2,7 +2,7 @@
 
 use crate::ipc::{self, SearchMode};
 use crate::packages::{self, Trouble};
-use crate::preview;
+use crate::{openers, preview};
 use crate::win::{Handle, process_path, window_pid};
 use std::path::{Path, PathBuf};
 use windows::Win32::Foundation::{CloseHandle, HANDLE, HWND, LPARAM, WPARAM};
@@ -127,13 +127,47 @@ pub fn open(owner: Option<HWND>, target: &str, arguments: &str) -> bool {
     {
         return open_package(aumid, arguments);
     }
-    if execute(owner, PCWSTR::null(), target, arguments, SW_SHOWNORMAL.0) {
+    // And so do the documents that they open.
+    if arguments.is_empty() && file[0].is_absolute() && open_documents(owner.unwrap_or_default(), &file).is_empty() {
         return true;
     }
-    // A document whose program comes from the Store.
-    let document = Path::new(target).is_file() && !explorer_is_shell();
-    let program = document.then(|| program_for(target)).flatten();
-    program.is_some_and(|aumid| open_package(&aumid, &quote(target)))
+    execute(owner, PCWSTR::null(), target, arguments, SW_SHOWNORMAL.0)
+}
+
+/// Opens the documents whose program comes from the Store, and returns the others. Without Explorer, Windows would
+/// spend most of a minute on each one before giving up.
+pub fn open_documents(owner: HWND, files: &[PathBuf]) -> Vec<PathBuf> {
+    let (mut others, mut films) = (Vec::new(), Vec::new());
+    let free = explorer_is_shell();
+    for file in files {
+        let path = file.to_string_lossy();
+        let Some(aumid) = (!free && file.is_file()).then(|| program_for(&path)).flatten() else {
+            others.push(file.clone());
+            continue;
+        };
+        let _ = unsafe { AllowSetForegroundWindow(ASFW_ANY) };
+        match packages::open(&aumid, &quote(&path)) {
+            Ok(()) => {}
+            Err(Trouble::NeedsExplorer) if preview::is_film(file) => films.push(file.clone()),
+            Err(Trouble::NeedsExplorer) => {
+                let picture = std::slice::from_ref(file);
+                let opened = preview::can(picture) && preview::open(picture)
+                    || openers::that_works(file).is_some_and(|o| o.launch(file).inspect_err(|e| crate::log!("open {path}: {e}")).is_ok());
+                if !opened {
+                    ipc::send(ipc::DESKTOP_CLASS, ipc::Command::NeedsExplorer);
+                }
+            }
+            Err(Trouble::Other(e)) => {
+                crate::log!("open {path} with {aumid}: {e}");
+                others.push(file.clone());
+            }
+        }
+    }
+    // They do not have a program of their own here, but there is where to see them.
+    if !films.is_empty() && !preview::play(owner, &films) {
+        ipc::send(ipc::DESKTOP_CLASS, ipc::Command::NeedsExplorer);
+    }
+    others
 }
 
 /// The program of Velora that does what an application of Windows did, when that one needs Explorer.
@@ -177,8 +211,13 @@ fn open_package(aumid: &str, arguments: &str) -> bool {
     false
 }
 
+/// Whether a file opens with an application of the Store, and Explorer is not there to do it.
+pub fn is_for_the_store(file: &Path) -> bool {
+    !explorer_is_shell() && file.is_file() && program_for(&file.to_string_lossy()).is_some()
+}
+
 /// The application of the Store that opens a kind of document.
-fn program_for(document: &str) -> Option<String> {
+pub(crate) fn program_for(document: &str) -> Option<String> {
     let extension = HSTRING::from(format!(".{}", Path::new(document).extension()?.to_string_lossy()));
     let mut id = [0u16; 512];
     let mut length = id.len() as u32;
@@ -460,6 +499,15 @@ pub const NETWORK_CONNECTIONS: &str = "::{7007ACC7-3202-11D1-AAD2-00805FC1270E}"
 
 #[cfg(test)]
 mod tests {
+    use super::*;
+
+    #[test]
+    fn what_is_not_for_the_store_is_left_for_windows() {
+        let program = std::env::current_exe().unwrap();
+        let all = [program, PathBuf::from(r"C:\nothing here.mp4"), std::env::temp_dir()];
+        assert_eq!(open_documents(HWND::default(), &all), all);
+    }
+
     #[test]
     fn products_are_found_in_the_addresses_of_the_store() {
         for (uri, product) in [
