@@ -16,7 +16,7 @@ pub fn data_dir() -> PathBuf {
 
 pub fn init(component: &'static str) {
     let _ = COMPONENT.set(component);
-    std::panic::set_hook(Box::new(|info| write(&format!("PANIC {info}"))));
+    crate::reports::watch_this();
 }
 
 pub fn write(message: &str) {

@@ -10,9 +10,6 @@ use windows::Win32::System::SecurityCenter::*;
 
 pub const PANEL: Panel = Panel {
     name: "security",
-    title: ("Privacy and security", "Privacidad y seguridad"),
-    glyph: '\u{E72E}',
-    words: "antivirus defender firewall camera microphone location permissions scan cámara micrófono ubicación permisos análisis cortafuegos",
     read,
     change,
 };

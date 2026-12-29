@@ -13,9 +13,6 @@ use windows::core::{HSTRING, PCWSTR, PWSTR};
 
 pub const PANEL: Panel = Panel {
     name: "devices",
-    title: ("Bluetooth and devices", "Bluetooth y dispositivos"),
-    glyph: '\u{E702}',
-    words: "bluetooth mouse pointer wheel touchpad printer usb scroll ratón puntero rueda panel táctil impresora desplazamiento",
     read,
     change,
 };

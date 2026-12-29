@@ -58,6 +58,19 @@ pub fn mouse(button: u8, pressed: bool, (column, line): (usize, usize), mods: Mo
     format!("\x1b[<{code};{};{}{}", column + 1, line + 1, if pressed { 'M' } else { 'm' })
 }
 
+/// A file as a program in that shell can read it: with quotes when it needs them, and where Linux has it.
+pub fn path(file: &str, shell: &str) -> String {
+    let drive = file.as_bytes().first().filter(|c| c.is_ascii_alphabetic() && file[1..].starts_with(":\\"));
+    let file = match drive {
+        Some(drive) if shell == "wsl" => format!("/mnt/{}{}", (*drive as char).to_ascii_lowercase(), file[2..].replace('\\', "/")),
+        _ => file.to_owned(),
+    };
+    // Shells of Linux take each backslash away.
+    let quoted = file.contains([' ', '(', '&', '$', '\'']) || shell == "bash" && file.contains('\\');
+    let inside = if shell == "wsl" || shell == "bash" { file.replace('\'', r"'\''") } else { file.replace('\'', "''") };
+    if quoted { format!("'{inside}'") } else { file }
+}
+
 /// Text ready to be pasted: lines end the way keys do, and nothing in it can pass for a key.
 pub fn paste(text: &str, bracketed: bool) -> String {
     let clean: String = text.replace("\r\n", "\r").replace('\n', "\r").chars().filter(|c| !c.is_control() || matches!(c, '\r' | '\t')).collect();
@@ -76,6 +89,16 @@ mod tests {
         assert!(special(VK_RETURN, Mods { shift: true, ..none }).unwrap().starts_with("\x1b[13;28;13;1;16;1_"));
         assert!(special(VK_LEFT, Mods { ctrl: true, ..none }).unwrap().contains(";0;1;264;1_"));
         assert_eq!(special(VK_A, none), None);
+    }
+
+    #[test]
+    fn files_are_written_as_each_shell_reads_them() {
+        assert_eq!(path(r"C:\a\b.png", "auto"), r"C:\a\b.png");
+        assert_eq!(path(r"C:\my photos\it's.png", "powershell"), r"'C:\my photos\it''s.png'");
+        assert_eq!(path(r"C:\my photos\b.png", "wsl"), "'/mnt/c/my photos/b.png'");
+        assert_eq!(path(r"D:\b.png", "wsl"), "/mnt/d/b.png");
+        assert_eq!(path(r"C:\a\b.png", "bash"), r"'C:\a\b.png'");
+        assert_eq!(path(r"\\nas\b.png", "wsl"), r"\\nas\b.png");
     }
 
     #[test]

@@ -306,6 +306,14 @@ pub fn reveal(path: &str) -> bool {
     }
 }
 
+/// Followed by what to show in a page of Settings.
+pub const AT: &str = "--at=";
+
+/// Opens Velora Settings at something that [`crate::settings`] has.
+pub fn open_setting(page: &str, target: &str) -> bool {
+    open_velora_settings(&if target.is_empty() { page.to_owned() } else { format!("{page} {}", quote(&format!("{AT}{target}"))) })
+}
+
 /// Opens Velora Settings at a page, or at its start with an empty name.
 pub fn open_velora_settings(page: &str) -> bool {
     let Some(settings) = component("velora-settings.exe") else {

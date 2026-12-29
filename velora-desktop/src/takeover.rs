@@ -6,12 +6,12 @@ use std::sync::Mutex;
 use std::time::{Duration, Instant};
 use velora_core::win::{windows_build, DESKTOP_LEFT, Handle, class_name, from_wide, process_path, window_pid};
 use velora_core::ipc::{self, Command};
-use velora_core::{integration, log, process};
+use velora_core::{integration, log, process, reports};
 use windows::Win32::Foundation::{FILETIME, HANDLE, HWND, LPARAM, WAIT_OBJECT_0, WPARAM};
 use windows::Win32::System::Diagnostics::ToolHelp::*;
 use windows::Win32::System::LibraryLoader::{GetModuleHandleW, GetProcAddress};
 use windows::Win32::System::Threading::{
-    GetExitCodeProcess, GetProcessTimes, INFINITE, OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_SYNCHRONIZE,
+    GetExitCodeProcess, GetProcessTimes, OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_SYNCHRONIZE,
     PROCESS_TERMINATE, TerminateProcess, WaitForSingleObject,
 };
 use windows::Win32::UI::WindowsAndMessaging::*;
@@ -226,13 +226,23 @@ pub fn guard(pid: u32) {
                 start_explorer();
                 return;
             }
-            WaitForSingleObject(process.0, INFINITE);
+            // The desktop looks after the others, and this one after the desktop.
+            let mut stuck = 0;
+            while WaitForSingleObject(process.0, 5_000) != WAIT_OBJECT_0 {
+                let desktop = ipc::find(ipc::DESKTOP_CLASS).filter(|h| window_pid(*h) == pid);
+                stuck = if desktop.is_some_and(reports::is_stuck) { stuck + 1 } else { 0 };
+                if stuck == 2 {
+                    log!("guard: desktop {pid} does not answer");
+                    reports::hang(pid);
+                }
+            }
             let _ = GetExitCodeProcess(process.0, &mut code);
         }
         let ending = GetSystemMetrics(SM_SHUTTINGDOWN) != 0;
         if code == 0 || code == DESKTOP_LEFT || ending {
             return;
         }
+        reports::ended("velora-desktop", pid, code);
         // Somebody else may already have brought Explorer; a new Velora takes its place again.
         if may_try_again() && std::env::current_exe().is_ok_and(|exe| process::spawn(&exe, "").is_ok()) {
             log!("guard: desktop {pid} died with {code:#x}, starting it again");

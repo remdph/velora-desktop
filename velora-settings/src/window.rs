@@ -1,6 +1,7 @@
 //! The Settings window: navigation, scrolling and carrying out what the pages ask for.
 
-use crate::pages::{Action, Builder, Data, KeyboardFacts, Local, OTHER, PAGES, Repeat, Scope};
+use crate::easy;
+use crate::pages::{Action, Builder, Data, KeyboardFacts, Local, MARKED, OTHER, PAGES, Repeat, Scope};
 use crate::system::{Change, Control, Panel, Report, Undo, Worker};
 use velora_core::ui::{Align, Event, Fonts, Ui, height, id};
 use serde_json::{Value, json};
@@ -13,14 +14,16 @@ use velora_core::gfx::{self, Canvas, Gfx, Pixels, RectF, Surface, contains, rect
 use velora_core::i18n::tr;
 use velora_core::menu::{self, Menu};
 use velora_core::theme::schema::{self, Kind, localized};
+use velora_core::theme::simple;
 use velora_core::theme::{self, Theme};
 use velora_core::win::*;
 use velora_core::config::Config;
-use velora_core::{agents, config, edit, frame, integration, ipc, log, material, process, wallpapers};
+use velora_core::{agents, config, edit, frame, integration, ipc, log, material, process, reports, settings, wallpapers};
 use velora_keyboard::{devices, everywhere, languages, magickey};
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
 use windows::Win32::Graphics::Gdi::{ClientToScreen, InvalidateRect, ScreenToClient, ValidateRect};
 use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED, CoCreateInstance, CoInitializeEx};
+use windows::Win32::System::DataExchange::COPYDATASTRUCT;
 use windows::Win32::UI::Controls::{EM_SETPASSWORDCHAR, WM_MOUSELEAVE};
 use windows::Win32::UI::Input::KeyboardAndMouse::*;
 use windows::Win32::UI::Shell::Common::COMDLG_FILTERSPEC;
@@ -49,6 +52,10 @@ const TIMER_AGAIN: usize = 4;
 /// Moves what moves on its own.
 const TIMER_SPIN: usize = 5;
 const TIMER_UNSURE: usize = 6;
+/// Stops looking for what somebody asked to see.
+const TIMER_WANTED: usize = 7;
+/// `dwData` of the message with the page to show and what to show of it, with a zero between them.
+pub const SHOW: usize = 0x5653_5453;
 
 /// To answer whether the screen can still be seen.
 const PATIENCE: Duration = Duration::from_secs(15);
@@ -92,8 +99,8 @@ pub struct Window {
     length: Cell<f32>,
     pointer: Cell<(f32, f32)>,
     active: Cell<Option<u64>>,
-    /// Latest value of an option being moved, saved at most a few times per second.
-    pending: RefCell<Option<(Scope, String, Value)>>,
+    /// Latest values of what is being moved, saved at most a few times per second.
+    pending: RefCell<Vec<simple::Change>>,
     /// The account of an agent may have changed.
     accounts_stale: Cell<bool>,
     /// The files changed while the user was moving something.
@@ -227,6 +234,7 @@ impl Window {
     /// On their page, finds out who the agents work for if it is not known or may have changed.
     /// Reads again what the page shows that is not in the configuration.
     fn look_outside(&self) {
+        self.data.borrow_mut().failures = reports::all().into_iter().map(|r| r.answer).collect();
         self.ask_accounts();
         self.find_pictures();
         if let Some(panel) = PAGES[self.page.get()].panel {
@@ -341,6 +349,27 @@ impl Window {
         });
     }
 
+    /// Opens a page at something of it, as [`velora_core::settings::Entry`] says.
+    pub fn show_target(&self, page: usize, target: &str) {
+        self.show_page(page);
+        if target.is_empty() {
+            return;
+        }
+        let page = &PAGES[self.page.get()];
+        let target = match target.strip_prefix(settings::ROW).and_then(|name| settings::row_title(page.name, name)) {
+            Some(title) => format!("{}{title}", settings::ROW),
+            None => target.to_owned(),
+        };
+        let mut local = self.local.borrow_mut();
+        local.view = easy::view_with(page.about, &target);
+        local.wanted = Some(target);
+        drop(local);
+        // A page of Windows may take a moment to have it.
+        unsafe { SetTimer(Some(self.hwnd), TIMER_WANTED, 8000, None) };
+        self.entered.set(1.0);
+        self.invalidate();
+    }
+
     pub fn show_page(&self, page: usize) {
         self.end_edit();
         self.page.set(page.min(PAGES.len() - 1));
@@ -443,6 +472,17 @@ impl Window {
         builder.page(self.page.get());
         let actions = std::mem::take(&mut builder.actions);
         self.length.set(builder.y - top + 18.0 * s);
+        if let (Some(spot), Some(_)) = (local.spot.take(), canvas) {
+            // Where the eye goes first, and not right at the edge.
+            let goal = self.scroll_goal.get() + spot.top - content.top - (content.bottom - content.top) * 0.28;
+            self.scroll_goal.set(goal.max(0.0));
+            local.shown = local.wanted.take().map(|name| (name, Instant::now()));
+            self.clock.wake();
+        }
+        let ended = local.shown.as_ref().is_some_and(|(_, since)| since.elapsed().as_secs_f32() > MARKED);
+        if ended {
+            local.shown = None;
+        }
         if let Some(c) = canvas.filter(|_| late > 0.0) {
             c.fill(RectF { left: content.left + 1.0 * s, top: content.top + 1.0 * s, ..content }, view.theme.window.body.faded(late));
         }
@@ -631,7 +671,7 @@ impl Window {
         if let Err(e) = result {
             log!("paint: {e}");
             self.rebuild_in(200);
-        } else if velora_core::ui::restless() || moving {
+        } else if velora_core::ui::restless() || moving || self.local.borrow().shown.is_some() {
             self.invalidate();
         }
     }
@@ -668,23 +708,46 @@ impl Window {
     fn save_pending(&self) {
         let _ = unsafe { KillTimer(Some(self.hwnd), TIMER_SAVE) };
         let pending = self.pending.take();
-        if let Some((scope, path, value)) = pending {
-            self.save(scope, &path, Some(value));
+        if !pending.is_empty() {
+            self.save_all(&pending);
         }
     }
 
     fn save(&self, scope: Scope, path: &str, value: Option<Value>) {
-        match scope {
-            Scope::Theme => {
-                let theme_id = self.data.borrow().theme_id.clone();
-                theme::edit(&theme_id, path, value);
-            }
-            Scope::Config => {
-                let value = value.unwrap_or_else(|| config::at(&self.data.borrow().config_base, path).clone());
-                config::set(path, value);
-                // Desktop may not be running, so this does not wait for it.
-                integration::sync(&config::Config::load());
-            }
+        self.save_all(&[(scope, path.to_owned(), value)]);
+    }
+
+    fn save_all(&self, changes: &[simple::Change]) {
+        let theme_id = self.data.borrow().theme_id.clone();
+        // What goes back to how it comes is written all the same: another version could come in another way.
+        let whole: Vec<simple::Change> = changes
+            .iter()
+            .map(|(scope, path, value)| {
+                let value = value.clone().or_else(|| (*scope == Scope::Config).then(|| config::at(&self.data.borrow().config_base, path).clone()));
+                (*scope, path.clone(), value)
+            })
+            .collect();
+        config::change(&theme_id, &whole);
+        if whole.iter().any(|(scope, ..)| *scope == Scope::Config) {
+            // Desktop may not be running, so this does not wait for it.
+            integration::sync(&config::Config::load());
+        }
+    }
+
+    /// Shows some changes now, and saves them soon.
+    fn put(&self, changes: Vec<simple::Change>) {
+        self.data.borrow_mut().apply(&changes);
+        let mut pending = self.pending.borrow_mut();
+        for change in changes {
+            pending.retain(|(scope, path, _)| (*scope, path) != (change.0, &change.1));
+            pending.push(change);
+        }
+        drop(pending);
+        if self.active.get().is_none() {
+            self.save_pending();
+        } else {
+            // Not restarted by further movement, so the desktop follows along.
+            unsafe { SetTimer(Some(self.hwnd), TIMER_SAVE, 70, None) };
         }
     }
 
@@ -701,15 +764,32 @@ impl Window {
 
     fn run(&self, action: Action) {
         match action {
-            Action::Set { scope, path, value } => {
-                self.data.borrow_mut().set(scope, &path, value.clone());
-                self.pending.replace(Some((scope, path, value)));
-                if self.active.get().is_none() {
-                    self.save_pending();
-                } else {
-                    // Not restarted by further movement, so the desktop follows along.
-                    unsafe { SetTimer(Some(self.hwnd), TIMER_SAVE, 70, None) };
+            Action::Set { scope, path, value } => self.put(vec![(scope, path, Some(value))]),
+            Action::Change(changes) => self.put(changes),
+            Action::ChooseLook { one, at } => {
+                let now = one.choice(&self.data.borrow().values());
+                let menu = Menu::new();
+                for (i, name) in one.choices().iter().enumerate() {
+                    menu.check(now == Some(i), i as u32 + 1, name);
                 }
+                if let Some(which) = (self.popup(&menu, at) as usize).checked_sub(1) {
+                    let changes = one.choose(which, &self.data.borrow().values());
+                    self.put(changes);
+                }
+            }
+            Action::AnswerReports => reports::offer(),
+            Action::OpenReports => drop(process::open_folder(&reports::folder().to_string_lossy())),
+            Action::DeleteReports => {
+                if self.sure(tr("Delete every report of a failure?", "¿Borrar todos los informes de fallos?")) {
+                    reports::remove_all();
+                    self.reload();
+                }
+            }
+            Action::ShowEverything(everything) => {
+                self.local.borrow_mut().view = None;
+                self.scroll.set(0.0);
+                self.scroll_goal.set(0.0);
+                self.put(vec![(Scope::Config, "settings.mode".into(), Some(json!(if everything { "advanced" } else { "simple" })))]);
             }
             Action::Reset { scope, path } => self.save(scope, &path, None),
             Action::Choose { scope, path, options, at } => {
@@ -737,7 +817,7 @@ impl Window {
                     self.save(scope, &path, Some(json!(option)));
                 }
             }
-            Action::ChooseFont { path, at } => self.choose_font(&path, at),
+            Action::ChooseFont { paths, at } => self.choose_font(&paths, at),
             Action::Edit { scope, path, text, at } => {
                 let centered = !matches!(kind(scope, &path), Some(Kind::Text | Kind::Model(_)));
                 self.open_edit(Editing::Option { scope, path }, at, &text, centered);
@@ -846,9 +926,9 @@ impl Window {
                 }
             }
             Action::Confirm(keep) => self.confirm(keep),
-            Action::Go(name) => {
+            Action::Go(name, target) => {
                 if let Some(page) = PAGES.iter().position(|p| p.name == name) {
-                    self.show_page(page);
+                    self.show_target(page, &target);
                 }
             }
             Action::Repeat(change) => {
@@ -1041,12 +1121,12 @@ impl Window {
         unsafe { MessageBoxW(Some(self.hwnd), &HSTRING::from(message), &HSTRING::from(title), MB_ICONWARNING) };
     }
 
-    fn choose_font(&self, path: &str, at: RectF) {
+    fn choose_font(&self, paths: &[String], at: RectF) {
         let fonts = match &*self.view.borrow() {
             Some(view) => view.gfx.font_families(),
             None => return,
         };
-        let current = config::at(&self.data.borrow().theme, path).as_str().unwrap_or_default().to_owned();
+        let current = config::at(&self.data.borrow().theme, &paths[0]).as_str().unwrap_or_default().to_owned();
         let menu = Menu::new();
         // As many as fit comfortably in one column of a small screen.
         const PER_COLUMN: usize = 32;
@@ -1054,7 +1134,7 @@ impl Window {
             menu.check_in_column(*name == current, i > 0 && i % PER_COLUMN == 0, i as u32 + 1, name);
         }
         if let Some(name) = (self.popup(&menu, at) as usize).checked_sub(1).and_then(|i| fonts.get(i)) {
-            self.save(Scope::Theme, path, Some(json!(name)));
+            self.put(paths.iter().map(|p| (Scope::Theme, p.clone(), Some(json!(name)))).collect());
         }
     }
 
@@ -1328,6 +1408,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) ->
                 let _ = KillTimer(Some(hwnd), w.0);
                 match w.0 {
                     TIMER_SAVE => window.save_pending(),
+                    TIMER_WANTED => window.local.borrow_mut().wanted = None,
                     TIMER_KEYBOARD => window.look_outside(),
                     TIMER_AGAIN => {
                         if let Some(panel) = PAGES[window.page.get()].panel {
@@ -1358,6 +1439,19 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) ->
             MSG_EDITED => window.edited(w.0, l.0),
             MSG_PAGE if w.0 == usize::MAX => window.edit_search(),
             MSG_PAGE => window.show_page(w.0),
+            WM_COPYDATA => {
+                let data = &*(l.0 as *const COPYDATASTRUCT);
+                if data.dwData != SHOW || data.lpData.is_null() {
+                    return LRESULT(0);
+                }
+                let text = std::slice::from_raw_parts(data.lpData as *const u16, data.cbData as usize / 2);
+                let text = String::from_utf16_lossy(text);
+                let (page, target) = text.split_once('\0').unwrap_or((&text, ""));
+                if let Some(page) = PAGES.iter().position(|p| p.name == page) {
+                    window.show_target(page, target);
+                }
+                return LRESULT(1);
+            }
             m if m == ipc::config_message() => window.reload(),
             WM_NCDESTROY => {
                 // Without its window nobody could say that it is good.

@@ -6,6 +6,7 @@
 
 pub mod color;
 pub mod schema;
+pub mod simple;
 
 use crate::config::{self, Config};
 use crate::reg::{self, HKCU};
@@ -375,7 +376,7 @@ fn argument() -> Option<String> {
 }
 
 /// The accent chosen in Windows, in the shade it uses on dark or light surfaces.
-fn windows_accent(dark: bool) -> Color {
+pub fn windows_accent(dark: bool) -> Color {
     let palette = reg::binary(HKCU, r"Software\Microsoft\Windows\CurrentVersion\Explorer\Accent", "AccentPalette");
     // Eight RGBA entries: light 3..1, base, dark 1..3, complement.
     let shade = palette.as_ref().and_then(|p| p.get(if dark { 4..7 } else { 16..19 }));
@@ -526,8 +527,13 @@ pub fn edit(id: &str, path: &str, value: Option<Value>) {
         }
         return;
     }
+    config::set_custom(layer(id, path), path, value);
+}
+
+/// Where a change to a built-in theme is kept.
+pub fn layer<'a>(id: &'a str, path: &str) -> &'a str {
     let is_color = schema::find(schema::THEME, path).is_some_and(|i| i.kind == schema::Kind::Color);
-    config::set_custom(if is_color { id } else { "all" }, path, value);
+    if is_color { id } else { "all" }
 }
 
 /// Creates a theme from another one, with the user's changes included. Returns its id.

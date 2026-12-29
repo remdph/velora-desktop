@@ -14,7 +14,11 @@ use velora_core::backdrop;
 use velora_core::gfx::{self, Bitmap, RectF, rect};
 use velora_core::i18n::tr;
 use velora_core::theme::color::{Paint, parse_paint};
+pub use velora_core::theme::schema::Scope;
 use velora_core::theme::schema::{self, Item, Kind, Section, localized};
+use velora_core::theme::simple::{self, Simple};
+use velora_core::settings::{self, SECTION, target_of};
+use velora_core::reports::{self, Answer};
 use velora_core::theme::{self, AUTO, Color, MaterialKind, Theme};
 use velora_core::wallpapers;
 use velora_keyboard::devices::{self, Keyboard};
@@ -28,164 +32,20 @@ use windows::Win32::UI::WindowsAndMessaging::{
 };
 
 pub struct Page {
-    pub name: &'static str,
-    pub title: schema::Text,
-    pub glyph: char,
-    pub config: &'static [Section],
-    pub theme: &'static [Section],
+    pub about: &'static settings::Page,
     /// The settings of Windows it is about, instead of those of Velora.
     pub panel: Option<&'static Panel>,
 }
 
-/// Those of Windows first, and then those of Velora.
-pub static PAGES: LazyLock<Vec<Page>> = LazyLock::new(|| {
-    let windows = PANELS.iter().map(|p| {
-        let config = if p.name == "updates" { schema::CONFIG_UPDATES } else { &[] };
-        Page { name: p.name, title: p.title, glyph: p.glyph, config, theme: &[], panel: Some(p) }
-    });
-    windows.chain(OWN).collect()
-});
-
-const OWN: [Page; 19] = [
-    Page { name: "themes", title: ("Themes", "Temas"), glyph: '\u{E771}', config: &[], theme: &[], panel: None },
-    Page {
-        name: "colors",
-        title: ("Colours and fonts", "Colores y fuentes"),
-        glyph: '\u{E790}',
-        config: &[],
-        theme: schema::THEME_COLORS,
-        panel: None,
-    },
-    Page {
-        name: "bar",
-        title: ("Status bar", "Barra de estado"),
-        glyph: '\u{E8A0}',
-        config: schema::CONFIG_BAR,
-        theme: schema::THEME_BAR,
-        panel: None,
-    },
-    Page {
-        name: "notifications",
-        title: ("Notifications", "Notificaciones"),
-        glyph: '\u{EA8F}',
-        config: schema::CONFIG_NOTIFICATIONS,
-        theme: &[],
-        panel: None,
-    },
-    Page {
-        name: "dock",
-        title: ("Dock", "Dock"),
-        glyph: '\u{E90E}',
-        config: schema::CONFIG_DOCK,
-        theme: schema::THEME_DOCK,
-        panel: None,
-    },
-    Page {
-        name: "desktop",
-        title: ("Desktop", "Escritorio"),
-        glyph: '\u{E7F4}',
-        config: schema::CONFIG_DESKTOP,
-        theme: schema::THEME_DESKTOP,
-        panel: None,
-    },
-    Page {
-        name: "spaces",
-        title: ("Desktops and windows", "Escritorios y ventanas"),
-        glyph: '\u{E7C4}',
-        config: schema::CONFIG_SPACES,
-        theme: &[],
-        panel: None,
-    },
-    Page {
-        name: "files",
-        title: ("Files and windows", "Archivos y ventanas"),
-        glyph: '\u{E8B7}',
-        config: schema::CONFIG_FILES,
-        theme: schema::THEME_FILES,
-        panel: None,
-    },
-    Page {
-        name: "search",
-        title: ("Search and applications", "Buscador y aplicaciones"),
-        glyph: '\u{E721}',
-        config: schema::CONFIG_SEARCH,
-        theme: schema::THEME_SEARCH,
-        panel: None,
-    },
-    Page {
-        name: "ai",
-        title: ("Intelligence", "Inteligencia"),
-        glyph: '\u{F4A5}',
-        config: schema::CONFIG_AI,
-        theme: schema::THEME_AI,
-        panel: None,
-    },
-    Page {
-        name: "keyboard",
-        title: ("Keyboard", "Teclado"),
-        glyph: '\u{E765}',
-        config: schema::CONFIG_KEYBOARD,
-        theme: &[],
-        panel: None,
-    },
-    Page {
-        name: "terminal",
-        title: ("Terminal", "Terminal"),
-        glyph: '\u{E756}',
-        config: schema::CONFIG_TERMINAL,
-        theme: schema::THEME_TERMINAL,
-        panel: None,
-    },
-    Page {
-        name: "capture",
-        title: ("Captures and videos", "Capturas y vídeos"),
-        glyph: '\u{E722}',
-        config: schema::CONFIG_CAPTURE,
-        theme: &[],
-        panel: None,
-    },
-    Page {
-        name: "preview",
-        title: ("Preview", "Preview"),
-        glyph: '\u{E8FF}',
-        config: schema::CONFIG_PREVIEW,
-        theme: &[],
-        panel: None,
-    },
-    Page {
-        name: "notes",
-        title: ("Notes", "Notas"),
-        glyph: '\u{E70B}',
-        config: schema::CONFIG_NOTES,
-        theme: &[],
-        panel: None,
-    },
-    Page {
-        name: "camera",
-        title: ("Camera", "Cámara"),
-        glyph: '\u{E960}',
-        config: schema::CONFIG_CAMERA,
-        theme: &[],
-        panel: None,
-    },
-    Page {
-        name: "monitor",
-        title: ("Monitor", "Monitor"),
-        glyph: '\u{E9D9}',
-        config: schema::CONFIG_MONITOR,
-        theme: schema::THEME_MONITOR,
-        panel: None,
-    },
-    Page { name: "system", title: ("System", "Sistema"), glyph: '\u{E770}', config: schema::CONFIG_SYSTEM, theme: &[], panel: None },
-    Page { name: "about", title: ("About", "Acerca de"), glyph: '\u{E946}', config: &[], theme: &[], panel: None },
-];
-
-/// Which file an option lives in.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub enum Scope {
-    Config,
-    Theme,
+impl std::ops::Deref for Page {
+    type Target = settings::Page;
+    fn deref(&self) -> &settings::Page {
+        self.about
+    }
 }
+
+pub static PAGES: LazyLock<Vec<Page>> =
+    LazyLock::new(|| settings::PAGES.iter().map(|about| Page { about, panel: PANELS.iter().find(|p| p.name == about.name) }).collect());
 
 /// Stands for writing a model that is not in the list.
 pub const OTHER: &str = "\u{0}";
@@ -198,7 +58,15 @@ pub enum Action {
     Reset { scope: Scope, path: String },
     /// Opens a menu below the control.
     Choose { scope: Scope, path: String, options: Vec<(String, String)>, at: RectF },
-    ChooseFont { path: String, at: RectF },
+    ChooseFont { paths: Vec<String>, at: RectF },
+    /// Several options at once, from a simple setting.
+    Change(Vec<simple::Change>),
+    ChooseLook { one: &'static Simple, at: RectF },
+    /// Whether pages have every option, or only what matters the most.
+    ShowEverything(bool),
+    AnswerReports,
+    OpenReports,
+    DeleteReports,
     /// Opens a text box over the control.
     Edit { scope: Scope, path: String, text: String, at: RectF },
     /// Shows or hides the colour picker of an option.
@@ -237,8 +105,12 @@ pub enum Action {
     PanelEdit { panel: &'static Panel, key: String, text: String, at: RectF, secret: bool },
     /// Whether to keep what may have left the screen black.
     Confirm(bool),
-    Go(&'static str),
+    /// A page, and what to show in it.
+    Go(&'static str, String),
 }
+
+/// Seconds that what somebody came looking for stands out.
+pub const MARKED: f32 = 2.6;
 
 /// How a key held down repeats.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -276,6 +148,8 @@ pub struct Data {
     pub unsure: Option<u64>,
     /// For what moves on its own.
     pub started: Instant,
+    /// What was answered about each report of a failure.
+    pub failures: Vec<Answer>,
 }
 
 /// Whether the shortcuts reach the programs that run as administrator.
@@ -377,6 +251,7 @@ impl Data {
             trouble: None,
             unsure: None,
             started: Instant::now(),
+            failures: reports::all().into_iter().map(|r| r.answer).collect(),
         }
     }
 
@@ -390,6 +265,17 @@ impl Data {
         match scope {
             Scope::Config => (config::at(&self.config, path), config::at(&self.config_base, path)),
             Scope::Theme => (config::at(&self.theme, path), config::at(&self.theme_base, path)),
+        }
+    }
+
+    pub fn values(&self) -> simple::Values<'_> {
+        simple::Values { config: &self.config, config_base: &self.config_base, theme: &self.theme, theme_base: &self.theme_base }
+    }
+
+    pub fn apply(&mut self, changes: &[simple::Change]) {
+        for (scope, path, value) in changes {
+            let value = value.clone().unwrap_or_else(|| self.value(*scope, path).1.clone());
+            self.set(*scope, path, value);
         }
     }
 
@@ -413,6 +299,16 @@ pub struct Local {
     pub expanded: Option<String>,
     pub picker: Option<Picker>,
     pub search: String,
+    /// The simple view or the whole one, only while this page is open.
+    pub view: Option<bool>,
+    /// What somebody came looking for, until it is found.
+    pub wanted: Option<String>,
+    /// Where it is.
+    pub spot: Option<RectF>,
+    /// What stands out now, and since when.
+    pub shown: Option<(String, Instant)>,
+    /// What to say about what is under the mouse.
+    pub hint: Option<(&'static str, RectF)>,
 }
 
 fn same(a: &Value, b: &Value) -> bool {
@@ -449,7 +345,20 @@ impl Builder<'_, '_> {
         if !query.is_empty() {
             return self.results(&query);
         }
+        let top = self.y;
         self.heading(localized(page.title));
+        if !page.simple.is_empty() {
+            self.mode_switch(top + 12.0 * self.s());
+            if self.is_simple() {
+                self.easy(page.simple);
+                if page.name == "themes" {
+                    self.own_changes();
+                    self.gallery();
+                }
+                self.y += 30.0 * self.s();
+                return self.hint();
+            }
+        }
         if let Some(panel) = page.panel {
             self.panel(panel);
             self.y += 30.0 * self.s();
@@ -483,7 +392,10 @@ impl Builder<'_, '_> {
                 }
                 match page.name {
                     "keyboard" => self.repeat(),
-                    "system" => self.windows_links(),
+                    "system" => {
+                        self.failures();
+                        self.windows_links();
+                    }
                     _ => {}
                 }
                 if !page.theme.is_empty() {
@@ -630,6 +542,8 @@ impl Builder<'_, '_> {
         if section.items.iter().all(|i| self.hidden(i.path)) {
             return;
         }
+        let title = rect(self.x, self.y, self.w, 34.0 * self.s());
+        self.mark(|| format!("{SECTION}{}", section.title.0), title);
         self.subheading(localized(section.title));
         for item in section.items {
             self.row(scope, item, None);
@@ -640,13 +554,23 @@ impl Builder<'_, '_> {
     fn results(&mut self, query: &str) {
         self.heading(tr("Search results", "Resultados de la búsqueda"));
         let mut found = self.panel_results(query);
+        let has = |text: &str| query.split_whitespace().all(|word| text.contains(word));
         for page in PAGES.iter() {
+            for block in page.simple {
+                for one in block.items.iter().filter(|one| one.item().is_none()) {
+                    let place = format!("{} › {}", localized(page.title), localized(block.title));
+                    if has(&format!("{} {} {} {} {place}", one.label.0, one.label.1, one.detail.0, one.detail.1).to_lowercase()) {
+                        found += 1;
+                        self.easy_row(one, Some(&place));
+                    }
+                }
+            }
             for (scope, sections) in [(Scope::Config, page.config), (Scope::Theme, page.theme)] {
                 for section in sections {
                     for item in section.items {
                         let place = format!("{} › {}", localized(page.title), localized(section.title));
                         let text = format!("{} {} {} {place}", item.label.0, item.label.1, item.path).to_lowercase();
-                        if query.split_whitespace().all(|word| text.contains(word)) {
+                        if has(&text) {
                             found += 1;
                             self.row(scope, item, Some(&place));
                         }
@@ -657,9 +581,10 @@ impl Builder<'_, '_> {
         if found == 0 {
             self.note(tr("Nothing matches.", "Nada coincide."));
         }
+        self.hint();
     }
 
-    fn row(&mut self, scope: Scope, item: &Item, place: Option<&str>) {
+    pub fn row(&mut self, scope: Scope, item: &Item, place: Option<&str>) {
         if self.hidden(item.path) {
             return;
         }
@@ -670,6 +595,7 @@ impl Builder<'_, '_> {
         let (value, base) = self.data.value(scope, item.path);
         let (value, changed) = (value.clone(), !same(value, base));
         let r = self.card(if place.is_some() { 60.0 } else { 50.0 });
+        self.mark(|| target_of(scope, item.path), r);
         let middle = (r.top + r.bottom) / 2.0;
         let text = RectF { left: r.left + 18.0 * s, right: r.right - 330.0 * s, ..r };
         match place {
@@ -757,7 +683,7 @@ impl Builder<'_, '_> {
                 control = 230.0;
                 let at = rect(right - 230.0 * s, middle - 16.0 * s, 230.0 * s, 32.0 * s);
                 if self.ui.dropdown(key("font"), value.as_str().unwrap_or_default(), at) {
-                    self.actions.push(Action::ChooseFont { path: path.clone(), at });
+                    self.actions.push(Action::ChooseFont { paths: vec![path.clone()], at });
                 }
             }
             Kind::Model(agent) => {
@@ -795,7 +721,7 @@ impl Builder<'_, '_> {
     }
 
     /// The colour a theme text stands for.
-    fn color(&self, text: &str) -> Color {
+    pub fn color(&self, text: &str) -> Color {
         let accent = || match self.data.theme["colors"]["accent"].as_str().and_then(parse_paint) {
             Some(Paint::Fixed(c)) => c,
             // The window already knows the accent of Windows.
@@ -808,7 +734,7 @@ impl Builder<'_, '_> {
         }
     }
 
-    fn picker(&mut self, scope: Scope, path: &str, text: &str) {
+    pub fn picker(&mut self, scope: Scope, path: &str, text: &str) {
         let s = self.s();
         self.y -= 4.0 * s;
         let r = self.card(picker::HEIGHT);
@@ -843,6 +769,30 @@ impl Builder<'_, '_> {
                 self.row(Scope::Config, item, None);
             }
         }
+        self.own_changes();
+        self.gallery();
+        let s = self.s();
+        let mut x = self.x;
+        for (label, action, primary) in [
+            (tr("New theme", "Tema nuevo"), Action::NewTheme, true),
+            (tr("Import…", "Importar…"), Action::Import, false),
+            (tr("Open themes folder", "Abrir la carpeta de temas"), Action::OpenThemes, false),
+        ] {
+            let w = self.ui.button_width(label);
+            if self.ui.button(id(label), label, rect(x, self.y, w, 34.0 * s), primary) {
+                self.actions.push(action);
+            }
+            x += w + 8.0 * s;
+        }
+        self.y += 48.0 * s;
+        self.note(tr(
+            "A theme is a JSON file. Velora applies your edits as soon as you save it.",
+            "Un tema es un archivo JSON. Velora aplica tus cambios en cuanto lo guardas.",
+        ));
+    }
+
+    /// What the user changed in the themes of Velora, to keep it as another one or to forget it.
+    fn own_changes(&mut self) {
         let s = self.s();
         self.y += 6.0 * s;
         if self.data.changes > 0 && theme::is_built_in(&self.data.theme_id) {
@@ -866,7 +816,9 @@ impl Builder<'_, '_> {
                 self.actions.push(Action::DiscardChanges);
             }
         }
+    }
 
+    fn gallery(&mut self) {
         let (mut dark, mut light, mut own) = (Vec::new(), Vec::new(), Vec::new());
         for one in &self.data.themes {
             match self.data.look_of(&one.0) {
@@ -881,24 +833,6 @@ impl Builder<'_, '_> {
                 self.theme_cards(&themes);
             }
         }
-
-        let mut x = self.x;
-        for (label, action, primary) in [
-            (tr("New theme", "Tema nuevo"), Action::NewTheme, true),
-            (tr("Import…", "Importar…"), Action::Import, false),
-            (tr("Open themes folder", "Abrir la carpeta de temas"), Action::OpenThemes, false),
-        ] {
-            let w = self.ui.button_width(label);
-            if self.ui.button(id(label), label, rect(x, self.y, w, 34.0 * s), primary) {
-                self.actions.push(action);
-            }
-            x += w + 8.0 * s;
-        }
-        self.y += 48.0 * s;
-        self.note(tr(
-            "A theme is a JSON file. Velora applies your edits as soon as you save it.",
-            "Un tema es un archivo JSON. Velora aplica tus cambios en cuanto lo guardas.",
-        ));
     }
 
     fn theme_cards(&mut self, themes: &[&(String, String)]) {
@@ -1298,6 +1232,27 @@ impl Builder<'_, '_> {
     }
 
     /// What Windows itself still takes care of.
+    /// What is known about what failed, for whoever wants to look at it or to hand it over.
+    fn failures(&mut self) {
+        let all = &self.data.failures;
+        let waiting = all.iter().filter(|a| **a == Answer::Waiting).count();
+        let text = match (velora_core::i18n::spanish(), all.len()) {
+            (true, 0) => "No hay ningún informe: nada ha fallado.".to_owned(),
+            (true, n) => format!("Informes guardados: {n}. Sin contestar: {waiting}. Se quedan en este equipo hasta que haya dónde enviarlos."),
+            (false, 0) => "There are no reports: nothing has failed.".to_owned(),
+            (false, n) => format!("Reports kept: {n}. Not answered: {waiting}. They stay in this computer until there is where to send them."),
+        };
+        self.note(&text);
+        if !all.is_empty() {
+            let mut buttons = vec![(tr("Open their folder", "Abrir su carpeta"), Action::OpenReports), (tr("Delete them", "Borrarlos"), Action::DeleteReports)];
+            if waiting > 0 {
+                buttons.insert(0, (tr("Answer now", "Contestar ahora"), Action::AnswerReports));
+            }
+            self.buttons(&buttons);
+        }
+        self.y += 6.0 * self.s();
+    }
+
     fn windows_links(&mut self) {
         let s = self.s();
         self.subheading("Windows");

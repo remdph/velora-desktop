@@ -17,9 +17,6 @@ use windows::core::{BSTR, HRESULT, Interface, Result, implement};
 
 pub const PANEL: Panel = Panel {
     name: "updates",
-    title: ("Updates", "Actualizaciones"),
-    glyph: '\u{E895}',
-    words: "windows update velora driver history restart pause controladores historial reiniciar pausar versión version",
     read,
     change,
 };

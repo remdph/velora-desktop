@@ -9,7 +9,7 @@ use velora_core::agents::now;
 use velora_core::i18n::tr;
 use velora_core::shell::Pidl;
 use velora_core::win::take_pwstr;
-use velora_core::{log, process};
+use velora_core::{log, packages, process};
 use windows::Win32::Foundation::{HWND, LPARAM, PROPERTYKEY, WPARAM};
 use windows::Win32::Storage::EnhancedStorage::PKEY_Link_TargetParsingPath;
 use windows::Win32::System::Com::{COINIT_APARTMENTTHREADED, CoInitializeEx};
@@ -204,6 +204,11 @@ impl App {
         Some(Self { folded: fold(&name), category: guess(&name, &id), name, id, target: String::new(), store, item, link: String::new() })
     }
 
+    /// Whether it opens without Explorer.
+    fn works(&self) -> bool {
+        !self.store && (!self.id.contains('!') || packages::works(&self.id))
+    }
+
     /// The application of Velora that this is, if it is one.
     pub fn own(&self) -> Option<&'static Component> {
         components::find(&self.id)
@@ -278,6 +283,12 @@ pub(crate) fn of_windows() -> Result<Vec<App>> {
 pub(crate) fn list() -> Result<Vec<App>> {
     let mut apps = of_windows()?;
     installed::complete(&mut apps);
+    // What would only offer to leave this desktop is no use in it: Velora has its own calculator, settings or store.
+    if !process::explorer_is_shell() {
+        let before = apps.len();
+        apps.retain(App::works);
+        log!("applications: {} need the desktop of Windows and are not shown", before - apps.len());
+    }
     apps.extend(own());
     apps.sort_by(|a, b| a.folded.cmp(&b.folded));
     // Some programs leave the same entry twice.

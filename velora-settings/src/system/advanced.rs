@@ -7,9 +7,6 @@ use velora_core::process;
 
 pub const PANEL: Panel = Panel {
     name: "advanced",
-    title: ("Advanced", "Avanzado"),
-    glyph: '\u{E90F}',
-    words: "control panel registry services device manager disk management event viewer task scheduler group policy panel de control registro servicios administrador de dispositivos discos eventos tareas directivas restaurar sistema",
     read,
     change,
 };

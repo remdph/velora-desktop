@@ -298,6 +298,12 @@ pub fn agents_message() -> u32 {
     })
 }
 
+/// To Desktop, from each program of Velora when it starts. `wParam`: its process, to know if it fails.
+pub fn watch_message() -> u32 {
+    static ID: OnceLock<u32> = OnceLock::new();
+    *ID.get_or_init(|| unsafe { RegisterWindowMessageW(w!("Velora.Watch")) })
+}
+
 /// Sent to every window when the configuration or the theme changes.
 pub fn config_message() -> u32 {
     static ID: OnceLock<u32> = OnceLock::new();

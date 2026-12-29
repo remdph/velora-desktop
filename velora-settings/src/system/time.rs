@@ -15,9 +15,6 @@ use windows::core::{BOOL, HSTRING, PCWSTR};
 
 pub const PANEL: Panel = Panel {
     name: "time",
-    title: ("Date and region", "Fecha y región"),
-    glyph: '\u{E823}',
-    words: "clock time zone date format language region currency reloj hora zona horaria formato idioma región moneda",
     read,
     change,
 };

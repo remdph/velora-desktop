@@ -9,9 +9,6 @@ use windows::Win32::System::Com::{CLSCTX_ALL, CoCreateInstance};
 
 pub const PANEL: Panel = Panel {
     name: "sound",
-    title: ("Sound", "Sonido"),
-    glyph: '\u{E767}',
-    words: "audio volume speakers headphones microphone output input mute volumen altavoces auriculares micrófono salida entrada silenciar",
     read,
     change,
 };

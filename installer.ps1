@@ -21,6 +21,11 @@ New-Item -ItemType Directory -Force $programs | Out-Null
 Get-ChildItem target\release\velora-*.exe | Where-Object Name -NE 'velora-setup.exe' | Copy-Item -Destination $programs
 Copy-Item target\release\velora-*-license.txt $programs
 Copy-Item target\release\velora-*.dll $programs
+# Los símbolos se quedan aquí: con ellos se leen los informes de fallos de esta versión.
+$symbols = "dist\symbols\$version"
+New-Item -ItemType Directory -Force $symbols | Out-Null
+Copy-Item target\release\velora*.pdb $symbols
+Get-ChildItem $programs -Filter velora-*.exe | Where-Object Name -NE 'velora-ffmpeg.exe' | Copy-Item -Destination $symbols
 $pack = Start-Process target\release\velora-setup.exe "--pack `"$programs`" `"$installer`"" -Wait -PassThru -NoNewWindow
 if ($pack.ExitCode) { throw 'No se pudo crear el instalador' }
 

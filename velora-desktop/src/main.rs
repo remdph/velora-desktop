@@ -30,6 +30,7 @@ mod switcher;
 mod sysmenu;
 mod takeover;
 mod tray;
+mod watch;
 mod world;
 
 use velora_core::backdrop::Monitor;

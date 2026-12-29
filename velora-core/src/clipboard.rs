@@ -5,8 +5,8 @@ use windows::Win32::System::DataExchange::{
     CloseClipboard, EmptyClipboard, GetClipboardData, OpenClipboard, RegisterClipboardFormatW, SetClipboardData,
 };
 use windows::Win32::System::Memory::{GMEM_MOVEABLE, GlobalAlloc, GlobalLock, GlobalSize, GlobalUnlock};
-use windows::Win32::System::Ole::{CF_DIB, CF_UNICODETEXT, DROPEFFECT_MOVE};
-use windows::Win32::UI::Shell::CFSTR_PREFERREDDROPEFFECT;
+use windows::Win32::System::Ole::{CF_DIB, CF_HDROP, CF_UNICODETEXT, DROPEFFECT_MOVE};
+use windows::Win32::UI::Shell::{CFSTR_PREFERREDDROPEFFECT, DragQueryFileW, HDROP};
 use windows::core::Result;
 
 pub fn set_text(owner: HWND, text: &str) -> Result<()> {
@@ -114,6 +114,26 @@ pub fn picture(owner: HWND) -> Option<Vec<u8>> {
     }
     file.extend_from_slice(&bitmap);
     Some(file)
+}
+
+/// The files that were copied, if there are any.
+pub fn files(owner: HWND) -> Vec<String> {
+    let mut found = Vec::new();
+    unsafe {
+        if OpenClipboard(Some(owner)).is_err() {
+            return found;
+        }
+        if let Ok(data) = GetClipboardData(CF_HDROP.0 as u32) {
+            let list = HDROP(data.0);
+            for i in 0..DragQueryFileW(list, u32::MAX, None) {
+                let mut name = vec![0u16; DragQueryFileW(list, i, None) as usize + 1];
+                DragQueryFileW(list, i, Some(&mut name));
+                found.push(crate::win::from_wide(&name));
+            }
+        }
+        let _ = CloseClipboard();
+    }
+    found
 }
 
 /// The text in the clipboard, if there is any.

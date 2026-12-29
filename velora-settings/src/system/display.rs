@@ -11,9 +11,6 @@ use windows::core::{BOOL, HSTRING, PCWSTR};
 
 pub const PANEL: Panel = Panel {
     name: "display",
-    title: ("Display", "Pantalla"),
-    glyph: '\u{E7F4}',
-    words: "screen monitor resolution scale refresh rate hz brightness hdr orientation projector resolución escala frecuencia brillo orientación proyector duplicar extender",
     read,
     change,
 };

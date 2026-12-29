@@ -2,6 +2,19 @@
 
 What changes in each version of Velora Desktop. The newest one is first.
 
+## 0.4.0 — 2026-12-29
+
+### Added
+
+- **Settings, simple mode:** the pages about themes, colours, the bar, the Dock, the desktop, windows, Files, search and the terminal have a few settings that change many options at once, such as *Size of the Dock*, *Transparency*, *Corners* or *Size of everything*. In the middle, each one is as the theme has it. Every option is still there, in the advanced mode, with a switch at the top of the page.
+- **Search finds settings:** pages, sections and options of Velora and of Windows. Choosing one opens Settings right there and makes it stand out for a moment.
+- **Reports of failures:** when a program of Velora closes because of an error or stops answering, it prepares a report without personal data and asks whether to send it. There is nowhere to send them yet: they stay in the computer. *Settings → System → If something fails*.
+- **Terminal:** pasting a picture saves it as a temporary file and writes its path, which programs such as Claude Code take as an attachment. Files that were copied can be pasted too.
+
+### Changed
+
+- **Search and applications:** those of the Microsoft Store that cannot open without Explorer, such as the Calculator of Windows, Xbox or Media Player, are not shown while Velora is the desktop.
+
 ## 0.3.3 — 2026-12-29
 
 ### Fixed

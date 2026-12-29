@@ -17,9 +17,6 @@ use windows::core::{HSTRING, PCWSTR, PWSTR};
 
 pub const PANEL: Panel = Panel {
     name: "apps",
-    title: ("Applications", "Aplicaciones"),
-    glyph: '\u{E71D}',
-    words: "uninstall installed programs startup default browser desinstalar instaladas programas inicio predeterminadas navegador",
     read,
     change,
 };

@@ -14,9 +14,6 @@ use windows::core::{GUID, Result};
 
 pub const PANEL: Panel = Panel {
     name: "network",
-    title: ("Network and Internet", "Red e Internet"),
-    glyph: '\u{E774}',
-    words: "wifi wi-fi wireless ethernet ip dns vpn proxy address gateway inalámbrica dirección puerta de enlace privada pública",
     read,
     change,
 };

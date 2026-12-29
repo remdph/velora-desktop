@@ -10,9 +10,6 @@ use windows::core::PWSTR;
 
 pub const PANEL: Panel = Panel {
     name: "access",
-    title: ("Accessibility", "Accesibilidad"),
-    glyph: '\u{E776}',
-    words: "contrast animation magnifier narrator sticky keys cursor pointer size mono contraste animación lupa narrador teclas especiales puntero tamaño",
     read,
     change,
 };

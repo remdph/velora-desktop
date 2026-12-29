@@ -194,6 +194,12 @@
     "codes": true,
     "microphone": true
   },
+  "settings": {
+    "mode": "simple"
+  },
+  "reports": {
+    "ask": "ask"
+  },
   "updates": {
     "velora": "auto"
   },

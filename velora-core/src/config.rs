@@ -367,6 +367,12 @@ pub struct CameraOptions {
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq)]
+pub struct ReportOptions {
+    /// What to do when a program of Velora fails: `ask` or `never`.
+    pub ask: String,
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq)]
 pub struct UpdateOptions {
     /// What to do with new versions of Velora: `auto`, `notify` or `off`.
     pub velora: String,
@@ -407,6 +413,7 @@ pub struct Config {
     pub monitor: MonitorOptions,
     pub notes: NotesOptions,
     pub camera: CameraOptions,
+    pub reports: ReportOptions,
     pub updates: UpdateOptions,
     pub system: SystemOptions,
 }
@@ -512,6 +519,36 @@ pub fn set(path: &str, value: Value) {
     let mut all = saved();
     put(&mut all, path, Some(value));
     save(&all);
+}
+
+/// Saves several changes at once, to the options and to the theme in use, and tells every component only once. Without
+/// a value, each one goes back to how it comes.
+pub fn change(theme_id: &str, changes: &[(schema::Scope, String, Option<Value>)]) {
+    let apart = !theme::is_built_in(theme_id);
+    let mut own = if apart { theme::source(theme_id).ok() } else { None };
+    let mut all = saved();
+    let mut touched = false;
+    for (scope, path, value) in changes {
+        match (scope, &mut own) {
+            (schema::Scope::Theme, Some(own)) => put(own, path, value.clone()),
+            (schema::Scope::Theme, None) if apart => {}
+            (schema::Scope::Theme, None) => {
+                put(&mut all, &format!("custom.{}.{path}", theme::layer(theme_id, path)), value.clone());
+                touched = true;
+            }
+            (schema::Scope::Config, _) => {
+                put(&mut all, path, value.clone());
+                touched = true;
+            }
+        }
+    }
+    if let Some(own) = own
+        && changes.iter().any(|(scope, ..)| *scope == schema::Scope::Theme)
+        && let Err(e) = write_json(&theme::file(theme_id), &own)
+    {
+        log!("save theme {theme_id}: {e}");
+    }
+    if touched { save(&all) } else { ipc::announce_config() }
 }
 
 /// Saves a change to the built-in themes. `layer` is `all`, `light` or `dark`; `None` undoes the change.

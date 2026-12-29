@@ -25,7 +25,6 @@ mod time;
 use std::collections::VecDeque;
 use std::sync::{Arc, Condvar, Mutex};
 use velora_core::log;
-use velora_core::theme::schema::Text;
 use windows::Win32::Foundation::{HWND, LPARAM, WPARAM};
 use windows::Win32::System::Com::{COINIT_MULTITHREADED, CoInitializeEx};
 use windows::Win32::UI::WindowsAndMessaging::PostMessageW;
@@ -168,11 +167,8 @@ pub type Answer = Result<Done, String>;
 
 #[derive(Debug)]
 pub struct Panel {
+    /// That of its page in [`velora_core::settings`], which has the rest.
     pub name: &'static str,
-    pub title: Text,
-    pub glyph: char,
-    /// What else it is looked for by, in both languages.
-    pub words: &'static str,
     pub read: fn() -> Shown,
     pub change: fn(&str, Change) -> Answer,
 }

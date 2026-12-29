@@ -742,6 +742,11 @@ impl Window {
                 }
             }
             Act::Task(task) => self.open_talk(task.id, None),
+            Act::Setting(i) => {
+                let entry = &velora_core::settings::entries()[i];
+                self.hide(false);
+                process::open_setting(entry.page, &entry.target);
+            }
         }
     }
 
@@ -1636,7 +1641,7 @@ impl Window {
         }
         let words = Query::new(self.field.borrow().text()).words;
         let bold = |text: &gfx::TextLayout| {
-            if !matches!(row.act, Act::App(_) | Act::File(_)) {
+            if !matches!(row.act, Act::App(_) | Act::File(_) | Act::Setting(_)) {
                 return;
             }
             let mut at = 0;

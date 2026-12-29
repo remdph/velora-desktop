@@ -14,6 +14,13 @@ pub fn localized(text: Text) -> &'static str {
     tr(text.0, text.1)
 }
 
+/// Which file an option lives in.
+#[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
+pub enum Scope {
+    Config,
+    Theme,
+}
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Kind {
     Number { min: f64, max: f64, step: f64, unit: &'static str },
@@ -741,6 +748,11 @@ pub const CONFIG_SYSTEM: &[Section] = &[Section {
     title: ("General", "General"),
     items: &[
         choice(
+            "settings.mode",
+            ("Settings shows", "Configuración muestra"),
+            &[("simple", ("What matters the most", "Lo más importante")), ("advanced", ("Every option", "Todas las opciones"))],
+        ),
+        choice(
             "system.language",
             ("Language of Velora", "Idioma de Velora"),
             &[
@@ -765,6 +777,16 @@ pub const CONFIG_SYSTEM: &[Section] = &[Section {
         ),
         switch("system.xbox_button", ("The Xbox button of a controller offers to open Xbox on the Windows desktop", "El botón de Xbox del mando ofrece abrir Xbox en el escritorio de Windows")),
     ],
+}, Section {
+    title: ("If something fails", "Si algo falla"),
+    items: &[choice(
+        "reports.ask",
+        ("When a program of Velora closes or stops answering", "Cuando un programa de Velora se cierra o deja de responder"),
+        &[
+            ("ask", ("Ask me about a report", "Preguntarme por el informe")),
+            ("never", ("Do nothing", "No hacer nada")),
+        ],
+    )],
 }];
 
 pub const CONFIG_KEYBOARD: &[Section] = &[

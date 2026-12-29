@@ -19,6 +19,7 @@ use crate::status::{self, Status};
 use crate::switcher;
 use crate::takeover;
 use crate::tray::Tray;
+use crate::watch::Watch;
 use std::cell::{Cell, OnceCell, RefCell};
 use std::rc::Rc;
 use std::time::{Duration, Instant};
@@ -27,7 +28,7 @@ use velora_core::gfx::{Bitmap, Gfx, Pixels};
 use velora_core::ipc::{self, CaptureOrder, Command, Recording};
 use velora_core::log;
 use velora_core::menu;
-use velora_core::{process, tasks};
+use velora_core::{process, reports, tasks};
 use velora_core::shell::images::ImageLoader;
 use velora_core::theme::{Surface, Theme};
 use velora_core::i18n::tr;
@@ -130,6 +131,7 @@ pub struct App {
     spaces: Cell<(usize, usize)>,
     /// What Velora Capture is recording, and for how many seconds.
     recording: Cell<(Recording, u64)>,
+    watch: Watch,
     /// The monitors where a window fills everything.
     filled: RefCell<Vec<RECT>>,
     /// A newer version waits for this one to go.
@@ -221,6 +223,7 @@ pub fn start(preview: Option<Monitor>, first: bool) -> std::result::Result<(), S
         absent: Default::default(),
         spaces: Cell::new((0, 1)),
         recording: Cell::default(),
+        watch: Watch::default(),
         filled: RefCell::default(),
         successor: Cell::default(),
         offering: Cell::default(),
@@ -960,6 +963,7 @@ impl App {
     fn housekeeping(&self) {
         self.defend_shell();
         self.check_active();
+        self.watch.look();
         // Nobody tells when a wallpaper of another program leaves.
         let desktop = self.desktop.borrow().clone();
         if let Some(desktop) = desktop {
@@ -974,6 +978,13 @@ impl App {
         // They start on their own time, some after Explorer is already gone.
         if !self.preview() && self.settling.get() < 60 {
             self.settling.set(self.settling.get() + 1);
+            if self.settling.get() == 1 {
+                self.watch.begin();
+            }
+            // What failed the last time, if nobody has answered about it.
+            if self.settling.get() == 25 && !reports::waiting().is_empty() {
+                reports::offer();
+            }
             if self.settling.get() < 15 || self.settling.get().is_multiple_of(5) {
                 takeover::close_panels();
                 // An Explorer that is leaving puts it back as Windows has it.
@@ -1392,6 +1403,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) ->
                 app.ask(action);
             }
         }
+        m if m == ipc::watch_message() => app.watch.add(w.0 as u32),
         m if m == ipc::keys_state_message() => {
             if remote::note(w) {
                 app.keyboard_changed();

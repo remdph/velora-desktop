@@ -1143,7 +1143,13 @@ impl Window {
     }
 
     fn paste(&self) {
-        let (Some(pane), Some(text)) = (self.pane(), clipboard::text(self.hwnd)) else { return };
+        let Some(pane) = self.pane() else { return };
+        let Some(text) = clipboard::text(self.hwnd) else {
+            // Programs such as Claude Code take a picture by the name of its file.
+            let mut files = clipboard::files(self.hwnd);
+            files.extend(if files.is_empty() { self.keep_picture() } else { None });
+            return self.paste_files(&files);
+        };
         let bracketed = pane.session.state().term.mode().contains(TermMode::BRACKETED_PASTE);
         let lines = text.trim_end().lines().count();
         if lines > 1 && !bracketed && self.options.borrow().confirm {
@@ -1156,6 +1162,44 @@ impl Window {
         // One line does not run on its own.
         let text = if lines <= 1 { text.trim_end_matches(['\r', '\n']) } else { &text };
         self.send(&pane, &keys::paste(text, bracketed));
+    }
+
+    fn paste_files(&self, files: &[String]) {
+        let Some(pane) = self.pane().filter(|_| !files.is_empty()) else { return };
+        let shell = self.options.borrow().shell.clone();
+        let text = files.iter().map(|f| keys::path(f, &shell)).collect::<Vec<_>>().join(" ");
+        let bracketed = pane.session.state().term.mode().contains(TermMode::BRACKETED_PASTE);
+        // Whoever knows that it is pasted looks at the whole of it. In a command, something else may follow.
+        let text = if bracketed { text } else { text + " " };
+        self.send(&pane, &keys::paste(&text, bracketed));
+    }
+
+    /// Saves the picture that is in the clipboard as a file, and returns which one.
+    fn keep_picture(&self) -> Option<String> {
+        const DAYS: u64 = 3;
+        let sample = || cfg!(debug_assertions).then(|| std::fs::read(log::data_dir().join("clipboard.png")).ok()).flatten();
+        let picture = sample().or_else(|| clipboard::picture(self.hwnd))?;
+        let folder = std::env::temp_dir().join("Velora");
+        let save = || -> std::io::Result<String> {
+            std::fs::create_dir_all(&folder)?;
+            // Those of other days have already been seen.
+            for old in std::fs::read_dir(&folder)?.flatten() {
+                let ours = old.file_name().to_string_lossy().starts_with("image-");
+                let age = old.metadata()?.modified()?.elapsed().unwrap_or_default();
+                if ours && age.as_secs() > DAYS * 24 * 3600 {
+                    let _ = std::fs::remove_file(old.path());
+                }
+            }
+            let t = unsafe { windows::Win32::System::SystemInformation::GetLocalTime() };
+            let name = format!("image-{:04}{:02}{:02}-{:02}{:02}{:02}-{:03}.png", t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond, t.wMilliseconds);
+            let view = self.view.borrow();
+            let wic = &view.as_ref().ok_or(std::io::ErrorKind::NotFound)?.gfx.wic;
+            // Not every program reads the pictures of Windows.
+            let png = if picture.starts_with(b"\x89PNG") { picture } else { gfx::pixels_from_memory(wic, &picture).and_then(|p| gfx::png(wic, &p)).map_err(std::io::Error::other)? };
+            std::fs::write(folder.join(&name), png)?;
+            Ok(folder.join(name).to_string_lossy().into_owned())
+        };
+        save().inspect_err(|e| log!("paste a picture: {e}")).ok()
     }
 
     /// Sends something the user wrote.
@@ -1910,20 +1954,17 @@ impl Window {
     }
 
     fn dropped(&self, drop: HDROP) {
-        let mut text = String::new();
+        let mut files = Vec::new();
         unsafe {
             let count = DragQueryFileW(drop, u32::MAX, None);
             for i in 0..count {
                 let mut name = [0u16; 1024];
                 DragQueryFileW(drop, i, Some(&mut name));
-                let name = from_wide(&name);
-                text += &if name.contains([' ', '(', '&', '$']) { format!("'{name}' ") } else { format!("{name} ") };
+                files.push(from_wide(&name));
             }
             DragFinish(drop);
         }
-        if let Some(pane) = self.pane() {
-            self.send(&pane, &keys::paste(&text, false));
-        }
+        self.paste_files(&files);
     }
 
     fn focus_changed(&self, on: bool) {
@@ -2153,6 +2194,8 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) ->
             m if m == ipc::config_message() => window.reload(),
             #[cfg(debug_assertions)]
             m if m == RegisterWindowMessageW(w!("Velora.Terminal.State")) => window.log_state(),
+            #[cfg(debug_assertions)]
+            m if m == RegisterWindowMessageW(w!("Velora.Terminal.Paste")) => window.paste(),
             WM_CLOSE => {
                 if window.try_close() {
                     let _ = DestroyWindow(hwnd);

@@ -9,7 +9,7 @@
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-2d8cf0.svg)](LICENSE)
 [![Platform: Windows 10 & 11](https://img.shields.io/badge/Windows-10%20%26%2011-0078d6.svg)](#install)
 [![Built with Rust](https://img.shields.io/badge/Built%20with-Rust%20100%25-dea584.svg)](#build-from-source)
-[![Version 0.3.3](https://img.shields.io/badge/version-0.3.3-22a56b.svg)](https://github.com/remdph/velora-desktop/releases)
+[![Version 0.4.0](https://img.shields.io/badge/version-0.4.0-22a56b.svg)](https://github.com/remdph/velora-desktop/releases)
 
 ![Velora desktop in dark mode — Files, Monitor and Terminal over the Northern Tide theme](docs/images/hero-dark.webp)
 
@@ -21,7 +21,7 @@ Velora is a complete graphical shell for Windows. It shuts down the Windows desk
 
 Nothing here is a web view or an Electron wrapper. Every pixel is drawn in Rust with Direct2D, and on Windows 11 every window uses the real acrylic material. Everything that stays running — desktop, Dock, spaces, search, keyboard and agents — takes about 150 MB of private memory in total (measured on one Windows 11 PC with a 4K screen). You keep Windows' colours, fonts and translucency; you gain the Dock, the spaces, the keyboard model and the polish of a Mac.
 
-> **Status: 0.3.3, an early public release.** See the [changelog](CHANGELOG.md). It runs as a daily desktop on Windows 11 and Windows 10 22H2. See [Install](#install) for what SmartScreen and antivirus may say.
+> **Status: 0.4.0, an early public release.** See the [changelog](CHANGELOG.md). It runs as a daily desktop on Windows 11 and Windows 10 22H2. See [Install](#install) for what SmartScreen and antivirus may say.
 
 <div align="center">
 
@@ -54,7 +54,7 @@ Nothing here is a web view or an Electron wrapper. Every pixel is drawn in Rust 
 
 ## Install
 
-1. Download **`Velora-0.3.3-setup.exe`** from the [latest release](https://github.com/remdph/velora-desktop/releases).
+1. Download **`Velora-0.4.0-setup.exe`** from the [latest release](https://github.com/remdph/velora-desktop/releases).
 2. Run it. A small progress bar appears; when it finishes, Velora is already your desktop. **No administrator is required.**
 
 Velora installs into your own user folder (`%LOCALAPPDATA%\Programs\Velora`). It needs **Windows 11**, or **Windows 10 version 2004 or newer** (tested on 22H2).
@@ -130,7 +130,7 @@ Tabs, thumbnails, list and icon views, search as you type, and the spacebar for 
 
 ## Search & AI
 
-`Win+Space` opens a Spotlight-style box that searches apps and files at once. It also does maths (`15% of 85`), converts units (`5 miles in km`), and offers to search the web or hand the task to an AI agent. The launcher view (`Windows` key) follows macOS: suggested apps on top, categories, and type-to-filter. Velora's own apps get their own first category.
+`Win+Space` opens a Spotlight-style box that searches apps, files and settings at once: type *dock size* or *resolution* and it opens Settings right there. It also does maths (`15% of 85`), converts units (`5 miles in km`), and offers to search the web or hand the task to an AI agent. The launcher view (`Windows` key) follows macOS: suggested apps on top, categories, and type-to-filter. Velora's own apps get their own first category.
 
 <div align="center">
 
@@ -143,7 +143,7 @@ Tabs, thumbnails, list and icon views, search as you type, and the spacebar for 
 
 ## Terminal
 
-A minimalist terminal with no menus and no status bar: **PowerShell underneath, a Linux look on top.** The prompt shows `user@host:~$` with the git branch; `ls`, `grep`, `sed`, `nano`, `vim` and friends work, and `apt` maps to winget. It opens WSL, Git Bash and cmd too. You can start typing the moment the window opens, and `Tab` completes the suggestion from your history. Transparency, tabs, split panes, search, clickable links, and a command palette (`Ctrl+Shift+P`) with twelve live-preview colour schemes.
+A minimalist terminal with no menus and no status bar: **PowerShell underneath, a Linux look on top.** The prompt shows `user@host:~$` with the git branch; `ls`, `grep`, `sed`, `nano`, `vim` and friends work, and `apt` maps to winget. It opens WSL, Git Bash and cmd too. You can start typing the moment the window opens, and `Tab` completes the suggestion from your history. Pasting a picture writes the path of a temporary copy, so Claude Code and others attach it. Transparency, tabs, split panes, search, clickable links, and a command palette (`Ctrl+Shift+P`) with twelve live-preview colour schemes.
 
 <div align="center">
 
@@ -278,6 +278,8 @@ The small arrow at the left of the tray icons collapses them, and remembers its 
 
 Velora's options **and** a full Windows settings, rebuilt by Velora on the Win32 APIs because the real Settings app needs Explorer: Windows Update, display, sound, network, Bluetooth, power, storage, date & region, apps, accounts, privacy & security, accessibility, and an *Advanced* page that opens the classic Windows dialogs. Anything that needs an administrator runs in a small separate helper.
 
+The pages about how Velora looks open in **Simple** mode: *Size of the Dock*, *Transparency*, *Corners* or *Size of everything* are one slider each, and move every option behind them. **Advanced** has all of the options, one by one. Both change the same things, so you can go from one to the other at any time.
+
 <div align="center">
 
 ![The themes page in Velora Settings](docs/images/settings-themes.webp)
@@ -354,7 +356,11 @@ Publishing a release: bump the version in `Cargo.toml`, write `docs/releases/<ve
 
 Configuration (`config.json`), themes, added wallpapers, icon positions, pinned apps and logs live in `%LOCALAPPDATA%\Velora`. Development builds use `%LOCALAPPDATA%\Velora Dev` so they never mix. 
 
-**Velora has no telemetry and no account.** This is everything that uses the network:
+**Velora has no telemetry and no account.**
+
+If a program of Velora closes because of an error or stops answering, it writes a report in `%LOCALAPPDATA%\Velora\reports` and asks you whether to send it. You can read all of it first: what failed and where, the versions of Velora and Windows, the graphics card, the screens and the last lines of its log, without names of files, of people or of the computer. There is no server for them yet, so for now they stay on your computer. Turn it off in *Settings → System*.
+
+This is everything that uses the network:
 
 - **Updates of Velora** — asks GitHub for the latest release and downloads it. You can turn it off in Settings → Updates.
 - **Store** — while it is open, it asks the Microsoft Store through Microsoft's own tool, and brings logos and screenshots from Microsoft's servers.

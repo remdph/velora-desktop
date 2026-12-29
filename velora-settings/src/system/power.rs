@@ -10,9 +10,6 @@ use windows::core::GUID;
 
 pub const PANEL: Panel = Panel {
     name: "power",
-    title: ("Power", "Energía"),
-    glyph: '\u{E945}',
-    words: "battery sleep hibernate screen off plan performance lid batería suspender hibernar apagar pantalla rendimiento tapa",
     read,
     change,
 };

@@ -6,6 +6,7 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use velora_core::gfx::{Font, RectF, rect};
 use velora_core::i18n::tr;
+use velora_core::settings::ROW;
 use velora_core::theme::schema::localized;
 use velora_core::ui::{Align, Ui, id, on};
 use windows::core::Interface;
@@ -120,6 +121,8 @@ impl Builder<'_, '_> {
             return;
         }
         if !group.title.is_empty() {
+            let title = rect(self.x, self.y, self.w, 34.0 * self.ui.s);
+            self.mark(|| format!("{ROW}{}", group.title), title);
             self.subheading(&group.title);
         }
         if !group.note.is_empty() {
@@ -145,6 +148,7 @@ impl Builder<'_, '_> {
         let detail = wrap(self.ui, &row.detail, &self.ui.fonts.small, width, 3);
         let used = title.len() as f32 * LINE + detail.len() as f32 * SMALL + if row.bar.is_some() { 12.0 } else { 0.0 };
         let r = self.card((used + 22.0).max(50.0));
+        self.mark(|| format!("{ROW}{}", row.title), r);
         if !self.ui.visible(&r) {
             return;
         }
@@ -242,15 +246,21 @@ impl Builder<'_, '_> {
     pub fn panel_results(&mut self, query: &str) -> usize {
         let mut found = 0;
         let has = |text: &str| query.split_whitespace().all(|word| text.contains(word));
-        for panel in crate::system::PANELS {
-            let place = localized(panel.title);
-            let names = format!("{} {} {}", panel.title.0, panel.title.1, panel.words).to_lowercase();
-            let rows = self.data.system.get(panel.name).into_iter().flat_map(|s| &s.groups).flat_map(|g| g.rows.iter().map(move |r| (g, r)));
-            let rows: Vec<String> = rows
-                .filter(|(g, r)| has(&format!("{} {} {}", r.title, r.detail, g.title).to_lowercase()))
-                .map(|(_, r)| r.title.clone())
-                .take(4)
-                .collect();
+        for page in crate::pages::PAGES.iter() {
+            let Some(panel) = page.panel else { continue };
+            let place = localized(page.title);
+            let names = format!("{} {} {}", page.title.0, page.title.1, page.words).to_lowercase();
+            // What it always has, and what it had the last time it was open.
+            let mut rows: Vec<String> =
+                page.rows.iter().filter(|r| has(&format!("{} {}", r.0, r.1).to_lowercase())).map(|r| localized(*r).to_owned()).collect();
+            for group in self.data.system.get(panel.name).into_iter().flat_map(|s| &s.groups) {
+                for row in &group.rows {
+                    if has(&format!("{} {} {}", row.title, row.detail, group.title).to_lowercase()) && !rows.contains(&row.title) {
+                        rows.push(row.title.clone());
+                    }
+                }
+            }
+            rows.truncate(4);
             if !has(&names) && rows.is_empty() {
                 continue;
             }
@@ -262,7 +272,7 @@ impl Builder<'_, '_> {
                 self.ui.fill(r, 6.0, self.ui.t.window.item_hover);
             }
             let middle = (r.top + r.bottom) / 2.0;
-            self.ui.glyph(panel.glyph, rect(r.left + 14.0 * s, middle - 14.0 * s, 28.0 * s, 28.0 * s), self.ui.t.colors.text);
+            self.ui.glyph(page.glyph, rect(r.left + 14.0 * s, middle - 14.0 * s, 28.0 * s, 28.0 * s), self.ui.t.colors.text);
             let text = if rows.is_empty() { tr("Settings of Windows", "Ajustes de Windows").to_owned() } else { rows.join(" · ") };
             let at = |top: f32| rect(r.left + 54.0 * s, r.top + top * s, self.w - 110.0 * s, 22.0 * s);
             self.ui.text(place, &self.ui.fonts.text, at(9.0), self.ui.t.colors.text, Align::Left);
@@ -270,7 +280,7 @@ impl Builder<'_, '_> {
             let arrow = rect(r.right - 40.0 * s, middle - 14.0 * s, 28.0 * s, 28.0 * s);
             self.ui.text("\u{E76C}", &self.ui.fonts.small_glyphs, arrow, self.ui.t.colors.text_secondary, Align::Center);
             if touch.clicked {
-                self.actions.push(Action::Go(panel.name));
+                self.actions.push(Action::Go(panel.name, rows.first().map(|r| format!("{ROW}{r}")).unwrap_or_default()));
             }
         }
         found

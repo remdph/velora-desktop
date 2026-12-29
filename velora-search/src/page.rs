@@ -2,13 +2,15 @@
 
 use crate::apps::{App, Category, Habits};
 use crate::files::{Found, Kind, place};
-use crate::rank::Query;
+use crate::rank::{Query, fold, score};
 use crate::talk::describe;
 use crate::{apps, calc};
 use std::collections::HashSet;
+use std::sync::OnceLock;
 use velora_core::agents::{State, Task, now};
 use velora_core::gfx::{RectF, rect};
 use velora_core::i18n::{spanish, tr};
+use velora_core::settings;
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Picture {
@@ -28,6 +30,8 @@ pub enum Act {
     Ask(String),
     Web(String),
     Task(Task),
+    /// Something of Settings, by its place in [`settings::entries`].
+    Setting(usize),
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -49,6 +53,7 @@ pub struct Section {
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 pub enum Filter {
     Apps,
+    Settings,
     Kind(Kind),
     Category(Category),
 }
@@ -57,6 +62,7 @@ impl Filter {
     pub fn name(self) -> &'static str {
         match self {
             Self::Apps => tr("Applications", "Aplicaciones"),
+            Self::Settings => tr("Settings", "Configuración"),
             Self::Kind(kind) => kind_name(kind),
             Self::Category(category) => category.name(),
         }
@@ -91,7 +97,8 @@ pub fn filters(apps: bool, kinds: &HashSet<Kind>) -> Vec<Filter> {
         Kind::Other,
     ];
     let kinds = ORDER.into_iter().filter(|k| kinds.contains(k)).map(Filter::Kind);
-    apps.then_some(Filter::Apps).into_iter().chain(kinds).collect()
+    let own: &[Filter] = if apps { &[Filter::Apps, Filter::Settings] } else { &[] };
+    own.iter().copied().chain(kinds).collect()
 }
 
 pub fn app_row(apps: &[App], i: usize) -> Row {
@@ -108,6 +115,45 @@ pub fn file_row(found: &Found) -> Row {
         act: Act::File(found.clone()),
         big: false,
     }
+}
+
+pub fn setting_row(i: usize) -> Row {
+    let entry = &settings::entries()[i];
+    Row { act: Act::Setting(i), title: entry.title.into(), detail: entry.place.clone(), picture: Picture::Glyph(entry.glyph), big: false }
+}
+
+/// What there is in Settings about something, best first, with its score.
+pub fn find_settings(query: &Query, limit: usize) -> Vec<(usize, i32)> {
+    static FOLDED: [OnceLock<Vec<(String, String)>>; 2] = [const { OnceLock::new() }; 2];
+    let folded = FOLDED[spanish() as usize].get_or_init(|| settings::entries().iter().map(|e| (fold(e.title), fold(&e.words))).collect());
+    // Those are in most of the names.
+    const EMPTY: [&str; 14] = ["de", "del", "la", "el", "los", "las", "en", "un", "una", "the", "of", "a", "in", "to"];
+    let words: Vec<String> = query.words.iter().filter(|w| !EMPTY.contains(&w.as_str())).cloned().collect();
+    if words.is_empty() || query.extension.is_some() || words.iter().all(|w| w.chars().count() < 2) {
+        return Vec::new();
+    }
+    let mut found: Vec<(usize, i32)> = folded
+        .iter()
+        .enumerate()
+        .filter_map(|(i, (title, more))| {
+            let entry = &settings::entries()[i];
+            // In the name of a setting; or part in it and part in where it is, as in "dock size".
+            let by_name = score(&words, title);
+            let some = words.iter().filter(|w| title.contains(w.as_str())).count() as i32;
+            let points = by_name.or_else(|| score(&words, more).map(|_| 12 + some * 18 / words.len() as i32))?;
+            // A page before what is in it, and a simple setting before those it is made of.
+            let kind = match entry.target.split(':').next() {
+                Some("") => 14,
+                Some("simple") => 10,
+                Some("section") => 3,
+                _ => 0,
+            };
+            Some((i, points + kind))
+        })
+        .collect();
+    found.sort_by_key(|(i, points)| (-points, settings::entries()[*i].title.len(), *i));
+    found.truncate(limit);
+    found
 }
 
 fn ago(seconds: u64) -> String {
@@ -171,6 +217,9 @@ pub fn results(text: &str, from: &Sources, filter: Option<Filter>) -> Vec<Sectio
         Some(Filter::Apps) => {
             return vec![section(Filter::Apps.name(), programs.iter().map(|(i, _)| app_row(apps, *i)).collect())];
         }
+        Some(Filter::Settings) => {
+            return vec![section(Filter::Settings.name(), find_settings(&query, 60).into_iter().map(|(i, _)| setting_row(i)).collect())];
+        }
         Some(filter) => return vec![section(filter.name(), found.iter().take(80).map(file_row).collect())],
         None => {}
     }
@@ -185,19 +234,20 @@ pub fn results(text: &str, from: &Sources, filter: Option<Filter>) -> Vec<Sectio
         };
         sections.push(section(tr("Result", "Resultado"), vec![row]));
     }
-    // An application is what people mean most often.
-    let app_first = match (programs.first(), found.first()) {
-        (Some((_, app)), Some(file)) => app + 45 >= file.score,
-        (app, _) => app.is_some(),
-    };
+    let about = if with_apps { find_settings(&query, 6) } else { Vec::new() };
     let mut rows: Vec<Row> = programs.iter().take(6).map(|(i, _)| app_row(apps, *i)).collect();
     let mut files: Vec<Row> = found.iter().take(if with_apps { 14 } else { 80 }).map(file_row).collect();
-    let from = if app_first { &mut rows } else { &mut files };
+    let mut options: Vec<Row> = about.iter().map(|(i, _)| setting_row(*i)).collect();
+    // An application is what people mean most often, and then a setting.
+    let points = [programs.first().map(|(_, app)| app + 45), about.first().map(|(_, s)| s + 25), found.first().map(|f| f.score)];
+    let first = (0..3).rev().max_by_key(|i| points[*i].unwrap_or(i32::MIN)).unwrap_or(0);
+    let from = [&mut rows, &mut options, &mut files].into_iter().nth(first).unwrap();
     if !from.is_empty() {
         let top = Row { big: true, ..from.remove(0) };
         sections.push(section(tr("Best match", "Mejor resultado"), vec![top]));
     }
     sections.push(section(tr("Applications", "Aplicaciones"), rows));
+    sections.push(section(Filter::Settings.name(), options));
     sections.push(section(tr("Files and folders", "Archivos y carpetas"), files));
     if with_apps {
         let mut more = Vec::new();
@@ -366,6 +416,31 @@ mod tests {
         assert_eq!(page.vertical(7, false), 3);
         assert_eq!(page.vertical(0, false), 0);
         assert!(page.placed.iter().all(|(r, ..)| r.right <= 410.0));
+    }
+
+    #[test]
+    fn settings_are_found_by_what_people_call_them() {
+        let first = |text: &str| {
+            let found = find_settings(&Query::new(text), 6);
+            found.iter().map(|(i, _)| settings::entries()[*i].clone()).map(|e| format!("{}/{}", e.page, e.target)).collect::<Vec<_>>()
+        };
+        // Whatever the language of who runs this, both are looked at.
+        for (text, wanted) in [
+            ("tamaño del dock", "dock/simple:dock-size"),
+            ("dock size", "dock/simple:dock-size"),
+            ("dock", "dock/"),
+            ("wifi", "network/"),
+            ("resolución", "display/row:Resolution"),
+            ("fondo de pantalla", "desktop/option:desktop.wallpaper"),
+            ("dark mode", "themes/"),
+            ("no molestar", "notifications/option:notifications.mute"),
+            ("bluetooth", "devices/"),
+            ("alt tab", "desktop/section:Application switcher (Alt+Tab)"),
+        ] {
+            let found = first(text);
+            assert!(found.iter().any(|f| f == wanted), "{text}: {found:?}");
+        }
+        assert!(first("de la").is_empty() && first("x").is_empty() && first("/pdf dock").is_empty());
     }
 
     #[test]

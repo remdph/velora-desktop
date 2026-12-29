@@ -8,9 +8,6 @@ use windows::core::{HSTRING, PCWSTR, PWSTR};
 
 pub const PANEL: Panel = Panel {
     name: "accounts",
-    title: ("Accounts", "Cuentas"),
-    glyph: '\u{E77B}',
-    words: "user password administrator family computer name usuario contraseña administrador familia nombre del equipo",
     read,
     change,
 };

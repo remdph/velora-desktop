@@ -14,9 +14,6 @@ use windows::core::{HSTRING, PCWSTR};
 
 pub const PANEL: Panel = Panel {
     name: "storage",
-    title: ("Storage", "Almacenamiento"),
-    glyph: '\u{EDA2}',
-    words: "disk drive space free clean temporary recycle bin disco unidad espacio libre limpiar temporales papelera",
     read,
     change,
 };
