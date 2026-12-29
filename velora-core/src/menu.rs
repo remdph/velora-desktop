@@ -145,14 +145,16 @@ impl Menu {
 
     fn popup_native(&self, owner: HWND, x: i32, y: i32, align: TRACK_POPUP_MENU_FLAGS) -> u32 {
         unsafe {
+            // It may be a window inside another, and only the outer one comes to the front.
+            let front = GetAncestor(owner, GA_ROOT);
             let before = GetForegroundWindow();
             // Without this the menu does not close when clicking elsewhere.
-            let _ = SetForegroundWindow(owner);
+            let _ = SetForegroundWindow(front);
             let flags = TPM_RETURNCMD | TPM_RIGHTBUTTON | align;
             let id = TrackPopupMenuEx(self.0, flags.0, x, y, owner, None);
             let _ = PostMessageW(Some(owner), WM_NULL, WPARAM(0), LPARAM(0));
             // The user goes back to the window they were working in.
-            if before != owner && !before.is_invalid() && GetForegroundWindow() == owner {
+            if before != front && !before.is_invalid() && GetForegroundWindow() == front {
                 let _ = SetForegroundWindow(before);
             }
             id.0 as u32

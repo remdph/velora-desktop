@@ -29,7 +29,7 @@ use windows::Win32::UI::Controls::*;
 use windows::Win32::UI::Input::KeyboardAndMouse::*;
 use windows::Win32::UI::Shell::SHEmptyRecycleBinW;
 use windows::Win32::UI::WindowsAndMessaging::*;
-use windows::core::{PWSTR, Result, w};
+use windows::core::{PCWSTR, PWSTR, Result, w};
 
 const MSG_ICON: u32 = WM_APP + 1;
 const TIMER_REFRESH: usize = 1;
@@ -39,6 +39,8 @@ const TIMER_REBUILD: usize = 4;
 const TIMER_HIDE: usize = 5;
 /// Looks at whether the mouse is still where the windows of an icon are shown.
 const TIMER_PEEKING: usize = 6;
+/// Looks at what Windows says that has changed.
+const TIMER_FOLLOW: usize = 7;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Target {
@@ -79,6 +81,10 @@ fn lead(whole: i32, content: i32, align: &str) -> i32 {
         "right" => spare,
         _ => spare / 2,
     }
+}
+
+fn screen(monitor: &Monitor) -> String {
+    format!("{}x{} at {:.0} %", width(&monitor.rect), height(&monitor.rect), monitor.scale * 100.0)
 }
 
 /// Splits an indicator in one part per window: where each begins, and its width. While it grows or shrinks
@@ -154,6 +160,8 @@ pub struct Dock {
     hide: Cell<bool>,
     hiding: Glide,
     left_at: Cell<Option<Instant>>,
+    /// Lines written so far about how it goes.
+    notes: Cell<u32>,
     shell_hook: u32,
 }
 
@@ -201,6 +209,7 @@ impl Dock {
             hide: Cell::default(),
             hiding: Glide::default(),
             left_at: Cell::default(),
+            notes: Cell::default(),
             shell_hook: unsafe { RegisterWindowMessageW(w!("SHELLHOOK")) },
         });
         unsafe {
@@ -222,28 +231,52 @@ impl Dock {
         Ok(dock)
     }
 
+    /// Writes down what may explain that it blinks, on a computer nobody can look at. Whatever repeats without end
+    /// does not fill the disk.
+    fn note(&self, what: impl FnOnce() -> String) {
+        const MOST: u32 = 500;
+        let count = self.notes.get() + 1;
+        self.notes.set(count.min(MOST + 1));
+        if count <= MOST {
+            log!("{}", what());
+        } else if count == MOST + 1 {
+            log!("no more notes until it starts again");
+        }
+    }
+
     /// Creates everything that depends on the monitor or the GPU.
     fn build(&self) -> Result<()> {
+        let since = Instant::now();
+        let monitor = monitors().first().copied().ok_or_else(windows::core::Error::empty)?;
+        // This may take a third of a second, and what was drawn stays in sight until it is there.
+        let gfx = Rc::new(Gfx::new()?);
+        // A window only takes one at a time.
         self.view.replace(None);
         self.images.borrow_mut().values_mut().for_each(|i| i.bitmap = None);
-        let monitor = monitors().first().copied().ok_or_else(windows::core::Error::empty)?;
-        let gfx = Rc::new(Gfx::new()?);
         let surface = Surface::new(&gfx, self.hwnd, 1, 1, true)?;
+        let (adapter, took) = (gfx.adapter_name(), since.elapsed().as_millis());
         self.dress(gfx, surface, monitor);
+        self.note(|| format!("drawing with {adapter}, ready in {took} ms, on {}", screen(&monitor)));
         Ok(())
     }
 
-    /// Follows the theme and the options, keeping the window and the GPU device.
+    /// Follows the theme, the options and the screen, keeping the window and the GPU device. Some programs tell every
+    /// window that something changed again and again, so what is in sight is only touched when it is about the dock.
     fn restyle(&self) {
         let (theme, options) = (Theme::load(theme::Surface::System), Config::load().dock);
-        let unchanged = self.view.borrow().as_ref().is_some_and(|v| v.theme == theme && v.options == options);
-        if unchanged {
-            return;
+        // While Windows changes the screens there may be none.
+        let monitor = monitors().first().copied();
+        let unchanged = |v: &View| v.theme == theme && v.options == options && monitor.is_none_or(|m| v.monitor == m);
+        if self.view.borrow().as_ref().is_some_and(unchanged) {
+            // Windows may have moved it.
+            return self.place();
         }
         self.close_stack();
         self.close_peek();
         if let Some(view) = self.view.take() {
-            self.dress(view.gfx, view.surface, view.monitor);
+            let monitor = monitor.unwrap_or(view.monitor);
+            self.note(|| format!("dressed again: theme {}, options {}, {}", view.theme != theme, view.options != options, screen(&monitor)));
+            self.dress(view.gfx, view.surface, monitor);
         }
         self.update_auto_hide();
     }
@@ -352,11 +385,13 @@ impl Dock {
         let view = self.view.borrow();
         let Some(view) = view.as_ref() else { return };
         let size = self.desired_size(view);
-        if view.size.replace(size) != size
-            && let Err(e) = view.surface.resize(size.0 as u32, size.1 as u32)
-        {
-            log!("resize: {e}");
-            self.rebuild_in(200);
+        let before = view.size.replace(size);
+        if before != size {
+            self.note(|| format!("size {before:?} to {size:?}, with {} buttons", self.count(view).0));
+            if let Err(e) = view.surface.resize(size.0 as u32, size.1 as u32) {
+                log!("resize: {e}");
+                self.rebuild_in(200);
+            }
         }
         self.material.resize(size.0 as f32, size.1 as f32);
         let home = self.home(view);
@@ -417,6 +452,7 @@ impl Dock {
         let shell = class.starts_with("Velora.") || class == "Progman" || class == "WorkerW";
         let covered = !shell && self.view.borrow().as_ref().is_some_and(|v| fullscreen(front) == Some(v.monitor.rect));
         if self.fullscreen.replace(covered) != covered {
+            self.note(|| format!("{} by something that fills the screen", if covered { "covered" } else { "no longer covered" }));
             let _ = unsafe { ShowWindow(self.hwnd, if covered { SW_HIDE } else { SW_SHOWNOACTIVATE }) };
         }
         // The order must not change under the user's cursor.
@@ -498,6 +534,10 @@ impl Dock {
             Some(view) => {
                 let moving = self.animate(view, elapsed);
                 let drawn = view.surface.draw(|c| self.draw(c, view));
+                let took = now.elapsed().as_millis();
+                if took > 100 {
+                    self.note(|| format!("one frame took {took} ms"));
+                }
                 // Present waits for the display, which paces the animation.
                 if moving {
                     self.invalidate();
@@ -1258,6 +1298,12 @@ impl Dock {
         unsafe { SetTimer(Some(self.hwnd), TIMER_REBUILD, ms, None) };
     }
 
+    /// Waits for Windows to end, since it says the same several times.
+    fn follow_soon(&self, what: String) {
+        self.note(|| format!("Windows says that something changed: {what}"));
+        unsafe { SetTimer(Some(self.hwnd), TIMER_FOLLOW, 300, None) };
+    }
+
     fn on_timer(&self, id: usize) {
         let stop = |id| {
             let _ = unsafe { KillTimer(Some(self.hwnd), id) };
@@ -1284,7 +1330,13 @@ impl Dock {
                 if let Err(e) = self.build() {
                     log!("rebuild: {e}");
                     self.rebuild_in(1000);
+                } else {
+                    self.paint();
                 }
+            }
+            TIMER_FOLLOW => {
+                stop(id);
+                self.restyle();
             }
             TIMER_HIDE => self.check_auto_hide(),
             TIMER_PEEKING => self.watch_peek(),
@@ -1350,9 +1402,13 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) ->
             }
             WM_TIMER => dock.on_timer(w.0),
             WM_SETTINGCHANGE if w.0 as u32 != SPI_SETWORKAREA.0 => {
-                dock.rebuild_in(300);
+                // Windows only brings the name along when the other program waits for the answer.
+                let named = l.0 != 0 && InSendMessage().as_bool();
+                let name = if named { PCWSTR(l.0 as *const u16).to_string().unwrap_or_default() } else { String::new() };
+                dock.follow_soon(format!("setting {} {name}", w.0));
             }
-            WM_DISPLAYCHANGE | WM_DPICHANGED => dock.rebuild_in(300),
+            WM_DISPLAYCHANGE => dock.follow_soon("screen".into()),
+            WM_DPICHANGED => dock.follow_soon("scale".into()),
             WM_CLOSE => {}
             WM_DESTROY => {
                 SetWindowLongPtrW(hwnd, GWLP_USERDATA, 0);

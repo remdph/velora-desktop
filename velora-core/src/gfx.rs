@@ -4,6 +4,7 @@
 
 use crate::theme::Color;
 use crate::wallpapers::Picture;
+use std::cell::Cell;
 use std::mem::ManuallyDrop;
 use windows::Win32::Foundation::{HMODULE, HWND, POINT, RECT, SIZE};
 use windows::Win32::Graphics::Direct2D::Common::*;
@@ -639,16 +640,20 @@ pub struct Still {
     dcomp: IDCompositionDevice,
     surface: IDCompositionSurface,
     size: (i32, i32),
+    alpha: D2D1_ALPHA_MODE,
+    begun: Cell<bool>,
     _shown: (IDCompositionTarget, IDCompositionVisual),
 }
 
 impl Still {
-    /// The window needs `WS_EX_NOREDIRECTIONBITMAP`. Nothing of what is behind it is seen.
-    pub fn new(gfx: &Gfx, hwnd: HWND, width: u32, height: u32) -> Result<Self> {
+    /// The window needs `WS_EX_NOREDIRECTIONBITMAP`. When it is not transparent, nothing of what is behind it is seen,
+    /// and it stays under the windows that are inside.
+    pub fn new(gfx: &Gfx, hwnd: HWND, width: u32, height: u32, transparent: bool) -> Result<Self> {
         unsafe {
             let (width, height) = (width.max(1), height.max(1));
-            let surface = gfx.dcomp.CreateSurface(width, height, DXGI_FORMAT_B8G8R8A8_UNORM, DXGI_ALPHA_MODE_IGNORE)?;
-            let target = gfx.dcomp.CreateTargetForHwnd(hwnd, true)?;
+            let mode = if transparent { DXGI_ALPHA_MODE_PREMULTIPLIED } else { DXGI_ALPHA_MODE_IGNORE };
+            let surface = gfx.dcomp.CreateSurface(width, height, DXGI_FORMAT_B8G8R8A8_UNORM, mode)?;
+            let target = gfx.dcomp.CreateTargetForHwnd(hwnd, transparent)?;
             let visual = gfx.dcomp.CreateVisual()?;
             visual.SetContent(&surface)?;
             target.SetRoot(&visual)?;
@@ -659,14 +664,19 @@ impl Still {
                 dcomp: gfx.dcomp.clone(),
                 surface,
                 size: (width as i32, height as i32),
+                alpha: if transparent { D2D1_ALPHA_MODE_PREMULTIPLIED } else { D2D1_ALPHA_MODE_IGNORE },
+                begun: Cell::new(false),
                 _shown: (target, visual),
             })
         }
     }
 
-    /// Draws again what is in `area`. The first time it has to be everything. Whoever draws may draw it all: the rest
-    /// is left as it is.
+    /// Draws again what is in `area`, and everything the first time. Whoever draws may draw it all: the rest is left as
+    /// it is.
     pub fn draw(&self, area: &RECT, draw: impl FnOnce(&Canvas) -> Result<()>) -> Result<()> {
+        let whole = RECT { left: 0, top: 0, right: self.size.0, bottom: self.size.1 };
+        // Windows does not take a part of what has nothing yet.
+        let area = if self.begun.get() { area } else { &whole };
         let area = RECT { left: area.left.max(0), top: area.top.max(0), right: area.right.min(self.size.0), bottom: area.bottom.min(self.size.1) };
         if area.right <= area.left || area.bottom <= area.top {
             return Ok(());
@@ -676,7 +686,7 @@ impl Still {
             let mut at = POINT::default();
             let piece: IDXGISurface = self.surface.BeginDraw(Some(&area), &mut at)?;
             let options = D2D1_BITMAP_OPTIONS_TARGET | D2D1_BITMAP_OPTIONS_CANNOT_DRAW;
-            let drawn = self.dc.CreateBitmapFromDxgiSurface(&piece, Some(&Gfx::bitmap_properties(options, D2D1_ALPHA_MODE_IGNORE))).and_then(|target| {
+            let drawn = self.dc.CreateBitmapFromDxgiSurface(&piece, Some(&Gfx::bitmap_properties(options, self.alpha))).and_then(|target| {
                 self.dc.SetTarget(&target);
                 self.dc.BeginDraw();
                 self.dc.SetTextAntialiasMode(D2D1_TEXT_ANTIALIAS_MODE_GRAYSCALE);
@@ -685,6 +695,9 @@ impl Still {
                 self.dc.SetTransform(&place);
                 let clip = RectF { left: area.left as f32, top: area.top as f32, right: area.right as f32, bottom: area.bottom as f32 };
                 self.dc.PushAxisAlignedClip(&clip, D2D1_ANTIALIAS_MODE_ALIASED);
+                if self.alpha == D2D1_ALPHA_MODE_PREMULTIPLIED {
+                    self.dc.Clear(None);
+                }
                 let drawn = draw(&Canvas { dc: &self.dc, brush: &self.brush });
                 self.dc.PopAxisAlignedClip();
                 self.dc.EndDraw(None, None).and(drawn)
@@ -692,6 +705,7 @@ impl Still {
             self.dc.SetTarget(None);
             // What was lent has to be given back even when drawing failed.
             self.surface.EndDraw().and(drawn)?;
+            self.begun.set(true);
             self.dcomp.Commit()
         }
     }

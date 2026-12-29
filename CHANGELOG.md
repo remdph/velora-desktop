@@ -2,6 +2,20 @@
 
 What changes in each version of Velora Desktop. The newest one is first.
 
+## 0.3.1 — 2026-12-28
+
+### Added
+
+- **Animated wallpapers:** Wallpaper Engine, and other programs that put their own window behind the icons, now find the desktop they expect. What is configured in them is what is seen: Velora only makes room.
+
+### Fixed
+
+- **Dock:** all its icons vanished for a moment when another program told Windows that a setting had changed, even one that has nothing to do with the Dock. On a computer where that happens often, it blinked again and again.
+
+### Changed
+
+- **Dock:** it writes in `dock.log`, in `%LOCALAPPDATA%\Velora`, what may explain that it blinks: the graphics card, the size of the screen, and each change that Windows announces.
+
 ## 0.3.0 — 2026-12-28
 
 ### Added

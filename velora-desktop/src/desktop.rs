@@ -1,6 +1,7 @@
-//! The desktop window: wallpaper and icons.
+//! The icons of the desktop. The wallpaper is under them, in [`Ground`].
 
 use crate::app::{self, Scene};
+use crate::ground::Ground;
 use crate::items::{self, Item, Positions};
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -32,12 +33,10 @@ use windows::Win32::UI::Shell::{
 use windows::Win32::UI::WindowsAndMessaging::*;
 use windows::core::{HSTRING, Result, w};
 
-/// Explorer only accepts that another shell is running when its desktop window has this class. With any other
-/// name, starting explorer.exe puts a second desktop and taskbar on top of Velora.
-const CLASS: windows::core::PCWSTR = w!("Progman");
-const PREVIEW_CLASS: windows::core::PCWSTR = w!("Velora.Desktop");
+/// The name it has in Explorer. Programs with a wallpaper of their own put it right behind.
+const CLASS: windows::core::PCWSTR = w!("SHELLDLL_DefView");
 const TIMER_RELOAD: usize = 1;
-const RENAME_DONE: u32 = WM_APP + 1;
+pub const RENAME_DONE: u32 = WM_APP + 1;
 
 const ID_LARGE: u32 = OWN_IDS + 1;
 const ID_MEDIUM: u32 = OWN_IDS + 2;
@@ -90,7 +89,9 @@ struct View {
 }
 
 pub struct Desktop {
-    pub hwnd: HWND,
+    /// The window that is not inside any other.
+    pub ground: Rc<Ground>,
+    hwnd: HWND,
     view: RefCell<Option<View>>,
     items: RefCell<Vec<Item>>,
     grid: Cell<Grid>,
@@ -104,11 +105,16 @@ pub struct Desktop {
 
 impl Desktop {
     pub fn new(scene: &Scene, preview: bool) -> Result<Rc<Self>> {
-        let class = if preview { PREVIEW_CLASS } else { CLASS };
-        register_class(class, CS_DBLCLKS, Some(wndproc));
-        let ex = WS_EX_TOOLWINDOW | WS_EX_NOREDIRECTIONBITMAP;
-        let hwnd = create_window(class, "Velora Desktop", ex, WS_POPUP, bounds(&scene.monitors), None)?;
+        register_class(CLASS, CS_DBLCLKS, Some(wndproc));
+        let ground = Ground::new(scene, preview)?;
+        let style = WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS;
+        // For Windows, a window inside another covers everything behind it unless it is a layer, however clear it is.
+        let ex = WS_EX_NOREDIRECTIONBITMAP | WS_EX_LAYERED;
+        let hwnd = create_window(CLASS, "", ex, style, RECT::default(), Some(ground.hwnd))?;
+        unsafe { SetLayeredWindowAttributes(hwnd, Default::default(), 255, LWA_ALPHA)? };
+        ground.set_icons(hwnd);
         let desktop = Rc::new(Self {
+            ground,
             hwnd,
             view: RefCell::default(),
             items: RefCell::default(),
@@ -133,7 +139,8 @@ impl Desktop {
         unsafe {
             let order = if preview { HWND_TOP } else { HWND_BOTTOM };
             let flags = SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW;
-            let _ = SetWindowPos(hwnd, Some(order), 0, 0, 0, 0, flags);
+            let _ = SetWindowPos(desktop.ground.hwnd, Some(order), 0, 0, 0, 0, flags);
+
             let _ = UpdateWindow(hwnd);
         }
         Ok(desktop)
@@ -142,12 +149,13 @@ impl Desktop {
     pub fn close(&self) {
         unsafe {
             let _ = RevokeDragDrop(self.hwnd);
-            let _ = DestroyWindow(self.hwnd);
         }
+        self.ground.close();
     }
 
     /// Releases GPU resources before the device is replaced.
     pub fn detach(&self) {
+        self.ground.detach();
         self.view.replace(None);
         for item in self.items.borrow_mut().iter_mut() {
             item.bitmap = None;
@@ -158,14 +166,10 @@ impl Desktop {
     /// Adapts to new monitors, scaling or GPU device.
     pub fn attach(&self, scene: &Scene) -> Result<()> {
         self.detach();
-        let all = bounds(&scene.monitors);
-        let (w, h) = (width(&all), height(&all));
-        unsafe {
-            let flags = SWP_NOZORDER | SWP_NOACTIVATE;
-            let _ = SetWindowPos(self.hwnd, None, all.left, all.top, w, h, flags);
-        }
+        let (w, h) = self.ground.attach(scene)?;
+        let _ = unsafe { SetWindowPos(self.hwnd, None, 0, 0, w, h, SWP_NOZORDER | SWP_NOACTIVATE) };
         let view = View {
-            surface: Still::new(&scene.gfx, self.hwnd, w as u32, h as u32)?,
+            surface: Still::new(&scene.gfx, self.hwnd, w as u32, h as u32, true)?,
             font: Self::font(scene)?,
             arrow: shell::images::shortcut_arrow(&scene.gfx),
         };
@@ -229,6 +233,7 @@ impl Desktop {
     }
 
     pub fn invalidate(&self) {
+        self.ground.follow(&app::app().scene());
         let _ = unsafe { InvalidateRect(Some(self.hwnd), None, false) };
     }
 
@@ -419,11 +424,6 @@ impl Desktop {
     }
 
     fn draw(&self, c: &Canvas, view: &View, scene: &Scene) -> Result<()> {
-        let all = bounds(&scene.monitors);
-        c.fill(rect(0.0, 0.0, width(&all) as f32, height(&all) as f32), BLACK);
-        for (monitor, wallpaper) in scene.monitors.iter().zip(&scene.wallpapers) {
-            c.blit(wallpaper, (monitor.rect.left - all.left) as f32, (monitor.rect.top - all.top) as f32);
-        }
         let mut items = self.items.borrow_mut();
         // Selected labels grow over their neighbours, so they go last.
         for selected in [false, true] {
@@ -749,7 +749,7 @@ impl Desktop {
     /// Shows what is chosen without opening it.
     fn look(&self) {
         let paths: Vec<String> = self.selection().iter().filter_map(Pidl::path).collect();
-        preview::look(self.hwnd, &paths);
+        preview::look(self.ground.hwnd, &paths);
     }
 
     fn on_char(&self, c: char) {
@@ -934,12 +934,6 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) ->
                 desktop.paint(&area);
             }
             WM_ERASEBKGND => return LRESULT(1),
-            WM_WINDOWPOSCHANGING if !app::app().preview() => {
-                // The desktop never rises above other windows.
-                let pos = &mut *(l.0 as *mut WINDOWPOS);
-                pos.hwndInsertAfter = HWND_BOTTOM;
-                pos.flags &= !SWP_NOZORDER;
-            }
             WM_MOUSEMOVE => desktop.on_move(point_from(l), w.0 as u32 & MK_LBUTTON.0 != 0),
             WM_MOUSELEAVE => desktop.set_hover(None),
             WM_LBUTTONDOWN => desktop.on_left_down(point_from(l)),
@@ -951,8 +945,6 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) ->
             }
             WM_CAPTURECHANGED => drop(desktop.end_press()),
             WM_CONTEXTMENU => desktop.on_context_menu(l),
-            // The Windows key, on Windows 10: it goes to the window of the shell.
-            WM_SYSCOMMAND if w.0 as u32 & 0xFFF0 == SC_TASKLIST => app::app().on_windows_key(),
             WM_KEYDOWN => desktop.on_key(VIRTUAL_KEY(w.0 as u16)),
             WM_CHAR => desktop.on_char(char::from_u32(w.0 as u32).unwrap_or('\0')),
             WM_SETFOCUS | WM_KILLFOCUS => desktop.invalidate_item(desktop.focus.get()),
@@ -969,7 +961,6 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) ->
             RENAME_DONE if desktop.rename.get().is_some_and(|(edit, _)| edit.0 as isize == l.0) => {
                 desktop.end_rename(w.0 != edit::CANCELLED)
             }
-            WM_CLOSE => {} // Alt+F4 must not close the desktop.
             WM_NCDESTROY => {
                 SetWindowLongPtrW(hwnd, GWLP_USERDATA, 0);
                 desktop.detach();

@@ -164,7 +164,15 @@ fn try_app() -> Option<Rc<App>> {
 }
 
 pub fn is_desktop(hwnd: HWND) -> bool {
-    try_app().is_some_and(|a| a.desktop.borrow().as_ref().is_some_and(|d| d.hwnd == hwnd))
+    try_app().is_some_and(|a| a.desktop.borrow().as_ref().is_some_and(|d| d.ground.hwnd == hwnd))
+}
+
+/// Some window went into another: it may be a wallpaper of another program.
+pub fn wallpaper_event() {
+    let desktop = try_app().and_then(|a| a.desktop.borrow().clone());
+    if let Some(desktop) = desktop {
+        desktop.ground.arrange_soon();
+    }
 }
 
 pub fn active_window_event(hwnd: HWND) {
@@ -379,7 +387,7 @@ impl App {
     fn claim_shell(&self) {
         if !self.preview() {
             let desktop = self.desktop.borrow().clone();
-            if !desktop.is_some_and(|d| takeover::set_shell_window(d.hwnd)) {
+            if !desktop.is_some_and(|d| takeover::set_shell_window(d.ground.hwnd)) {
                 log!("SetShellWindow failed");
             }
             takeover::set_taskman_window(self.hwnd);
@@ -929,9 +937,14 @@ impl App {
 
     fn housekeeping(&self) {
         self.defend_shell();
+        // Nobody tells when a wallpaper of another program leaves.
+        let desktop = self.desktop.borrow().clone();
+        if let Some(desktop) = desktop {
+            desktop.ground.arrange();
+        }
         // Windows does not always let it be the desktop while an Explorer is leaving.
         let desktop = self.desktop.borrow().clone().filter(|_| !self.preview() && unsafe { GetShellWindow() }.is_invalid());
-        if desktop.is_some_and(|d| takeover::set_shell_window(d.hwnd)) {
+        if desktop.is_some_and(|d| takeover::set_shell_window(d.ground.hwnd)) {
             log!("the desktop of Windows again");
             self.claim_shell();
         }
