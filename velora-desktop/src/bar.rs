@@ -193,8 +193,8 @@ impl Bar {
     }
 
     /// Steps aside while a full-screen window covers this monitor.
-    pub fn yield_to_fullscreen(&self, covered: Option<RECT>) {
-        let order = if covered == Some(self.monitor.rect) { HWND_BOTTOM } else { HWND_TOPMOST };
+    pub fn yield_to_fullscreen(&self, filled: &[RECT]) {
+        let order = if filled.contains(&self.monitor.rect) { HWND_BOTTOM } else { HWND_TOPMOST };
         let flags = SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE;
         let _ = unsafe { SetWindowPos(self.hwnd, Some(order), 0, 0, 0, 0, flags) };
     }

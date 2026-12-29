@@ -27,7 +27,7 @@ use velora_core::gfx::{Bitmap, Gfx, Pixels};
 use velora_core::ipc::{self, CaptureOrder, Command, Recording};
 use velora_core::log;
 use velora_core::menu;
-use velora_core::process;
+use velora_core::{process, tasks};
 use velora_core::shell::images::ImageLoader;
 use velora_core::theme::{Surface, Theme};
 use velora_core::i18n::tr;
@@ -130,6 +130,8 @@ pub struct App {
     spaces: Cell<(usize, usize)>,
     /// What Velora Capture is recording, and for how many seconds.
     recording: Cell<(Recording, u64)>,
+    /// The monitors where a window fills everything.
+    filled: RefCell<Vec<RECT>>,
     /// A newer version waits for this one to go.
     successor: Cell<bool>,
     /// It is asking whether to change to Explorer.
@@ -219,6 +221,7 @@ pub fn start(preview: Option<Monitor>, first: bool) -> std::result::Result<(), S
         absent: Default::default(),
         spaces: Cell::new((0, 1)),
         recording: Cell::default(),
+        filled: RefCell::default(),
         successor: Cell::default(),
         offering: Cell::default(),
         then: Cell::default(),
@@ -755,13 +758,32 @@ impl App {
         if self.is_shell() && !active.hwnd.is_invalid() {
             place::uncover(active.hwnd, &self.scene().monitors, |m| self.work_area(m));
         }
-        let covered = active.fullscreen;
-        if covered.is_some() && self.scene().config.notifications.quiet {
+        self.filled.replace(self.look_filled());
+        if self.is_filled() && self.scene().config.notifications.quiet {
             self.banners.clear();
         }
         for bar in self.bars.borrow().iter() {
-            bar.yield_to_fullscreen(covered);
+            bar.yield_to_fullscreen(&self.filled.borrow());
             bar.invalidate();
+        }
+    }
+
+    /// The monitors where a window fills everything.
+    fn look_filled(&self) -> Vec<RECT> {
+        self.scene().monitors.iter().map(|m| m.rect).filter(tasks::is_filled).collect()
+    }
+
+    fn is_filled(&self) -> bool {
+        !self.filled.borrow().is_empty()
+    }
+
+    /// Windows does not always tell when a game comes forward, and nobody tells when it fills a monitor that is not the
+    /// one in use.
+    fn check_active(&self) {
+        let front = unsafe { GetForegroundWindow() };
+        let other = !front.is_invalid() && self.tracker.update(front);
+        if other || *self.filled.borrow() != self.look_filled() {
+            self.active_changed();
         }
     }
 
@@ -937,6 +959,7 @@ impl App {
 
     fn housekeeping(&self) {
         self.defend_shell();
+        self.check_active();
         // Nobody tells when a wallpaper of another program leaves.
         let desktop = self.desktop.borrow().clone();
         if let Some(desktop) = desktop {
@@ -1106,7 +1129,7 @@ impl App {
 
     fn on_xbox_button(&self) {
         // In the middle of a game nobody wants to be taken out of it.
-        if self.tracker.get().fullscreen.is_none() && !crate::gamepad::is_taken() {
+        if !self.is_filled() && !crate::gamepad::is_taken() {
             self.offer_explorer(
                 tr("Xbox needs the Windows desktop", "Xbox necesita el escritorio de Windows"),
                 tr(
@@ -1194,7 +1217,7 @@ impl App {
             self.repaint_bars();
         }
         let options = &scene.config.notifications;
-        let busy = options.quiet && (self.tracker.get().fullscreen.is_some() || self.recording.get().0 != Recording::None);
+        let busy = options.quiet && (self.is_filled() || self.recording.get().0 != Recording::None);
         if !options.banners || self.is_muted() || busy || options.is_silent(&told.app) {
             return;
         }

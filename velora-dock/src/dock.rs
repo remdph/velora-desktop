@@ -15,7 +15,7 @@ use velora_core::backdrop::{Monitor, monitors};
 use velora_core::gfx::{self, Bitmap, Canvas, Gfx, Pixels, RectF, Surface, rect};
 use velora_core::i18n::tr;
 use velora_core::ipc::{self, Command};
-use velora_core::tasks::{app_windows, bring_forward, focus, is_covered, is_minimized};
+use velora_core::tasks::{app_windows, bring_forward, focus, is_covered, is_filled, is_minimized};
 use velora_core::material::{self, Applied, Material, Shape};
 use velora_core::config::{self, Config, DockOptions};
 use velora_core::menu::{self, Menu};
@@ -449,8 +449,7 @@ impl Dock {
             self.active.set(root);
             self.attention.borrow_mut().remove(&(root.0 as isize));
         }
-        let shell = class.starts_with("Velora.") || class == "Progman" || class == "WorkerW";
-        let covered = !shell && self.view.borrow().as_ref().is_some_and(|v| fullscreen(front) == Some(v.monitor.rect));
+        let covered = !class.starts_with("Velora.") && self.view.borrow().as_ref().is_some_and(|v| is_filled(&v.monitor.rect));
         if self.fullscreen.replace(covered) != covered {
             self.note(|| format!("{} by something that fills the screen", if covered { "covered" } else { "no longer covered" }));
             let _ = unsafe { ShowWindow(self.hwnd, if covered { SW_HIDE } else { SW_SHOWNOACTIVATE }) };

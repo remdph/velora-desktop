@@ -9,7 +9,7 @@
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-2d8cf0.svg)](LICENSE)
 [![Platform: Windows 10 & 11](https://img.shields.io/badge/Windows-10%20%26%2011-0078d6.svg)](#install)
 [![Built with Rust](https://img.shields.io/badge/Built%20with-Rust%20100%25-dea584.svg)](#build-from-source)
-[![Version 0.3.1](https://img.shields.io/badge/version-0.3.1-22a56b.svg)](https://github.com/remdph/velora-desktop/releases)
+[![Version 0.3.2](https://img.shields.io/badge/version-0.3.2-22a56b.svg)](https://github.com/remdph/velora-desktop/releases)
 
 ![Velora desktop in dark mode — Files, Monitor and Terminal over the Northern Tide theme](docs/images/hero-dark.webp)
 
@@ -21,7 +21,7 @@ Velora is a complete graphical shell for Windows. It shuts down the Windows desk
 
 Nothing here is a web view or an Electron wrapper. Every pixel is drawn in Rust with Direct2D, and on Windows 11 every window uses the real acrylic material. Everything that stays running — desktop, Dock, spaces, search, keyboard and agents — takes about 150 MB of private memory in total (measured on one Windows 11 PC with a 4K screen). You keep Windows' colours, fonts and translucency; you gain the Dock, the spaces, the keyboard model and the polish of a Mac.
 
-> **Status: 0.3.1, an early public release.** See the [changelog](CHANGELOG.md). It runs as a daily desktop on Windows 11 and Windows 10 22H2. See [Install](#install) for what SmartScreen and antivirus may say.
+> **Status: 0.3.2, an early public release.** See the [changelog](CHANGELOG.md). It runs as a daily desktop on Windows 11 and Windows 10 22H2. See [Install](#install) for what SmartScreen and antivirus may say.
 
 <div align="center">
 
@@ -54,7 +54,7 @@ Nothing here is a web view or an Electron wrapper. Every pixel is drawn in Rust 
 
 ## Install
 
-1. Download **`Velora-0.3.1-setup.exe`** from the [latest release](https://github.com/remdph/velora-desktop/releases).
+1. Download **`Velora-0.3.2-setup.exe`** from the [latest release](https://github.com/remdph/velora-desktop/releases).
 2. Run it. A small progress bar appears; when it finishes, Velora is already your desktop. **No administrator is required.**
 
 Velora installs into your own user folder (`%LOCALAPPDATA%\Programs\Velora`). It needs **Windows 11**, or **Windows 10 version 2004 or newer** (tested on 22H2).

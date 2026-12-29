@@ -2,6 +2,12 @@
 
 What changes in each version of Velora Desktop. The newest one is first.
 
+## 0.3.2 — 2026-12-28
+
+### Fixed
+
+- **Games without borders:** the bar and the Dock could stay in front of a game that fills the screen, when the game was in sight but was not the window in use: while it loads, or while working in another monitor. Now they look at what fills each monitor.
+
 ## 0.3.1 — 2026-12-28
 
 ### Added

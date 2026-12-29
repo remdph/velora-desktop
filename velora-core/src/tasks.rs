@@ -2,7 +2,7 @@
 
 use crate::{process, resolver};
 use crate::win::{
-    Handle, class_name, file_description, from_wide, overlap, process_path, take_pwstr, visible_frame, window_pid,
+    Handle, class_name, file_description, from_wide, fullscreen, overlap, process_path, take_pwstr, visible_frame, window_pid,
     window_text,
 };
 use std::collections::HashMap;
@@ -68,6 +68,44 @@ pub fn is_covered(area: &RECT) -> bool {
         (!*found).into()
     }
     let mut data = (*area, false);
+    let _ = unsafe { EnumWindows(Some(check), LPARAM(&raw mut data as isize)) };
+    data.1
+}
+
+/// Whether what is seen of a monitor is a window that fills it: a game without borders, a video. As in Windows, it does
+/// not have to be the one in use: the user may be working in another monitor, and some games take a while to come
+/// forward.
+pub fn is_filled(monitor: &RECT) -> bool {
+    let front = unsafe { GetForegroundWindow() };
+    let class = class_name(front);
+    // The desktop fills the screen too, but it is what is seen when there is nothing else.
+    let ours = class.starts_with("Velora.") || class == "Progman" || class == "WorkerW";
+    if !front.is_invalid() && !ours && fullscreen(front) == Some(*monitor) {
+        return true;
+    }
+    first_there(monitor).is_some_and(|h| fullscreen(h) == Some(*monitor))
+}
+
+/// The application window that is in front of the others in a monitor. The ones that are always on top do not count:
+/// a small video over a game does not take anybody out of it.
+fn first_there(monitor: &RECT) -> Option<HWND> {
+    unsafe extern "system" fn check(hwnd: HWND, data: LPARAM) -> BOOL {
+        let (inner, found) = unsafe { &mut *(data.0 as *mut (RECT, Option<HWND>)) };
+        let over = || WINDOW_EX_STYLE(unsafe { GetWindowLongPtrW(hwnd, GWL_EXSTYLE) } as u32).0 & (WS_EX_TOPMOST | WS_EX_TRANSPARENT).0 != 0;
+        let seen = unsafe { IsWindowVisible(hwnd) }.as_bool()
+            && !is_minimized(hwnd)
+            && !over()
+            && visible_frame(hwnd).is_some_and(|frame| overlap(&frame, inner))
+            && is_app_window(hwnd);
+        if seen {
+            *found = Some(hwnd);
+        }
+        (!seen).into()
+    }
+    // Windows of the next monitor may come in by a few pixels.
+    let edge = 16;
+    let inner = RECT { left: monitor.left + edge, top: monitor.top + edge, right: monitor.right - edge, bottom: monitor.bottom - edge };
+    let mut data = (inner, None);
     let _ = unsafe { EnumWindows(Some(check), LPARAM(&raw mut data as isize)) };
     data.1
 }
