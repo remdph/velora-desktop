@@ -1,7 +1,7 @@
 //! The panel of the clock: a classic face, a calendar to go through, and the time in other cities.
 
 use crate::app;
-use crate::dates::{self, Day};
+use velora_core::dates::{self, Day};
 use crate::notices::Notices;
 use crate::panel::{Content, Pass};
 use crate::world::{self, Place};

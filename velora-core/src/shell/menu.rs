@@ -5,7 +5,7 @@ use crate::flyout::{Flyout, Item, Kind};
 use crate::i18n::tr;
 use crate::menu::Menu;
 use crate::mirror::{Guide, symbol};
-use crate::{gfx, log, preview};
+use crate::{gfx, log, preview, process, wallpapers};
 use crate::win::{key_down, lparam_from};
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
@@ -309,7 +309,7 @@ pub fn for_items_with(hwnd: HWND, pidls: &[Pidl], at: POINT, own: Option<Own>, i
         }
         let files: Vec<PathBuf> = pidls.iter().filter_map(|p| p.path().map(Into::into)).collect();
         let picture = (files.len() == pidls.len() && preview::can(&files)).then(|| add_preview(&menu));
-        let choice = track(hwnd, &shell, &menu, at, picture, intercept);
+        let choice = track(hwnd, &shell, &menu, at, picture, &|verb| set_wallpaper(verb, &files) || intercept(verb));
         if let Some(Some(picture)) = picture {
             let _ = unsafe { DeleteObject(picture.into()) };
         }
@@ -325,6 +325,18 @@ pub fn for_items_with(hwnd: HWND, pidls: &[Pidl], at: POINT, own: Option<Own>, i
         log!("item menu: {e}");
         Choice::None
     })
+}
+
+/// Puts a picture on the desktop when that is the command. Windows asks Explorer for it, which is not there.
+fn set_wallpaper(verb: &str, files: &[PathBuf]) -> bool {
+    let Some(file) = files.first() else { return false };
+    if !verb.eq_ignore_ascii_case("setdesktopwallpaper") || process::explorer_is_shell() {
+        return false;
+    }
+    if let Err(e) = wallpapers::choose(file) {
+        log!("wallpaper: {e}");
+    }
+    true
 }
 
 fn background(hwnd: HWND, folder: &IShellFolder) -> Result<IContextMenu> {
@@ -411,4 +423,34 @@ pub fn open(hwnd: HWND, pidls: &[Pidl]) {
 /// Screen position for a menu opened with the keyboard, or `None` when `l` already holds one.
 pub fn keyboard_position(l: LPARAM) -> bool {
     l == lparam_from(-1, -1) || l.0 == -1
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Windows gives this name to it, whatever its language, and Velora answers to it.
+    #[test]
+    #[ignore = "asks the shell, and changes the wallpaper of a development build"]
+    fn a_picture_can_be_put_on_the_desktop() {
+        use windows::Win32::System::Ole::OleInitialize;
+        use windows::Win32::UI::WindowsAndMessaging::GetMenuItemCount;
+        unsafe { OleInitialize(None) }.unwrap();
+        let file = std::env::temp_dir().join(format!("velora-wall-{}.jpg", std::process::id()));
+        let wic = gfx::wic_factory().unwrap();
+        std::fs::write(&file, gfx::jpg(&wic, &gfx::Pixels { width: 8, height: 8, data: vec![90; 256] }, 0.9).unwrap()).unwrap();
+        let shell: IContextMenu = ui_object(&[Pidl::parse(&file.to_string_lossy()).unwrap()]).unwrap();
+        let menu = Menu::new();
+        unsafe { shell.QueryContextMenu(menu.handle(), 0, FIRST, OWN_IDS - 1, CMF_NORMAL).ok().unwrap() };
+        let verbs: Vec<String> = (0..unsafe { GetMenuItemCount(Some(menu.handle())) }).map(|i| verb_of(&shell, unsafe { GetMenuItemID(menu.handle(), i) })).collect();
+        let verb = verbs.iter().find(|v| v.eq_ignore_ascii_case("setdesktopwallpaper")).unwrap_or_else(|| panic!("{verbs:?}"));
+        let before = crate::config::Config::load().desktop.wallpaper;
+        assert!(set_wallpaper(verb, std::slice::from_ref(&file)) || process::explorer_is_shell());
+        let now = crate::config::Config::load().desktop.wallpaper;
+        crate::config::set("desktop.wallpaper", before.into());
+        assert!(now.contains("velora-wall-") && std::path::Path::new(&now).exists(), "{now}");
+        assert!(wallpapers::remove(std::path::Path::new(&now)));
+        std::fs::remove_file(file).unwrap();
+        assert!(!set_wallpaper("open", &[]));
+    }
 }

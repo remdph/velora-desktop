@@ -9,7 +9,7 @@
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-2d8cf0.svg)](LICENSE)
 [![Platform: Windows 10 & 11](https://img.shields.io/badge/Windows-10%20%26%2011-0078d6.svg)](#install)
 [![Built with Rust](https://img.shields.io/badge/Built%20with-Rust%20100%25-dea584.svg)](#build-from-source)
-[![Version 0.2.1](https://img.shields.io/badge/version-0.2.1-22a56b.svg)](https://github.com/remdph/velora-desktop/releases)
+[![Version 0.3.0](https://img.shields.io/badge/version-0.3.0-22a56b.svg)](https://github.com/remdph/velora-desktop/releases)
 
 ![Velora desktop in dark mode — Files, Monitor and Terminal over the Northern Tide theme](docs/images/hero-dark.webp)
 
@@ -17,11 +17,11 @@
 
 ---
 
-Velora is a complete graphical shell for Windows. It shuts down the Windows desktop (`explorer.exe`) and takes its place: it paints your wallpaper and icons, a macOS-style **menu bar** along the top and a floating **Dock** along the bottom, and it brings its own file manager, terminal, settings, screenshot tool, resource monitor, PDF viewer, window switcher, virtual desktops and search — each a separate native executable, all sharing one Direct2D rendering core.
+Velora is a complete graphical shell for Windows. It shuts down the Windows desktop (`explorer.exe`) and takes its place: it paints your wallpaper and icons, a macOS-style **menu bar** along the top and a floating **Dock** along the bottom, and it brings its own file manager, terminal, settings, screenshot tool, notes, calculator, camera, resource monitor, PDF viewer, window switcher, virtual desktops and search — each a separate native executable, all sharing one Direct2D rendering core.
 
 Nothing here is a web view or an Electron wrapper. Every pixel is drawn in Rust with Direct2D, and on Windows 11 every window uses the real acrylic material. Everything that stays running — desktop, Dock, spaces, search, keyboard and agents — takes about 150 MB of private memory in total (measured on one Windows 11 PC with a 4K screen). You keep Windows' colours, fonts and translucency; you gain the Dock, the spaces, the keyboard model and the polish of a Mac.
 
-> **Status: 0.2.1, an early public release.** See the [changelog](CHANGELOG.md). It runs as a daily desktop on Windows 11 and Windows 10 22H2. Releases are currently **unsigned** — see [Install](#install) for what that means for SmartScreen and antivirus.
+> **Status: 0.3.0, an early public release.** See the [changelog](CHANGELOG.md). It runs as a daily desktop on Windows 11 and Windows 10 22H2. See [Install](#install) for what SmartScreen and antivirus may say.
 
 <div align="center">
 
@@ -34,7 +34,7 @@ Nothing here is a web view or an Electron wrapper. Every pixel is drawn in Rust 
 - [Highlights](#highlights)
 - [Install](#install)
 - [The applications](#the-applications)
-- [Search & AI](#search--ai) · [Terminal](#terminal) · [Spaces & windows](#spaces--windows) · [Keyboard](#keyboard) · [Capture](#capture) · [Monitor](#monitor) · [Preview](#preview) · [Store](#store) · [Panels](#status-bar-panels) · [Settings](#settings)
+- [Search & AI](#search--ai) · [Terminal](#terminal) · [Spaces & windows](#spaces--windows) · [Keyboard](#keyboard) · [Capture](#capture) · [Monitor](#monitor) · [Preview](#preview) · [Notes](#notes) · [Calculator & Camera](#calculator--camera) · [Store](#store) · [Panels](#status-bar-panels) · [Settings](#settings)
 - [Themes](#themes)
 - [Build from source](#build-from-source)
 - [How the shell switch works](#how-the-shell-switch-works)
@@ -48,21 +48,21 @@ Nothing here is a web view or an Electron wrapper. Every pixel is drawn in Rust 
 | | |
 | --- | --- |
 | 🦀 **100% Rust, 0% web.** Direct2D rendering, native Win32 windows, real DWM acrylic. No Electron, no Chromium, no WebView. | 🪟 **Keeps the Windows look.** Your accent colour, Segoe UI, light/dark mode and transparency — Velora follows them, and switching a Velora theme switches Windows too. |
-| 🍎 **macOS where it matters.** A top menu bar, a floating Dock with window previews, Mission-Control spaces, `Cmd`-key shortcuts, Spotlight-style search and Quick Look. | 🔌 **Drop-in, reversible.** One unsigned installer, no admin required. Switch back to the Windows desktop any time with `Ctrl+Alt+Shift+V`. Uninstall restores Explorer and keeps your settings. |
+| 🍎 **macOS where it matters.** A top menu bar, a floating Dock with window previews, Mission-Control spaces, `Cmd`-key shortcuts, Spotlight-style search and Quick Look. | 🔌 **Drop-in, reversible.** One installer, no admin required. Switch back to the Windows desktop any time with `Ctrl+Alt+Shift+V`. Uninstall restores Explorer and keeps your settings. |
 | ⌨️ **A keyboard that travels.** Turn a Windows keyboard into a Mac layout (`Alt`→`Cmd`), or plug in a real Apple keyboard and pick its layout. Per-device, with the full macOS shortcut set. | 🤖 **AI built in.** Press `Tab` in search to hand a task to Claude Code, Codex, Gemini or Antigravity. It runs in the background; click it to keep chatting. |
 | 🎨 **12 themes, fully editable.** Six dark, six light — each a JSON file with more than 150 options for colours, sizes, spacing, fonts and translucency. | 🛡️ **Built to survive.** A watchdog restarts the desktop if it crashes and falls back to Explorer. Installers can't kill it. If all else fails, one Task Manager command brings Explorer back. |
 
 ## Install
 
-1. Download **`Velora-0.2.1-setup.exe`** from the [latest release](https://github.com/remdph/velora-desktop/releases).
+1. Download **`Velora-0.3.0-setup.exe`** from the [latest release](https://github.com/remdph/velora-desktop/releases).
 2. Run it. A small progress bar appears; when it finishes, Velora is already your desktop. **No administrator is required.**
 
 Velora installs into your own user folder (`%LOCALAPPDATA%\Programs\Velora`). It needs **Windows 11**, or **Windows 10 version 2004 or newer** (tested on 22H2).
 
 > [!IMPORTANT]
-> **These first releases are not code-signed.** Two things follow from that:
-> - **SmartScreen** may show *"Windows protected your PC"* when you run the installer. Click **More info → Run anyway**. This is expected for a new, unsigned program and goes away as the project builds reputation.
-> - **Windows Security (Defender)** can mistake an unsigned program that becomes your shell for a threat. The installer does not touch any security setting. If something gets quarantined, you can review it and restore it in *Windows Security → Virus & threat protection → Protection history*.
+> **Windows does not know Velora yet.** Two things follow from that:
+> - **SmartScreen** may show *"Windows protected your PC"* when you run the installer. Click **More info → Run anyway**. This is expected for a new program and goes away as the project builds reputation.
+> - **Windows Security (Defender)** can mistake a new program that becomes your shell for a threat. The installer does not touch any security setting. If something gets quarantined, you can review it and restore it in *Windows Security → Virus & threat protection → Protection history*.
 >
 > The SHA-256 of every installer is published next to it. You can also [build it yourself](#build-from-source) from this source.
 
@@ -83,7 +83,7 @@ Each component is a standalone executable in its own folder. They all live in th
 | Application | Executable | What it does | Status |
 | --- | --- | --- | --- |
 | [**Desktop**](velora-desktop/) | `velora-desktop.exe` | Wallpaper, icons, the top status bar, and the switch between Velora and Explorer | ✅ Ready |
-| [**Dock**](velora-dock/) | `velora-dock.exe` | Floating application dock with live window previews | ✅ Ready |
+| [**Dock**](velora-dock/) | `velora-dock.exe` | Application dock with live window previews, floating or as wide as the screen | ✅ Ready |
 | [**Files**](velora-files/) | `velora-files.exe` | Tabbed file manager with your native right-click menu | ✅ Ready |
 | [**Settings**](velora-settings/) | `velora-settings.exe` | Velora's options **and** a native Windows Settings built on the Win32 APIs | ✅ Ready |
 | [**Search**](velora-search/) | `velora-search.exe` | Files + apps search, the launcher, and the way into the AI agents | ✅ Ready |
@@ -92,6 +92,9 @@ Each component is a standalone executable in its own folder. They all live in th
 | [**Capture**](velora-capture/) | `velora-capture.exe` | Flameshot-style screenshots to annotate, plus MP4 video | ✅ Ready |
 | [**Spaces**](velora-spaces/) | `velora-spaces.exe` | Virtual desktops, an overview of everything open, and window tiling | ✅ Ready |
 | [**Preview**](velora-preview/) | `velora-preview.exe` | PDFs and images — view, annotate, sign; Quick Look with the spacebar | ✅ Ready |
+| [**Notes**](velora-notes/) | `velora-notes.exe` | Notes with folders, tags, checklists, tables, pictures and a password | ✅ Ready |
+| [**Calculator**](velora-calculator/) | `velora-calculator.exe` | Standard, scientific, programmer, graphs, dates, currencies and units | ✅ Ready |
+| [**Camera**](velora-camera/) | `velora-camera.exe` | Photos, videos and QR codes | ✅ Ready |
 | [**Store**](velora-store/) | `velora-store.exe` | Find, install and update the apps of the Microsoft Store, without Explorer | ✅ Ready |
 | [**Intelligence**](velora-intelligence/) | `velora-intelligence.exe` | AI agents running in the background | ✅ Ready |
 | [**Control**](velora-control/) | `velora-control.exe` | Control centre | 🔜 Planned |
@@ -228,6 +231,20 @@ PDFs and images that open the way macOS Preview does: thumbnails, outline, searc
 
 </div>
 
+## Notes
+
+Works like Notes on a Mac, in a Windows window: folders, tags, a list or a gallery, and one page per note. The first line is the title and everything is saved as you write. It has titles, lists, **checklists**, tables, quotes, a highlighter, pictures and files, links between notes (`>>`), find and replace, and it works out what you write before an equals sign. Pin a note, **lock it with a password**, or export it as PDF, Markdown, HTML or text. Deleted notes wait for 30 days.
+
+Each note is a file on your computer. Put the folder in OneDrive (*Settings → Notes*) to have them on others.
+
+## Calculator & Camera
+
+Those of Windows need Explorer. These don't, and whatever asks for those opens these.
+
+**Calculator** has the standard, scientific and programmer modes with their memory and history, graphs of functions, the days between two dates, 12 kinds of units and 61 currencies.
+
+**Camera** takes photos and records video with any camera that Windows knows: timer, zoom, guide lines, several cameras and qualities, and the brightness, focus or exposure that each one lets you change. It reads QR codes, and turns the camera off when you minimise it.
+
 ## Store
 
 The Microsoft Store app needs Explorer, so Velora has its own window on it: rankings and categories, search, product pages with screenshots, one-click install of free apps, and an *Updates* page for every Store app on the computer. It talks to the command-line tool that comes with the Microsoft Store of Windows, so everything comes from Microsoft, with your account. Paid apps are bought on the Store's web site.
@@ -317,7 +334,8 @@ To run without installing:
 
 ## Known limitations
 
-- Most Store apps (WhatsApp, Photos, Paint…) open without Explorer. The few pure-UWP ones (Calculator, Camera) can't — Velora says so and offers to switch to the Windows desktop.
+- Most Store apps (WhatsApp, Photos, Paint…) open without Explorer. The few pure-UWP ones can't — Velora says so and offers to switch to the Windows desktop. For Calculator, Camera, Settings and the Store it has its own.
+- The Xbox app and its Game Bar need Explorer. When you press the Xbox button of a controller, Velora offers to switch to the Windows desktop and open Xbox there; Settings → System turns that off.
 - On Windows 10, windows have a flat background and icons come from that system's icon font. Many of its Store apps are pure UWP and won't open without Explorer.
 - Windows doesn't expose the CPU temperature; Monitor shows it when HWiNFO or Core Temp is open.
 - The Start menu of Windows depends on Explorer. Notifications don't: Velora shows them itself, without the buttons some of them carry.
@@ -340,6 +358,7 @@ Configuration (`config.json`), themes, added wallpapers, icon positions, pinned 
 
 - **Updates of Velora** — asks GitHub for the latest release and downloads it. You can turn it off in Settings → Updates.
 - **Store** — while it is open, it asks the Microsoft Store through Microsoft's own tool, and brings logos and screenshots from Microsoft's servers.
+- **Currencies** — the Calculator brings the exchange rates of the day when you open that page, from a [public list](https://github.com/fawazahmed0/exchange-api). It sends nothing about you or what you convert.
 - **Windows Update** — when you use its page in Settings, through Windows' own service.
 - **Web searches** — only when you choose one; they open in your browser.
 - **AI agents** — only when you hand them a task. Claude Code, Codex, Gemini or Antigravity send it to their own provider, under your account and their terms.

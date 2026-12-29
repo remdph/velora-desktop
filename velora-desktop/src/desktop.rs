@@ -6,7 +6,7 @@ use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use velora_core::backdrop::bounds;
 use velora_core::edit;
-use velora_core::gfx::{self, Bitmap, Canvas, Font, RectF, Surface, contains, rect};
+use velora_core::gfx::{self, Bitmap, Canvas, Font, RectF, Still, contains, rect};
 use velora_core::i18n::tr;
 use velora_core::log;
 use velora_core::menu::Menu;
@@ -84,7 +84,7 @@ enum Press {
 }
 
 struct View {
-    surface: Surface,
+    surface: Still,
     font: Font,
     arrow: Option<Bitmap>,
 }
@@ -165,7 +165,7 @@ impl Desktop {
             let _ = SetWindowPos(self.hwnd, None, all.left, all.top, w, h, flags);
         }
         let view = View {
-            surface: Surface::new(&scene.gfx, self.hwnd, w as u32, h as u32, false)?,
+            surface: Still::new(&scene.gfx, self.hwnd, w as u32, h as u32)?,
             font: Self::font(scene)?,
             arrow: shell::images::shortcut_arrow(&scene.gfx),
         };
@@ -232,6 +232,43 @@ impl Desktop {
         let _ = unsafe { InvalidateRect(Some(self.hwnd), None, false) };
     }
 
+    fn invalidate_area(&self, r: &RectF) {
+        let r = RECT { left: r.left.floor() as i32 - 2, top: r.top.floor() as i32 - 2, right: r.right.ceil() as i32 + 2, bottom: r.bottom.ceil() as i32 + 2 };
+        let _ = unsafe { InvalidateRect(Some(self.hwnd), Some(&r), false) };
+    }
+
+    /// Paints an item again, and nothing else.
+    fn invalidate_item(&self, index: Option<usize>) {
+        let items = self.items.borrow();
+        let Some(item) = index.and_then(|i| items.get(i)) else { return };
+        let mut r = self.inner(item.cell);
+        // The name is longer while it is selected.
+        if let Some((_, full)) = &item.label {
+            r.bottom = r.bottom.max(self.label_top(&r) + gfx::measure(full).1 + 3.0 * self.grid.get().scale);
+        }
+        self.invalidate_area(&r);
+    }
+
+    /// Selects some items and no others, and paints those that change.
+    fn select(&self, wanted: impl Fn(usize, &Item) -> bool) {
+        let mut changed = Vec::new();
+        for (i, item) in self.items.borrow_mut().iter_mut().enumerate() {
+            let selected = wanted(i, item);
+            if std::mem::replace(&mut item.selected, selected) != selected {
+                changed.push(i);
+            }
+        }
+        changed.into_iter().for_each(|i| self.invalidate_item(Some(i)));
+    }
+
+    fn set_focus(&self, index: Option<usize>) {
+        let before = self.focus.replace(index);
+        if before != index {
+            self.invalidate_item(before);
+            self.invalidate_item(index);
+        }
+    }
+
     /// Coalesces bursts of file system events.
     pub fn reload_soon(&self) {
         unsafe { SetTimer(Some(self.hwnd), TIMER_RELOAD, 150, None) };
@@ -279,7 +316,8 @@ impl Desktop {
             item.pixels = Some(icon.pixels);
             item.bitmap = None;
         }
-        self.invalidate();
+        let index = self.items.borrow().iter().position(|i| i.key == icon.key);
+        self.invalidate_item(index);
     }
 
     // Dragging.
@@ -301,8 +339,10 @@ impl Desktop {
     }
 
     fn highlight_drop(&self, index: Option<usize>) {
-        if self.drop.replace(index) != index {
-            self.invalidate();
+        let before = self.drop.replace(index);
+        if before != index {
+            self.invalidate_item(before);
+            self.invalidate_item(index);
         }
     }
 
@@ -360,19 +400,16 @@ impl Desktop {
     }
 
     fn select_only(&self, index: Option<usize>) {
-        for (i, item) in self.items.borrow_mut().iter_mut().enumerate() {
-            item.selected = Some(i) == index;
-        }
-        self.focus.set(index);
-        self.invalidate();
+        self.select(|i, _| Some(i) == index);
+        self.set_focus(index);
     }
 
     // Painting.
 
-    fn paint(&self) {
+    fn paint(&self, area: &RECT) {
         let scene = app::app().scene();
         let result = match &*self.view.borrow() {
-            Some(view) => view.surface.draw(|c| self.draw(c, view, &scene)),
+            Some(view) => view.surface.draw(area, |c| self.draw(c, view, &scene)),
             None => return,
         };
         if let Err(e) = result {
@@ -402,6 +439,12 @@ impl Desktop {
         Ok(())
     }
 
+    /// Where the name of an item begins, below its picture.
+    fn label_top(&self, frame: &RectF) -> f32 {
+        let grid = self.grid.get();
+        frame.top + 4.0 * grid.scale + grid.icon + 4.0 * grid.scale
+    }
+
     fn draw_item(&self, c: &Canvas, view: &View, scene: &Scene, index: usize, item: &mut Item) -> Result<()> {
         let grid = self.grid.get();
         let s = grid.scale;
@@ -414,7 +457,7 @@ impl Desktop {
         }
         let (short, full) = item.label.as_ref().unwrap();
         let label = if item.selected { full } else { short };
-        let label_top = frame.top + 4.0 * s + grid.icon + 4.0 * s;
+        let label_top = self.label_top(&frame);
         frame.bottom = frame.bottom.max(label_top + gfx::measure(label).1 + 3.0 * s);
 
         let hovered = self.hover.get() == Some(index) || self.drop.get() == Some(index);
@@ -467,7 +510,8 @@ impl Desktop {
                 let was_selected = self.items.borrow()[index].selected;
                 if ctrl {
                     self.items.borrow_mut()[index].selected = !was_selected;
-                    self.focus.set(Some(index));
+                    self.invalidate_item(Some(index));
+                    self.set_focus(Some(index));
                 } else if !was_selected {
                     self.select_only(Some(index));
                 }
@@ -483,11 +527,20 @@ impl Desktop {
             }
         }
         unsafe { SetCapture(self.hwnd) };
-        self.invalidate();
+    }
+
+    /// Ends what the button was doing, and takes the rectangle away if there was one.
+    fn end_press(&self) -> Press {
+        let press = self.press.replace(Press::None);
+        if let Press::Marquee { from, to, .. } = &press {
+            self.invalidate_area(&span(*from, *to));
+        }
+        press
     }
 
     fn on_move(&self, p: POINT, button_down: bool) {
         let mut drag = None;
+        let mut area = None;
         if !button_down && !matches!(*self.press.borrow(), Press::None) {
             // The button was released where this window could not see it.
             self.on_left_up();
@@ -500,21 +553,13 @@ impl Desktop {
                 }
             }
             Press::Marquee { from, to, base } => {
+                self.invalidate_area(&span(*from, *to));
                 *to = p;
-                let area = span(*from, *to);
-                let mut items = self.items.borrow_mut();
-                for (item, base) in items.iter_mut().zip(base) {
-                    let r = self.inner(item.cell);
-                    let touched = r.left < area.right && r.right > area.left && r.top < area.bottom && r.bottom > area.top;
-                    item.selected = touched || *base;
-                }
-                self.invalidate();
+                self.invalidate_area(&span(*from, *to));
+                area = Some((span(*from, *to), base.clone()));
             }
             Press::None => {
-                let hit = self.hit(p);
-                if self.hover.replace(hit) != hit {
-                    self.invalidate();
-                }
+                self.set_hover(self.hit(p));
                 let mut track = TRACKMOUSEEVENT {
                     cbSize: size_of::<TRACKMOUSEEVENT>() as u32,
                     dwFlags: TME_LEAVE,
@@ -524,8 +569,23 @@ impl Desktop {
                 let _ = unsafe { TrackMouseEvent(&mut track) };
             }
         }
+        if let Some((area, base)) = area {
+            self.select(|i, item| {
+                let r = self.inner(item.cell);
+                let touched = r.left < area.right && r.right > area.left && r.top < area.bottom && r.bottom > area.top;
+                touched || base.get(i) == Some(&true)
+            });
+        }
         if let Some(from) = drag {
             self.begin_drag(from);
+        }
+    }
+
+    fn set_hover(&self, index: Option<usize>) {
+        let before = self.hover.replace(index);
+        if before != index {
+            self.invalidate_item(before);
+            self.invalidate_item(index);
         }
     }
 
@@ -549,12 +609,11 @@ impl Desktop {
 
     fn on_left_up(&self) {
         // Read first: releasing the capture resets it.
-        let press = self.press.replace(Press::None);
+        let press = self.end_press();
         let _ = unsafe { ReleaseCapture() };
         if let Press::Item { index, collapse: true, .. } = press {
             self.select_only(Some(index));
         }
-        self.invalidate();
     }
 
     fn on_context_menu(&self, l: LPARAM) {
@@ -670,8 +729,7 @@ impl Desktop {
                 }
             }
             VK_A if ctrl => {
-                self.items.borrow_mut().iter_mut().for_each(|i| i.selected = true);
-                self.invalidate();
+                self.select(|_, _| true);
             }
             VK_C | VK_X if ctrl => {
                 let selection = self.selection();
@@ -870,8 +928,10 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) ->
         }
         match msg {
             WM_PAINT => {
+                let mut area = RECT::default();
+                let _ = GetUpdateRect(hwnd, Some(&mut area), false);
                 let _ = ValidateRect(Some(hwnd), None);
-                desktop.paint();
+                desktop.paint(&area);
             }
             WM_ERASEBKGND => return LRESULT(1),
             WM_WINDOWPOSCHANGING if !app::app().preview() => {
@@ -881,11 +941,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) ->
                 pos.flags &= !SWP_NOZORDER;
             }
             WM_MOUSEMOVE => desktop.on_move(point_from(l), w.0 as u32 & MK_LBUTTON.0 != 0),
-            WM_MOUSELEAVE => {
-                if desktop.hover.take().is_some() {
-                    desktop.invalidate();
-                }
-            }
+            WM_MOUSELEAVE => desktop.set_hover(None),
             WM_LBUTTONDOWN => desktop.on_left_down(point_from(l)),
             WM_LBUTTONUP => desktop.on_left_up(),
             WM_LBUTTONDBLCLK => {
@@ -893,16 +949,13 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) ->
                     desktop.open_selection();
                 }
             }
-            WM_CAPTURECHANGED => {
-                desktop.press.replace(Press::None);
-                desktop.invalidate();
-            }
+            WM_CAPTURECHANGED => drop(desktop.end_press()),
             WM_CONTEXTMENU => desktop.on_context_menu(l),
             // The Windows key, on Windows 10: it goes to the window of the shell.
             WM_SYSCOMMAND if w.0 as u32 & 0xFFF0 == SC_TASKLIST => app::app().on_windows_key(),
             WM_KEYDOWN => desktop.on_key(VIRTUAL_KEY(w.0 as u16)),
             WM_CHAR => desktop.on_char(char::from_u32(w.0 as u32).unwrap_or('\0')),
-            WM_SETFOCUS | WM_KILLFOCUS => desktop.invalidate(),
+            WM_SETFOCUS | WM_KILLFOCUS => desktop.invalidate_item(desktop.focus.get()),
             WM_TIMER if w.0 == TIMER_RELOAD => {
                 let _ = KillTimer(Some(hwnd), TIMER_RELOAD);
                 // Reloading would invalidate the item being dragged or renamed.

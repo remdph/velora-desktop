@@ -225,6 +225,24 @@ const APPS: &[Card] = &[
         ("", "Cmd Alt Esc"),
     ),
     app(
+        "velora:notes",
+        ("Notes", "Notas"),
+        ("Folders, checklists, tables and pictures, saved as you write.", "Carpetas, listas de tareas, tablas e imágenes, guardadas mientras escribes."),
+        ("", ""),
+    ),
+    app(
+        "velora:calculator",
+        ("Calculator", "Calculadora"),
+        ("Also for programmers, with graphs, dates, currencies and units.", "También para programadores, con gráficas, fechas, monedas y unidades."),
+        ("", ""),
+    ),
+    app(
+        "velora:camera",
+        ("Camera", "Cámara"),
+        ("Photos, videos and QR codes.", "Fotos, vídeos y códigos QR."),
+        ("", ""),
+    ),
+    app(
         "velora:store",
         ("Store", "Store"),
         ("The apps of the Microsoft Store: find them, install them and keep them up to date.", "Las aplicaciones de la Microsoft Store: para buscarlas, instalarlas y tenerlas al día."),

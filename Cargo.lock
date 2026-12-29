@@ -43,6 +43,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "47a64a0fd06e123e9e3cf3ad01432af17dcab8185e8023edcf184fe696f9675d"
 
 [[package]]
+name = "astro-float-num"
+version = "0.3.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "bc7f6a0312e8f5845f84241b21bd2394d49940b6bc333c6a84f992e6dc9ebb85"
+dependencies = [
+ "itertools",
+ "lazy_static",
+]
+
+[[package]]
 name = "atomic-waker"
 version = "1.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -91,6 +101,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f27ae1dd37df86211c42e150270f82743308803d90a6f6e6651cd730d5e1732f"
 
 [[package]]
+name = "either"
+version = "1.19.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
+
+[[package]]
 name = "equivalent"
 version = "1.0.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -113,16 +129,53 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "da7c62ceae207dd37ea5b845da6a0696c799f85e97da1ab5b7910be3c1c80223"
 
 [[package]]
+name = "foldhash"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb"
+
+[[package]]
 name = "futures-io"
 version = "0.3.34"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "53c0fa8157de1303bfffdaa1cc2a673bfffb60102f76b0ef4441659124373fed"
 
 [[package]]
+name = "g2gen"
+version = "1.2.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2c5c1b042097b9fc05991db35ac14ce81de96911ac373fbfc800a3d87dcac148"
+dependencies = [
+ "g2poly",
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
+]
+
+[[package]]
+name = "g2p"
+version = "1.2.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6a2fb2916a5196656eaeda350632a13fb562ff01f0c2aecdcee1fe45eceede0e"
+dependencies = [
+ "g2gen",
+ "g2poly",
+]
+
+[[package]]
+name = "g2poly"
+version = "1.2.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a961754eeacdb04c44ab933048356f612bdcd729c9a35c942208b796ee518b1c"
+
+[[package]]
 name = "hashbrown"
 version = "0.17.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "735eaa21a6a5ffb2e84362faaeb90c05ba8e19797ca30428478cb6ea3a4921bc"
+dependencies = [
+ "foldhash",
+]
 
 [[package]]
 name = "hermit-abi"
@@ -150,10 +203,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "itertools"
+version = "0.10.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b0fd2260e829bddf4cb6ea802289de2f86d6a7a690192fbe91b3f46e0f2c8473"
+dependencies = [
+ "either",
+]
+
+[[package]]
 name = "itoa"
 version = "1.0.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4"
+
+[[package]]
+name = "lazy_static"
+version = "1.5.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "20870f649af7073d53e38067b2a84312175d56ea15217e1b15bc83506ec50afb"
 
 [[package]]
 name = "libc"
@@ -181,6 +249,15 @@ name = "log"
 version = "0.4.35"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
+
+[[package]]
+name = "lru"
+version = "0.18.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ef9ac18847474e638e3702b76c65d4eb93428471a74778ef0f1be711717f89b5"
+dependencies = [
+ "hashbrown",
+]
 
 [[package]]
 name = "memchr"
@@ -294,6 +371,16 @@ name = "regex-syntax"
 version = "0.8.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6"
+
+[[package]]
+name = "rqrr"
+version = "0.11.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8d084c50c5cfa397a081850da329566c8667b0b6c4e81da16abff1fef27de93b"
+dependencies = [
+ "g2p",
+ "lru",
+]
 
 [[package]]
 name = "rustix"
@@ -477,8 +564,30 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ca718471876992059f251e33aafc334346ada08042b7661dd1fe313a9bced557"
 
 [[package]]
+name = "velora-calculator"
+version = "0.3.0"
+dependencies = [
+ "astro-float-num",
+ "serde_json",
+ "velora-core",
+ "windows",
+ "winresource",
+]
+
+[[package]]
+name = "velora-camera"
+version = "0.3.0"
+dependencies = [
+ "rqrr",
+ "serde_json",
+ "velora-core",
+ "windows",
+ "winresource",
+]
+
+[[package]]
 name = "velora-capture"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -491,7 +600,7 @@ dependencies = [
 
 [[package]]
 name = "velora-core"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -503,7 +612,7 @@ dependencies = [
 
 [[package]]
 name = "velora-desktop"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "velora-core",
  "velora-keyboard",
@@ -515,7 +624,7 @@ dependencies = [
 
 [[package]]
 name = "velora-dock"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "velora-core",
  "windows",
@@ -526,7 +635,7 @@ dependencies = [
 
 [[package]]
 name = "velora-files"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "velora-core",
  "velora-keyboard",
@@ -538,7 +647,7 @@ dependencies = [
 
 [[package]]
 name = "velora-intelligence"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "serde_json",
  "velora-core",
@@ -548,7 +657,7 @@ dependencies = [
 
 [[package]]
 name = "velora-keyboard"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "velora-core",
  "windows",
@@ -557,7 +666,7 @@ dependencies = [
 
 [[package]]
 name = "velora-monitor"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "velora-core",
  "velora-keyboard",
@@ -568,8 +677,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "velora-notes"
+version = "0.3.0"
+dependencies = [
+ "serde_json",
+ "velora-core",
+ "windows",
+ "winresource",
+]
+
+[[package]]
 name = "velora-preview"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -583,7 +702,7 @@ dependencies = [
 
 [[package]]
 name = "velora-search"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "velora-core",
  "windows",
@@ -594,7 +713,7 @@ dependencies = [
 
 [[package]]
 name = "velora-settings"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "serde_json",
  "velora-core",
@@ -607,7 +726,7 @@ dependencies = [
 
 [[package]]
 name = "velora-setup"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "velora-core",
  "velora-keyboard",
@@ -617,7 +736,7 @@ dependencies = [
 
 [[package]]
 name = "velora-spaces"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -630,7 +749,7 @@ dependencies = [
 
 [[package]]
 name = "velora-store"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "serde_json",
  "velora-core",
@@ -640,7 +759,7 @@ dependencies = [
 
 [[package]]
 name = "velora-terminal"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "alacritty_terminal",
  "serde_json",

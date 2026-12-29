@@ -14,8 +14,13 @@ function Read-License([string]$Folder, [string]$License) {
     $wanted = @($files | Where-Object Name -Match 'mit')
     if (-not $wanted) { $wanted = @($files | Where-Object Name -NotMatch 'apache|unlicense') }
     if (-not $wanted) { $wanted = @($files) }
-    $wanted = @($wanted) + @($files | Where-Object Name -Match 'unicode|notice') | Select-Object -Unique
-    if (-not $wanted) { throw "$Folder no trae su licencia" }
+    $wanted = @($wanted) + @($files | Where-Object Name -Match 'unicode|notice|-isc') | Select-Object -Unique
+    if (-not $wanted) {
+        # Las que no la llevan en su paquete, copiadas de su repositorio.
+        $kept = "$PSScriptRoot\velora-core\licenses\missing\$((Split-Path $Folder -Leaf) -replace '-\d[^-]*$', '').txt"
+        if (-not (Test-Path $kept)) { throw "$Folder no trae su licencia" }
+        $wanted = @(Get-Item $kept)
+    }
     ($wanted | ForEach-Object { [IO.File]::ReadAllText($_.FullName).Replace("`r`n", "`n").Trim() }) -join "`n`n"
 }
 $texts = [ordered]@{}

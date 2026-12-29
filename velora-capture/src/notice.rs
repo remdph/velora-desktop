@@ -2,7 +2,7 @@
 
 use crate::editor::View;
 use crate::glass::{self, Glass, Part};
-use crate::record::Plan;
+use velora_core::record::Plan;
 use crate::{host, store};
 use std::cell::{Cell, RefCell};
 use std::path::PathBuf;
@@ -133,7 +133,7 @@ impl Notice {
 
     /// Smaller versions of a video, for those who have to send it.
     fn smaller(&self, plan: &Plan, length: f64, at: RectF) {
-        let used = crate::record::encoder::loss(&plan.options);
+        let used = velora_core::record::encoder::loss(&plan.options);
         let mut menu = Flyout::new();
         menu.heading(tr("Make a smaller copy", "Hacer una copia más ligera"));
         let choices = [
@@ -149,7 +149,7 @@ impl Notice {
             let new = Plan { options, ..plan.clone() };
             let smaller = new.size() != plan.size();
             // What would not make it smaller is not offered.
-            if smaller || size == "original" && crate::record::encoder::loss(&new.options) > used {
+            if smaller || size == "original" && velora_core::record::encoder::loss(&new.options) > used {
                 menu.item(offered.len() as u32 + 1, '\u{E73F}', &label);
                 offered.push(new);
             }

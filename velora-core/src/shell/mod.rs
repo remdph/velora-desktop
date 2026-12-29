@@ -114,6 +114,34 @@ pub fn choose_folder(owner: windows::Win32::Foundation::HWND) -> Option<String> 
     }
 }
 
+/// Lets the user choose files, one or several.
+pub fn choose_files(owner: windows::Win32::Foundation::HWND) -> Vec<String> {
+    use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance};
+    let ask = || unsafe {
+        let dialog: IFileOpenDialog = CoCreateInstance(&FileOpenDialog, None, CLSCTX_INPROC_SERVER)?;
+        dialog.SetOptions(FOS_ALLOWMULTISELECT | FOS_FORCEFILESYSTEM | FOS_FILEMUSTEXIST)?;
+        dialog.Show(Some(owner))?;
+        let all = dialog.GetResults()?;
+        (0..all.GetCount()?).map(|i| Ok(take_pwstr(all.GetItemAt(i)?.GetDisplayName(SIGDN_FILESYSPATH)?))).collect::<Result<Vec<_>>>()
+    };
+    ask().unwrap_or_default()
+}
+
+/// Asks where to save something. `ends` is what its name ends in, without a point.
+pub fn choose_name(owner: windows::Win32::Foundation::HWND, name: &str, kind: &str, ends: &str) -> Option<std::path::PathBuf> {
+    use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance};
+    use windows::Win32::UI::Shell::Common::COMDLG_FILTERSPEC;
+    let (kind, spec, ends) = (HSTRING::from(kind), HSTRING::from(format!("*.{ends}")), HSTRING::from(ends));
+    unsafe {
+        let dialog: IFileSaveDialog = CoCreateInstance(&FileSaveDialog, None, CLSCTX_INPROC_SERVER).ok()?;
+        dialog.SetFileTypes(&[COMDLG_FILTERSPEC { pszName: windows::core::PCWSTR(kind.as_ptr()), pszSpec: windows::core::PCWSTR(spec.as_ptr()) }]).ok()?;
+        dialog.SetDefaultExtension(&ends).ok()?;
+        dialog.SetFileName(&HSTRING::from(name)).ok()?;
+        dialog.Show(Some(owner)).ok()?;
+        Some(take_pwstr(dialog.GetResult().ok()?.GetDisplayName(SIGDN_FILESYSPATH).ok()?).into())
+    }
+}
+
 /// Builds one of the shell's own objects for a set of items, which may live in different folders.
 fn handler<T: Interface>(pidls: &[Pidl], kind: &GUID) -> Result<T> {
     let raw: Vec<*const ITEMIDLIST> = pidls.iter().map(Pidl::as_ptr).collect();

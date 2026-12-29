@@ -3,7 +3,7 @@
 use crate::editor::{RED, View};
 use crate::glass::{self, Glass, Part, keep_out};
 use crate::notice::work_area;
-use crate::record::Recorder;
+use velora_core::record::Recorder;
 use crate::{host, store};
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;

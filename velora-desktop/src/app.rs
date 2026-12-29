@@ -50,10 +50,12 @@ const MSG_CONFIG_FILES: u32 = WM_APP + 5;
 const MSG_APP_ICON: u32 = WM_APP + 6;
 const MSG_NEWS: u32 = WM_APP + 7;
 const MSG_TOLD: u32 = WM_APP + 8;
+const MSG_XBOX: u32 = WM_APP + 9;
 
 const TIMER_CLOCK: usize = 1;
 const TIMER_REBUILD: usize = 2;
 const TIMER_EXPLORER: usize = 3;
+const TIMER_THEN: usize = 10;
 const TIMER_HOUSEKEEPING: usize = 4;
 const TIMER_INPUT: usize = 5;
 const TIMER_ASKED: usize = 7;
@@ -130,6 +132,10 @@ pub struct App {
     recording: Cell<(Recording, u64)>,
     /// A newer version waits for this one to go.
     successor: Cell<bool>,
+    /// It is asking whether to change to Explorer.
+    offering: Cell<bool>,
+    /// An application to open once Explorer is there.
+    then: Cell<Option<&'static str>>,
     /// Seconds since Explorer was closed, while its panels may still turn up.
     settling: Cell<u32>,
     needs_device: Cell<bool>,
@@ -206,6 +212,8 @@ pub fn start(preview: Option<Monitor>, first: bool) -> std::result::Result<(), S
         spaces: Cell::new((0, 1)),
         recording: Cell::default(),
         successor: Cell::default(),
+        offering: Cell::default(),
+        then: Cell::default(),
         settling: Cell::default(),
         needs_device: Cell::new(false),
         config_stamp: Cell::new(config::stamp()),
@@ -361,6 +369,7 @@ impl App {
             place::uncover_all(&self.scene().monitors, |m| self.work_area(m));
             // Now that Explorer is not there to have its keys.
             self.keyboard_changed();
+            self.follow_controllers();
         }
         log!("Velora is the shell");
         Ok(())
@@ -395,6 +404,7 @@ impl App {
         // The one that waits for the space bar. Documents that are open stay.
         ipc::send(velora_core::preview::HOST_CLASS, Command::Quit);
         self.reserved.set(Default::default());
+        crate::gamepad::stop();
         self.alt_tab.stop();
         self.close_panel();
         self.banners.clear();
@@ -472,7 +482,16 @@ impl App {
                 let _ = self.enter();
             }
             (Command::UseExplorer | Command::Toggle, Mode::Velora) if !self.preview() => self.leave(),
-            (Command::NeedsExplorer, Mode::Velora) => self.offer_explorer(),
+            (Command::NeedsExplorer, Mode::Velora) => {
+                self.offer_explorer(
+                    tr("This app needs the Windows desktop", "Esta aplicación necesita el escritorio de Windows"),
+                    tr(
+                        "It is one of the few that only start with Explorer. Ctrl+Alt+Shift+V brings Velora back.",
+                        "Es de las pocas que solo arrancan con Explorer. Ctrl+Alt+Mayús+V te devuelve a Velora.",
+                    ),
+                    None,
+                );
+            }
             (Command::ShowNetwork, Mode::Velora) => {
                 let monitor = self.scene().monitors.first().copied();
                 if let Some(monitor) = monitor {
@@ -494,6 +513,10 @@ impl App {
     fn on_taskbar_created(&self) {
         if self.mode.get() == Mode::Explorer && !self.busy.get() && !self.preview() {
             switcher::show(self.hwnd);
+            if self.then.get().is_some() {
+                // Its taskbar comes before it can open anything.
+                unsafe { SetTimer(Some(self.hwnd), TIMER_THEN, 3000, None) };
+            }
         }
         self.defend_shell();
     }
@@ -662,6 +685,9 @@ impl App {
         }
         if scene.config.terminal.hotkey != old.config.terminal.hotkey && !self.preview() {
             self.terminal_hotkey();
+        }
+        if scene.config.system.xbox_button != old.config.system.xbox_button && !self.preview() {
+            self.follow_controllers();
         }
         if scene.config.capture.print_screen != old.config.capture.print_screen && !self.preview() {
             self.print_hotkeys();
@@ -951,20 +977,19 @@ impl App {
     }
 
     /// A few applications of the Store cannot run without Explorer. Better said than left without an answer.
-    fn offer_explorer(&self) {
+    /// `then` is opened once Explorer is there.
+    fn offer_explorer(&self, title: &str, text: &str, then: Option<&'static str>) {
         let scene = self.scene();
         let Some(monitor) = scene.monitors.first() else { return };
-        let question = dialog::Question {
-            glyph: '\u{E719}',
-            title: tr("This app needs the Windows desktop", "Esta aplicación necesita el escritorio de Windows"),
-            text: tr(
-                "It is one of the few that only start with Explorer. Ctrl+Alt+Shift+V brings Velora back.",
-                "Es de las pocas que solo arrancan con Explorer. Ctrl+Alt+Mayús+V te devuelve a Velora.",
-            ),
-            accept: tr("Switch to Windows", "Cambiar a Windows"),
-            danger: false,
-        };
-        if dialog::ask(&question, &scene.gfx, &scene.theme, monitor) && !self.preview() {
+        // Whoever asks again while it is asking is already being answered.
+        if self.offering.replace(true) {
+            return;
+        }
+        let question = dialog::Question { glyph: '\u{E719}', title, text, accept: tr("Switch to Windows", "Cambiar a Windows"), danger: false };
+        let yes = dialog::ask(&question, &scene.gfx, &scene.theme, monitor);
+        self.offering.set(false);
+        if yes && !self.preview() {
+            self.then.set(then);
             self.leave();
         }
     }
@@ -998,6 +1023,12 @@ impl App {
             TIMER_REBUILD => {
                 let _ = unsafe { KillTimer(Some(self.hwnd), TIMER_REBUILD) };
                 self.rebuild();
+            }
+            TIMER_THEN => {
+                let _ = unsafe { KillTimer(Some(self.hwnd), TIMER_THEN) };
+                if let Some(app) = self.then.take() {
+                    process::open(None, &format!(r"shell:AppsFolder\{app}"), "");
+                }
             }
             TIMER_EXPLORER => {
                 let _ = unsafe { KillTimer(Some(self.hwnd), TIMER_EXPLORER) };
@@ -1042,10 +1073,35 @@ impl App {
                     APPCOMMAND_VOLUME_UP => self.status.change_volume(0.02),
                     APPCOMMAND_VOLUME_DOWN => self.status.change_volume(-0.02),
                     APPCOMMAND_VOLUME_MUTE => self.status.toggle_mute(),
+                    // The key with a calculator on it.
+                    APPCOMMAND_LAUNCH_APP2 => drop(process::open_component(process::CALCULATOR)),
                     _ => {}
                 }
             }
             _ => {}
+        }
+    }
+
+    /// Hears the Xbox button, if it is for Velora.
+    fn follow_controllers(&self) {
+        if self.scene().config.system.xbox_button {
+            crate::gamepad::start(self.hwnd, MSG_XBOX);
+        } else {
+            crate::gamepad::stop();
+        }
+    }
+
+    fn on_xbox_button(&self) {
+        // In the middle of a game nobody wants to be taken out of it.
+        if self.tracker.get().fullscreen.is_none() && !crate::gamepad::is_taken() {
+            self.offer_explorer(
+                tr("Xbox needs the Windows desktop", "Xbox necesita el escritorio de Windows"),
+                tr(
+                    "Neither its app nor the Game Bar work without Explorer. Velora can change to it and open Xbox there. Ctrl+Alt+Shift+V brings Velora back.",
+                    "Ni su aplicación ni la barra de juegos funcionan sin Explorer. Velora puede cambiar a él y abrir Xbox allí. Ctrl+Alt+Mayús+V te devuelve a Velora.",
+                ),
+                Some(crate::gamepad::XBOX),
+            );
         }
     }
 
@@ -1236,6 +1292,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) ->
         MSG_SWITCHER => switcher::on_event(hwnd, l.0 as u32 & 0xFFFF),
         WM_TIMER => app.on_timer(w.0),
         MSG_NEWS => app.repaint_bars(),
+        MSG_XBOX => app.on_xbox_button(),
         MSG_TOLD => {
             let (told, picture) = unsafe { notices::receive(l) };
             app.told(told, picture);

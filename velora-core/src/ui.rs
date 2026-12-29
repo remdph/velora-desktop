@@ -8,6 +8,10 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 use std::time::Instant;
 use crate::gfx::{self, Canvas, Font, Gfx, RectF, contains, rect};
 use crate::theme::{Color, Theme};
+use crate::win::key_down;
+use windows::Win32::Foundation::HWND;
+use windows::Win32::UI::Input::KeyboardAndMouse::VK_LBUTTON;
+use windows::Win32::UI::WindowsAndMessaging::SetTimer;
 use windows::core::Result;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -91,6 +95,39 @@ pub struct Ui<'a> {
     pub active: &'a Cell<Option<u64>>,
     /// Controls outside do not react.
     pub clip: RectF,
+}
+
+/// What a symbol is for, said below it when the mouse rests on it.
+#[derive(Default)]
+pub struct Tips(RefCell<Option<(String, RectF, Instant)>>);
+
+impl Tips {
+    const WAIT: u128 = 600;
+
+    /// The mouse is on something. `timer` has to paint the window again, which is when it is seen.
+    pub fn note(&self, hwnd: HWND, timer: usize, label: &str, at: RectF) {
+        let mut tip = self.0.borrow_mut();
+        if tip.as_ref().is_none_or(|t| t.0 != label) {
+            *tip = Some((label.to_owned(), at, Instant::now()));
+            unsafe { SetTimer(Some(hwnd), timer, Self::WAIT as u32 + 20, None) };
+        }
+    }
+
+    /// Over everything else, and inside `room`.
+    pub fn draw(&self, ui: &Ui, room: RectF) {
+        let Some((label, at, since)) = self.0.borrow().clone() else { return };
+        if !contains(&at, ui.pointer.0, ui.pointer.1) {
+            self.0.replace(None);
+        } else if since.elapsed().as_millis() >= Self::WAIT && !key_down(VK_LBUTTON.0) {
+            let s = ui.s;
+            let (wide, tall) = (ui.measure(&label, &ui.fonts.small) + 18.0 * s, 26.0 * s);
+            let top = if at.bottom + 6.0 * s + tall > room.bottom { at.top - 6.0 * s - tall } else { at.bottom + 6.0 * s };
+            let r = rect(at.left.min(room.right - wide - 6.0 * s).max(room.left + 6.0 * s), top, wide, tall);
+            ui.fill(r, ui.t.shape.radius, ui.t.window.solid());
+            ui.stroke(r, ui.t.shape.radius, ui.t.colors.stroke);
+            ui.text(&label, &ui.fonts.small, r, ui.t.colors.text, Align::Center);
+        }
+    }
 }
 
 #[derive(Clone, Copy, PartialEq)]

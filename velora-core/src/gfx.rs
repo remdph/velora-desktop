@@ -5,7 +5,7 @@
 use crate::theme::Color;
 use crate::wallpapers::Picture;
 use std::mem::ManuallyDrop;
-use windows::Win32::Foundation::{POINT, HMODULE, HWND, SIZE};
+use windows::Win32::Foundation::{HMODULE, HWND, POINT, RECT, SIZE};
 use windows::Win32::Graphics::Direct2D::Common::*;
 use windows::Win32::Graphics::Direct2D::*;
 use windows::Win32::Graphics::Direct3D::{D3D_DRIVER_TYPE_HARDWARE, D3D_DRIVER_TYPE_WARP};
@@ -630,6 +630,73 @@ impl Surface {
     }
 }
 
+/// What is in a window that is still most of the time, however large it is. Windows keeps it, so only what changes is
+/// drawn. A [`Surface`] as large as the screen is for Windows and for the graphics driver like the one of a game, with
+/// all they do for games when it is in front: the pointer stuttered with each click on the desktop.
+pub struct Still {
+    dc: ID2D1DeviceContext,
+    brush: ID2D1SolidColorBrush,
+    dcomp: IDCompositionDevice,
+    surface: IDCompositionSurface,
+    size: (i32, i32),
+    _shown: (IDCompositionTarget, IDCompositionVisual),
+}
+
+impl Still {
+    /// The window needs `WS_EX_NOREDIRECTIONBITMAP`. Nothing of what is behind it is seen.
+    pub fn new(gfx: &Gfx, hwnd: HWND, width: u32, height: u32) -> Result<Self> {
+        unsafe {
+            let (width, height) = (width.max(1), height.max(1));
+            let surface = gfx.dcomp.CreateSurface(width, height, DXGI_FORMAT_B8G8R8A8_UNORM, DXGI_ALPHA_MODE_IGNORE)?;
+            let target = gfx.dcomp.CreateTargetForHwnd(hwnd, true)?;
+            let visual = gfx.dcomp.CreateVisual()?;
+            visual.SetContent(&surface)?;
+            target.SetRoot(&visual)?;
+            let dc = gfx.d2d.CreateDeviceContext(D2D1_DEVICE_CONTEXT_OPTIONS_NONE)?;
+            Ok(Self {
+                brush: dc.CreateSolidColorBrush(&Color::rgba(0, 0, 0, 0).into(), None)?,
+                dc,
+                dcomp: gfx.dcomp.clone(),
+                surface,
+                size: (width as i32, height as i32),
+                _shown: (target, visual),
+            })
+        }
+    }
+
+    /// Draws again what is in `area`. The first time it has to be everything. Whoever draws may draw it all: the rest
+    /// is left as it is.
+    pub fn draw(&self, area: &RECT, draw: impl FnOnce(&Canvas) -> Result<()>) -> Result<()> {
+        let area = RECT { left: area.left.max(0), top: area.top.max(0), right: area.right.min(self.size.0), bottom: area.bottom.min(self.size.1) };
+        if area.right <= area.left || area.bottom <= area.top {
+            return Ok(());
+        }
+        unsafe {
+            // Windows lends a piece of something larger, where the area begins at `at`.
+            let mut at = POINT::default();
+            let piece: IDXGISurface = self.surface.BeginDraw(Some(&area), &mut at)?;
+            let options = D2D1_BITMAP_OPTIONS_TARGET | D2D1_BITMAP_OPTIONS_CANNOT_DRAW;
+            let drawn = self.dc.CreateBitmapFromDxgiSurface(&piece, Some(&Gfx::bitmap_properties(options, D2D1_ALPHA_MODE_IGNORE))).and_then(|target| {
+                self.dc.SetTarget(&target);
+                self.dc.BeginDraw();
+                self.dc.SetTextAntialiasMode(D2D1_TEXT_ANTIALIAS_MODE_GRAYSCALE);
+                let mut place = Matrix3x2::identity();
+                (place.m31, place.m32) = ((at.x - area.left) as f32, (at.y - area.top) as f32);
+                self.dc.SetTransform(&place);
+                let clip = RectF { left: area.left as f32, top: area.top as f32, right: area.right as f32, bottom: area.bottom as f32 };
+                self.dc.PushAxisAlignedClip(&clip, D2D1_ANTIALIAS_MODE_ALIASED);
+                let drawn = draw(&Canvas { dc: &self.dc, brush: &self.brush });
+                self.dc.PopAxisAlignedClip();
+                self.dc.EndDraw(None, None).and(drawn)
+            });
+            self.dc.SetTarget(None);
+            // What was lent has to be given back even when drawing failed.
+            self.surface.EndDraw().and(drawn)?;
+            self.dcomp.Commit()
+        }
+    }
+}
+
 pub struct Canvas<'a> {
     pub dc: &'a ID2D1DeviceContext,
     brush: &'a ID2D1SolidColorBrush,
@@ -767,15 +834,21 @@ impl Canvas<'_> {
     /// The same with round corners.
     pub fn image_round(&self, bitmap: &Bitmap, dest: RectF, radius: f32) {
         let (w, h) = bitmap_size(bitmap);
-        let (across, down) = ((dest.right - dest.left) / w.max(1.0), (dest.bottom - dest.top) / h.max(1.0));
+        self.image_part(bitmap, rect(0.0, 0.0, w, h), dest, radius, false);
+    }
+
+    /// A part of an image, with round corners and maybe as in a mirror.
+    pub fn image_part(&self, bitmap: &Bitmap, part: RectF, dest: RectF, radius: f32, mirrored: bool) {
+        let (across, down) = ((dest.right - dest.left) / (part.right - part.left).max(1.0), (dest.bottom - dest.top) / (part.bottom - part.top).max(1.0));
         let look = D2D1_BITMAP_BRUSH_PROPERTIES1 {
             extendModeX: D2D1_EXTEND_MODE_CLAMP,
             extendModeY: D2D1_EXTEND_MODE_CLAMP,
             interpolationMode: D2D1_INTERPOLATION_MODE_HIGH_QUALITY_CUBIC,
         };
+        let (m11, m31) = if mirrored { (-across, dest.right + part.left * across) } else { (across, dest.left - part.left * across) };
         unsafe {
             let Ok(brush) = self.dc.CreateBitmapBrush(bitmap, Some(&look), None) else { return self.image(bitmap, dest, 1.0) };
-            brush.SetTransform(&Matrix3x2 { m11: across, m12: 0.0, m21: 0.0, m22: down, m31: dest.left, m32: dest.top });
+            brush.SetTransform(&Matrix3x2 { m11, m12: 0.0, m21: 0.0, m22: down, m31, m32: dest.top - part.top * down });
             self.dc.FillRoundedRectangle(&D2D1_ROUNDED_RECT { rect: dest, radiusX: radius, radiusY: radius }, &brush);
         }
     }

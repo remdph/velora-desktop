@@ -9,6 +9,7 @@ The programs of Velora are made with these libraries. Each one belongs to its au
   aho-corasick 1.1.5  (Unlicense OR MIT)  https://github.com/BurntSushi/aho-corasick
   alacritty_terminal 0.26.0  (Apache-2.0)  https://github.com/alacritty/alacritty
   arrayvec 0.7.9  (MIT OR Apache-2.0)  https://github.com/bluss/arrayvec
+  astro-float-num 0.3.7  (MIT)  https://github.com/stencillogic/astro-float
   atomic-waker 1.1.2  (Apache-2.0 OR MIT)  https://github.com/smol-rs/atomic-waker
   base64 0.22.1  (MIT OR Apache-2.0)  https://github.com/marshallpierce/rust-base64
   bitflags 2.13.2  (MIT OR Apache-2.0)  https://github.com/bitflags/bitflags
@@ -16,13 +17,22 @@ The programs of Velora are made with these libraries. Each one belongs to its au
   concurrent-queue 2.5.0  (Apache-2.0 OR MIT)  https://github.com/smol-rs/concurrent-queue
   crossbeam-utils 0.8.23  (MIT OR Apache-2.0)  https://github.com/crossbeam-rs/crossbeam
   cursor-icon 1.2.0  (MIT OR Apache-2.0 OR Zlib)  https://github.com/rust-windowing/cursor-icon
+  either 1.19.0  (MIT OR Apache-2.0)  https://github.com/rayon-rs/either
   fastrand 2.5.0  (Apache-2.0 OR MIT)  https://github.com/smol-rs/fastrand
+  foldhash 0.2.0  (Zlib)  https://github.com/orlp/foldhash
   futures-io 0.3.34  (MIT OR Apache-2.0)  https://github.com/rust-lang/futures-rs
+  g2gen 1.2.3  (MIT/Apache-2.0)  https://github.com/WanzenBug/g2p
+  g2p 1.2.3  (MIT/Apache-2.0)  https://github.com/WanzenBug/g2p
+  g2poly 1.2.3  (MIT/Apache-2.0)  https://github.com/WanzenBug/g2p
+  hashbrown 0.17.2  (MIT OR Apache-2.0)  https://github.com/rust-lang/hashbrown
   home 0.5.12  (MIT OR Apache-2.0)  https://github.com/rust-lang/cargo
+  itertools 0.10.5  (MIT/Apache-2.0)  https://github.com/rust-itertools/itertools
   itoa 1.0.19  (MIT OR Apache-2.0)  https://github.com/dtolnay/itoa
+  lazy_static 1.5.1  (MIT OR Apache-2.0)  https://github.com/rust-lang-nursery/lazy-static.rs
   libc 0.2.192  (MIT OR Apache-2.0)  https://github.com/rust-lang/libc
   lock_api 0.4.14  (MIT OR Apache-2.0)  https://github.com/Amanieu/parking_lot
   log 0.4.35  (MIT OR Apache-2.0)  https://github.com/rust-lang/log
+  lru 0.18.5  (MIT)  https://github.com/jeromefroe/lru-rs.git
   memchr 2.8.4  (Unlicense OR MIT)  https://github.com/BurntSushi/memchr
   miow 0.6.1  (MIT OR Apache-2.0)  https://github.com/yoshuawuyts/miow
   parking_lot 0.12.5  (MIT OR Apache-2.0)  https://github.com/Amanieu/parking_lot
@@ -34,6 +44,7 @@ The programs of Velora are made with these libraries. Each one belongs to its au
   quote 1.0.47  (MIT OR Apache-2.0)  https://github.com/dtolnay/quote
   regex-automata 0.4.19  (MIT OR Apache-2.0)  https://github.com/rust-lang/regex
   regex-syntax 0.8.12  (MIT OR Apache-2.0)  https://github.com/rust-lang/regex
+  rqrr 0.11.0  ((MIT OR Apache-2.0) AND ISC)  https://github.com/WanzenBug/rqrr
   Rust standard library  (MIT OR Apache-2.0)  https://github.com/rust-lang/rust
   scopeguard 1.2.0  (MIT OR Apache-2.0)  https://github.com/bluss/scopeguard
   serde 1.0.230  (MIT OR Apache-2.0)  https://github.com/serde-rs/serde
@@ -332,11 +343,38 @@ DEALINGS IN THE SOFTWARE.
 
 --------------------------------------------------------------------------------
 
+astro-float-num 0.3.7  (MIT)  https://github.com/stencillogic/astro-float
+
+MIT License
+
+Copyright (c) 2022 stencillogic
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+--------------------------------------------------------------------------------
+
 atomic-waker 1.1.2  (Apache-2.0 OR MIT)  https://github.com/smol-rs/atomic-waker
 concurrent-queue 2.5.0  (Apache-2.0 OR MIT)  https://github.com/smol-rs/concurrent-queue
 fastrand 2.5.0  (Apache-2.0 OR MIT)  https://github.com/smol-rs/fastrand
 home 0.5.12  (MIT OR Apache-2.0)  https://github.com/rust-lang/cargo
 itoa 1.0.19  (MIT OR Apache-2.0)  https://github.com/dtolnay/itoa
+lazy_static 1.5.1  (MIT OR Apache-2.0)  https://github.com/rust-lang-nursery/lazy-static.rs
 pin-project-lite 0.2.19  (Apache-2.0 OR MIT)  https://github.com/taiki-e/pin-project-lite
 piper 0.2.5  (MIT OR Apache-2.0)  https://github.com/smol-rs/piper
 polling 3.12.0  (Apache-2.0 OR MIT)  https://github.com/smol-rs/polling
@@ -522,10 +560,122 @@ SOFTWARE.
 
 --------------------------------------------------------------------------------
 
+either 1.19.0  (MIT OR Apache-2.0)  https://github.com/rayon-rs/either
+itertools 0.10.5  (MIT/Apache-2.0)  https://github.com/rust-itertools/itertools
+
+Copyright (c) 2015
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+--------------------------------------------------------------------------------
+
+foldhash 0.2.0  (Zlib)  https://github.com/orlp/foldhash
+
+Copyright (c) 2024 Orson Peters
+
+This software is provided 'as-is', without any express or implied warranty. In
+no event will the authors be held liable for any damages arising from the use of
+this software.
+
+Permission is granted to anyone to use this software for any purpose, including
+commercial applications, and to alter it and redistribute it freely, subject to
+the following restrictions:
+
+1. The origin of this software must not be misrepresented; you must not claim
+    that you wrote the original software. If you use this software in a product,
+    an acknowledgment in the product documentation would be appreciated but is
+    not required.
+
+2. Altered source versions must be plainly marked as such, and must not be
+    misrepresented as being the original software.
+
+3. This notice may not be removed or altered from any source distribution.
+
+--------------------------------------------------------------------------------
+
 futures-io 0.3.34  (MIT OR Apache-2.0)  https://github.com/rust-lang/futures-rs
 
 Copyright (c) 2016 Alex Crichton
 Copyright (c) 2017 The Tokio Authors
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+--------------------------------------------------------------------------------
+
+g2gen 1.2.3  (MIT/Apache-2.0)  https://github.com/WanzenBug/g2p
+g2p 1.2.3  (MIT/Apache-2.0)  https://github.com/WanzenBug/g2p
+g2poly 1.2.3  (MIT/Apache-2.0)  https://github.com/WanzenBug/g2p
+
+The MIT License (MIT)
+Copyright (c) 2018 Moritz 'WanzenBug' Wanzenböck
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE
+OR OTHER DEALINGS IN THE SOFTWARE.
+
+--------------------------------------------------------------------------------
+
+hashbrown 0.17.2  (MIT OR Apache-2.0)  https://github.com/rust-lang/hashbrown
+
+Copyright (c) 2016 Amanieu d'Antras
 
 Permission is hereby granted, free of charge, to any
 person obtaining a copy of this software and associated
@@ -612,6 +762,77 @@ CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
 OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
+
+--------------------------------------------------------------------------------
+
+lru 0.18.5  (MIT)  https://github.com/jeromefroe/lru-rs.git
+
+MIT License
+
+Copyright (c) 2016 Jerome Froelich
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+--------------------------------------------------------------------------------
+
+rqrr 0.11.0  ((MIT OR Apache-2.0) AND ISC)  https://github.com/WanzenBug/rqrr
+
+Copyright 2019 Moritz Wanzenböck <moritz@wanzenbug.xyz>
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject
+to the following conditions:
+
+The above copyright notice and this permission notice shall be included
+in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+quirc -- QR-code recognition library
+Copyright (C) 2010-2012 Daniel Beer <dlbeer@gmail.com>
+
+ISC License
+===========
+
+Permission to use, copy, modify, and/or distribute this software for
+any purpose with or without fee is hereby granted, provided that the
+above copyright notice and this permission notice appear in all
+copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL
+WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE
+AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL
+DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR
+PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
+PERFORMANCE OF THIS SOFTWARE.
 
 --------------------------------------------------------------------------------
 

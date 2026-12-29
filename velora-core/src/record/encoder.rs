@@ -2,24 +2,22 @@
 //!
 //! It is another program, and not a part of this one: it only talks to it through its command line and what it reads.
 
-use super::image::Layout;
+use super::Layout;
+use crate::config::RecordOptions;
+use crate::{log, process};
 use std::io::{BufRead, BufReader, Read, Write};
 use std::os::windows::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::sync::{Arc, Mutex};
-use velora_core::config::RecordOptions;
-use velora_core::{log, process};
 use windows::Win32::System::Threading::CREATE_NO_WINDOW;
 
 const PROGRAM: &str = "velora-ffmpeg.exe";
 
 pub fn program() -> Option<PathBuf> {
-    if cfg!(test) {
-        // Tests run from a folder of their own.
-        return Some(Path::new(env!("CARGO_MANIFEST_DIR")).join("ffmpeg").join(PROGRAM));
-    }
-    process::component(PROGRAM)
+    // Tests run from a folder of their own, where it is not.
+    let kept = || Path::new(env!("CARGO_MANIFEST_DIR")).join("../velora-capture/ffmpeg").join(PROGRAM);
+    process::component(PROGRAM).or_else(|| cfg!(debug_assertions).then(kept).filter(|p| p.exists()))
 }
 
 /// Starts ffmpeg, without a console.
@@ -241,7 +239,7 @@ pub fn again(from: &Path, to: &Path, how: &[String], length: f64, mut step: impl
 #[cfg(test)]
 mod tests {
     use super::*;
-    use velora_core::config::Config;
+    use crate::config::Config;
 
     fn has(list: &[String], name: &str, value: &str) -> bool {
         list.windows(2).any(|w| w[0] == name && w[1] == value)

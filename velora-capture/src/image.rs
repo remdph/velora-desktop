@@ -8,6 +8,7 @@ use std::mem::ManuallyDrop;
 use std::time::Instant;
 use velora_core::gfx::{Pixels, RectF, rect};
 use velora_core::log;
+use velora_core::record::{Frames, Layout, Plan, even};
 use velora_core::win::{height, key_down, overlap, width};
 use windows::Win32::Foundation::{HMODULE, POINT, RECT};
 use windows::Win32::Graphics::Direct2D::Common::*;
@@ -19,45 +20,6 @@ use windows::Win32::Graphics::Dxgi::*;
 use windows::Win32::UI::Input::KeyboardAndMouse::{VK_LBUTTON, VK_RBUTTON};
 use windows::core::{Interface, Result};
 use windows_numerics::Vector2;
-
-/// How the pixels of a frame are laid out, in the words of ffmpeg.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub enum Layout {
-    /// Light for every pixel, and colour for every four.
-    Nv12,
-    Bgra,
-}
-
-impl Layout {
-    pub fn name(self) -> &'static str {
-        match self {
-            Self::Nv12 => "nv12",
-            Self::Bgra => "bgra",
-        }
-    }
-
-    pub fn bytes(self, (w, h): (u32, u32)) -> usize {
-        let pixels = w as usize * h as usize;
-        if self == Self::Nv12 { pixels * 3 / 2 } else { pixels * 4 }
-    }
-}
-
-/// The part of the screen that is recorded, without the odd line that videos cannot have.
-pub fn even(area: &RECT) -> RECT {
-    RECT { right: area.left + (width(area) & !1).max(2), bottom: area.top + (height(area) & !1).max(2), ..*area }
-}
-
-/// The size of the video: that of the area, or less when its short side goes over `limit` lines.
-pub fn reduced((w, h): (u32, u32), limit: Option<u32>) -> (u32, u32) {
-    let short = w.min(h);
-    match limit.filter(|l| *l < short) {
-        None => (w, h),
-        Some(limit) => {
-            let part = |v: u32| (((v as f64 * limit as f64 / short as f64) / 2.0).round() as u32 * 2).max(2);
-            (part(w), part(h))
-        }
-    }
-}
 
 /// A monitor Windows hands over.
 struct Output {
@@ -324,10 +286,6 @@ impl Image {
         }
     }
 
-    pub fn layout(&self) -> Layout {
-        if self.converter.is_some() { Layout::Nv12 } else { Layout::Bgra }
-    }
-
     /// Brings what changed on the screen. Returns whether anything did.
     fn look(&mut self) -> Result<bool> {
         let first = self.last.is_none();
@@ -407,7 +365,7 @@ impl Image {
     }
 
     /// The next frame. `false` when it is the same as the last one. `elapsed` is what passed since then, in seconds.
-    pub fn next(&mut self, frame: &mut Vec<u8>, elapsed: f32) -> Result<bool> {
+    fn take(&mut self, frame: &mut Vec<u8>, elapsed: f32) -> Result<bool> {
         let changed = self.look()?;
         let shown = grab::shown_pointer().filter(|_| self.options.pointer || self.options.clicks);
         if let Some((cursor, _)) = shown {
@@ -480,22 +438,29 @@ impl Image {
     }
 }
 
+/// For a recording of the screen.
+pub fn frames(plan: &Plan) -> std::result::Result<Box<dyn Frames>, String> {
+    let looks = Options { pointer: plan.options.pointer, clicks: plan.options.clicks };
+    Ok(Box::new(Image::open(plan.area, plan.size(), looks).map_err(|e| e.message())?))
+}
+
+impl Frames for Image {
+    fn layout(&self) -> Layout {
+        if self.converter.is_some() { Layout::Nv12 } else { Layout::Bgra }
+    }
+
+    fn next(&mut self, frame: &mut Vec<u8>, elapsed: f32) -> std::result::Result<bool, String> {
+        self.take(frame, elapsed).map_err(|e| e.message())
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn videos_have_even_sides() {
-        let r = even(&RECT { left: 5, top: 7, right: 106, bottom: 58 });
-        assert_eq!((width(&r), height(&r), r.left), (100, 50, 5));
-        assert_eq!(width(&even(&RECT { left: 0, top: 0, right: 1, bottom: 9 })), 2);
-        assert_eq!(reduced((3840, 2160), Some(1080)), (1920, 1080));
-        // One that is taller than wide.
-        assert_eq!(reduced((1080, 1920), Some(720)), (720, 1280));
-        assert_eq!(reduced((1366, 768), Some(1080)), (1366, 768));
-        assert_eq!(reduced((1366, 768), Some(720)), (1280, 720));
-        assert_eq!(reduced((3441, 1441), None), (3441, 1441));
-    }
+    use std::time::Duration;
+    use velora_core::config::{Config, RecordOptions};
+    use velora_core::record::encoder::{self, Engine};
+    use velora_core::record::Recorder;
 
     #[test]
     #[ignore = "looks at the screen"]
@@ -520,9 +485,54 @@ mod tests {
         assert_eq!(red, [63.0, 102.0, 240.0]);
     }
 
+    fn plan(name: &str, sound: bool) -> Plan {
+        let options = RecordOptions { sound, ..Config::default().record };
+        let file = std::env::temp_dir().join(format!("velora-test-{}-{name}.mp4", std::process::id()));
+        Plan { area: RECT { left: 0, top: 0, right: 641, bottom: 361 }, file, options, engine: Engine::Processor }
+    }
+
+    /// Records a corner of the screen for two seconds, with a pause in the middle, and deletes it.
     #[test]
-    fn frames_have_the_bytes_ffmpeg_expects() {
-        assert_eq!(Layout::Nv12.bytes((1920, 1080)), 3_110_400);
-        assert_eq!(Layout::Bgra.bytes((10, 4)), 160);
+    #[ignore = "records the screen"]
+    fn a_recording_is_a_video_without_its_pauses() {
+        for (name, slow, sound) in [("fast", false, true), ("slow", true, false)] {
+            if slow {
+                unsafe { std::env::set_var("VELORA_SLOW_CAPTURE", "1") };
+            }
+            let plan = plan(name, sound);
+            let file = plan.file.clone();
+            let recorder = Recorder::start(plan, frames, || {});
+            let start = Instant::now();
+            while recorder.seconds() < 1.0 {
+                assert!(start.elapsed() < Duration::from_secs(10), "it does not start");
+                std::thread::sleep(Duration::from_millis(5));
+            }
+            recorder.pause(true);
+            std::thread::sleep(Duration::from_millis(700));
+            assert!((1.0..1.1).contains(&recorder.seconds()));
+            recorder.pause(false);
+            std::thread::sleep(Duration::from_millis(1000));
+            let length = recorder.finish().unwrap();
+            assert!((1.95..2.3).contains(&length), "{name}: {length}");
+            let bytes = std::fs::read(&file).unwrap();
+            assert_eq!(&bytes[4..8], b"ftyp");
+            // Compressed again, it is another one and lasts the same.
+            let small = file.with_extension("small.mp4");
+            let how = encoder::compress(encoder::Codec::H264, Engine::Processor, 33, (640, 360), 30, false);
+            let mut steps = Vec::new();
+            encoder::again(&file, &small, &how, length, |at| {
+                steps.push(at);
+                true
+            })
+            .unwrap();
+            assert!(steps.last().is_some_and(|s| *s > 0.9), "{steps:?}");
+            assert!(std::fs::metadata(&small).unwrap().len() > 1000);
+            // One that is not wanted any more leaves nothing.
+            let other = file.with_extension("other.mp4");
+            assert_eq!(encoder::again(&file, &other, &how, length, |_| false), Err(String::new()));
+            assert!(!other.exists());
+            std::fs::remove_file(file).unwrap();
+            std::fs::remove_file(small).unwrap();
+        }
     }
 }

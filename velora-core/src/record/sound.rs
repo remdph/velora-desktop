@@ -1,12 +1,12 @@
 //! What the computer plays and what the microphone hears, together in one track.
 
 use super::Shared;
+use crate::log;
 use super::time::SECOND;
 use std::collections::VecDeque;
 use std::io::Write;
 use std::sync::atomic::Ordering::Relaxed;
 use std::time::Duration;
-use velora_core::log;
 use windows::Win32::Media::Audio::*;
 use windows::Win32::System::Com::*;
 use windows::core::Result;

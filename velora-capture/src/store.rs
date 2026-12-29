@@ -4,33 +4,14 @@ use std::path::{Path, PathBuf};
 use velora_core::config::{CaptureOptions, RecordOptions};
 use velora_core::gfx::{self, Pixels};
 use velora_core::i18n::tr;
+use velora_core::places::{free, known, written};
 use velora_core::win::take_pwstr;
 use windows::Win32::Foundation::{HWND, SYSTEMTIME};
 use windows::Win32::System::Com::*;
 use windows::Win32::System::SystemInformation::GetLocalTime;
 use windows::Win32::UI::Shell::Common::COMDLG_FILTERSPEC;
 use windows::Win32::UI::Shell::*;
-use windows::core::{GUID, HSTRING, Result, w};
-
-fn known(id: &GUID) -> Option<PathBuf> {
-    unsafe { SHGetKnownFolderPath(id, KF_FLAG_CREATE, None).ok().map(|p| PathBuf::from(take_pwstr(p))) }
-}
-
-/// A folder the user wrote, with the variables of Windows in it.
-fn written(text: &str) -> Option<PathBuf> {
-    let text = text.trim().trim_matches('"');
-    let mut out = String::new();
-    let mut parts = text.split('%');
-    out.push_str(parts.next()?);
-    while let Some(name) = parts.next() {
-        match (std::env::var(name), parts.next()) {
-            (Ok(value), Some(rest)) => out += &(value + rest),
-            (_, rest) => out += &format!("%{name}{}", rest.map_or(String::new(), |r| format!("%{r}"))),
-        }
-    }
-    let path = PathBuf::from(out);
-    path.is_absolute().then_some(path)
-}
+use windows::core::{HSTRING, Result, w};
 
 pub fn pictures(options: &CaptureOptions) -> PathBuf {
     let folder = written(&options.folder).or_else(|| known(&FOLDERID_Screenshots)).unwrap_or_else(std::env::temp_dir);
@@ -73,13 +54,6 @@ pub fn named(pattern: &str, t: &SYSTEMTIME) -> String {
     }
     let clean: String = out.chars().map(|c| if c.is_control() || r#"<>:"/\|?*"#.contains(c) { '-' } else { c }).collect();
     clean.trim().trim_end_matches('.').to_owned()
-}
-
-/// A file that is not there yet.
-pub fn free(folder: &Path, name: &str, extension: &str) -> PathBuf {
-    let name = if name.is_empty() { tr("Capture", "Captura") } else { name };
-    let numbered = |n: u32| folder.join(if n == 1 { format!("{name}.{extension}") } else { format!("{name} ({n}).{extension}") });
-    (1..10_000).map(numbered).find(|p| !p.exists()).unwrap_or_else(|| numbered(10_000))
 }
 
 fn now() -> SYSTEMTIME {

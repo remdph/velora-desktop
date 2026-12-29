@@ -6,13 +6,13 @@ use crate::live::{self, Countdown, Live};
 use crate::notice::{self, About, Card};
 use crate::overlay::{self, Overlay};
 use crate::pin::{self, Pin};
-use crate::record::{Plan, Recorder, encoder};
 use crate::{grab, store};
 use std::cell::{Cell, OnceCell, RefCell};
 use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::atomic::{AtomicBool, AtomicIsize, Ordering::Relaxed};
 use std::sync::{Arc, Mutex};
+use velora_core::record::{Plan, Recorder, encoder};
 use velora_core::config::{self, Config};
 use velora_core::dialog::{self, Question};
 use velora_core::flyout::Flyout;
@@ -420,12 +420,12 @@ fn record(area: RECT, first: Rc<Pixels>) {
     }
     // Found out while it counts, not to make anybody wait.
     let early = options.clone();
-    std::thread::spawn(move || crate::record::engine(&early));
+    std::thread::spawn(move || velora_core::record::engine(&early));
     let seconds = options.countdown.parse().unwrap_or(0);
     Countdown::start(&view(), seconds, &area, move || {
         let plan_options = options.clone();
         work(
-            move || crate::record::engine(&plan_options),
+            move || velora_core::record::engine(&plan_options),
             {
                 let first = Pixels::clone(&first);
                 move |engine| begin(Plan { area, file: store::video_file(&options), options, engine }, first)
@@ -435,7 +435,7 @@ fn record(area: RECT, first: Rc<Pixels>) {
 }
 
 fn begin(plan: Plan, first: Pixels) {
-    let recorder = Recorder::start(plan, || {
+    let recorder = Recorder::start(plan, crate::image::frames, || {
         // It may end on its own, when something goes wrong.
         back(|| {
             if let Some(live) = live::current() {
@@ -541,7 +541,7 @@ fn transcode(from: PathBuf, plan: Plan, length: f64, first: Pixels) {
 pub fn compress(from: PathBuf, plan: Plan, length: f64) {
     let name = from.file_stem().unwrap_or_default().to_string_lossy().into_owned();
     let folder = from.parent().map(PathBuf::from).unwrap_or_default();
-    let to = store::free(&folder, &format!("{name} ({})", tr("small", "ligera")), "mp4");
+    let to = velora_core::places::free(&folder, &format!("{name} ({})", tr("small", "ligera")), "mp4");
     let first = notice::picture().unwrap_or(Pixels { width: 1, height: 1, data: vec![0, 0, 0, 255] });
     transcode(from, Plan { file: to, ..plan }, length, first);
 }

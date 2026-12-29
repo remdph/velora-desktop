@@ -564,6 +564,11 @@ impl WindowStyle {
     pub fn backdrop(&self, translucent: bool) -> Option<Color> {
         if translucent { Some(self.tint).filter(|t| t.a > 0.0) } else { Some(self.control) }
     }
+
+    /// For what floats over the rest: nothing is seen through it.
+    pub fn solid(&self) -> Color {
+        self.body.alpha(1.0)
+    }
 }
 
 impl Theme {

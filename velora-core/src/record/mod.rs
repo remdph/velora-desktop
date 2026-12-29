@@ -1,12 +1,13 @@
-//! Recording: takes frames at an even pace, joins the sound, and hands both to ffmpeg.
+//! Recording: takes frames at an even pace, wherever they come from, joins the sound, and hands both to ffmpeg.
 
 pub mod encoder;
-pub mod image;
 mod sound;
 mod time;
 
+use crate::config::RecordOptions;
+use crate::log;
+use crate::win::{height, width};
 use encoder::Engine;
-use image::{Image, Layout};
 use std::fs::File;
 use std::io::Write;
 use std::os::windows::io::FromRawHandle;
@@ -19,15 +20,58 @@ use std::sync::{Arc, Mutex, OnceLock};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 use time::{SECOND, Timeline};
-use velora_core::config::RecordOptions;
-use velora_core::log;
-use velora_core::win::{height, width};
 use windows::Win32::Foundation::{ERROR_PIPE_CONNECTED, INVALID_HANDLE_VALUE, RECT};
 use windows::Win32::Media::{timeBeginPeriod, timeEndPeriod};
 use windows::Win32::Storage::FileSystem::{FILE_FLAG_FIRST_PIPE_INSTANCE, PIPE_ACCESS_OUTBOUND};
 use windows::Win32::System::Com::{COINIT_MULTITHREADED, CoInitializeEx};
 use windows::Win32::System::Pipes::*;
 use windows::core::HSTRING;
+
+/// How the pixels of a frame are laid out, in the words of ffmpeg.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Layout {
+    /// Light for every pixel, and colour for every four.
+    Nv12,
+    Bgra,
+}
+
+impl Layout {
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Nv12 => "nv12",
+            Self::Bgra => "bgra",
+        }
+    }
+
+    pub fn bytes(self, (w, h): (u32, u32)) -> usize {
+        let pixels = w as usize * h as usize;
+        if self == Self::Nv12 { pixels * 3 / 2 } else { pixels * 4 }
+    }
+}
+
+/// The part of the screen that is recorded, without the odd line that videos cannot have.
+pub fn even(area: &RECT) -> RECT {
+    RECT { right: area.left + (width(area) & !1).max(2), bottom: area.top + (height(area) & !1).max(2), ..*area }
+}
+
+/// The size of the video: that of the area, or less when its short side goes over `limit` lines.
+pub fn reduced((w, h): (u32, u32), limit: Option<u32>) -> (u32, u32) {
+    let short = w.min(h);
+    match limit.filter(|l| *l < short) {
+        None => (w, h),
+        Some(limit) => {
+            let part = |v: u32| (((v as f64 * limit as f64 / short as f64) / 2.0).round() as u32 * 2).max(2);
+            (part(w), part(h))
+        }
+    }
+}
+
+/// Where the frames come from.
+pub trait Frames {
+    fn layout(&self) -> Layout;
+    /// Writes the next frame, or returns false when it is the same as the last one. `elapsed` is in seconds.
+    fn next(&mut self, frame: &mut Vec<u8>, elapsed: f32) -> Result<bool, String>;
+}
 
 /// What is shared by those who work on a recording.
 #[derive(Default)]
@@ -55,7 +99,7 @@ impl Shared {
 /// What is going to be recorded, and how.
 #[derive(Clone, Debug)]
 pub struct Plan {
-    /// On the screen.
+    /// On the screen, or that of the picture of a camera.
     pub area: RECT,
     pub file: PathBuf,
     pub options: RecordOptions,
@@ -68,8 +112,8 @@ impl Plan {
     }
 
     pub fn size(&self) -> (u32, u32) {
-        let area = image::even(&self.area);
-        image::reduced((width(&area) as u32, height(&area) as u32), self.options.size.parse().ok())
+        let area = even(&self.area);
+        reduced((width(&area) as u32, height(&area) as u32), self.options.size.parse().ok())
     }
 
     /// Whether it is compressed while it is recorded.
@@ -115,14 +159,15 @@ pub struct Recorder {
 }
 
 impl Recorder {
-    pub fn start(plan: Plan, done: impl FnOnce() + Send + 'static) -> Self {
+    /// `open` is called in the thread that reads the frames.
+    pub fn start(plan: Plan, open: impl FnOnce(&Plan) -> Result<Box<dyn Frames>, String> + Send + 'static, done: impl FnOnce() + Send + 'static) -> Self {
         let shared = Arc::new(Shared::default());
         shared.sound.store(plan.options.sound, Relaxed);
         shared.microphone.store(plan.options.microphone, Relaxed);
         let has_sound = plan.options.sound || plan.options.microphone;
         let (mine, copy) = (shared.clone(), plan.clone());
         let work = std::thread::spawn(move || {
-            if let Err(e) = run(&mine, &copy, has_sound) {
+            if let Err(e) = run(&mine, &copy, open, has_sound) {
                 mine.fail(e);
             }
             done();
@@ -229,18 +274,17 @@ impl Drop for Fine {
     }
 }
 
-fn run(shared: &Arc<Shared>, plan: &Plan, has_sound: bool) -> Result<(), String> {
+fn run(shared: &Arc<Shared>, plan: &Plan, open: impl FnOnce(&Plan) -> Result<Box<dyn Frames>, String>, has_sound: bool) -> Result<(), String> {
     let _ = unsafe { CoInitializeEx(None, COINIT_MULTITHREADED) };
     let (fps, size, live) = (plan.fps(), plan.size(), plan.is_live());
-    let looks = image::Options { pointer: plan.options.pointer, clicks: plan.options.clicks };
-    let mut image = Image::open(plan.area, size, looks).map_err(|e| e.message())?;
-    let layout: Layout = image.layout();
+    let mut image = open(plan)?;
+    let layout = image.layout();
     // Read before anything else starts: it is the slowest one, and time runs from here.
     let mut frame = Vec::new();
-    image.next(&mut frame, 0.0).map_err(|e| e.message())?;
+    image.next(&mut frame, 0.0)?;
 
     static COUNT: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
-    let name = format!(r"\\.\pipe\velora-capture-{}-{}", std::process::id(), COUNT.fetch_add(1, Relaxed));
+    let name = format!(r"\\.\pipe\velora-record-{}-{}", std::process::id(), COUNT.fetch_add(1, Relaxed));
     let sound_pipe = has_sound.then(|| pipe(&name)).transpose()?;
     let to = if live { plan.file.clone() } else { plan.draft() };
     let mut child = encoder::ffmpeg()?
@@ -293,7 +337,7 @@ fn run(shared: &Arc<Shared>, plan: &Plan, has_sound: bool) -> Result<(), String>
             Ok(true) => Order::Frame(frame, due + owed),
             Ok(false) => Order::Same(due + owed),
             Err(e) => {
-                shared.fail(e.message());
+                shared.fail(e);
                 break;
             }
         };

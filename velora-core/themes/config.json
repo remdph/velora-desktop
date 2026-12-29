@@ -46,6 +46,8 @@
     "keys": true
   },
   "dock": {
+    "full_width": false,
+    "align": "center",
     "auto_hide": false,
     "tooltips": true,
     "previews": "always",
@@ -175,6 +177,23 @@
     "degrees": "celsius",
     "confirm": true
   },
+  "notes": {
+    "folder": "",
+    "sort": "changed",
+    "groups": true,
+    "gallery": false,
+    "size": 15,
+    "sums": true
+  },
+  "camera": {
+    "folder": "",
+    "timer": "0",
+    "grid": "none",
+    "mirror": true,
+    "sound": true,
+    "codes": true,
+    "microphone": true
+  },
   "updates": {
     "velora": "auto"
   },
@@ -182,6 +201,7 @@
     "language": "windows",
     "start_with_windows": true,
     "windows_key": "launcher",
-    "alt_tab_all_windows": true
+    "alt_tab_all_windows": true,
+    "xbox_button": true
   }
 }

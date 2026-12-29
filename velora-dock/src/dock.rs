@@ -71,6 +71,16 @@ fn spread(alone: f32, windows: usize) -> f32 {
     if count == 1.0 || alone == 0.0 { alone } else { alone.max(count * PART + (count - 1.0) * PART_GAP) }
 }
 
+/// Where what there is begins in a dock of that width.
+fn lead(whole: i32, content: i32, align: &str) -> i32 {
+    let spare = (whole - content).max(0);
+    match align {
+        "left" => 0,
+        "right" => spare,
+        _ => spare / 2,
+    }
+}
+
 /// Splits an indicator in one part per window: where each begins, and its width. While it grows or shrinks
 /// there may be no room for all of them, and then it is whole.
 fn parts(whole: f32, windows: usize, gap: f32) -> Vec<(f32, f32)> {
@@ -241,10 +251,10 @@ impl Dock {
     fn dress(&self, gfx: Rc<Gfx>, surface: Surface, monitor: Monitor) {
         let theme = Theme::load(theme::Surface::System);
         menu::follow(&theme);
-        let applied =
-            self.material.apply(&theme, &theme.dock.material, Shape::Floating(theme.dock.radius), monitor.scale);
-        let _ = unsafe { SetWindowTheme(self.tooltip, theme.tooltip_class(), None) };
         let options = Config::load().dock;
+        let shape = if options.full_width { Shape::Flat } else { Shape::Floating(theme.dock.radius) };
+        let applied = self.material.apply(&theme, &theme.dock.material, shape, monitor.scale);
+        let _ = unsafe { SetWindowTheme(self.tooltip, theme.tooltip_class(), None) };
         self.view.replace(Some(View { gfx, surface, theme, options, monitor, size: Cell::new((0, 0)), applied }));
         // Icons are loaded at the exact size they are shown.
         self.requested.borrow_mut().clear();
@@ -275,13 +285,29 @@ impl Dock {
 
     /// Width of one button, reduced when there are too many to fit.
     fn cell(&self, view: &View) -> f32 {
-        let room = width(&view.monitor.rect) as f32 * 0.94 - self.extra(view);
+        let most = if view.options.full_width { 1.0 } else { 0.94 };
+        let room = width(&view.monitor.rect) as f32 * most - self.extra(view);
         (view.theme.dock.button_width * view.monitor.scale).min(room / self.count(view).0.max(1) as f32).floor()
     }
 
+    /// Width of everything there is in it.
+    fn content(&self, view: &View) -> i32 {
+        (self.cell(view) * self.count(view).0.max(1) as f32 + self.extra(view)).round() as i32
+    }
+
     fn desired_size(&self, view: &View) -> (i32, i32) {
-        let w = self.cell(view) * self.count(view).0.max(1) as f32 + self.extra(view);
-        (w.round() as i32, (view.theme.dock.height * view.monitor.scale).round() as i32)
+        let w = if view.options.full_width { width(&view.monitor.rect) } else { self.content(view) };
+        (w, (view.theme.dock.height * view.monitor.scale).round() as i32)
+    }
+
+    /// What is left empty before the first button and its margin.
+    fn lead(&self, view: &View) -> i32 {
+        lead(view.size.get().0, self.content(view), &view.options.align)
+    }
+
+    /// Distance to the edge of the screen, in pixels.
+    fn margin(view: &View) -> i32 {
+        if view.options.full_width { 0 } else { (view.theme.dock.margin * view.monitor.scale).round() as i32 }
     }
 
     /// Window rectangle on screen, ignoring auto-hide.
@@ -289,7 +315,7 @@ impl Dock {
         let (w, h) = view.size.get();
         let m = view.monitor.rect;
         let left = m.left + (width(&m) - w) / 2;
-        let bottom = m.bottom - (view.theme.dock.margin * view.monitor.scale).round() as i32;
+        let bottom = m.bottom - Self::margin(view);
         RECT { left, top: bottom - h, right: left + w, bottom }
     }
 
@@ -298,7 +324,7 @@ impl Dock {
         let s = view.monitor.scale;
         let cell = self.cell(view);
         let look = &view.theme.dock;
-        let mut x = (self.home(view).left - view.monitor.rect.left) as f32 + look.padding * s;
+        let mut x = (self.home(view).left - view.monitor.rect.left + self.lead(view)) as f32 + look.padding * s;
         let mut out = Vec::new();
         for (index, app) in self.apps.borrow().list.iter().enumerate() {
             if self.drop_gap.get() == Some(index) {
@@ -343,10 +369,7 @@ impl Dock {
     /// Asks Velora Desktop to keep maximized windows clear of the dock.
     fn reserve(&self) {
         let pixels = match &*self.view.borrow() {
-            Some(view) if !view.options.auto_hide => {
-                let look = &view.theme.dock;
-                ((look.height + 2.0 * look.margin) * view.monitor.scale).round() as i32
-            }
+            Some(view) if !view.options.auto_hide => (view.theme.dock.height * view.monitor.scale).round() as i32 + 2 * Self::margin(view),
             _ => 0,
         };
         ipc::post(ipc::DESKTOP_CLASS, ipc::reserve_message(), WPARAM(self.hwnd.0 as usize), LPARAM(pixels as isize));
@@ -552,6 +575,9 @@ impl Dock {
         let look = &theme.dock;
         let line = (theme.shape.line * s).round();
         view.applied.draw(c, w, h);
+        if view.options.full_width {
+            c.fill(rect(0.0, 0.0, w, line), theme.colors.stroke);
+        }
         let corner = theme.shape.radius * s;
         let origin = (self.home(view).left - view.monitor.rect.left) as f32;
         let cell = self.cell(view);
@@ -1364,6 +1390,14 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) ->
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn icons_go_to_the_side_that_was_chosen() {
+        assert_eq!(["left", "center", "right"].map(|a| lead(1000, 300, a)), [0, 350, 700]);
+        // Without room to spare there is no side.
+        assert_eq!(["left", "center", "right"].map(|a| lead(300, 300, a)), [0, 0, 0]);
+        assert_eq!(lead(299, 300, "right"), 0);
+    }
 
     #[test]
     fn the_indicator_has_a_part_for_each_window_up_to_five() {

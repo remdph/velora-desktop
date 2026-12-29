@@ -1,5 +1,6 @@
 //! Velora's own menu: larger rows with icons, submenus and full keyboard control, on the theme's material.
 
+use crate::anim::{Clock, Glide};
 use crate::backdrop::Monitor;
 use crate::gfx::{self, Bitmap, Canvas, Font, Gfx, Pixels, RectF, Surface, contains, rect};
 use crate::material::{self, Applied, Material, Shape};
@@ -25,6 +26,16 @@ const MSG_IMAGE: u32 = WM_APP + 1;
 const TIMER_OUTSIDE: usize = 1;
 /// Opens or closes submenus once the pointer rests.
 const TIMER_REST: usize = 2;
+
+/// How much of the height of the screen a menu may take. A longer one scrolls.
+const TALLEST: f32 = 0.7;
+/// How fast it scrolls.
+const PULL: f32 = 24.0;
+/// The bar at its side, in device-independent pixels: how wide it is seen, how wide with the mouse on it, and how much
+/// room it has to take it.
+const BAR: f32 = 3.0;
+const BAR_TAKEN: f32 = 6.0;
+const BAR_ROOM: f32 = 12.0;
 
 /// A submenu that is made when it is opened.
 #[derive(Clone)]
@@ -186,6 +197,14 @@ impl Flyout {
         self
     }
 
+    /// Marks the last option as the one in use.
+    pub fn check(&mut self, checked: bool) -> &mut Self {
+        if let Some(last) = self.items.last_mut() {
+            last.checked = checked;
+        }
+        self
+    }
+
     /// Disables the last option unless `enabled`.
     pub fn when(&mut self, enabled: bool) -> &mut Self {
         if let Some(last) = self.items.last_mut() {
@@ -247,6 +266,14 @@ struct Level {
     /// Height of all the rows, which may be more than what fits.
     length: f32,
     scroll: Cell<f32>,
+    /// Where it is going.
+    goal: Cell<f32>,
+    glide: Glide,
+    clock: Clock,
+    /// Where the bar was taken, from its top.
+    taken: Cell<Option<f32>>,
+    /// The mouse is where the bar is.
+    on_bar: Cell<bool>,
     surface: Surface,
     applied: Applied,
     _material: Material,
@@ -398,8 +425,8 @@ impl Session {
 
         let m = self.monitor.rect;
         let gap = (6.0 * s) as i32;
-        // What does not fit is reached with the wheel or the keyboard.
-        let h = length.min((m.bottom - m.top - 2 * gap) as f32);
+        // What does not fit is reached with the wheel, the bar or the keyboard.
+        let h = tall(&rows, length, (m.bottom - m.top) as f32 * TALLEST);
         let (iw, ih) = (w as i32, h as i32);
         let left = match beside {
             // Submenus open to the right, or to the left where there is no room.
@@ -450,6 +477,11 @@ impl Session {
             size: (w, h),
             length,
             scroll: Cell::default(),
+            goal: Cell::default(),
+            glide: Glide::default(),
+            clock: Clock::default(),
+            taken: Cell::default(),
+            on_bar: Cell::default(),
             applied,
             _material: material,
             _loader: loader,
@@ -459,6 +491,7 @@ impl Session {
         });
         if let Some(chosen) = level.items.items.iter().position(|i| i.checked) {
             level.reveal(chosen);
+            level.scroll.set(level.goal.get());
         }
         self.levels.borrow_mut().push(level.clone());
         unsafe {
@@ -646,19 +679,54 @@ impl Level {
         let _ = unsafe { InvalidateRect(Some(self.hwnd), None, false) };
     }
 
+    fn scrolls(&self) -> bool {
+        self.length > self.size.1
+    }
+
+    /// The bar, as (top, length).
+    fn bar(&self) -> (f32, f32) {
+        let (h, narrow) = (self.size.1, self.rows.first().map_or(0.0, |r| r.top));
+        let room = h - 2.0 * narrow;
+        let long = (h / self.length * room).max(6.0 * narrow).min(room);
+        (narrow + self.scroll.get() / (self.length - h).max(1.0) * (room - long), long)
+    }
+
+    fn is_on_bar(&self, p: POINT, scale: f32) -> bool {
+        self.scrolls() && p.x as f32 >= self.size.0 - BAR_ROOM * scale
+    }
+
+    /// Takes the bar, or brings it to the mouse first.
+    fn take_bar(&self, y: f32) {
+        let (top, long) = self.bar();
+        let inside = (top..top + long).contains(&y);
+        self.taken.set(Some(if inside { y - top } else { long / 2.0 }));
+        self.drag_bar(y);
+        unsafe { SetCapture(self.hwnd) };
+    }
+
+    fn drag_bar(&self, y: f32) {
+        let Some(from) = self.taken.get() else { return };
+        let (h, narrow) = (self.size.1, self.rows.first().map_or(0.0, |r| r.top));
+        let room = (h - 2.0 * narrow - self.bar().1).max(1.0);
+        self.scroll_to((y - from - narrow) / room * (self.length - h));
+        // By hand it does not lag behind.
+        self.scroll.set(self.goal.get());
+    }
+
     fn hit(&self, p: POINT) -> Option<usize> {
         let y = p.y as f32 + self.scroll.get();
         self.rows.iter().position(|r| contains(r, p.x as f32, y)).filter(|&i| self.items.items[i].selectable())
     }
 
     fn scroll_to(&self, to: f32) {
-        self.scroll.set(to.clamp(0.0, (self.length - self.size.1).max(0.0)).round());
+        self.goal.set(to.clamp(0.0, (self.length - self.size.1).max(0.0)).round());
+        self.clock.wake();
         self.invalidate();
     }
 
     /// Brings a row to where it is seen, when there are more than fit.
     fn reveal(&self, row: usize) {
-        let (r, at) = (&self.rows[row], self.scroll.get());
+        let (r, at) = (&self.rows[row], self.goal.get());
         let edge = self.rows[0].top;
         if r.top - edge < at {
             self.scroll_to(r.top - edge);
@@ -678,15 +746,26 @@ impl Level {
         let (t, s) = (&session.theme, session.monitor.scale);
         let colors = &t.colors;
         let (w, h) = self.size;
+        let elapsed = self.clock.frame();
+        if self.scroll.get() != self.goal.get() {
+            self.scroll.set(self.glide.go(self.scroll.get(), self.goal.get(), elapsed, PULL, 0.5));
+        }
+        let moving = self.scroll.get() != self.goal.get();
+        self.clock.keep(moving);
+        if moving {
+            self.invalidate();
+        }
         self.applied.draw(c, w, h);
-        let up = self.scroll.get();
+        let up = self.scroll.get().round();
         unsafe { c.dc.PushAxisAlignedClip(&rect(0.0, 0.0, w, h), D2D1_ANTIALIAS_MODE_ALIASED) };
         let drawn = self.draw_rows(c, session, up);
         unsafe { c.dc.PopAxisAlignedClip() };
-        if self.length > h {
-            let long = (h / self.length * h).max(24.0 * s);
-            let thick = 3.0 * s;
-            c.fill_round(rect(w - thick - 2.0 * s, up / (self.length - h) * (h - long), thick, long), thick / 2.0, colors.text_disabled);
+        if self.scrolls() {
+            let (top, long) = self.bar();
+            let taken = self.on_bar.get() || self.taken.get().is_some();
+            let thick = (if taken { BAR_TAKEN } else { BAR } * s).round();
+            let color = if taken { colors.text_secondary } else { colors.text_disabled };
+            c.fill_round(rect(w - thick - (2.0 * s).round(), top.round(), thick, long.round()), thick / 2.0, color);
         }
         drawn
     }
@@ -770,6 +849,16 @@ impl Level {
     }
 }
 
+/// How tall a menu is when it may not be taller than `most`. One that scrolls ends in the middle of a row, so that it is
+/// clear that there is more.
+fn tall(rows: &[RectF], length: f32, most: f32) -> f32 {
+    if length <= most {
+        return length;
+    }
+    let last = rows.iter().rev().find(|r| (r.top + r.bottom) / 2.0 <= most);
+    last.map_or(most, |r| (r.top + r.bottom) / 2.0).round()
+}
+
 /// Runs the message loop until `done`. Shared by menus and dialogs.
 pub(crate) fn pump_until(done: &Cell<bool>) {
     let mut msg = MSG::default();
@@ -819,8 +908,23 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) ->
                     session.done.set(true);
                 }
             }
+            WM_LBUTTONDOWN if level.is_on_bar(point_from(l), session.monitor.scale) => level.take_bar(point_from(l).y as f32),
+            WM_MOUSEMOVE if level.taken.get().is_some() => level.drag_bar(point_from(l).y as f32),
+            WM_LBUTTONUP if level.taken.take().is_some() => {
+                let _ = ReleaseCapture();
+                level.on_bar.set(level.is_on_bar(point_from(l), session.monitor.scale));
+                level.invalidate();
+            }
+            WM_CAPTURECHANGED => {
+                level.taken.set(None);
+                level.invalidate();
+            }
             WM_MOUSEMOVE => {
-                let hit = level.hit(point_from(l));
+                let on_bar = level.is_on_bar(point_from(l), session.monitor.scale);
+                if level.on_bar.replace(on_bar) != on_bar {
+                    level.invalidate();
+                }
+                let hit = level.hit(point_from(l)).filter(|_| !on_bar);
                 if hit.is_some() && level.hover.replace(hit) != hit {
                     level.invalidate();
                     SetTimer(Some(hwnd), TIMER_REST, 130, None);
@@ -836,6 +940,9 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) ->
             WM_MOUSELEAVE => {
                 let mut p = cursor();
                 let _ = ScreenToClient(hwnd, &mut p);
+                if level.on_bar.replace(false) {
+                    level.invalidate();
+                }
                 // Moving into the submenu keeps its row highlighted.
                 if level.hit(p).is_none() {
                     level.hover.set(level.opened.get());
@@ -845,7 +952,8 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) ->
             // Also completes press, drag and release in one gesture, as on a Mac.
             WM_LBUTTONUP | WM_RBUTTONUP => {
                 let settled = session.opened_at.elapsed().as_millis() > 200;
-                if let Some(row) = level.hit(point_from(l)).filter(|_| settled) {
+                let on_bar = level.is_on_bar(point_from(l), session.monitor.scale);
+                if let Some(row) = level.hit(point_from(l)).filter(|_| settled && !on_bar) {
                     session.choose(index, row);
                 }
             }
@@ -855,7 +963,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) ->
                 let under = session.levels.borrow().iter().rev().find(|l| l.is_under(p)).cloned();
                 if let Some(under) = under {
                     let turns = hiword(w) as f32 / WHEEL_DELTA as f32;
-                    under.scroll_to(under.scroll.get() - turns * 3.0 * session.measures.row * session.monitor.scale);
+                    under.scroll_to(under.goal.get() - turns * 3.0 * session.measures.row * session.monitor.scale);
                 }
             }
             WM_KEYDOWN | WM_SYSKEYDOWN => session.on_key(VIRTUAL_KEY(w.0 as u16)),
@@ -886,6 +994,14 @@ mod tests {
         let mut menu = Flyout::new();
         menu.heading("h").item(1, 'a', "One").separator().item(2, 'b', "Two").when(false).item(3, 'c', "Three");
         menu
+    }
+
+    #[test]
+    fn a_long_menu_ends_in_the_middle_of_a_row() {
+        let rows: Vec<RectF> = (0..40).map(|i| rect(5.0, 5.0 + 30.0 * i as f32, 200.0, 30.0)).collect();
+        assert_eq!(tall(&rows, 1210.0, 1300.0), 1210.0);
+        let h = tall(&rows, 1210.0, 700.0);
+        assert!(h <= 700.0 && h > 660.0 && (h - 5.0) % 30.0 == 15.0, "{h}");
     }
 
     #[test]

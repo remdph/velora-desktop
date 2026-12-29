@@ -7,12 +7,12 @@ mod editor;
 mod glass;
 mod grab;
 mod host;
+mod image;
 mod live;
 mod marks;
 mod notice;
 mod overlay;
 mod pin;
-mod record;
 mod store;
 
 use velora_core::ipc::{self, CAPTURE_CLASS, CaptureOrder, Command};

@@ -491,6 +491,16 @@ pub const CONFIG_NOTIFICATIONS: &[Section] = &[
 ];
 
 pub const CONFIG_DOCK: &[Section] = &[Section {
+    title: ("Place", "Lugar"),
+    items: &[
+        switch("dock.full_width", ("As wide as the screen", "Tan ancho como la pantalla")),
+        choice(
+            "dock.align",
+            ("Icons, when it is that wide", "Iconos, cuando es así de ancho"),
+            &[("left", ("Left", "Izquierda")), ("center", ("Centre", "Centro")), ("right", ("Right", "Derecha"))],
+        ),
+    ],
+}, Section {
     title: ("Behaviour", "Comportamiento"),
     items: &[
         switch("dock.auto_hide", ("Hide when a window covers it", "Ocultar cuando una ventana lo tape")),
@@ -753,6 +763,7 @@ pub const CONFIG_SYSTEM: &[Section] = &[Section {
             "system.alt_tab_all_windows",
             ("Alt+Tab brings all the windows of the application", "Alt+Tab trae todas las ventanas de la aplicación"),
         ),
+        switch("system.xbox_button", ("The Xbox button of a controller offers to open Xbox on the Windows desktop", "El botón de Xbox del mando ofrece abrir Xbox en el escritorio de Windows")),
     ],
 }];
 
@@ -1098,6 +1109,77 @@ pub const CONFIG_PREVIEW: &[Section] = &[
     },
 ];
 
+pub const CONFIG_NOTES: &[Section] = &[
+    Section {
+        title: ("The list", "La lista"),
+        items: &[
+            choice(
+                "notes.sort",
+                ("Order", "Orden"),
+                &[
+                    ("changed", ("Last changed", "Última modificación")),
+                    ("created", ("When they were made", "Cuándo se crearon")),
+                    ("title", ("Title", "Título")),
+                ],
+            ),
+            switch("notes.groups", ("In groups: today, yesterday, this week…", "En grupos: hoy, ayer, esta semana…")),
+            switch("notes.gallery", ("As small pages, instead of a list", "Como páginas pequeñas, en vez de una lista")),
+        ],
+    },
+    Section {
+        title: ("Writing", "Escribir"),
+        items: &[
+            Item { path: "notes.size", label: ("Size of the text", "Tamaño del texto"), kind: Kind::Number { min: 11.0, max: 28.0, step: 1.0, unit: "px" } },
+            switch("notes.sums", ("Work out what ends in an equals sign", "Calcular lo que termina en un signo igual")),
+        ],
+    },
+    Section {
+        title: ("Where they are", "Dónde están"),
+        items: &[Item {
+            path: "notes.folder",
+            label: ("Folder; empty for that of Velora. In OneDrive they reach your other computers", "Carpeta; vacía para la de Velora. En OneDrive llegan a tus otros equipos"),
+            kind: Kind::Text,
+        }],
+    },
+];
+
+pub const CONFIG_CAMERA: &[Section] = &[
+    Section {
+        title: ("Taking pictures", "Hacer fotos"),
+        items: &[
+            choice(
+                "camera.timer",
+                ("Wait before taking it", "Espera antes de hacerla"),
+                &[
+                    ("0", ("No", "No")),
+                    ("2", ("2 seconds", "2 segundos")),
+                    ("5", ("5 seconds", "5 segundos")),
+                    ("10", ("10 seconds", "10 segundos")),
+                ],
+            ),
+            choice(
+                "camera.grid",
+                ("Lines over the picture", "Líneas sobre la imagen"),
+                &[
+                    ("none", ("None", "Ninguna")),
+                    ("thirds", ("Rule of thirds", "Regla de los tercios")),
+                    ("golden", ("Golden ratio", "Proporción áurea")),
+                    ("cross", ("Cross", "Cruz")),
+                    ("square", ("Square", "Cuadrado")),
+                ],
+            ),
+            switch("camera.mirror", ("See yourself as in a mirror", "Verte como en un espejo")),
+            switch("camera.sound", ("Sound when it takes a picture", "Sonido al hacer una foto")),
+            switch("camera.codes", ("Also read QR codes while taking pictures", "Leer también códigos QR al hacer fotos")),
+            switch("camera.microphone", ("Videos with the sound of the microphone", "Vídeos con el sonido del micrófono")),
+        ],
+    },
+    Section {
+        title: ("Where they are kept", "Dónde se guardan"),
+        items: &[Item { path: "camera.folder", label: ("Folder; empty for the camera roll of Windows", "Carpeta; vacía para el álbum de cámara de Windows"), kind: Kind::Text }],
+    },
+];
+
 pub const CONFIG_MONITOR: &[Section] = &[Section {
     title: ("Monitor", "Monitor"),
     items: &[
@@ -1136,6 +1218,8 @@ pub const CONFIG: &[&[Section]] = &[
     CONFIG_TERMINAL,
     CONFIG_CAPTURE,
     CONFIG_PREVIEW,
+    CONFIG_NOTES,
+    CONFIG_CAMERA,
     CONFIG_MONITOR,
     CONFIG_UPDATES,
     CONFIG_SYSTEM,

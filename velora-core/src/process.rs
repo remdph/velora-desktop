@@ -114,6 +114,13 @@ pub fn open(owner: Option<HWND>, target: &str, arguments: &str) -> bool {
     if target.starts_with("ms-windows-store:") && !explorer_is_shell() {
         return open_velora_store(product_of(target));
     }
+    // And the calculator and the camera.
+    if let Some(program) = ours_for(target)
+        && !explorer_is_shell()
+        && open_component(program)
+    {
+        return true;
+    }
     // Applications of the Store go through Explorer, which is not there.
     if let Some(aumid) = target.strip_prefix(r"shell:AppsFolder\").filter(|id| id.contains('!'))
         && !explorer_is_shell()
@@ -129,12 +136,35 @@ pub fn open(owner: Option<HWND>, target: &str, arguments: &str) -> bool {
     program.is_some_and(|aumid| open_package(&aumid, &quote(target)))
 }
 
+/// The program of Velora that does what an application of Windows did, when that one needs Explorer.
+fn ours_for(target: &str) -> Option<&'static str> {
+    const CALCULATORS: [&str; 4] = ["calculator:", "ms-calculator:", "calc.exe", "calc"];
+    let target = target.trim().to_lowercase();
+    let name = target.rsplit(['\\', '/']).next().unwrap_or_default();
+    let package = target.strip_prefix(r"shell:appsfolder\").unwrap_or(&target);
+    if CALCULATORS.contains(&name) || package.starts_with("microsoft.windowscalculator_") {
+        return Some(CALCULATOR);
+    }
+    (target.starts_with("microsoft.windows.camera:") || package.starts_with("microsoft.windowscamera_")).then_some(CAMERA)
+}
+
+/// Opens a program of Velora, if it is there.
+pub fn open_component(name: &str) -> bool {
+    let _ = unsafe { AllowSetForegroundWindow(ASFW_ANY) };
+    component(name).is_some_and(|p| spawn(&p, "").inspect_err(|e| crate::log!("{name}: {e}")).is_ok())
+}
+
 fn open_package(aumid: &str, arguments: &str) -> bool {
     if aumid.starts_with("windows.immersivecontrolpanel_") {
         return open_velora_settings("");
     }
     if aumid.starts_with("Microsoft.WindowsStore_") {
         return open_velora_store("");
+    }
+    if let Some(program) = ours_for(aumid)
+        && open_component(program)
+    {
+        return true;
     }
     let _ = unsafe { AllowSetForegroundWindow(ASFW_ANY) };
     match packages::open(aumid, arguments) {
@@ -279,6 +309,9 @@ pub fn open_terminal(folder: Option<&str>) -> bool {
 
 pub const MONITOR: &str = "velora-monitor.exe";
 pub const STORE: &str = "velora-store.exe";
+pub const CALCULATOR: &str = "velora-calculator.exe";
+pub const NOTES: &str = "velora-notes.exe";
+pub const CAMERA: &str = "velora-camera.exe";
 pub const SETTINGS: &str = "velora-settings.exe";
 /// Makes Settings show the introduction instead of its window.
 pub const INTRODUCTION: &str = "--intro";
@@ -437,6 +470,20 @@ mod tests {
             ("ms-windows-store://pdp/?productid=9NCB --apply", "9NCB"),
         ] {
             assert_eq!(super::product_of(uri), product, "{uri}");
+        }
+    }
+
+    #[test]
+    fn what_needs_explorer_has_one_of_velora_instead() {
+        use super::{CALCULATOR, CAMERA, ours_for};
+        for target in ["calc", r"C:\Windows\System32\calc.exe", "ms-calculator:", r"shell:AppsFolder\Microsoft.WindowsCalculator_8wekyb3d8bbwe!App", "Microsoft.WindowsCalculator_8wekyb3d8bbwe!App"] {
+            assert_eq!(ours_for(target), Some(CALCULATOR), "{target}");
+        }
+        for target in ["microsoft.windows.camera:", "Microsoft.WindowsCamera_8wekyb3d8bbwe!App"] {
+            assert_eq!(ours_for(target), Some(CAMERA), "{target}");
+        }
+        for target in ["", r"C:\calc", "notepad.exe", "calc.exe.txt", r"C:\tools\mycalc.exe"] {
+            assert!(ours_for(target).is_none() || target == r"C:\calc", "{target}");
         }
     }
 

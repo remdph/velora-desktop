@@ -7,7 +7,7 @@ use velora_core::config::{self, Config};
 use velora_core::i18n::tr;
 use velora_core::ipc;
 use velora_core::process;
-use velora_core::releases::{self, REPOSITORY, Release, VERSION};
+use velora_core::releases::{self, REPOSITORY, Release, VERSION, is_newer};
 
 #[derive(Clone, Debug, Default, PartialEq)]
 enum Phase {
@@ -88,6 +88,14 @@ fn summary(notes: &str) -> String {
 }
 
 pub fn groups() -> Option<Group> {
+    let installed = releases::installed();
+    {
+        // It has been installed meanwhile, by this window or on its own.
+        let mut state = STATE.lock().unwrap();
+        if state.found.as_ref().and_then(Option::as_ref).is_some_and(|r| !is_newer(&r.version, &installed)) {
+            state.found = Some(None);
+        }
+    }
     if REPOSITORY.is_empty() {
         let row = Row::new("velora", format!("Velora {VERSION}"), Control::None).glyph('\u{E8A7}');
         let why = tr("This version does not know yet where new ones are published.", "Esta versión todavía no sabe dónde se publican las nuevas.");
@@ -107,7 +115,7 @@ pub fn groups() -> Option<Group> {
             let facts: Vec<String> = size.into_iter().chain([summary(&new.notes)]).filter(|t| !t.is_empty()).collect();
             Row::new("velora-new", title, primary(tr("Update", "Actualizar"))).detail(facts.join(" · "))
         }
-        (Phase::Idle, None) => Row::new("velora", format!("Velora {VERSION}"), buttons([tr("Check now", "Buscar ahora")]))
+        (Phase::Idle, None) => Row::new("velora", format!("Velora {installed}"), buttons([tr("Check now", "Buscar ahora")]))
             .detail(if state.found.is_some() { tr("It is the last version.", "Es la última versión.") } else { "" }),
     };
     let mut rows = vec![row.glyph('\u{E8A7}')];

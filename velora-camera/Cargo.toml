@@ -1,0 +1,17 @@
+[package]
+name = "velora-camera"
+description = "Velora Camera: photos, videos and codes with the cameras of the computer"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+velora-core.workspace = true
+rqrr.workspace = true
+serde_json.workspace = true
+windows.workspace = true
+
+[build-dependencies]
+winresource.workspace = true

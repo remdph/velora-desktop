@@ -93,6 +93,15 @@ pub fn add(original: &Path) -> std::io::Result<PathBuf> {
     Ok(copy)
 }
 
+/// Puts a picture on the desktop. One that was already there before is not copied again.
+pub fn choose(original: &Path) -> std::io::Result<()> {
+    let name = original.file_name().unwrap_or_default();
+    let same = |copy: &PathBuf| std::fs::read(copy).ok().is_some_and(|old| std::fs::read(original).is_ok_and(|new| old == new));
+    let copy = Some(folder().join(name)).filter(same).map_or_else(|| add(original), Ok)?;
+    crate::config::set("desktop.wallpaper", copy.to_string_lossy().into_owned().into());
+    Ok(())
+}
+
 /// Deletes a copy made by [`add`]. Any other file is left alone.
 pub fn remove(copy: &Path) -> bool {
     copy.parent() == Some(folder().as_path()) && std::fs::remove_file(copy).is_ok()

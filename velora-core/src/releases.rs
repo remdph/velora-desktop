@@ -1,7 +1,7 @@
 //! New versions of Velora, from the releases of its public repository on GitHub.
 //!
-//! A Velora without a signature takes an installer that is, byte by byte, the one GitHub says it has. A signed one only
-//! takes those with its own signature, so once there has been a signature there is no way back.
+//! It takes an installer that is, byte by byte, the one GitHub says it has. When it is signed itself, it also takes those
+//! with its own signature.
 
 use crate::i18n::tr;
 use crate::net::{Failure, get};
@@ -27,9 +27,9 @@ static EXPECTED: Mutex<Option<String>> = Mutex::new(None);
 /// Who signed the program that is running.
 static OWN: LazyLock<Option<String>> = LazyLock::new(|| signer(&std::env::current_exe().ok()?));
 
-/// Whether an installer can take the place of this program. `same` is whether it is the very file GitHub has.
-fn is_trusted(own: Option<&str>, other: Option<&str>, same: bool) -> bool {
-    if own.is_some() { other == own } else { same }
+/// Whether an installer has the signature of this program, if this one has any.
+fn is_ours(own: Option<&str>, other: Option<&str>) -> bool {
+    own.is_some() && other == own
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -61,6 +61,12 @@ pub fn is_newer(version: &str, than: &str) -> bool {
     matches!((numbers(version), numbers(than)), (Some(a), Some(b)) if a > b)
 }
 
+/// The version that is installed, which is not that of this program when it has been open since before an update.
+pub fn installed() -> String {
+    let on_disk = std::env::current_exe().ok().and_then(|p| crate::win::file_version(&p));
+    on_disk.filter(|v| is_newer(v, VERSION)).unwrap_or_else(|| VERSION.to_owned())
+}
+
 fn read_release(text: &str) -> Option<Release> {
     let json: Value = serde_json::from_str(text).ok()?;
     let word = |v: &Value, name: &str| v[name].as_str().unwrap_or_default().to_owned();
@@ -82,7 +88,7 @@ fn read_release(text: &str) -> Option<Release> {
     })
 }
 
-/// The last version published, if it is newer than this one.
+/// The last version published, if it is newer than the one that is installed.
 pub fn newer() -> std::result::Result<Option<Release>, String> {
     if REPOSITORY.is_empty() {
         return Ok(None);
@@ -95,7 +101,7 @@ pub fn newer() -> std::result::Result<Option<Release>, String> {
         Err(e) => return Err(explain(&e)),
     };
     let release = read_release(&String::from_utf8_lossy(&body)).ok_or_else(|| tr("GitHub answered something unexpected.", "GitHub contestó algo inesperado.").to_owned())?;
-    Ok(is_newer(&release.version, VERSION).then_some(release))
+    Ok(is_newer(&release.version, &installed()).then_some(release))
 }
 
 /// Downloads the installer and checks it. `heard` gets how much there is, from 0 to 1.
@@ -128,9 +134,9 @@ pub fn download(release: &Release, mut heard: impl FnMut(f32)) -> std::result::R
 /// Whether a file is the installer of that version, made by who makes Velora.
 pub fn check(file: &Path, version: &str) -> std::result::Result<(), String> {
     let signer = signer(file);
-    // Only worth reading again when there is nothing better.
+    // Whether it is the very file GitHub has.
     let same = || EXPECTED.lock().unwrap().as_ref().is_some_and(|d| std::fs::read(file).is_ok_and(|data| hash(&data) == *d));
-    if !is_trusted(OWN.as_deref(), signer.as_deref(), OWN.is_none() && same()) {
+    if !is_ours(OWN.as_deref(), signer.as_deref()) && !same() {
         log!("{}: signed by {signer:?}", file.display());
         return Err(tr("The installer is not the one the makers of Velora published, so it was discarded.", "El instalador no es el que publicaron los autores de Velora, así que se descartó.").into());
     }
@@ -211,6 +217,7 @@ mod tests {
     #[test]
     fn versions_are_compared_by_their_numbers() {
         assert!(is_newer("v0.10.0", "0.9.9") && is_newer("1.0", "0.9.9") && is_newer("0.1.1", "0.1.0"));
+        assert!(installed() == VERSION);
         assert!(!is_newer("0.1.0", "0.1.0") && !is_newer("0.0.9", "0.1.0"));
         for odd in ["", "nightly", "1.0-beta", "1.2.3.4", "1..2"] {
             assert!(!is_newer(odd, "0.0.1"), "{odd}");
@@ -236,14 +243,12 @@ mod tests {
     }
 
     #[test]
-    fn trust_never_goes_back() {
+    fn the_same_signature_is_enough_and_any_other_is_not() {
         let (velora, other) = (Some("Velora"), Some("Somebody Else"));
-        // Not signed: only the file GitHub has, signed or not.
-        assert!(is_trusted(None, None, true) && is_trusted(None, velora, true));
-        assert!(!is_trusted(None, None, false) && !is_trusted(None, velora, false));
-        // Signed: only the same signature.
-        assert!(is_trusted(velora, velora, false));
-        assert!(!is_trusted(velora, None, true) && !is_trusted(velora, other, true));
+        assert!(is_ours(velora, velora));
+        assert!(!is_ours(velora, other) && !is_ours(velora, None));
+        // Two files without a signature have nothing in common.
+        assert!(!is_ours(None, None) && !is_ours(None, velora));
     }
 
     #[test]

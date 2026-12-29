@@ -79,10 +79,17 @@ fn program(manifest: &str, id: &str) -> Option<(String, bool)> {
     None
 }
 
+/// They are ordinary programs that open something else that is not, and without Explorer nothing is ever seen: the Xbox
+/// application.
+const PRETENDERS: [&str; 1] = ["Microsoft.GamingApp_"];
+
 /// Opens an application by its identifier, such as `Family_hash!App`, without Explorer.
 pub fn open(aumid: &str, arguments: &str) -> std::result::Result<(), Trouble> {
     let other = |e: &str| Trouble::Other(e.to_owned());
     let (family, id) = aumid.split_once('!').ok_or(other("not a package"))?;
+    if PRETENDERS.iter().any(|p| family.get(..p.len()).is_some_and(|f| f.eq_ignore_ascii_case(p))) {
+        return Err(Trouble::NeedsExplorer);
+    }
     let folder = folder(family).ok_or(other("not installed"))?;
     let manifest = std::fs::read_to_string(format!(r"{folder}\AppxManifest.xml")).map_err(|e| other(&e.to_string()))?;
     let (program, ordinary) = program(&manifest, id).ok_or(other("not in its package"))?;
@@ -128,5 +135,12 @@ mod tests {
         assert_eq!(program(MANIFEST, "Calc"), Some(("CalculatorApp.exe".into(), false)));
         assert_eq!(program(MANIFEST, "New"), Some((r"new\app.exe".into(), true)));
         assert_eq!(program(MANIFEST, "Other"), None);
+    }
+
+    #[test]
+    fn some_only_seem_not_to_need_explorer() {
+        for id in ["Microsoft.GamingApp_8wekyb3d8bbwe!Microsoft.Xbox.App", "microsoft.gamingapp_8wekyb3d8bbwe!Microsoft.Xbox.App"] {
+            assert_eq!(open(id, ""), Err(Trouble::NeedsExplorer));
+        }
     }
 }

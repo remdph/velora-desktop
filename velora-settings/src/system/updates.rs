@@ -58,9 +58,17 @@ struct State {
     /// Whether that came from Microsoft, and not from what Windows remembered.
     fresh: bool,
     trouble: String,
+    /// What was installed from this window. Windows goes on listing it until it looks again, or until it restarts.
+    done: Vec<String>,
 }
 
-static STATE: Mutex<State> = Mutex::new(State { phase: Phase::Idle, found: None, fresh: false, trouble: String::new() });
+static STATE: Mutex<State> = Mutex::new(State { phase: Phase::Idle, found: None, fresh: false, trouble: String::new(), done: Vec::new() });
+
+impl State {
+    fn take(&mut self, found: Vec<Found>) {
+        self.found = Some(found.into_iter().filter(|f| !self.done.iter().any(|d| d.eq_ignore_ascii_case(&f.id))).collect());
+    }
+}
 
 /// Names of updates are GUIDs. What goes into a search has to be one.
 pub fn is_id(text: &str) -> bool {
@@ -132,7 +140,10 @@ fn explain(code: HRESULT) -> String {
 }
 
 fn look(online: bool) -> Result<Vec<Found>> {
-    each(&search(&session()?, "IsInstalled=0 and IsHidden=0", online)?)?.iter().map(describe).collect()
+    let all = each(&search(&session()?, "IsInstalled=0 and IsHidden=0", online)?)?;
+    // One that only waits for the restart is installed for whoever reads the list.
+    let waits = |update: &IUpdate| update.cast::<IUpdate2>().is_ok_and(|u| yes(unsafe { u.RebootRequired() }));
+    all.iter().filter(|u| !waits(u)).map(describe).collect()
 }
 
 /// Looks on another thread: first at what Windows remembers, which is quick, and then at what there is.
@@ -149,13 +160,16 @@ fn start_search() {
         let _ = unsafe { CoInitializeEx(None, COINIT_MULTITHREADED) };
         let known = STATE.lock().unwrap().found.is_some();
         if !known && let Ok(found) = look(false) {
-            STATE.lock().unwrap().found = Some(found);
+            STATE.lock().unwrap().take(found);
         }
         let now = look(true);
         let mut state = STATE.lock().unwrap();
         state.phase = Phase::Idle;
         match now {
-            Ok(found) => (state.found, state.fresh) = (Some(found), true),
+            Ok(found) => {
+                state.take(found);
+                state.fresh = true;
+            }
             Err(e) => {
                 log!("updates: {e}");
                 state.trouble = explain(e.code());
@@ -179,14 +193,16 @@ fn start_install(ids: Vec<String>) {
         let result = helper::run(&words, |at, what| {
             STATE.lock().unwrap().phase = Phase::Installing { at, what: what.to_owned() };
         });
-        let now = look(false).ok();
+        // What Windows remembers still has what was just installed. If something failed, it says which with the rest.
+        let now = look(result.is_err()).ok();
         let mut state = STATE.lock().unwrap();
         state.phase = Phase::Idle;
-        if now.is_some() {
-            state.found = now;
+        match result {
+            Ok(()) => state.done.extend(ids),
+            Err(trouble) => state.trouble = trouble,
         }
-        if let Err(trouble) = result {
-            state.trouble = trouble;
+        if let Some(found) = now.or_else(|| state.found.take()) {
+            state.take(found);
         }
     });
 }
@@ -523,6 +539,23 @@ mod tests {
         for text in ["", "7971f918-a847-4430-9279-4a52d1efe18", "7971f918-a847-4430-9279-4a52d1efe1' ", "7971f918aa847-4430-9279-4a52d1efe18d"] {
             assert!(!is_id(text), "{text}");
         }
+    }
+
+    #[test]
+    fn what_was_just_installed_is_not_offered_again() {
+        let one = |id: &str| Found {
+            id: id.into(),
+            title: String::new(),
+            driver: false,
+            optional: false,
+            downloaded: true,
+            bytes: 0.0,
+            article: String::new(),
+            restarts: false,
+        };
+        let mut state = State { done: vec!["AAAA".into()], ..Default::default() };
+        state.take(vec![one("aaaa"), one("bbbb")]);
+        assert_eq!(state.found, Some(vec![one("bbbb")]));
     }
 
     #[test]

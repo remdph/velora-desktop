@@ -2,6 +2,27 @@
 
 What changes in each version of Velora Desktop. The newest one is first.
 
+## 0.3.0 — 2026-12-28
+
+### Added
+
+- **Notes:** a new application that works like the one of a Mac. Folders, tags, checklists, tables, pictures and files, links between notes, find and replace, notes with a password, sums that work themselves out, and export to PDF, Markdown, HTML and text.
+- **Calculator:** standard, scientific and programmer, with memory and history, graphs, dates, currencies and 12 kinds of units. The calculator key, `calc` and the links to the one of Windows open it.
+- **Camera:** photos, videos and QR codes, with timer, zoom, guide lines and the adjustments of each camera.
+- **Dock:** it can be as wide as the screen, with its icons at the left, in the centre or at the right. *Settings → Dock*.
+- **Controllers:** the Xbox button offers to switch to the Windows desktop and open Xbox there. Neither the Xbox app nor the Game Bar works without Explorer.
+
+### Changed
+
+- **Menus:** a very long one takes up to 70 % of the height of the screen and scrolls, with a thin bar at its side that can be dragged.
+
+### Fixed
+
+- **Desktop:** clicking on it made the pointer stutter for a moment. It was drawn again whole, and as a game draws; now it is a still picture where only what changes is painted.
+- **Desktop and Files:** *Set as desktop background*, in the menu of a picture, did nothing.
+- **Xbox app:** opening it did nothing. Velora now says that it needs the Windows desktop.
+- **Settings → Updates:** an update that had just been installed was offered again until the window was closed.
+
 ## 0.2.1 — 2026-12-28
 
 There is no 0.2.0: what was going to be in it is here.

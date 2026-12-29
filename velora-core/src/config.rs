@@ -98,6 +98,10 @@ pub struct TilingOptions {
 
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 pub struct DockOptions {
+    /// From one side of the screen to the other, resting on its edge.
+    pub full_width: bool,
+    /// Where the icons are when there is room to spare: `left`, `center` or `right`.
+    pub align: String,
     pub auto_hide: bool,
     pub tooltips: bool,
     /// Pictures of the windows of an application: `always`, `several` when it has more than one, or `never`.
@@ -332,6 +336,37 @@ pub struct MonitorOptions {
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq)]
+pub struct NotesOptions {
+    /// Where they are kept. Empty for the folder of Velora.
+    pub folder: String,
+    /// `changed`, `created` or `title`.
+    pub sort: String,
+    /// In groups: today, yesterday, this week…
+    pub groups: bool,
+    pub gallery: bool,
+    /// Size of the text, in device-independent pixels.
+    pub size: f32,
+    /// Works out what ends in an equals sign.
+    pub sums: bool,
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+pub struct CameraOptions {
+    /// Where pictures and videos go. Empty for the camera roll of Windows.
+    pub folder: String,
+    /// Seconds before taking a picture.
+    pub timer: String,
+    /// Lines over what is seen: `none`, `thirds`, `golden`, `cross` or `square`.
+    pub grid: String,
+    pub mirror: bool,
+    pub sound: bool,
+    /// Reads the codes in front of it, also while it takes pictures.
+    pub codes: bool,
+    /// Whether videos have the sound of the microphone.
+    pub microphone: bool,
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq)]
 pub struct UpdateOptions {
     /// What to do with new versions of Velora: `auto`, `notify` or `off`.
     pub velora: String,
@@ -346,6 +381,8 @@ pub struct SystemOptions {
     pub windows_key: String,
     /// Whether choosing an application brings all its windows, or only the last one used.
     pub alt_tab_all_windows: bool,
+    /// That of a controller offers to change to Explorer and open Xbox.
+    pub xbox_button: bool,
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq)]
@@ -368,6 +405,8 @@ pub struct Config {
     pub record: RecordOptions,
     pub preview: PreviewOptions,
     pub monitor: MonitorOptions,
+    pub notes: NotesOptions,
+    pub camera: CameraOptions,
     pub updates: UpdateOptions,
     pub system: SystemOptions,
 }

@@ -1,6 +1,8 @@
 [workspace]
 resolver = "3"
 members = [
+    "velora-calculator",
+    "velora-camera",
     "velora-capture",
     "velora-core",
     "velora-desktop",
@@ -9,6 +11,7 @@ members = [
     "velora-intelligence",
     "velora-keyboard",
     "velora-monitor",
+    "velora-notes",
     "velora-preview",
     "velora-search",
     "velora-settings",
@@ -19,7 +22,7 @@ members = [
 ]
 
 [workspace.package]
-version = "0.2.1"
+version = "0.3.0"
 edition = "2024"
 publish = false
 license = "GPL-3.0-or-later"
@@ -31,6 +34,9 @@ velora-keyboard = { path = "velora-keyboard" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 alacritty_terminal = "0.26"
+# The high-precision numbers of the calculator, without what it does not use.
+astro-float-num = { version = "0.3", default-features = false, features = ["std"] }
+rqrr = { version = "0.11", default-features = false }
 winresource = "0.1"
 windows-collections = "0.101"
 windows-core = "0.101"
@@ -77,6 +83,7 @@ features = [
     "Win32_Graphics_Printing",
     "Win32_Media_Audio",
     "Win32_Media_Audio_Endpoints",
+    "Win32_Media_DirectShow",
     "Win32_Media_KernelStreaming",
     "Win32_Media_MediaFoundation",
     "Win32_NetworkManagement_IpHelper",

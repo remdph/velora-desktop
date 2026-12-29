@@ -46,7 +46,7 @@ pub static PAGES: LazyLock<Vec<Page>> = LazyLock::new(|| {
     windows.chain(OWN).collect()
 });
 
-const OWN: [Page; 17] = [
+const OWN: [Page; 19] = [
     Page { name: "themes", title: ("Themes", "Temas"), glyph: '\u{E771}', config: &[], theme: &[], panel: None },
     Page {
         name: "colors",
@@ -149,6 +149,22 @@ const OWN: [Page; 17] = [
         title: ("Preview", "Preview"),
         glyph: '\u{E8FF}',
         config: schema::CONFIG_PREVIEW,
+        theme: &[],
+        panel: None,
+    },
+    Page {
+        name: "notes",
+        title: ("Notes", "Notas"),
+        glyph: '\u{E70B}',
+        config: schema::CONFIG_NOTES,
+        theme: &[],
+        panel: None,
+    },
+    Page {
+        name: "camera",
+        title: ("Camera", "Cámara"),
+        glyph: '\u{E960}',
+        config: schema::CONFIG_CAMERA,
         theme: &[],
         panel: None,
     },
@@ -525,6 +541,7 @@ impl Builder<'_, '_> {
             "appearance.light" | "appearance.dark" => !self.data.auto(),
             // Windows places its own as it is told to.
             "desktop.fit" => self.data.config["desktop"]["wallpaper"] == wallpapers::WINDOWS,
+            "dock.align" => self.data.config["dock"]["full_width"] == false,
             "bar.date_format" => self.data.config["bar"]["date"] == false,
             "terminal.command" => self.data.config["terminal"]["shell"] != "custom",
             "terminal.opacity" => self.data.config["terminal"]["material"] == "solid",

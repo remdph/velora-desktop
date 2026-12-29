@@ -55,6 +55,67 @@ pub fn set_image(owner: HWND, width: u32, height: u32, pixels: &[u8], png: &[u8]
     }
 }
 
+/// The number of a kind of data by its name.
+pub fn format(name: &str) -> u32 {
+    unsafe { RegisterClipboardFormatW(&windows::core::HSTRING::from(name)) }
+}
+
+/// Puts the same thing in several kinds, for each program to take the one it knows.
+pub fn set(owner: HWND, all: &[(u32, Vec<u8>)]) -> Result<()> {
+    unsafe {
+        OpenClipboard(Some(owner))?;
+        let put = |(format, data): &(u32, Vec<u8>)| -> Result<()> {
+            let memory = GlobalAlloc(GMEM_MOVEABLE, data.len().max(1))?;
+            std::ptr::copy_nonoverlapping(data.as_ptr(), GlobalLock(memory).cast(), data.len());
+            let _ = GlobalUnlock(memory);
+            SetClipboardData(*format, Some(HANDLE(memory.0))).map(|_| ())
+        };
+        let result = EmptyClipboard().and_then(|()| all.iter().try_for_each(put));
+        let _ = CloseClipboard();
+        result
+    }
+}
+
+/// What there is of one kind.
+pub fn read(owner: HWND, format: u32) -> Option<Vec<u8>> {
+    unsafe {
+        OpenClipboard(Some(owner)).ok()?;
+        let data = GetClipboardData(format).ok().and_then(|data| {
+            let memory = windows::Win32::Foundation::HGLOBAL(data.0);
+            let start = GlobalLock(memory) as *const u8;
+            if start.is_null() {
+                return None;
+            }
+            let data = std::slice::from_raw_parts(start, GlobalSize(memory)).to_vec();
+            let _ = GlobalUnlock(memory);
+            Some(data)
+        });
+        let _ = CloseClipboard();
+        data.filter(|d| !d.is_empty())
+    }
+}
+
+/// A picture as the bytes of a file, whatever the program that copied it.
+pub fn picture(owner: HWND) -> Option<Vec<u8>> {
+    if let Some(png) = read(owner, format("PNG")).filter(|d| d.starts_with(b"\x89PNG")) {
+        return Some(png);
+    }
+    // One without its header, which is what files begin with.
+    let bitmap = read(owner, CF_DIB.0 as u32)?;
+    let number = |at: usize| Some(u32::from_le_bytes(bitmap.get(at..at + 4)?.try_into().ok()?));
+    let (header, bits, squeezed, used) = (number(0)?, number(12)? >> 16, number(16)?, number(32)?);
+    let colors = if used > 0 { used } else if bits <= 8 { 1 << bits } else { 0 };
+    let masks = if squeezed == 3 && header == 40 { 12 } else { 0 };
+    let start = 14 + header + masks + colors * 4;
+    let mut file = Vec::with_capacity(bitmap.len() + 14);
+    file.extend_from_slice(b"BM");
+    for part in [bitmap.len() as u32 + 14, 0, start] {
+        file.extend_from_slice(&part.to_le_bytes());
+    }
+    file.extend_from_slice(&bitmap);
+    Some(file)
+}
+
 /// The text in the clipboard, if there is any.
 pub fn text(owner: HWND) -> Option<String> {
     unsafe {
