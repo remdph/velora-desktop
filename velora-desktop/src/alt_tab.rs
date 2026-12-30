@@ -15,13 +15,14 @@ use std::sync::mpsc::{Sender, channel};
 use std::time::{Duration, Instant};
 use velora_core::tiles::tile;
 use velora_core::backdrop::Monitor;
-use velora_core::gfx::{self, Bitmap, Canvas, Font, Gfx, Pixels, RectF, Surface, contains, measure, rect};
+use velora_core::gfx::{self, Bitmap, Canvas, Font, Gfx, Pixels, RectF, contains, measure, rect};
 use velora_core::ipc::SpacesOrder;
 use velora_core::process;
 use velora_core::log;
 use velora_core::material::{self, Applied, Material, Shape};
 use velora_core::shell::images::app_icon;
 use velora_core::shortcuts::{self, Chord};
+use velora_core::miniature::Stand;
 use velora_core::thumbnail::Thumbnail;
 use velora_core::tasks::{Identifier, Identity, app_windows, bring_forward, focus, is_minimized, take_foreground};
 use velora_core::win::*;
@@ -578,7 +579,8 @@ fn cloak(hwnd: HWND, on: bool) {
 
 /// What it takes to paint, created once the panel is really going to be seen.
 struct View {
-    surface: Surface,
+    /// Where the miniatures are.
+    stand: Stand,
     material: Material,
     applied: Applied,
     label: Font,
@@ -595,6 +597,8 @@ struct Layout {
     label: f32,
     /// Cell and picture of each window, while they are shown.
     windows: Vec<(RectF, RectF)>,
+    /// Which ones Windows gives a picture of.
+    there: Vec<bool>,
 }
 
 /// What is seen on one monitor.
@@ -603,7 +607,6 @@ struct Panel {
     monitor: Monitor,
     view: OnceCell<View>,
     layout: RefCell<Layout>,
-    thumbnails: RefCell<Vec<Option<Thumbnail>>>,
 }
 
 struct Session {
@@ -778,7 +781,7 @@ impl Session {
 
 impl Panel {
     fn new(hwnd: HWND, monitor: Monitor) -> Self {
-        Self { hwnd, monitor, view: OnceCell::new(), layout: RefCell::default(), thumbnails: RefCell::default() }
+        Self { hwnd, monitor, view: OnceCell::new(), layout: RefCell::default() }
     }
 
     /// One for a monitor where the keyboard is not. A click on it does not take the keyboard from the main one, which would
@@ -812,7 +815,7 @@ impl Panel {
         let applied = material.apply(theme, &look.material, Shape::Floating(look.radius), s);
         let gfx = &session.scene.gfx;
         let view = View {
-            surface: Surface::new(gfx, self.hwnd, 1, 1, true)?,
+            stand: Stand::new(gfx, self.hwnd, 1, 1)?,
             material,
             applied,
             label: gfx.font(&theme.fonts.text, look.font_size * s, gfx::SEMIBOLD)?,
@@ -836,14 +839,11 @@ impl Panel {
         let entry = &entries[session.selected.get()];
         let (cell, icon) = fit(entries.len(), look.icon_size * s, look.spacing * s, room);
 
-        let mut thumbnails = self.thumbnails.borrow_mut();
-        thumbnails.clear();
         let (mut tiles, mut below) = (Vec::new(), (0.0, 0.0));
         let title = (26.0 * s).round();
         let edge = (8.0 * s).round();
         if session.window.get().is_some() {
-            thumbnails.extend(entry.windows.iter().map(|h| Thumbnail::new(self.hwnd, *h)));
-            let shapes: Vec<f32> = thumbnails.iter().map(|t| t.as_ref().and_then(Thumbnail::aspect).unwrap_or(1.6)).collect();
+            let shapes: Vec<f32> = entry.windows.iter().map(|h| Thumbnail::new(self.hwnd, *h).and_then(|t| t.aspect()).unwrap_or(1.6)).collect();
             let gap = 2.0 * edge + (6.0 * s).round();
             (tiles, below) = tile(&shapes, look.window_height * s, room - 2.0 * edge, tall * 0.6, gap, title);
         }
@@ -861,7 +861,7 @@ impl Panel {
         };
         if !tiles.is_empty() {
             let (x, y) = (((size.0 - below.0) / 2.0).round(), size.1 + edge);
-            for (tile, thumbnail) in tiles.iter().zip(thumbnails.iter()) {
+            for tile in &tiles {
                 let picture = RectF { left: tile.left + x, top: tile.top + y, right: tile.right + x, bottom: tile.bottom + y };
                 let cell = RectF {
                     left: picture.left - edge,
@@ -869,20 +869,19 @@ impl Panel {
                     right: picture.right + edge,
                     bottom: picture.bottom + edge,
                 };
-                if let Some(t) = thumbnail {
-                    t.place(picture);
-                }
                 layout.windows.push((cell, picture));
             }
             size.1 = y + below.1 + edge + padding;
         }
         layout.size = size;
+        let places: Vec<(HWND, RectF)> = entry.windows.iter().copied().zip(layout.windows.iter().map(|(_, picture)| *picture)).collect();
+        layout.there = view.stand.show(&session.scene.gfx, s, &places);
         self.layout.replace(layout);
         drop(entries);
 
         let m = self.monitor.rect;
         let (w, h) = (size.0 as i32, size.1 as i32);
-        if let Err(e) = view.surface.resize(w as u32, h as u32) {
+        if let Err(e) = view.stand.surface.resize(w as u32, h as u32) {
             log!("switcher: {e}");
         }
         view.material.resize(size.0, size.1);
@@ -893,7 +892,7 @@ impl Panel {
 
     fn paint(&self, session: &Session) -> Result<()> {
         let Some(view) = self.view.get() else { return Ok(()) };
-        view.surface.draw(|c| self.draw(c, view, session))
+        view.stand.surface.draw(|c| self.draw(c, view, session))
     }
 
     fn draw(&self, c: &Canvas, view: &View, session: &Session) -> Result<()> {
@@ -943,7 +942,9 @@ impl Panel {
             let top = cell.top + (4.0 * s).round();
             let text = gfx.layout(&title, &view.small, picture.right - picture.left, picture.top - top)?;
             c.text(&text, picture.left, top, t.colors.text);
-            // Seen when Windows has no picture of it.
+            if layout.there.get(i) == Some(&true) {
+                continue;
+            }
             c.fill(*picture, t.colors.hover);
             if let Some(icon) = icons.get(&entry.icon) {
                 let side = ((picture.bottom - picture.top) * 0.4).min(48.0 * s).round();

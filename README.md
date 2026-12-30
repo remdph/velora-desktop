@@ -9,9 +9,9 @@
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-2d8cf0.svg)](LICENSE)
 [![Platform: Windows 10 & 11](https://img.shields.io/badge/Windows-10%20%26%2011-0078d6.svg)](#install)
 [![Built with Rust](https://img.shields.io/badge/Built%20with-Rust%20100%25-dea584.svg)](#build-from-source)
-[![Version 0.5.0](https://img.shields.io/badge/version-0.5.0-22a56b.svg)](https://github.com/remdph/velora-desktop/releases)
+[![Version 0.6.0](https://img.shields.io/badge/version-0.6.0-22a56b.svg)](https://github.com/remdph/velora-desktop/releases)
 
-![Velora desktop in dark mode — Files, Monitor and Terminal over the Northern Tide theme](docs/images/hero-dark.webp)
+![Velora in dark mode: Files, Monitor and Terminal, with the status bar and the Dock](docs/images/hero-dark.webp)
 
 </div>
 
@@ -21,11 +21,11 @@ Velora is a complete graphical shell for Windows. It shuts down the Windows desk
 
 Nothing here is a web view or an Electron wrapper. Every pixel is drawn in Rust with Direct2D, and on Windows 11 every window uses the real acrylic material. Everything that stays running — desktop, Dock, spaces, search, keyboard and agents — takes about 150 MB of private memory in total (measured on one Windows 11 PC with a 4K screen). You keep Windows' colours, fonts and translucency; you gain the Dock, the spaces, the keyboard model and the polish of a Mac.
 
-> **Status: 0.5.0, an early public release.** See the [changelog](CHANGELOG.md). It runs as a daily desktop on Windows 11 and Windows 10 22H2. See [Install](#install) for what SmartScreen and antivirus may say.
+> **Status: 0.6.0, an early public release.** See the [changelog](CHANGELOG.md). It runs as a daily desktop on Windows 11 and Windows 10 22H2. See [Install](#install) for what SmartScreen and antivirus may say.
 
 <div align="center">
 
-![Velora desktop in light mode — the Caribbean Wave theme](docs/images/hero-light.webp)
+![The same desktop in light mode](docs/images/hero-light.webp)
 
 </div>
 
@@ -34,7 +34,7 @@ Nothing here is a web view or an Electron wrapper. Every pixel is drawn in Rust 
 - [Highlights](#highlights)
 - [Install](#install)
 - [The applications](#the-applications)
-- [Search & AI](#search--ai) · [Terminal](#terminal) · [Spaces & windows](#spaces--windows) · [Keyboard](#keyboard) · [Capture](#capture) · [Monitor](#monitor) · [Preview](#preview) · [Notes](#notes) · [Calculator & Camera](#calculator--camera) · [Store](#store) · [Panels](#status-bar-panels) · [Settings](#settings)
+- [Search & AI](#search--ai) · [Terminal](#terminal) · [Spaces & windows](#spaces--windows) · [Stage mode](#stage-mode) · [Keyboard](#keyboard) · [Capture](#capture) · [Monitor](#monitor) · [Preview](#preview) · [Notes](#notes) · [Calculator & Camera](#calculator--camera) · [Store](#store) · [Panels](#status-bar-panels) · [Settings](#settings)
 - [Themes](#themes)
 - [Build from source](#build-from-source)
 - [How the shell switch works](#how-the-shell-switch-works)
@@ -48,7 +48,7 @@ Nothing here is a web view or an Electron wrapper. Every pixel is drawn in Rust 
 | | |
 | --- | --- |
 | 🦀 **100% Rust, 0% web.** Direct2D rendering, native Win32 windows, real DWM acrylic. No Electron, no Chromium, no WebView. | 🪟 **Keeps the Windows look.** Your accent colour, Segoe UI, light/dark mode and transparency — Velora follows them, and switching a Velora theme switches Windows too. |
-| 🍎 **macOS where it matters.** A top menu bar, a floating Dock with window previews, Mission-Control spaces, `Cmd`-key shortcuts, Spotlight-style search and Quick Look. | 🔌 **Drop-in, reversible.** One installer, no admin required. Switch back to the Windows desktop any time with `Ctrl+Alt+Shift+V`. Uninstall restores Explorer and keeps your settings. |
+| 🍎 **macOS where it matters.** A top menu bar, a floating Dock with window previews, Mission-Control spaces, **stage mode**, `Cmd`-key shortcuts, Spotlight-style search and Quick Look. | 🔌 **Drop-in, reversible.** One installer, no admin required. Switch back to the Windows desktop any time with `Ctrl+Alt+Shift+V`. Uninstall restores Explorer and keeps your settings. |
 | ⌨️ **A keyboard that travels.** Turn a Windows keyboard into a Mac layout (`Alt`→`Cmd`), or plug in a real Apple keyboard and pick its layout. Per-device, with the full macOS shortcut set. | 🤖 **AI built in.** Press `Tab` in search to hand a task to Claude Code, Codex, Gemini or Antigravity. It runs in the background; click it to keep chatting. |
 | 🎨 **12 themes, fully editable.** Six dark, six light — each a JSON file with more than 150 options for colours, sizes, spacing, fonts and translucency. | 🛡️ **Built to survive.** A watchdog restarts the desktop if it crashes and falls back to Explorer. Installers can't kill it. If all else fails, one Task Manager command brings Explorer back. |
 
@@ -92,7 +92,7 @@ Each component is a standalone executable in its own folder. They all live in th
 | [**Terminal**](velora-terminal/) | `velora-terminal.exe` | A modern terminal: PowerShell underneath, a Linux look on top | ✅ Ready |
 | [**Monitor**](velora-monitor/) | `velora-monitor.exe` | CPU, GPU, memory, disk, temperatures and processes | ✅ Ready |
 | [**Capture**](velora-capture/) | `velora-capture.exe` | Flameshot-style screenshots to annotate, plus MP4 video | ✅ Ready |
-| [**Spaces**](velora-spaces/) | `velora-spaces.exe` | Virtual desktops, an overview of everything open, and window tiling | ✅ Ready |
+| [**Spaces**](velora-spaces/) | `velora-spaces.exe` | Virtual desktops, an overview of everything open, stage mode and window tiling | ✅ Ready |
 | [**Preview**](velora-preview/) | `velora-preview.exe` | PDFs and images — view, annotate, sign; Quick Look with the spacebar | ✅ Ready |
 | [**Notes**](velora-notes/) | `velora-notes.exe` | Notes with folders, tags, checklists, tables, pictures and a password | ✅ Ready |
 | [**Calculator**](velora-calculator/) | `velora-calculator.exe` | Standard, scientific, programmer, graphs, dates, currencies and units | ✅ Ready |
@@ -126,7 +126,7 @@ The system menu mirrors the macOS Apple menu: *About This PC, System Settings, S
 
 ### Files, with your own right-click menu
 
-Tabs, thumbnails, list and icon views, search as you type, and the spacebar for Quick Look. Drag a folder between two others in the sidebar to pin it there, or use *Pin to the sidebar* in its menu. The right-click menu is drawn by Velora but filled by Windows: the entries your programs add are there too, in the same style as the rest of the desktop.
+Tabs, thumbnails, list and icon views, search as you type, and the spacebar for Quick Look. Everything is in a single line: the arrows, a short path that turns into a box when you click on it, the actions and the search. Drag a folder between two others in the sidebar to pin it there, or use *Pin to the sidebar* in its menu. The right-click menu is drawn by Velora but filled by Windows: the entries your programs add are there too, in the same style as the rest of the desktop.
 
 <div align="center">
 
@@ -192,6 +192,20 @@ Drag a window to a side (half), a corner (quarter), the bottom (a third) or the 
 ![The thumbnails of the windows of an app, over its Dock icon](docs/images/dock-peek.webp)
 
 </div>
+
+With several monitors, the Dock goes to the one where the pointer is, and the overview is on all of them.
+
+### Stage mode
+
+One app in the middle, and the others at the left as small live windows, like the Stage Manager of macOS. **Click one to swap it in; drag it to the middle, or `Shift`+click it, to use both together**; from then on they come and go as one. Drag a window to the side to take it out, and click the wallpaper to see the desktop.
+
+<div align="center">
+
+![Stage mode: turning it on, going from one app to another, and putting two together](docs/images/stage.webp)
+
+</div>
+
+Turn it on with its icon in the status bar, in *Settings → Desktops and windows*, or with the keys you choose for it.
 
 A thin transparent strip in the corner of the screen hides every window to show the desktop, and brings them back.
 

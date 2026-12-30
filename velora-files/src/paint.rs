@@ -3,10 +3,14 @@
 use crate::layout::{HEADER, Style};
 use crate::model::{self, Column, Entry, Location};
 use crate::tab::Tab;
-use crate::window::{Areas, Command, Field, Files, SideItem, View, Zone, toolbar};
+use crate::window::{Areas, Field, Files, SHORT_PATH, SideItem, TIMER_TIP, View, Zone};
+use std::cell::Cell;
 use velora_core::gfx::{self, Canvas, Font, RectF, rect};
 use velora_core::i18n::tr;
+use velora_core::shortcuts;
 use velora_core::theme::{Color, Theme};
+use velora_core::ui::{Event, Ui};
+use windows::Win32::Graphics::Direct2D::D2D1_ANTIALIAS_MODE_ALIASED;
 use windows::core::Result;
 
 #[derive(Clone, Copy, PartialEq)]
@@ -82,50 +86,75 @@ impl Painter<'_> {
         }
         self.tabs(areas, tabs, current)?;
         self.files.buttons.draw(self.files.hwnd, self.c, &self.view.gfx, self.t, width(&areas.window), self.view.translucent)?;
-        // Navigation and commands share one surface, joined to the active tab.
-        let bars = RectF { top: areas.nav.top, bottom: areas.commands.bottom, ..areas.window };
-        self.c.fill(bars, self.t.window.layer);
+        // One surface, joined to the active tab.
+        self.c.fill(areas.bar, self.t.window.layer);
         self.c.fill(RectF { top: areas.side.top, ..areas.window }, self.t.window.body);
         self.c.fill(rect(0.0, areas.side.top - line, width(&areas.window), line), self.t.colors.stroke);
         let tab = &mut tabs[current];
-        self.navigation(areas, tab)?;
-        self.commands(areas, tab)?;
-        self.side(areas, tab)?;
+        self.bar(tab)?;
+        unsafe { self.c.dc.PushAxisAlignedClip(&areas.side, D2D1_ANTIALIAS_MODE_ALIASED) };
+        let side = self.side(areas, tab);
+        unsafe { self.c.dc.PopAxisAlignedClip() };
+        side?;
         self.c.fill(rect(areas.content.left - line, areas.side.top, line, height(&areas.side)), self.t.colors.stroke);
         self.content(areas, tab)?;
-        self.status(areas, tab)
+        self.status(areas, tab)?;
+        let ui = Ui {
+            gfx: &self.view.gfx,
+            t: self.t,
+            fonts: &self.view.fonts,
+            s,
+            canvas: Some(self.c),
+            pointer: self.files.pointer.get(),
+            event: Event::None,
+            active: &Cell::new(None),
+            clip: areas.window,
+        };
+        self.files.tips.draw(&ui, areas.window);
+        Ok(())
     }
 
     fn tabs(&mut self, areas: &Areas, tabs: &[Tab], current: usize) -> Result<()> {
         let s = self.s;
         let r = areas.tabs;
-        let room = width(&r) - 48.0 * s;
-        let each = (room / tabs.len() as f32).min(236.0 * s);
+        // What is left moves the window.
+        let room = width(&r) - 72.0 * s;
+        let each = (room / tabs.len() as f32).min(220.0 * s).floor();
+        let line = s.floor().max(1.0);
         let mut x = r.left;
         for (i, tab) in tabs.iter().enumerate() {
-            let shape = RectF { left: x, top: r.top + 8.0 * s, right: x + each, bottom: r.bottom };
+            let shape = RectF { left: x, top: r.top, right: x + each, bottom: r.bottom };
             let active = i == current;
+            let over = self.files.hovered(Zone::Tab(i)) || self.files.hovered(Zone::TabClose(i));
             if active {
-                // The lower corners stay hidden behind the clip.
-                let tall = RectF { bottom: shape.bottom + 12.0 * s, ..shape };
-                self.c.clipped(shape, || self.c.fill_round(tall, 8.0 * s, self.t.window.layer));
-            } else if self.files.hovered(Zone::Tab(i)) || self.files.hovered(Zone::TabClose(i)) {
-                self.c.fill_round(inset(shape, 2.0 * s, 2.0 * s), 6.0 * s, self.t.window.item_hover);
+                self.c.fill(shape, self.t.window.layer);
+            } else if over {
+                self.c.fill(shape, self.t.window.item_hover);
+            }
+            if !active && i + 1 != current {
+                self.c.fill(rect(shape.right - line, r.top + 10.0 * s, line, height(&r) - 20.0 * s), self.t.colors.stroke);
             }
             self.zones.push((Zone::Tab(i), shape));
             let icon = 16.0 * s;
-            let left = shape.left + 10.0 * s;
+            let left = shape.left + 12.0 * s;
             let middle = (shape.top + shape.bottom) / 2.0;
             self.location_icon(&tab.location, rect(left, middle - icon / 2.0, icon, icon))?;
-            let close = rect(shape.right - 32.0 * s, middle - 12.0 * s, 24.0 * s, 24.0 * s);
+            let close = rect(shape.right - 28.0 * s, middle - 10.0 * s, 20.0 * s, 20.0 * s);
             let label = RectF { left: left + icon + 8.0 * s, right: close.left - 4.0 * s, ..shape };
-            self.text(&tab.title, &self.view.text, label, self.t.colors.text, Align::Left)?;
+            let color = if active { self.t.colors.text } else { self.t.colors.text_secondary };
+            self.text(&tab.title, &self.view.text, label, color, Align::Left)?;
             self.button(Zone::TabClose(i), close, true);
-            self.text("\u{E8BB}", &self.view.small_glyphs, close, self.t.colors.text_secondary, Align::Center)?;
+            // On the others it only gets in the way.
+            if active || over {
+                self.text("\u{E8BB}", &self.view.tiny_glyphs, close, self.t.colors.text_secondary, Align::Center)?;
+            }
             x += each;
         }
-        let add = rect(x + 6.0 * s, r.top + 11.0 * s, 32.0 * s, 26.0 * s);
-        self.icon_button(Zone::NewTab, '\u{E710}', add, true)
+        let add = rect(x + 6.0 * s, (r.top + r.bottom) / 2.0 - 11.0 * s, 22.0 * s, 22.0 * s);
+        self.button(Zone::NewTab, add, true);
+        self.text("\u{E710}", &self.view.small_glyphs, add, self.t.colors.text_secondary, Align::Center)?;
+        self.tip(Zone::NewTab, tr("New tab", "Pestaña nueva"), "files_new_tab", add);
+        Ok(())
     }
 
     fn location_icon(&self, location: &Location, r: RectF) -> Result<()> {
@@ -143,108 +172,148 @@ impl Painter<'_> {
         }
     }
 
-    fn navigation(&mut self, areas: &Areas, tab: &Tab) -> Result<()> {
+    /// Everything between the tabs and the contents, in one line.
+    fn bar(&mut self, tab: &Tab) -> Result<()> {
         let s = self.s;
-        let r = areas.nav;
-        let button = |i: f32| rect(r.left + 6.0 * s + i * 38.0 * s, r.top + 8.0 * s, 34.0 * s, 32.0 * s);
-        self.icon_button(Zone::Back, '\u{E72B}', button(0.0), !tab.back.is_empty())?;
-        self.icon_button(Zone::Forward, '\u{E72A}', button(1.0), !tab.forward.is_empty())?;
-        self.icon_button(Zone::Up, '\u{E74A}', button(2.0), self.files.parent_of(&tab.location).is_some())?;
-        self.icon_button(Zone::Refresh, '\u{E72C}', button(3.0), true)?;
+        let bar = self.files.bar(tab, self.files.writing());
+        let above = self.files.parent_of(&tab.location).is_some();
+        let travel = [
+            (Zone::Back, '\u{E72B}', !tab.back.is_empty(), tr("Back", "Atrás"), "files_back"),
+            (Zone::Forward, '\u{E72A}', !tab.forward.is_empty(), tr("Forward", "Adelante"), "files_forward"),
+            (Zone::Up, '\u{E74A}', above, tr("Up one folder", "Subir una carpeta"), "files_up"),
+            (Zone::Refresh, '\u{E72C}', true, tr("Refresh", "Actualizar"), "files_refresh"),
+        ];
+        for ((zone, glyph, enabled, name, keys), r) in travel.into_iter().zip(bar.travel) {
+            self.icon_button(zone, glyph, r, enabled)?;
+            self.tip(zone, name, keys, r);
+        }
+        if let Some(r) = bar.path {
+            self.path(r, tab)?;
+        }
+        for &((command, glyph, name), r) in &bar.actions {
+            let enabled = self.files.enabled(command, tab);
+            let color = if enabled { self.t.colors.text } else { self.t.colors.text_disabled };
+            let name = tr(name.0, name.1);
+            self.button(Zone::Command(command), r, enabled);
+            self.glyph(glyph, RectF { right: r.left + height(&r), ..r }, color)?;
+            if width(&r) > height(&r) + s {
+                self.text(name, &self.view.text, RectF { left: r.left + height(&r), ..r }, color, Align::Left)?;
+            } else {
+                self.tip(Zone::Command(command), name, command.keys(), r);
+            }
+        }
+        for x in bar.lines {
+            self.c.fill(rect(x, bar.search.top + 8.0 * s, s.floor().max(1.0), height(&bar.search) - 16.0 * s), self.t.colors.stroke);
+        }
+        self.search(bar.search, bar.search_open, tab)
+    }
 
-        self.field(areas.search);
-        let editing = self.files.editing();
-        let glass = rect(areas.search.right - 32.0 * s, areas.search.top, 28.0 * s, height(&areas.search));
-        let searching = matches!(tab.location, Location::Search { .. });
-        if searching {
-            self.icon_button(Zone::SearchClear, '\u{E711}', inset(glass, 1.0 * s, 4.0 * s), true)?;
+    fn search(&mut self, r: RectF, open: bool, tab: &Tab) -> Result<()> {
+        let s = self.s;
+        if !open {
+            self.icon_button(Zone::Search, '\u{E721}', r, true)?;
+            self.tip(Zone::Search, tr("Search", "Buscar"), "files_search", r);
+            return Ok(());
+        }
+        let editing = self.files.editing() == Some(Field::Search);
+        self.field(r, editing, self.files.hovered(Zone::Search));
+        if !editing {
+            self.c.stroke_round(r, self.t.shape.radius * s, s.floor().max(1.0), self.t.colors.stroke);
+        }
+        let glass = rect(r.right - 30.0 * s, r.top, 28.0 * s, height(&r));
+        self.zones.push((Zone::Search, r));
+        if matches!(tab.location, Location::Search { .. }) {
+            let clear = inset(glass, 3.0 * s, 5.0 * s);
+            self.button(Zone::SearchClear, clear, true);
+            self.text("\u{E711}", &self.view.small_glyphs, clear, self.t.colors.text_secondary, Align::Center)?;
         } else {
-            self.glyph('\u{E721}', glass, self.t.colors.text_secondary)?;
+            self.text("\u{E721}", &self.view.small_glyphs, glass, self.t.colors.text_secondary, Align::Center)?;
         }
-        self.zones.push((Zone::Search, RectF { right: glass.left, ..areas.search }));
-        if editing != Some(Field::Search) {
+        if !editing {
             let (text, color) = match &tab.location {
-                Location::Search { query, .. } => (query.clone(), self.t.colors.text),
-                _ => (format!("{} {}", tr("Search", "Buscar en"), tab.title), self.t.colors.text_secondary),
+                Location::Search { query, .. } => (query.as_str(), self.t.colors.text),
+                _ => (tr("Search", "Buscar"), self.t.colors.text_secondary),
             };
-            let label = RectF { left: areas.search.left + 12.0 * s, right: glass.left, ..areas.search };
-            self.text(&text, &self.view.text, label, color, Align::Left)?;
+            self.text(text, &self.view.text, RectF { left: r.left + 12.0 * s, right: glass.left, ..r }, color, Align::Left)?;
         }
+        Ok(())
+    }
 
-        self.field(areas.address);
-        self.zones.push((Zone::Address, areas.address));
-        if editing == Some(Field::Address) {
+    /// The path in short: the folder and the one it is in. A click turns it into a box with all of it.
+    fn path(&mut self, r: RectF, tab: &Tab) -> Result<()> {
+        let s = self.s;
+        let editing = self.files.editing() == Some(Field::Address);
+        let over = matches!(self.files.hover.get(), Some(Zone::Address | Zone::Crumb(_)));
+        self.field(r, editing, over);
+        self.zones.push((Zone::Address, r));
+        if editing {
             return Ok(());
         }
         let icon = 16.0 * s;
-        let middle = (areas.address.top + areas.address.bottom) / 2.0;
-        let at = rect(areas.address.left + 10.0 * s, middle - icon / 2.0, icon, icon);
+        let at = rect(r.left + 10.0 * s, (r.top + r.bottom - icon) / 2.0, icon, icon);
         self.location_icon(&tab.location, at)?;
-        // The last folders matter most, so earlier ones give way.
         let crumbs = self.files.crumbs(&tab.location);
-        let start = at.right + 6.0 * s;
-        let (pad, arrow) = (6.0 * s, 16.0 * s);
-        let mut widths = Vec::new();
-        for (name, _) in &crumbs {
-            let layout = self.view.gfx.layout(name, &self.view.text, 220.0 * s, height(&areas.address))?;
-            widths.push(gfx::measure(&layout).0.min(220.0 * s) + 2.0 * pad);
+        let mut first = crumbs.len().saturating_sub(SHORT_PATH);
+        let end = r.right - 10.0 * s;
+        let mut x = at.right + 8.0 * s;
+        // While searching in a narrow window there is only room for the icon, or for one name.
+        let room = end - x;
+        if room < 40.0 * s {
+            return Ok(());
         }
-        let mut first = 0;
-        let total = |from: usize| widths[from..].iter().map(|w| w + arrow).sum::<f32>();
-        while first + 1 < crumbs.len() && start + total(first) > areas.address.right - 24.0 * s {
+        let narrow = room < 100.0 * s;
+        if narrow {
+            first = crumbs.len().saturating_sub(1);
+        }
+        if first > 0 && !narrow {
+            let more = rect(x - 3.0 * s, r.top + 5.0 * s, 22.0 * s, height(&r) - 10.0 * s);
+            self.button(Zone::Above, more, true);
+            self.text("\u{E712}", &self.view.small_glyphs, more, self.t.colors.text_secondary, Align::Center)?;
+            self.tip(Zone::Above, tr("Folders above", "Carpetas de arriba"), "", more);
+            x = more.right;
+        }
+        let measure = |name: &str| -> Result<f32> {
+            Ok(gfx::measure(&self.view.gfx.layout(name, &self.view.text, 2000.0 * s, height(&r))?).0.ceil())
+        };
+        let arrow = 18.0 * s;
+        let widths = crumbs.iter().map(|(name, _)| measure(name)).collect::<Result<Vec<f32>>>()?;
+        // The name of the folder matters most, so the one before it gives way.
+        while first + 1 < crumbs.len() && x + widths[first..].iter().map(|w| w + arrow).sum::<f32>() > end {
             first += 1;
         }
-        let mut x = start;
         for i in first..crumbs.len() {
-            if i > 0 {
-                let gap = rect(x, areas.address.top, arrow, height(&areas.address));
-                self.text("\u{E76C}", &self.view.small_glyphs, gap, self.t.colors.text_secondary, Align::Center)?;
+            if i > 0 && !narrow {
+                let gap = rect(x, r.top, arrow, height(&r));
+                self.text("\u{E76C}", &self.view.tiny_glyphs, gap, self.t.colors.text_secondary, Align::Center)?;
+                x += arrow;
             }
-            x += arrow;
-            let r = rect(x, areas.address.top + 3.0 * s, widths[i], height(&areas.address) - 6.0 * s);
-            self.button(Zone::Crumb(i), r, true);
-            self.text(&crumbs[i].0, &self.view.text, inset(r, pad, 0.0), self.t.colors.text, Align::Left)?;
-            x += widths[i];
+            let last = i + 1 == crumbs.len();
+            let name = RectF { left: x, right: (x + widths[i] + s).min(end), ..r };
+            self.zones.push((Zone::Crumb(i), name));
+            self.text(&crumbs[i].0, &self.view.text, name, if last { self.t.colors.text } else { self.t.colors.text_secondary }, Align::Left)?;
+            x = name.right;
         }
         Ok(())
     }
 
-    fn field(&self, r: RectF) {
-        self.c.fill_round(r, self.t.shape.radius * self.s, self.t.window.control);
-        self.c.stroke_round(r, 4.0 * self.s, self.s.floor().max(1.0), self.t.colors.stroke);
+    /// A place to write in.
+    fn field(&self, r: RectF, editing: bool, over: bool) {
+        let radius = self.t.shape.radius * self.s;
+        self.c.fill_round(r, radius, self.t.window.control);
+        if editing {
+            self.c.stroke_round(r, radius, self.s.floor().max(1.0), self.t.colors.accent);
+        } else if over {
+            self.c.fill_round(r, radius, self.t.window.item_hover);
+        }
     }
 
-    fn commands(&mut self, areas: &Areas, tab: &Tab) -> Result<()> {
-        let s = self.s;
-        let r = areas.commands;
-        let mut x = r.left + 8.0 * s;
-        for &(command, glyph, label, menu) in toolbar(tab.is_recycle_bin()) {
-            let enabled = self.files.enabled(command, tab);
-            let color = if enabled { self.t.colors.text } else { self.t.colors.text_disabled };
-            let label = label.map(|(en, es)| tr(en, es));
-            let text_width = match label {
-                Some(l) => gfx::measure(&self.view.gfx.layout(l, &self.view.text, 200.0 * s, 32.0 * s)?).0 + 8.0 * s,
-                None => 0.0,
-            };
-            let w = 36.0 * s + text_width + if menu { 14.0 * s } else { 0.0 };
-            let button = rect(x, r.top + 5.0 * s, w, 32.0 * s);
-            self.button(Zone::Command(command), button, enabled);
-            self.glyph(glyph, rect(x + 2.0 * s, button.top, 32.0 * s, 32.0 * s), color)?;
-            if let Some(label) = label {
-                let at = RectF { left: x + 36.0 * s, ..button };
-                self.text(label, &self.view.text, at, color, Align::Left)?;
-            }
-            if menu {
-                let at = RectF { left: button.right - 18.0 * s, right: button.right - 4.0 * s, ..button };
-                self.text("\u{E70D}", &self.view.small_glyphs, at, self.t.colors.text_secondary, Align::Center)?;
-            }
-            x += w + 4.0 * s;
-            if matches!(command, Command::New | Command::Delete | Command::View | Command::Restore) {
-                self.c.fill(rect(x + 2.0 * s, r.top + 11.0 * s, s.floor().max(1.0), 20.0 * s), self.t.colors.stroke);
-                x += 8.0 * s;
-            }
+    /// What a symbol is for, with its keys, when the mouse rests on it.
+    fn tip(&self, zone: Zone, name: &str, keys: &str, r: RectF) {
+        if self.files.hovered(zone) {
+            let keys = if keys.is_empty() { String::new() } else { shortcuts::hint(keys) };
+            let label = if keys.is_empty() { name.to_owned() } else { format!("{name} ({keys})") };
+            self.files.tips.note(self.files.hwnd, TIMER_TIP, &label, r);
         }
-        Ok(())
     }
 
     fn side(&mut self, areas: &Areas, tab: &Tab) -> Result<()> {
@@ -307,7 +376,7 @@ impl Painter<'_> {
             self.text(&message, &self.view.text, at, self.t.colors.text_secondary, Align::Center)?;
             return Ok(());
         }
-        unsafe { self.c.dc.PushAxisAlignedClip(&r, windows::Win32::Graphics::Direct2D::D2D1_ANTIALIAS_MODE_ALIASED) };
+        unsafe { self.c.dc.PushAxisAlignedClip(&r, D2D1_ANTIALIAS_MODE_ALIASED) };
         let drawn = self.entries(areas, tab);
         unsafe { self.c.dc.PopAxisAlignedClip() };
         drawn

@@ -14,14 +14,14 @@ use velora_core::anim::{Glide, Spring};
 use velora_core::backdrop::{Monitor, monitors};
 use velora_core::gfx::{self, Bitmap, Canvas, Gfx, Pixels, RectF, Surface, rect};
 use velora_core::i18n::tr;
-use velora_core::ipc::{self, Command};
+use velora_core::ipc::{self, Command, Room};
 use velora_core::tasks::{app_windows, bring_forward, focus, is_covered, is_filled, is_minimized};
 use velora_core::material::{self, Applied, Material, Shape};
 use velora_core::config::{self, Config, DockOptions};
 use velora_core::menu::{self, Menu};
 use velora_core::theme::{self, Theme};
 use velora_core::win::*;
-use velora_core::{log, process};
+use velora_core::{fade, log, process};
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
 use windows::Win32::Graphics::Gdi::{InvalidateRect, ScreenToClient, ValidateRect};
 use windows::Win32::System::Ole::{IDropTarget, RegisterDragDrop, RevokeDragDrop};
@@ -41,6 +41,11 @@ const TIMER_HIDE: usize = 5;
 const TIMER_PEEKING: usize = 6;
 /// Looks at what Windows says that has changed.
 const TIMER_FOLLOW: usize = 7;
+/// Looks at which monitor the pointer is on.
+const TIMER_POINTER: usize = 8;
+
+/// How long the pointer has to be on another monitor. It may be only passing by.
+const PASSING: Duration = Duration::from_millis(110);
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Target {
@@ -83,6 +88,26 @@ fn lead(whole: i32, content: i32, align: &str) -> i32 {
     }
 }
 
+fn holds(monitor: &Monitor, p: POINT) -> bool {
+    let r = monitor.rect;
+    (r.left..r.right).contains(&p.x) && (r.top..r.bottom).contains(&p.y)
+}
+
+/// The monitor for the dock: the one where the pointer is if it follows it, or the main one, which is the first. `now`: the
+/// one it is on, where it stays if the pointer is nowhere.
+fn choose(all: &[Monitor], follow: bool, p: POINT, now: Option<Monitor>) -> Option<Monitor> {
+    let pointed = || all.iter().find(|m| holds(m, p));
+    let same = || all.iter().find(|m| now == Some(**m));
+    follow.then(|| pointed().or_else(same)).flatten().or(all.first()).copied()
+}
+
+/// Where to put what is hidden if there is another monitor right under `monitor`, where it would be seen on its way out.
+fn aside(all: &[Monitor], monitor: &Monitor) -> Option<i32> {
+    let r = monitor.rect;
+    let is_under = |m: &Monitor| m.rect.top >= r.bottom && m.rect.left < r.right && m.rect.right > r.left;
+    all.iter().any(is_under).then(|| all.iter().map(|m| m.rect.bottom).max().unwrap_or(r.bottom) + 2)
+}
+
 fn screen(monitor: &Monitor) -> String {
     format!("{}x{} at {:.0} %", width(&monitor.rect), height(&monitor.rect), monitor.scale * 100.0)
 }
@@ -115,6 +140,8 @@ struct View {
     theme: Theme,
     options: DockOptions,
     monitor: Monitor,
+    /// How far down is out of sight, when under this monitor there is another one.
+    aside: Option<i32>,
     size: Cell<(i32, i32)>,
     applied: Applied,
 }
@@ -139,6 +166,8 @@ pub struct Dock {
     put_away: Cell<Option<u32>>,
     /// Where Velora Spaces shows every window, while it does.
     overview: Cell<HWND>,
+    /// The window of the launcher, while it is on screen.
+    launcher: Cell<HWND>,
     view: RefCell<Option<View>>,
     apps: RefCell<Apps>,
     images: RefCell<HashMap<u32, Image>>,
@@ -164,6 +193,12 @@ pub struct Dock {
     hide: Cell<bool>,
     hiding: Glide,
     left_at: Cell<Option<Instant>>,
+    /// The monitor it is going to, while it leaves the one it is on.
+    going: Cell<Option<Monitor>>,
+    /// Since when the pointer is on another monitor.
+    away: Cell<Option<Instant>>,
+    /// It is half transparent, or completely.
+    faded: Cell<bool>,
     /// Lines written so far about how it goes.
     notes: Cell<u32>,
     shell_hook: u32,
@@ -192,6 +227,7 @@ impl Dock {
             peek_left: Cell::default(),
             put_away: Cell::default(),
             overview: Cell::default(),
+            launcher: Cell::default(),
             view: RefCell::default(),
             apps: RefCell::new(Apps::load()),
             images: RefCell::default(),
@@ -215,6 +251,9 @@ impl Dock {
             hide: Cell::default(),
             hiding: Glide::default(),
             left_at: Cell::default(),
+            going: Cell::default(),
+            away: Cell::default(),
+            faded: Cell::default(),
             notes: Cell::default(),
             shell_hook: unsafe { RegisterWindowMessageW(w!("SHELLHOOK")) },
         });
@@ -234,6 +273,7 @@ impl Dock {
             SetTimer(Some(hwnd), TIMER_WATCH, 2000, None);
         }
         dock.update_auto_hide();
+        dock.update_pointer();
         Ok(dock)
     }
 
@@ -253,7 +293,8 @@ impl Dock {
     /// Creates everything that depends on the monitor or the GPU.
     fn build(&self) -> Result<()> {
         let since = Instant::now();
-        let monitor = monitors().first().copied().ok_or_else(windows::core::Error::empty)?;
+        let now = self.view.borrow().as_ref().map(|v| v.monitor);
+        let monitor = choose(&monitors(), Config::load().dock.follow_mouse, cursor(), now).ok_or_else(windows::core::Error::empty)?;
         // This may take a third of a second, and what was drawn stays in sight until it is there.
         let gfx = Rc::new(Gfx::new()?);
         // A window only takes one at a time.
@@ -271,12 +312,18 @@ impl Dock {
     fn restyle(&self) {
         let (theme, options) = (Theme::load(theme::Surface::System), Config::load().dock);
         // While Windows changes the screens there may be none.
-        let monitor = monitors().first().copied();
-        let unchanged = |v: &View| v.theme == theme && v.options == options && monitor.is_none_or(|m| v.monitor == m);
+        let all = monitors();
+        let now = self.view.borrow().as_ref().map(|v| v.monitor);
+        // A change is no reason to go to another one, unless it is about them.
+        let stays = now.filter(|m| options.follow_mouse && all.contains(m));
+        let monitor = stays.or_else(|| choose(&all, options.follow_mouse, cursor(), now));
+        let unchanged = |v: &View| v.theme == theme && v.options == options && monitor.is_none_or(|m| v.monitor == m && v.aside == aside(&all, &m));
         if self.view.borrow().as_ref().is_some_and(unchanged) {
-            // Windows may have moved it.
+            // Windows may have moved it, and there may be more monitors, or less.
+            self.update_pointer();
             return self.place();
         }
+        self.going.set(None);
         self.close_stack();
         self.close_peek();
         if let Some(view) = self.view.take() {
@@ -285,6 +332,7 @@ impl Dock {
             self.dress(view.gfx, view.surface, monitor);
         }
         self.update_auto_hide();
+        self.update_pointer();
     }
 
     fn dress(&self, gfx: Rc<Gfx>, surface: Surface, monitor: Monitor) {
@@ -294,7 +342,8 @@ impl Dock {
         let shape = if options.full_width { Shape::Flat } else { Shape::Floating(theme.dock.radius) };
         let applied = self.material.apply(&theme, &theme.dock.material, shape, monitor.scale);
         let _ = unsafe { SetWindowTheme(self.tooltip, theme.tooltip_class(), None) };
-        self.view.replace(Some(View { gfx, surface, theme, options, monitor, size: Cell::new((0, 0)), applied }));
+        let aside = aside(&monitors(), &monitor);
+        self.view.replace(Some(View { gfx, surface, theme, options, monitor, aside, size: Cell::new((0, 0)), applied }));
         // Icons are loaded at the exact size they are shown.
         self.requested.borrow_mut().clear();
         self.place();
@@ -402,18 +451,33 @@ impl Dock {
         self.material.resize(size.0 as f32, size.1 as f32);
         let home = self.home(view);
         let below = (view.monitor.rect.bottom - home.top) as f32 + 2.0;
-        let y = home.top + (self.hidden.get() * below).round() as i32;
+        let hidden = self.hidden.get();
+        // Over another monitor it does not slide, but fades where it is, and only then goes out of sight.
+        let y = match view.aside {
+            Some(out) if hidden >= 1.0 => out,
+            Some(_) => home.top,
+            None => home.top + (hidden * below).round() as i32,
+        };
+        let much = if view.aside.is_some() { 1.0 - hidden } else { 1.0 };
+        if self.faded.replace(much < 1.0) || much < 1.0 {
+            fade::hold(self.hwnd, much);
+        }
         let flags = SWP_NOZORDER | SWP_NOACTIVATE;
         let _ = unsafe { SetWindowPos(self.hwnd, None, home.left, y, size.0, size.1, flags) };
     }
 
     /// Asks Velora Desktop to keep maximized windows clear of the dock.
     fn reserve(&self) {
-        let pixels = match &*self.view.borrow() {
-            Some(view) if !view.options.auto_hide => (view.theme.dock.height * view.monitor.scale).round() as i32 + 2 * Self::margin(view),
-            _ => 0,
+        let room = match &*self.view.borrow() {
+            // The same on every monitor it may go to: if it were only where it is, their windows would change size with every
+            // step of the pointer from one to another.
+            Some(view) if !view.options.auto_hide => {
+                let margin = if view.options.full_width { 0.0 } else { view.theme.dock.margin };
+                Room { tall: view.theme.dock.height + 2.0 * margin, everywhere: view.options.follow_mouse }
+            }
+            _ => Room::default(),
         };
-        ipc::post(ipc::DESKTOP_CLASS, ipc::reserve_message(), WPARAM(self.hwnd.0 as usize), LPARAM(pixels as isize));
+        ipc::post(ipc::DESKTOP_CLASS, ipc::reserve_message(), WPARAM(self.hwnd.0 as usize), room.pack());
     }
 
     fn hit(&self, p: POINT) -> Option<Target> {
@@ -455,7 +519,7 @@ impl Dock {
             self.active.set(root);
             self.attention.borrow_mut().remove(&(root.0 as isize));
         }
-        let covered = !class.starts_with("Velora.") && !self.in_overview() && self.view.borrow().as_ref().is_some_and(|v| is_filled(&v.monitor.rect));
+        let covered = !class.starts_with("Velora.") && !self.is_called() && self.view.borrow().as_ref().is_some_and(|v| is_filled(&v.monitor.rect));
         if self.fullscreen.replace(covered) != covered {
             self.note(|| format!("{} by something that fills the screen", if covered { "covered" } else { "no longer covered" }));
             let _ = unsafe { ShowWindow(self.hwnd, if covered { SW_HIDE } else { SW_SHOWNOACTIVATE }) };
@@ -555,12 +619,20 @@ impl Dock {
             log!("paint: {e}");
             self.rebuild_in(200);
         }
-        if self.hidden.get() != self.hide.get() as u8 as f32 {
-            let goal = self.hide.get() as u8 as f32;
-            let next = self.hiding.go(self.hidden.get(), goal, elapsed, 19.0, 0.002);
+        let leaves = self.going.get().is_some();
+        let goal = (leaves || self.hide.get()) as u8 as f32;
+        if self.hidden.get() != goal {
+            // On its way to another monitor it does not keep anybody waiting: what is left of it at the end is hardly seen.
+            let (pull, precision) = if leaves { (42.0, 0.04) } else { (19.0, 0.002) };
+            let next = self.hiding.go(self.hidden.get(), goal, elapsed, pull, precision);
             self.hidden.set(next);
             self.place();
             self.invalidate();
+        }
+        if self.hidden.get() >= 1.0
+            && let Some(monitor) = self.going.take()
+        {
+            self.arrive(monitor);
         }
     }
 
@@ -1296,17 +1368,22 @@ impl Dock {
         !self.overview.get().is_invalid() && unsafe { IsWindowVisible(self.overview.get()) }.as_bool()
     }
 
-    /// While every window is seen the dock is too, even if it hides or there is a game over it.
-    fn on_overview(&self, glass: HWND) {
-        self.overview.set(glass);
+    /// While every window is seen, or every application, the dock is too, even if it hides or there is a game over it.
+    fn is_called(&self) -> bool {
+        self.in_overview() || !self.launcher.get().is_invalid() && unsafe { IsWindowVisible(self.launcher.get()) }.as_bool()
+    }
+
+    /// The overview or the launcher has come, or has gone if there is no `window`.
+    fn on_called(&self, who: &Cell<HWND>, window: HWND) {
+        who.set(window);
         self.refresh();
-        if self.in_overview() {
-            // Behind a game, it was not there when the overview took its place under the dock.
+        if self.is_called() {
+            // Behind a game, it was not there when the other took its place under the dock.
             let flags = SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE;
             let _ = unsafe { SetWindowPos(self.hwnd, Some(HWND_TOPMOST), 0, 0, 0, 0, flags) };
         }
         if self.option(|o| o.auto_hide) {
-            // It leaves together with the overview.
+            // They leave together.
             self.left_at.set(Instant::now().checked_sub(Duration::from_secs(1)));
             self.check_auto_hide();
         }
@@ -1322,8 +1399,7 @@ impl Dock {
         // While hidden, only the edge of the screen calls it back.
         let reach = if self.hide.get() { bottom - 2 } else { home.top };
         let pointed = (home.left..home.right).contains(&p.x) && p.y >= reach;
-        let busy = self.in_overview() || self.menu_open.get() || self.stack_open() || self.peeking() || self.drag.borrow().is_some() || self.drop_gap.get().is_some();
-        let hide = if pointed || busy || !is_covered(&home) {
+        let hide = if pointed || self.is_called() || self.is_busy() || !is_covered(&home) {
             self.left_at.set(None);
             false
         } else {
@@ -1335,6 +1411,102 @@ impl Dock {
             self.hide_tooltip();
             self.last_frame.set(Instant::now());
             self.invalidate();
+        }
+    }
+
+    /// Something that belongs to it is open, or in the hand of the user.
+    fn is_busy(&self) -> bool {
+        self.menu_open.get() || self.stack_open() || self.peeking() || self.drag.borrow().is_some() || self.drop_gap.get().is_some() || self.pressed.get().is_some()
+    }
+
+    // Monitors.
+
+    /// Only with several of them there is something to follow.
+    fn update_pointer(&self) {
+        self.away.set(None);
+        if self.option(|o| o.follow_mouse) && monitors().len() > 1 {
+            unsafe { SetTimer(Some(self.hwnd), TIMER_POINTER, 60, None) };
+        } else {
+            let _ = unsafe { KillTimer(Some(self.hwnd), TIMER_POINTER) };
+        }
+    }
+
+    /// Goes to the monitor where the pointer is, once it has been there for a moment.
+    fn watch_pointer(&self) {
+        const GAME: Duration = Duration::from_millis(1000);
+        let p = cursor();
+        let Some(now) = self.view.borrow().as_ref().map(|v| v.monitor) else { return };
+        if holds(&now, p) {
+            // It has come back before the dock was gone.
+            if self.going.take().is_some() {
+                self.last_frame.set(Instant::now());
+                self.invalidate();
+            }
+            return self.away.set(None);
+        }
+        if let Some(monitor) = self.going.get().filter(|m| holds(m, p)) {
+            // What fills the screen may have hidden it meanwhile, and what is not seen does not move.
+            if self.fullscreen.get() {
+                self.arrive(monitor);
+            }
+            return;
+        }
+        let since = self.away.get().unwrap_or_else(Instant::now);
+        self.away.set(Some(since));
+        if since.elapsed() < PASSING || self.is_busy() {
+            return;
+        }
+        let Some(monitor) = monitors().into_iter().find(|m| holds(m, p)) else { return };
+        // Over a game it would not be seen. It asks again later, and not all the time.
+        if !self.is_called() && is_filled(&monitor.rect) {
+            return self.away.set(Some(since + GAME));
+        }
+        self.hide_tooltip();
+        if self.fullscreen.get() || self.hidden.get() >= 1.0 {
+            return self.arrive(monitor);
+        }
+        self.going.set(Some(monitor));
+        self.last_frame.set(Instant::now());
+        self.invalidate();
+    }
+
+    /// It is out of sight, and comes up on another monitor.
+    fn arrive(&self, monitor: Monitor) {
+        self.going.set(None);
+        self.away.set(None);
+        self.hidden.set(1.0);
+        let Some(mut view) = self.view.take() else { return };
+        if view.monitor.scale == monitor.scale {
+            (view.monitor, view.aside) = (monitor, aside(&monitors(), &monitor));
+            self.view.replace(Some(view));
+            self.place();
+        } else {
+            self.dress(view.gfx, view.surface, monitor);
+        }
+        self.stand_still();
+        if self.option(|o| o.auto_hide) {
+            // With a window over its place it stays hidden there.
+            self.left_at.set(Instant::now().checked_sub(Duration::from_secs(1)));
+            self.check_auto_hide();
+        }
+        self.refresh();
+        self.last_frame.set(Instant::now());
+        self.invalidate();
+    }
+
+    /// Puts each icon where it goes, without moving there.
+    fn stand_still(&self) {
+        let view = self.view.borrow();
+        let Some(view) = view.as_ref() else { return };
+        let mut motions = self.motion.borrow_mut();
+        for (target, x) in self.targets(view) {
+            let id = match target {
+                Target::App(id) | Target::Folder(id) => id,
+                _ => RECYCLE_ID,
+            };
+            if let Some(motion) = motions.get_mut(&id) {
+                motion.x = x;
+            }
         }
     }
 
@@ -1386,6 +1558,7 @@ impl Dock {
             }
             TIMER_HIDE => self.check_auto_hide(),
             TIMER_PEEKING => self.watch_peek(),
+            TIMER_POINTER => self.watch_pointer(),
             _ => {}
         }
     }
@@ -1454,6 +1627,8 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) ->
                 dock.follow_soon(format!("setting {} {name}", w.0));
             }
             WM_DISPLAYCHANGE => dock.follow_soon("screen".into()),
+            // On another monitor the scale is another one, which is known before going.
+            WM_DPICHANGED if dock.view.borrow().as_ref().is_some_and(|v| v.monitor.scale == (w.0 & 0xFFFF) as f32 / 96.0) => {}
             WM_DPICHANGED => dock.follow_soon("scale".into()),
             WM_CLOSE => {}
             WM_DESTROY => {
@@ -1474,7 +1649,8 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) ->
                 }
             }
             m if m == ipc::config_message() => dock.restyle(),
-            m if m == ipc::overview_message() => dock.on_overview(HWND(w.0 as *mut _)),
+            m if m == ipc::overview_message() => dock.on_called(&dock.overview, HWND(w.0 as *mut _)),
+            m if m == ipc::launcher_message() => dock.on_called(&dock.launcher, HWND(w.0 as *mut _)),
             WM_COPYDATA => {
                 let Some([name, id, program]) = ipc::pinned(l) else { return LRESULT(0) };
                 dock.apps.borrow_mut().pin_app(&name, &id, &program);
@@ -1493,6 +1669,31 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) ->
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn monitor(left: i32, top: i32, primary: bool) -> Monitor {
+        Monitor { rect: RECT { left, top, right: left + 1920, bottom: top + 1080 }, scale: 1.0, primary }
+    }
+
+    #[test]
+    fn it_goes_where_the_pointer_is() {
+        let all = [monitor(0, 0, true), monitor(1920, 0, false)];
+        let at = |x: i32, follow: bool, now: Option<usize>| choose(&all, follow, POINT { x, y: 500 }, now.map(|i| all[i])).map(|m| m.rect.left);
+        assert_eq!((at(100, true, Some(1)), at(2000, true, Some(0))), (Some(0), Some(1920)));
+        // Without following it, always on the main one.
+        assert_eq!(at(2000, false, Some(1)), Some(0));
+        // In a corner that no monitor has, where it was.
+        assert_eq!((at(9000, true, Some(1)), at(9000, true, None)), (Some(1920), Some(0)));
+        assert_eq!(choose(&[], true, POINT::default(), None), None);
+    }
+
+    #[test]
+    fn it_only_slides_out_where_nothing_is_under_it() {
+        let (above, main) = (monitor(300, -1080, false), monitor(0, 0, true));
+        let beside = monitor(1920, 400, false);
+        let all = [main, above, beside];
+        assert_eq!(aside(&all, &above), Some(1482));
+        assert_eq!((aside(&all, &main), aside(&all, &beside)), (None, None));
+    }
 
     #[test]
     fn icons_go_to_the_side_that_was_chosen() {

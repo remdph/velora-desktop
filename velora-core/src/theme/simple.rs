@@ -286,7 +286,7 @@ pub const DOCKS: &[Block] = &[
             size("dock-stacks", ("Size of its folders", "Tamaño de sus carpetas"), ("When they open.", "Cuando se abren."), &[STACKS], 0.6, 2.0),
         ],
     },
-    Block { title: ("Behaviour", "Comportamiento"), items: &[same("dock.auto_hide"), same("dock.tooltips"), same("dock.previews"), same("dock.recycle_bin")] },
+    Block { title: ("Behaviour", "Comportamiento"), items: &[same("dock.follow_mouse"), same("dock.auto_hide"), same("dock.tooltips"), same("dock.previews"), same("dock.recycle_bin")] },
 ];
 
 pub const DESKTOPS: &[Block] = &[
@@ -333,6 +333,7 @@ pub const SPACES: &[Block] = &[
             ]),
         ],
     },
+    Block { title: ("Stage mode", "Modo escena"), items: &[same("stage.on"), same("stage.recent"), same("stage.windows"), same("stage.icons"), same("stage.click")] },
     Block { title: ("Desktops", "Escritorios"), items: &[same("spaces.animation"), same("spaces.carry"), same("spaces.follow")] },
 ];
 

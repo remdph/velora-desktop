@@ -2,6 +2,7 @@
 
 #![windows_subsystem = "windows"]
 
+mod bar;
 mod explorer;
 mod images;
 mod layout;

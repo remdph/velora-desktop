@@ -5,9 +5,10 @@ use std::cell::Cell;
 use std::rc::Rc;
 use velora_core::backdrop::Monitor;
 use velora_core::fade;
-use velora_core::gfx::{Bitmap, Canvas, Font, Gfx, RectF, Surface, contains, rect};
+use velora_core::gfx::{Bitmap, Canvas, Font, Gfx, RectF, contains, rect};
 use velora_core::log;
 use velora_core::material::{self, Applied, Material, Shape};
+use velora_core::miniature::Stand;
 use velora_core::tasks::{focus, is_minimized};
 use velora_core::theme::{Color, Theme};
 use velora_core::thumbnail::Thumbnail;
@@ -38,7 +39,8 @@ struct Shown {
     /// The whole card, and the picture in it.
     card: RectF,
     picture: RectF,
-    thumbnail: Option<Thumbnail>,
+    /// Windows gives a picture of it.
+    there: bool,
 }
 
 pub struct Peek {
@@ -48,7 +50,7 @@ pub struct Peek {
     gfx: Rc<Gfx>,
     theme: Theme,
     scale: f32,
-    surface: Surface,
+    stand: Stand,
     text: Font,
     glyphs: Font,
     applied: Applied,
@@ -75,9 +77,9 @@ impl Peek {
             title: window_text(*h),
             card: RectF::default(),
             picture: RectF::default(),
-            thumbnail: Thumbnail::new(hwnd, *h),
+            there: false,
         }).collect();
-        let shapes: Vec<f32> = shown.iter().map(|w| w.thumbnail.as_ref().and_then(Thumbnail::aspect).unwrap_or(1.6)).collect();
+        let shapes: Vec<f32> = shown.iter().map(|w| Thumbnail::new(hwnd, w.window).and_then(|t| t.aspect()).unwrap_or(1.6)).collect();
         let m = monitor.rect;
         let (edge, title) = ((EDGE * s).round(), (TITLE * s).round());
         let gap = 2.0 * edge + (4.0 * s).round();
@@ -95,10 +97,15 @@ impl Peek {
         let material = Material::new(hwnd);
         let applied = material.apply(theme, &theme.dock.material, Shape::Floating(theme.stack.radius), s);
         material.resize(size.0, size.1);
+        let stand = Stand::new(&gfx, hwnd, w as u32, h as u32)?;
+        let places: Vec<(HWND, RectF)> = shown.iter().map(|w| (w.window, w.picture)).collect();
+        for (window, there) in shown.iter_mut().zip(stand.show(&gfx, s, &places)) {
+            window.there = there;
+        }
         let peek = Rc::new(Self {
             hwnd,
             id: app.id,
-            surface: Surface::new(&gfx, hwnd, w as u32, h as u32, true)?,
+            stand,
             text: gfx.font(&theme.fonts.text, 12.5 * s, velora_core::gfx::REGULAR)?,
             glyphs: gfx.font(&theme.fonts.icons, 10.0 * s, velora_core::gfx::REGULAR)?,
             gfx,
@@ -114,11 +121,6 @@ impl Peek {
             pressed: Cell::default(),
             closed: Cell::default(),
         });
-        for window in &peek.shown {
-            if let Some(thumbnail) = &window.thumbnail {
-                thumbnail.place(window.picture);
-            }
-        }
         unsafe {
             SetWindowLongPtrW(hwnd, GWLP_USERDATA, Rc::into_raw(peek.clone()) as isize);
             let _ = SetWindowPos(hwnd, None, place.x, place.y, w, h, SWP_NOZORDER | SWP_NOACTIVATE);
@@ -165,7 +167,7 @@ impl Peek {
     }
 
     fn paint(&self) {
-        if let Err(e) = self.surface.draw(|c| self.draw(c)) {
+        if let Err(e) = self.stand.surface.draw(|c| self.draw(c)) {
             log!("peek: {e}");
             self.close();
         }
@@ -199,7 +201,7 @@ impl Peek {
                 let color = if hot { Color::rgb(255, 255, 255) } else { t.bar.text };
                 c.text_centred(&self.gfx, "\u{E711}", &self.glyphs, r, color);
             }
-            if window.thumbnail.is_none() {
+            if !window.there {
                 c.fill_round(window.picture, 4.0 * s, t.colors.hover);
             }
         }

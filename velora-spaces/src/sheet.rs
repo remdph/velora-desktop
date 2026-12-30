@@ -1,69 +1,121 @@
 //! The screen as one sheet: the desktop, the shadow of each window and the window, in their order, put together by
 //! the graphics card. Moving a space is moving one visual, and everything on it goes together.
 //!
-//! The pictures come from a function of DWM without public description, the one behind the previews of Windows
-//! itself. Where it is missing, [`crate::stage`] shows plain thumbnails, which cannot have anything between them.
+//! Where Windows cannot do what [`velora_core::miniature`] asks for, [`crate::stage`] shows plain thumbnails, which
+//! cannot have anything between them.
 
 use std::cell::Cell;
+use std::collections::HashMap;
 use velora_core::gfx::{Gfx, RectF, Surface};
+use velora_core::miniature::{Maker, Miniature, Picture, Shape, on_top, placed};
 use velora_core::shadow::Cast;
 use velora_core::theme::Color;
-use velora_core::thumbnail::Thumbnail;
 use windows::Win32::Foundation::{HWND, RECT};
 use windows::Win32::Graphics::DirectComposition::*;
-use windows::Win32::Graphics::Dwm::*;
-use windows::Win32::System::LibraryLoader::{GetModuleHandleW, GetProcAddress};
-use windows::core::{Error, HRESULT, Interface, PCSTR, Result, w};
-use windows_numerics::Matrix3x2;
+use windows::core::{Error, Interface, Result};
+use windows_numerics::Matrix4x4;
 
-type CreatePicture = unsafe extern "system" fn(
-    HWND,
-    HWND,
-    u32,
-    *const DWM_THUMBNAIL_PROPERTIES,
-    *mut core::ffi::c_void,
-    *mut *mut core::ffi::c_void,
-    *mut isize,
-) -> HRESULT;
-
-/// The live picture of a window, as a visual.
-pub struct Picture {
-    visual: IDCompositionVisual2,
-    id: isize,
-    /// Of the window, in pixels.
-    pub size: (i32, i32),
+/// How a window is seen while it waits at the side.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Pose {
+    pub r: RectF,
+    /// How much it is turned towards the middle of the screen, from 0 to 1, as a picture on the wall at the left.
+    pub turn: f32,
+    pub opacity: f32,
+    /// The curve of its corners, in pixels of the screen.
+    pub round: f32,
 }
 
-impl Drop for Picture {
-    fn drop(&mut self) {
-        let _ = unsafe { DwmUnregisterThumbnail(self.id) };
-    }
-}
+/// Of each window that is at the side, by its handle and on screen. The others are in their place.
+pub type Poses = HashMap<crate::model::Id, Pose>;
 
 /// A window on the sheet with its shadow.
 pub struct Card {
     holder: IDCompositionVisual2,
     shadow: IDCompositionVisual2,
-    picture: Picture,
+    /// The size of the window that the shadow was made for.
+    casts: Cell<(f32, f32)>,
+    miniature: Miniature,
     layer: IDCompositionVisual2,
+    /// What turns it, and whether it was turned the last time.
+    depth: (IDCompositionEffectGroup, IDCompositionMatrixTransform3D),
+    turned: Cell<bool>,
+}
+
+/// From the pixels of a card of that size to a pose. The side that is nearer is seen larger.
+fn turned(size: (f32, f32), r: &RectF, turn: f32) -> Matrix4x4 {
+    const ANGLE: f32 = 0.42;
+    /// From where it is looked at, in times its width.
+    const FAR: f32 = 2.6;
+    let (w, h) = ((r.right - r.left).max(1.0), (r.bottom - r.top).max(1.0));
+    let (x, y) = ((r.left + r.right) / 2.0, (r.top + r.bottom) / 2.0);
+    let (sin, cos) = (ANGLE * turn).sin_cos();
+    let (across, down, deep) = (w / size.0, h / size.1, sin / (FAR * w));
+    let middle = 1.0 - w / 2.0 * deep;
+    Matrix4x4 {
+        m11: across * cos + x * across * deep,
+        m12: y * across * deep,
+        m13: 0.0,
+        m14: across * deep,
+        m21: 0.0,
+        m22: down,
+        m23: 0.0,
+        m24: 0.0,
+        m31: 0.0,
+        m32: 0.0,
+        m33: 1.0,
+        m34: 0.0,
+        m41: -w / 2.0 * cos + x * middle,
+        m42: -h / 2.0 + y * middle,
+        m43: 0.0,
+        m44: middle,
+    }
 }
 
 impl Card {
-    /// Shows the same window as it is now. A picture keeps the size it was made with, and stretches what it shows.
+    /// Shows the same window as it is now.
     pub fn renew(&mut self, sheet: &Sheet, source: HWND, part: Option<RECT>) -> Result<()> {
-        let picture = sheet.picture(source, part, None)?;
-        on_top(&self.holder, &picture.visual)?;
-        unsafe { self.holder.RemoveVisual(&self.picture.visual)? };
-        self.picture = picture;
-        Ok(())
+        self.miniature.renew(sheet.maker.picture(source, part, None)?)
     }
 
-    pub fn place(&self, r: RectF, opacity: f32) {
-        let (w, h) = (self.picture.size.0 as f32, self.picture.size.1 as f32);
-        let matrix = placed((r.right - r.left) / w, (r.bottom - r.top) / h, (r.left, r.top));
-        unsafe {
-            let _ = self.holder.SetTransform2(&matrix);
-            let _ = self.holder.cast::<IDCompositionVisual3>().and_then(|v| v.SetOpacity2(opacity));
+    /// How much of its shadow there is.
+    pub fn shade(&self, much: f32) {
+        let _ = unsafe { self.shadow.cast::<IDCompositionVisual3>().and_then(|v| v.SetOpacity2(much)) };
+    }
+
+    pub fn pose(&self, pose: &Pose) {
+        let (r, turn) = (&pose.r, pose.turn.max(0.0));
+        let size = ((r.right - r.left).max(1.0), (r.bottom - r.top).max(1.0));
+        let zoom = size.0 / self.miniature.full().0;
+        // In its true size it has to be like the window.
+        let trim = ((1.0 - zoom) / 0.2).clamp(0.0, 1.0);
+        self.miniature.shape(Shape { size, round: pose.round, trim, turned: turn > 0.0 });
+        let casts = self.casts.get();
+        let place = || -> Result<()> {
+            let holder: IDCompositionVisual3 = self.holder.cast()?;
+            unsafe {
+                self.shadow.SetTransform2(&placed(size.0 / casts.0, size.1 / casts.1, (0.0, 0.0)))?;
+                // The two ways to place a visual add up.
+                if turn <= 0.0 {
+                    if self.turned.replace(false) {
+                        self.holder.SetEffect(None)?;
+                    }
+                    self.holder.SetTransform2(&placed(1.0, 1.0, (r.left, r.top)))?;
+                    return holder.SetOpacity2(pose.opacity);
+                }
+                let (group, matrix) = &self.depth;
+                matrix.SetMatrix(&turned(size, r, turn))?;
+                group.SetOpacity2(pose.opacity)?;
+                if !self.turned.replace(true) {
+                    self.holder.SetTransform2(&placed(1.0, 1.0, (0.0, 0.0)))?;
+                    holder.SetOpacity2(1.0)?;
+                    self.holder.SetEffect(group)?;
+                }
+                Ok(())
+            }
+        };
+        if let Err(e) = place() {
+            velora_core::log!("card: {e}");
         }
     }
 
@@ -91,9 +143,8 @@ struct Back {
 
 /// Small windows on the picture of a space.
 pub struct Small {
-    /// The one of the picture belongs to DWM, and does not hide.
     holder: IDCompositionVisual2,
-    _picture: Picture,
+    _miniature: Miniature,
 }
 
 impl Small {
@@ -163,8 +214,7 @@ impl Look {
 }
 
 pub struct Sheet {
-    glass: HWND,
-    device: IDCompositionDesktopDevice,
+    maker: Maker,
     _target: IDCompositionTarget,
     root: IDCompositionVisual2,
     /// One for each monitor, that shows nothing out of it.
@@ -175,27 +225,15 @@ pub struct Sheet {
     tiles: Vec<IDCompositionVisual2>,
     /// For what the user holds.
     top: IDCompositionVisual2,
-    create: CreatePicture,
-}
-
-fn placed(across: f32, down: f32, (x, y): (f32, f32)) -> Matrix3x2 {
-    Matrix3x2 { m11: across, m12: 0.0, m21: 0.0, m22: down, m31: x, m32: y }
-}
-
-fn on_top(parent: &IDCompositionVisual2, child: &IDCompositionVisual2) -> Result<()> {
-    // Without a reference it is the other way round: "above" is behind all the others.
-    unsafe { parent.AddVisual(child, false, None) }
 }
 
 impl Sheet {
-    /// `drawn` goes between the desktop and the windows. `monitors` in coordinates of the glass, each one with the
+    /// `drawn` goes between the desktop and the windows, or over everything if `over`. `monitors` in coordinates of the glass, each one with the
     /// pictures of `spaces`.
-    pub fn new(gfx: &Gfx, glass: HWND, drawn: &Surface, monitors: &[RectF], spaces: usize) -> Result<Self> {
-        const CREATE_PICTURE: usize = 147;
+    pub fn new(gfx: &Gfx, glass: HWND, drawn: &Surface, over: bool, monitors: &[RectF], spaces: usize) -> Result<Self> {
+        let maker = Maker::new(gfx, glass)?;
         unsafe {
-            let found = GetProcAddress(GetModuleHandleW(w!("dwmapi.dll"))?, PCSTR(CREATE_PICTURE as *const u8)).ok_or_else(Error::from_thread)?;
-            let create: CreatePicture = std::mem::transmute(found);
-            let device = gfx.stage()?;
+            let device = maker.device();
             let target = device.CreateTargetForHwnd(glass, true)?;
             let root = device.CreateVisual()?;
             target.SetRoot(&root)?;
@@ -216,43 +254,12 @@ impl Sheet {
             for visual in ring.sides.iter().chain(&ring.corners) {
                 on_top(&ring.holder, visual)?;
             }
-            for visual in backs.iter().map(|b| &b.0).chain([&middle]).chain(&layers).chain([&ring.holder]).chain(&tiles).chain([&top]) {
+            let (below, above) = if over { (None, Some(&middle)) } else { (Some(&middle), None) };
+            for visual in backs.iter().map(|b| &b.0).chain(below).chain(&layers).chain([&ring.holder]).chain(&tiles).chain([&top]).chain(above) {
                 on_top(&root, visual)?;
             }
-            Ok(Self { glass, device, _target: target, root, backs, layers, ring, tiles, top, create })
+            Ok(Self { _target: target, root, backs, layers, ring, tiles, top, maker })
         }
-    }
-
-    /// `part` is what is shown of it, in its own pixels. `seen` is the size it is drawn with, if not its own: DWM makes
-    /// it smaller better than a visual would. None of them can change later.
-    fn picture(&self, source: HWND, part: Option<RECT>, seen: Option<(i32, i32)>) -> Result<Picture> {
-        // Asks for its depth to be respected inside the tree.
-        const ENABLE_3D: u32 = 0x0400_0000;
-        const FLAGS: u32 = 2;
-        let whole = Thumbnail::new(self.glass, source).and_then(|t| t.size()).ok_or_else(Error::empty)?;
-        let size = part.map_or(whole, |p| (p.right - p.left, p.bottom - p.top));
-        let (w, h) = seen.unwrap_or(size);
-        let properties = DWM_THUMBNAIL_PROPERTIES {
-            dwFlags: DWM_TNP_VISIBLE | DWM_TNP_RECTDESTINATION | DWM_TNP_OPACITY | ENABLE_3D | if part.is_some() { DWM_TNP_RECTSOURCE } else { 0 },
-            rcSource: part.unwrap_or_default(),
-            fVisible: true.into(),
-            opacity: 255,
-            rcDestination: RECT { left: 0, top: 0, right: w, bottom: h },
-            ..Default::default()
-        };
-        let (mut raw, mut id) = (std::ptr::null_mut(), 0);
-        unsafe {
-            (self.create)(self.glass, source, FLAGS, &properties, self.device.as_raw(), &mut raw, &mut id).ok()?;
-            if raw.is_null() {
-                return Err(Error::empty());
-            }
-            Ok(Picture { visual: IDCompositionVisual2::from_raw(raw), id, size })
-        }
-    }
-
-    /// Whether it can really show pictures here.
-    pub fn try_out(&self, source: HWND) -> Result<()> {
-        self.picture(source, None, None).map(drop)
     }
 
     /// Takes every window out.
@@ -274,7 +281,7 @@ impl Sheet {
         self.leave_desktop();
         for (i, monitor) in monitors.iter().enumerate() {
             let make = || -> Result<(IDCompositionVisual2, Picture)> {
-                let (turn, picture) = (unsafe { self.device.CreateVisual()? }, self.picture(desktop, None, None)?);
+                let (turn, picture) = (unsafe { self.maker.device().CreateVisual()? }, self.maker.picture(desktop, None, None)?);
                 unsafe { turn.SetClip2(monitor)? };
                 on_top(&turn, &picture.visual)?;
                 on_top(&self.backs[i].0, &turn)?;
@@ -297,17 +304,26 @@ impl Sheet {
         }
     }
 
-    /// Puts a window on top of those already on its monitor, or above everything without one.
-    pub fn add(&self, source: HWND, part: Option<RECT>, monitor: Option<usize>) -> Result<Card> {
+    /// Puts a window on top of those already on its monitor, or above everything without one. `small` is how large it is
+    /// when it will never be seen in its true size.
+    pub fn add(&self, source: HWND, part: Option<RECT>, monitor: Option<usize>, small: Option<(f32, f32)>) -> Result<Card> {
         let layer = monitor.map_or(Some(&self.top), |m| self.layers.get(m).or(self.layers.first())).ok_or_else(Error::empty)?.clone();
+        let miniature = self.maker.miniature(source, part, small)?;
+        let device = self.maker.device();
         unsafe {
-            let (holder, shadow) = (self.device.CreateVisual()?, self.device.CreateVisual()?);
-            let picture = self.picture(source, part, None)?;
+            let (holder, shadow) = (device.CreateVisual()?, device.CreateVisual()?);
             on_top(&holder, &shadow)?;
-            on_top(&holder, &picture.visual)?;
+            on_top(&holder, &miniature.frame)?;
             on_top(&layer, &holder)?;
-            Ok(Card { holder, shadow, picture, layer })
+            let depth = (device.CreateEffectGroup()?, device.CreateMatrixTransform3D()?);
+            depth.0.SetTransform3D(&depth.1)?;
+            Ok(Card { holder, shadow, casts: Cell::new(miniature.full()), miniature, layer, depth, turned: Cell::new(false) })
         }
+    }
+
+    /// For a card that is on its way to the side, or comes from it, where it is of that size.
+    pub fn refine(&self, card: &mut Card, source: HWND, part: Option<RECT>, size: (f32, f32)) -> Result<()> {
+        self.maker.refine(&mut card.miniature, source, part, size)
     }
 
     /// Puts a card that [`Sheet::clear`] took out on top of those already on a monitor, with the picture it had.
@@ -322,45 +338,11 @@ impl Sheet {
         }
     }
 
-    /// Gives a card its shadow, or another one. It is only around the window, which may be seen through.
-    pub fn cast(&self, gfx: &Gfx, card: &Card, shadow: Option<&Cast>) -> Result<()> {
+    /// Gives a card its shadow, or another one, made for a window of that size.
+    pub fn cast(&self, gfx: &Gfx, card: &Card, size: (f32, f32), shadow: Option<&Cast>) -> Result<()> {
         unsafe { card.shadow.RemoveAllVisuals()? };
-        let Some(shadow) = shadow else { return Ok(()) };
-        let (w, h) = (card.picture.size.0 as f32, card.picture.size.1 as f32);
-        let soft = gfx.still(&self.device, shadow.size, &shadow.pixels)?;
-        let (z, (x, y)) = (shadow.zoom, shadow.corner);
-        let far = (x + shadow.size.0 as f32 * z, y + shadow.size.1 as f32 * z);
-        // Above, below and to the sides, in pixels of the screen.
-        for part in [
-            RectF { left: x, top: y, right: far.0, bottom: 0.0 },
-            RectF { left: x, top: h, right: far.0, bottom: far.1 },
-            RectF { left: x, top: 0.0, right: 0.0, bottom: h },
-            RectF { left: w, top: 0.0, right: far.0, bottom: h },
-        ] {
-            unsafe {
-                // The frame cuts in whole pixels, and what is inside grows.
-                let (frame, inside) = (self.device.CreateVisual()?, self.device.CreateVisual()?);
-                frame.SetClip2(&part)?;
-                inside.SetContent(&soft)?;
-                inside.SetTransform2(&placed(z, z, (x, y)))?;
-                on_top(&frame, &inside)?;
-                on_top(&card.shadow, &frame)?;
-            }
-        }
-        if shadow.bend > 0 {
-            let side = shadow.bend as f32;
-            for (pixels, at) in shadow.bends.iter().zip([(0.0, 0.0), (w - side, 0.0), (w - side, h - side), (0.0, h - side)]) {
-                let bend = gfx.still(&self.device, (shadow.bend, shadow.bend), pixels)?;
-                unsafe {
-                    let visual = self.device.CreateVisual()?;
-                    visual.SetContent(&bend)?;
-                    visual.SetOffsetX2(at.0)?;
-                    visual.SetOffsetY2(at.1)?;
-                    on_top(&card.shadow, &visual)?;
-                }
-            }
-        }
-        Ok(())
+        card.casts.set(size);
+        shadow.map_or(Ok(()), |shadow| self.maker.cast(gfx, &card.shadow, size, shadow))
     }
 
     /// Where the user holds it, above everything.
@@ -368,19 +350,27 @@ impl Sheet {
         card.raise(Some(&self.top));
     }
 
-    /// `r` is its place, from the corner of the picture of its space.
-    pub fn add_small(&self, source: HWND, part: Option<RECT>, tile: usize, r: RectF) -> Result<Small> {
+    /// `r` is its place, from the corner of the picture of its space, and `shadow` that of the window in its true size,
+    /// which comes with it.
+    #[allow(clippy::too_many_arguments)]
+    pub fn add_small(&self, gfx: &Gfx, source: HWND, part: Option<RECT>, tile: usize, r: RectF, round: f32, shadow: Option<((f32, f32), &Cast)>) -> Result<Small> {
         let tile = self.tiles.get(tile).ok_or_else(Error::empty)?;
-        let size = (((r.right - r.left).round() as i32).max(1), ((r.bottom - r.top).round() as i32).max(1));
-        let picture = self.picture(source, part, Some(size))?;
-        let holder = unsafe { self.device.CreateVisual()? };
+        let miniature = self.maker.miniature(source, part, None)?;
+        miniature.shape(Shape { size: (r.right - r.left, r.bottom - r.top), round, trim: 1.0, turned: false });
+        let holder = unsafe { self.maker.device().CreateVisual()? };
         unsafe {
             holder.SetOffsetX2(r.left)?;
             holder.SetOffsetY2(r.top)?;
         }
-        on_top(&holder, &picture.visual)?;
+        if let Some((size, shadow)) = shadow {
+            let under = unsafe { self.maker.device().CreateVisual()? };
+            self.maker.cast(gfx, &under, size, shadow)?;
+            unsafe { under.SetTransform2(&placed((r.right - r.left) / size.0, (r.bottom - r.top) / size.1, (0.0, 0.0)))? };
+            on_top(&holder, &under)?;
+        }
+        on_top(&holder, &miniature.frame)?;
         on_top(tile, &holder)?;
-        Ok(Small { holder, _picture: picture })
+        Ok(Small { holder, _miniature: miniature })
     }
 
     /// Where the picture of a space is, or nowhere, and the corner its windows are counted from.
@@ -406,9 +396,9 @@ impl Sheet {
             let side = look.side();
             if ring.look.replace(None) != Some(look) {
                 for (visual, pixels) in ring.corners.iter().zip(look.corners()) {
-                    unsafe { visual.SetContent(&gfx.still(&self.device, (side, side), &pixels)?)? };
+                    unsafe { visual.SetContent(&gfx.still(self.maker.device(), (side, side), &pixels)?)? };
                 }
-                let plain = gfx.still(&self.device, (4, 4), &[look.pixel(1.0); 16])?;
+                let plain = gfx.still(self.maker.device(), (4, 4), &[look.pixel(1.0); 16])?;
                 for visual in &ring.sides {
                     unsafe { visual.SetContent(&plain)? };
                 }
@@ -439,13 +429,18 @@ impl Sheet {
         }
     }
 
+    /// Everything as one, to a side.
+    pub fn slide(&self, x: f32) {
+        let _ = unsafe { self.root.SetOffsetX2(x) };
+    }
+
     /// Everything as one, to let what is behind be seen.
     pub fn fade(&self, opacity: f32) {
         let _ = unsafe { self.root.cast::<IDCompositionVisual3>().and_then(|v| v.SetOpacity2(opacity)) };
     }
 
     pub fn commit(&self) {
-        if let Err(e) = unsafe { self.device.Commit() } {
+        if let Err(e) = unsafe { self.maker.device().Commit() } {
             velora_core::log!("sheet: {e}");
         }
     }
@@ -454,6 +449,24 @@ impl Sheet {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_turned_picture_is_larger_on_the_side_that_is_near() {
+        let r = RectF { left: 100.0, top: 200.0, right: 260.0, bottom: 300.0 };
+        let at = |turn: f32, x: f32, y: f32| {
+            let m = turned((1600.0, 1000.0), &r, turn);
+            let w = x * m.m14 + y * m.m24 + m.m44;
+            ((x * m.m11 + y * m.m21 + m.m41) / w, (x * m.m12 + y * m.m22 + m.m42) / w)
+        };
+        let near = |a: (f32, f32), b: (f32, f32)| (a.0 - b.0).abs() < 0.02 && (a.1 - b.1).abs() < 0.02;
+        // Straight, it is where it has to be.
+        assert!(near(at(0.0, 0.0, 0.0), (100.0, 200.0)) && near(at(0.0, 1600.0, 1000.0), (260.0, 300.0)));
+        // Turned, its middle does not move and its left side is the tall one.
+        assert!(near(at(1.0, 800.0, 500.0), (180.0, 250.0)));
+        let tall = |x| at(1.0, x, 1000.0).1 - at(1.0, x, 0.0).1;
+        assert!(tall(0.0) > 105.0 && tall(1600.0) < 95.0, "{} {}", tall(0.0), tall(1600.0));
+        assert!(at(1.0, 1600.0, 0.0).0 < 260.0 && at(1.0, 0.0, 0.0).0 > 95.0);
+    }
 
     #[test]
     fn the_line_has_the_same_thickness_everywhere() {

@@ -438,6 +438,7 @@ pub const CONFIG_BAR: &[Section] = &[
             switch("bar.battery", ("Battery, if there is one", "Batería, si la hay")),
             switch("bar.show_desktop", ("Corner that shows the desktop", "Esquina que muestra el escritorio")),
             switch("bar.spaces", ("Desktops", "Escritorios")),
+            switch("bar.stage", ("Stage mode", "Modo escena")),
             switch("bar.all_monitors", ("On every monitor", "En todos los monitores")),
         ],
     },
@@ -511,6 +512,7 @@ pub const CONFIG_DOCK: &[Section] = &[Section {
             ("Icons, when it is that wide", "Iconos, cuando es así de ancho"),
             &[("left", ("Left", "Izquierda")), ("center", ("Centre", "Centro")), ("right", ("Right", "Derecha"))],
         ),
+        switch("dock.follow_mouse", ("With several monitors, on the one where the pointer is", "Con varios monitores, en el que esté el ratón")),
     ],
 }, Section {
     title: ("Behaviour", "Comportamiento"),
@@ -584,6 +586,20 @@ pub const CONFIG_SPACES: &[Section] = &[
             switch("spaces.animation", ("Slide from one to another", "Deslizarse de uno a otro")),
             switch("spaces.follow", ("Go to the one of a window that comes to the front", "Ir al de una ventana que pasa delante")),
             switch("spaces.carry", ("Take a window to the next one by holding it at the side of the screen", "Llevar una ventana al de al lado sosteniéndola en el borde")),
+        ],
+    },
+    Section {
+        title: ("Stage mode", "Modo escena"),
+        items: &[
+            switch("stage.on", ("Stage mode: one application in the middle, the others at the side", "Modo escena: una aplicación en el centro y las demás a un lado")),
+            switch("stage.recent", ("Always show the recent applications at the side", "Mostrar siempre las aplicaciones recientes a un lado")),
+            choice(
+                "stage.windows",
+                ("Windows of an application", "Ventanas de una aplicación"),
+                &[("all", ("All at once", "Todas a la vez")), ("one", ("One at a time", "Una a una"))],
+            ),
+            switch("stage.icons", ("Desktop icons behind the windows", "Iconos del escritorio detrás de las ventanas")),
+            switch("stage.click", ("Click the wallpaper to see the desktop", "Clic en el fondo para ver el escritorio")),
         ],
     },
     Section {
@@ -1276,6 +1292,7 @@ pub const CONFIG_SHORTCUTS: &[Section] = &[
         title: ("Desktops", "Escritorios"),
         items: &[
             keys("shortcuts.desktops_overview", ("Overview", "Centro de control")),
+            keys("shortcuts.desktops_stage", ("Stage mode", "Modo escena")),
             keys("shortcuts.desktops_previous", ("Previous desktop", "Escritorio anterior")),
             keys("shortcuts.desktops_next", ("Next desktop", "Escritorio siguiente")),
             keys("shortcuts.desktops_1", ("Desktop 1", "Escritorio 1")),

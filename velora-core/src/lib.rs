@@ -24,6 +24,7 @@ pub mod ipc;
 pub mod log;
 pub mod material;
 pub mod menu;
+pub mod miniature;
 pub mod mirror;
 pub mod openers;
 pub mod net;

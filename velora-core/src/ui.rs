@@ -113,6 +113,11 @@ impl Tips {
         }
     }
 
+    /// The user has already chosen it.
+    pub fn forget(&self) {
+        self.0.replace(None);
+    }
+
     /// Over everything else, and inside `room`.
     pub fn draw(&self, ui: &Ui, room: RectF) {
         let Some((label, at, since)) = self.0.borrow().clone() else { return };

@@ -47,6 +47,12 @@ pub enum SpacesOrder {
     TileDown = 13,
     Fill = 14,
     Restore = 15,
+    /// Turn stage mode on or off.
+    Stage = 16,
+    /// In stage mode, put aside what is in the middle of the monitor where the mouse is.
+    Desktop = 17,
+    /// The same on every monitor, or bring it back.
+    Aside = 18,
     /// Go straight to one of the first spaces.
     To1 = 21,
     To2 = 22,
@@ -61,7 +67,7 @@ impl SpacesOrder {
         let all = [
             Self::Overview, Self::Previous, Self::Next, Self::New, Self::Remove, Self::SendPrevious, Self::SendNext, Self::TileLeft,
             Self::TileRight, Self::TileUp, Self::TileDown, Self::Fill, Self::Restore, Self::To1, Self::To2, Self::To3, Self::To4, Self::To5,
-            Self::To6,
+            Self::To6, Self::Stage, Self::Desktop, Self::Aside,
         ];
         all.into_iter().find(|o| *o as usize == w.0)
     }
@@ -98,6 +104,29 @@ pub fn spaces_state_message() -> u32 {
 pub fn overview_message() -> u32 {
     static ID: OnceLock<u32> = OnceLock::new();
     *ID.get_or_init(|| unsafe { RegisterWindowMessageW(w!("Velora.Spaces.Overview")) })
+}
+
+/// To Desktop, from Velora Spaces, when stage mode changes. `wParam`: the sum of the constants below.
+pub fn stage_state_message() -> u32 {
+    static ID: OnceLock<u32> = OnceLock::new();
+    *ID.get_or_init(|| unsafe { RegisterWindowMessageW(w!("Velora.Spaces.Stage")) })
+}
+/// It is on.
+pub const STAGE_ON: usize = 1;
+/// The sets that wait are at the side, and windows leave them room.
+pub const STAGE_SIDE: usize = 2;
+/// Some monitor shows its desktop, with nothing in the middle.
+pub const STAGE_DESKTOP: usize = 4;
+
+/// The width of the side where windows wait in stage mode, for a monitor of that width. In device-independent pixels.
+pub fn stage_column(monitor: f32) -> f32 {
+    (monitor * 0.1).clamp(148.0, 216.0).round()
+}
+
+/// To the dock, from Velora Search, when the launcher comes or goes. `wParam`: its window, or zero.
+pub fn launcher_message() -> u32 {
+    static ID: OnceLock<u32> = OnceLock::new();
+    *ID.get_or_init(|| unsafe { RegisterWindowMessageW(w!("Velora.Search.Launcher")) })
 }
 
 /// Hidden window that receives orders for Velora Capture, while it has something on screen.
@@ -291,12 +320,38 @@ pub fn keyboard_message() -> u32 {
     *ID.get_or_init(|| unsafe { RegisterWindowMessageW(w!("Velora.Keyboard.Action")) })
 }
 
-/// Dock to Desktop. `wParam`: dock window. `lParam`: pixels to keep free at the bottom of the primary monitor.
+/// Dock to Desktop. `wParam`: dock window. `lParam`: a [`Room`].
 ///
 /// Only Desktop sets the work area, so that components never overwrite each other's reservation.
 pub fn reserve_message() -> u32 {
     static ID: OnceLock<u32> = OnceLock::new();
     *ID.get_or_init(|| unsafe { RegisterWindowMessageW(w!("Velora.Reserve")) })
+}
+
+/// What to keep free at the bottom of the monitors.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Room {
+    /// In device-independent pixels.
+    pub tall: f32,
+    /// On every monitor, and not only on the main one.
+    pub everywhere: bool,
+}
+
+impl Room {
+    const EVERYWHERE: isize = 1 << 24;
+
+    pub fn pack(self) -> LPARAM {
+        LPARAM((self.tall.max(0.0) * 100.0).round() as isize | if self.everywhere { Self::EVERYWHERE } else { 0 })
+    }
+
+    pub fn unpack(l: LPARAM) -> Self {
+        Self { tall: (l.0 & (Self::EVERYWHERE - 1)) as f32 / 100.0, everywhere: l.0 & Self::EVERYWHERE != 0 }
+    }
+
+    /// In the pixels of a monitor.
+    pub fn on(self, scale: f32, primary: bool) -> i32 {
+        if primary || self.everywhere { (self.tall * scale).round() as i32 } else { 0 }
+    }
 }
 
 /// To Velora Search. `wParam`: a [`SearchMode`]. Asking again for the one on screen closes it.
@@ -366,4 +421,20 @@ pub fn send(class: PCWSTR, command: Command) -> bool {
 
 pub fn post(class: PCWSTR, message: u32, w: WPARAM, l: LPARAM) -> bool {
     find(class).is_some_and(|hwnd| unsafe { PostMessageW(Some(hwnd), message, w, l) }.is_ok())
+}
+
+#[cfg(test)]
+mod room {
+    use super::Room;
+
+    #[test]
+    fn it_arrives_as_it_was_sent() {
+        for room in [Room::default(), Room { tall: 68.0, everywhere: true }, Room { tall: 57.5, everywhere: false }] {
+            assert_eq!(Room::unpack(room.pack()), room);
+        }
+        let room = Room { tall: 60.0, everywhere: true };
+        assert_eq!((room.on(1.0, true), room.on(1.5, false)), (60, 90));
+        // Only on the main one, if the dock never leaves it.
+        assert_eq!((Room { everywhere: false, ..room }).on(1.5, false), 0);
+    }
 }

@@ -2,6 +2,28 @@
 
 What changes in each version of Velora Desktop. The newest one is first.
 
+## 0.6.0 — 2026-12-30
+
+### Added
+
+- **Dock on every monitor:** with more than one, it goes to the one where the pointer is. *Settings → Dock* can leave it always on the main one, as it was until now.
+- **Stage mode**, as the Stage Manager of macOS: one application in the middle, and the others at the left as small live windows. A click on one swaps it for the one in the middle. To use some together, drag one to the middle, or click it with `Shift`; from then on they come and go as one. Dragging a window to the side takes it out. A click on the wallpaper puts everything aside and shows the desktop, whose icons are hidden meanwhile. Each monitor and each desktop has its own. It is turned on and off with its icon in the status bar, in *Settings → Desktops and windows*, or with the keys you choose for it.
+- **Dock and launcher:** the Dock is on screen while the launcher is, even if it is set to hide.
+
+### Changed
+
+- With the Dock always in sight, maximized windows leave room for it on every monitor, and not only on the main one.
+- **Files, simpler:** the arrows, the path, the actions and the search box are now in a single line. The path is short, with the folder and the one it is in; a click turns it into a box with all of it, and the three dots have the folders above. The actions are symbols that say what they are for, with their keys, when the mouse rests on them. In a narrow window the search box becomes a symbol, and the actions that need a selection go into the menu of the three dots.
+- **Tabs of Files:** they touch the top of the window, the button for a new one is smaller, and the buttons to minimize, maximize and close fill the whole height.
+- **Tabs of the Terminal:** the same as those of Files. The one in use is joined to the text below it, and has its button to close it always in sight.
+- **Overview:** the pictures of the desktops have square corners.
+- **Clean miniatures everywhere:** in the overview, on the desktops at the top of it, in stage mode, in the Dock and in `Alt+Tab`. Thin lines and small letters no longer come out in pieces, the corners have a smooth curve, and it stays so while they move.
+
+### Fixed
+
+- **Terminal:** it closed by itself with many tabs in a narrow window. Now they become narrower, as many as there are.
+- **Terminal in full screen:** the button to maximize takes the window back to how it was.
+
 ## 0.5.0 — 2026-12-29
 
 ### Added

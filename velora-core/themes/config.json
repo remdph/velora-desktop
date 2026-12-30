@@ -14,6 +14,7 @@
     "battery": true,
     "show_desktop": true,
     "spaces": true,
+    "stage": true,
     "date": true,
     "date_format": "ddd d MMM",
     "clock": "system",
@@ -38,6 +39,13 @@
     "follow": true,
     "carry": true
   },
+  "stage": {
+    "on": false,
+    "recent": true,
+    "windows": "all",
+    "icons": false,
+    "click": true
+  },
   "tiling": {
     "edges": true,
     "layouts": true,
@@ -48,6 +56,7 @@
   "dock": {
     "full_width": false,
     "align": "center",
+    "follow_mouse": true,
     "auto_hide": false,
     "tooltips": true,
     "previews": "click",
@@ -223,6 +232,7 @@
     "windows_hide_others": "",
     "windows_quit": "",
     "desktops_overview": "Win+Tab",
+    "desktops_stage": "",
     "desktops_previous": "Win+Ctrl+Left",
     "desktops_next": "Win+Ctrl+Right",
     "desktops_1": "Win+Ctrl+1",

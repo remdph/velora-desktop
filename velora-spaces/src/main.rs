@@ -5,7 +5,9 @@
 mod arrange;
 mod host;
 mod model;
+mod scene;
 mod sheet;
+mod side;
 mod stage;
 mod tiling;
 mod windows_now;

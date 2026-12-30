@@ -39,9 +39,9 @@ thread_local! {
 }
 
 /// The caption button at a position of the client area, as a hit test code.
-fn button_at(p: POINT, width: i32, s: f32) -> Option<u32> {
+fn button_at(p: POINT, width: i32, s: f32, tall: f32) -> Option<u32> {
     let from_right = (width - p.x) as f32;
-    if p.y < 0 || p.y as f32 >= TALL * s || from_right <= 0.0 {
+    if p.y < 0 || p.y as f32 >= tall * s || from_right <= 0.0 {
         return None;
     }
     [HTCLOSE, HTMAXBUTTON, HTMINBUTTON].get((from_right / (EACH * s)).ceil() as usize - 1).copied()
@@ -52,15 +52,15 @@ fn is_button(code: usize) -> bool {
 }
 
 /// What Windows stops doing with its caption buttons while a window fills the screen: it draws them, but it does not
-/// say that the mouse is over them, and the click would be for the title.
-unsafe fn handle_filled(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) -> Option<LRESULT> {
+/// say that the mouse is over them, and the click would be for the title. It never does it for those of the window.
+unsafe fn handle_buttons(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM, tall: f32) -> Option<LRESULT> {
     unsafe {
         match msg {
             WM_NCHITTEST => {
                 let (mut p, mut r) = (point_from(l), RECT::default());
                 let _ = ScreenToClient(hwnd, &mut p);
                 GetClientRect(hwnd, &mut r).ok()?;
-                button_at(p, r.right, scale(hwnd)).map(|code| LRESULT(code as isize))
+                button_at(p, r.right, scale(hwnd), tall).map(|code| LRESULT(code as isize))
             }
             WM_NCLBUTTONDOWN | WM_NCLBUTTONDBLCLK => {
                 PRESSED.set(if is_button(w.0) { w.0 as u32 } else { 0 });
@@ -71,7 +71,8 @@ unsafe fn handle_filled(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) -> Option<LR
                     let order = match w.0 as u32 {
                         HTCLOSE => SC_CLOSE,
                         HTMINBUTTON => SC_MINIMIZE,
-                        _ => SC_RESTORE,
+                        _ if IsZoomed(hwnd).as_bool() => SC_RESTORE,
+                        _ => SC_MAXIMIZE,
                     };
                     // Later, once this message is over: the window may be gone after it.
                     let _ = PostMessageW(Some(hwnd), WM_SYSCOMMAND, WPARAM(order as usize), l);
@@ -90,7 +91,7 @@ unsafe fn handle_filled(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) -> Option<LR
 pub unsafe fn handle(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM, caption: impl Fn(POINT) -> bool) -> Option<LRESULT> {
     unsafe {
         if IsZoomed(hwnd).as_bool()
-            && let Some(result) = handle_filled(hwnd, msg, w, l)
+            && let Some(result) = handle_buttons(hwnd, msg, w, l, TALL)
         {
             return Some(result);
         }
@@ -99,6 +100,13 @@ pub unsafe fn handle(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM, caption: impl F
         if DwmDefWindowProc(hwnd, msg, w, l, &mut handled).as_bool() {
             return Some(handled);
         }
+        handle_edges(hwnd, msg, w, l, caption)
+    }
+}
+
+/// The frame itself, without the buttons.
+unsafe fn handle_edges(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM, caption: impl Fn(POINT) -> bool) -> Option<LRESULT> {
+    unsafe {
         match msg {
             WM_NCCALCSIZE if w.0 != 0 => {
                 // The whole top belongs to the window; the other borders stay as Windows sets them.
@@ -133,6 +141,8 @@ pub unsafe fn handle(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM, caption: impl F
 pub struct Buttons {
     /// The one under the mouse, as a hit test code.
     hot: Cell<u32>,
+    /// Their height, when they are of the window and not those of Windows, which are always as tall.
+    own: Option<f32>,
 }
 
 /// Size of each one, in device-independent pixels.
@@ -140,6 +150,29 @@ const EACH: f32 = 46.0;
 const TALL: f32 = 32.0;
 
 impl Buttons {
+    /// Buttons that fill a title of that height, in device-independent pixels. The window has to use
+    /// [`crate::material::window_without_buttons`] or [`crate::material::leave_out_buttons`], and [`Buttons::handle`].
+    pub fn as_tall_as(title: f32) -> Self {
+        Self { own: Some(title), ..Self::default() }
+    }
+
+    /// The same as [`handle`], with the buttons where they are.
+    ///
+    /// # Safety
+    /// The arguments must come unchanged from the window procedure.
+    pub unsafe fn handle(&self, hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM, caption: impl Fn(POINT) -> bool) -> Option<LRESULT> {
+        unsafe {
+            let Some(tall) = self.own else { return handle(hwnd, msg, w, l, caption) };
+            if msg != WM_NCHITTEST {
+                return handle_buttons(hwnd, msg, w, l, tall).or_else(|| handle_edges(hwnd, msg, w, l, caption));
+            }
+            // The edge comes first: it changes the size of the window over the buttons too.
+            let result = handle_edges(hwnd, msg, w, l, caption)?;
+            let inside = [HTCLIENT, HTCAPTION].contains(&(result.0 as u32));
+            handle_buttons(hwnd, msg, w, l, tall).filter(|_| inside).or(Some(result))
+        }
+    }
+
     /// Give it every message, before [`handle`]. Returns whether the window has to be painted again.
     pub fn watch(&self, hwnd: HWND, msg: u32, w: WPARAM) -> bool {
         match msg {
@@ -159,21 +192,35 @@ impl Buttons {
 
     /// To be painted over everything else.
     pub fn draw(&self, hwnd: HWND, c: &Canvas, gfx: &Gfx, theme: &Theme, width: f32, translucent: bool) -> Result<()> {
-        let zoomed = unsafe { IsZoomed(hwnd) }.as_bool();
         // Those of Windows are under the material, and the colour of a theme would leave them pale.
-        let seen = translucent && theme.window.tint.a == 0.0;
-        if seen && (!zoomed || self.hot.get() == 0) {
+        let seen = self.own.is_none() && translucent && theme.window.tint.a == 0.0;
+        if seen && (!unsafe { IsZoomed(hwnd) }.as_bool() || self.hot.get() == 0) {
             return Ok(());
         }
+        self.draw_all(hwnd, c, gfx, theme, theme.colors.text, width, seen)
+    }
+
+    /// The same in the colour of the text of the window, when it is not that of the theme.
+    pub fn draw_in(&self, text: Color, hwnd: HWND, c: &Canvas, gfx: &Gfx, theme: &Theme, width: f32) -> Result<()> {
+        self.draw_all(hwnd, c, gfx, theme, text, width, false)
+    }
+
+    /// `seen`: whether those of Windows are, and only the one under the mouse is missing.
+    #[allow(clippy::too_many_arguments)]
+    fn draw_all(&self, hwnd: HWND, c: &Canvas, gfx: &Gfx, theme: &Theme, text: Color, width: f32, seen: bool) -> Result<()> {
+        // Without a frame it fills the screen too, and the same button takes it back.
+        let framed = WINDOW_STYLE(unsafe { GetWindowLongPtrW(hwnd, GWL_STYLE) } as u32).contains(WS_THICKFRAME);
+        let zoomed = !framed || unsafe { IsZoomed(hwnd) }.as_bool();
+        let tall = self.own.unwrap_or(TALL);
         let s = scale(hwnd);
         let font = gfx.font(&theme.fonts.icons, 10.0 * s, gfx::REGULAR)?;
-        let text = theme.colors.text.alpha(1.0);
+        let text = text.alpha(1.0);
         let active = unsafe { GetForegroundWindow() } == hwnd;
         let middle = if zoomed { "\u{E923}" } else { "\u{E922}" };
         let mut right = width;
         for (code, glyph) in [(HTCLOSE, "\u{E8BB}"), (HTMAXBUTTON, middle), (HTMINBUTTON, "\u{E921}")] {
             right -= EACH * s;
-            let r = rect(right, 0.0, EACH * s, TALL * s);
+            let r = rect(right, 0.0, EACH * s, (tall * s).round());
             let hot = self.hot.get() == code;
             if seen && !hot {
                 continue;
@@ -192,7 +239,7 @@ impl Buttons {
                 }
                 _ => text.faded(if active { 0.85 } else { 0.45 }),
             };
-            let layout = gfx.layout(glyph, &font, EACH * s, TALL * s)?;
+            let layout = gfx.layout(glyph, &font, EACH * s, tall * s)?;
             c.text(&layout, (right + (EACH * s - gfx::measure(&layout).0) / 2.0).round(), 0.0, color);
         }
         Ok(())
@@ -206,7 +253,7 @@ mod tests {
     #[test]
     fn buttons_are_found_up_to_the_corner_of_the_screen() {
         // A window of 3840 pixels at 150 %: each button is 69 wide and 48 tall.
-        let at = |x: i32, y: i32| button_at(POINT { x, y }, 3840, 1.5);
+        let at = |x: i32, y: i32| button_at(POINT { x, y }, 3840, 1.5, TALL);
         assert_eq!([at(3839, 0), at(3772, 47), at(3770, 10), at(3702, 0), at(3701, 20), at(3633, 47)], [
             Some(HTCLOSE), Some(HTCLOSE), Some(HTMAXBUTTON), Some(HTMAXBUTTON), Some(HTMINBUTTON), Some(HTMINBUTTON),
         ]);

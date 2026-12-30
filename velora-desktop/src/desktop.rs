@@ -36,6 +36,7 @@ use windows::core::{HSTRING, Result, w};
 /// The name it has in Explorer. Programs with a wallpaper of their own put it right behind.
 const CLASS: windows::core::PCWSTR = w!("SHELLDLL_DefView");
 const TIMER_RELOAD: usize = 1;
+const TIMER_VEIL: usize = 2;
 pub const RENAME_DONE: u32 = WM_APP + 1;
 
 const ID_LARGE: u32 = OWN_IDS + 1;
@@ -101,6 +102,9 @@ pub struct Desktop {
     press: RefCell<Press>,
     drag_from: Cell<Option<POINT>>,
     rename: Cell<Option<(HWND, usize)>>,
+    /// The icons are not seen, because of stage mode, and how much of them there is now.
+    veiled: Cell<bool>,
+    seen: Cell<u8>,
 }
 
 impl Desktop {
@@ -125,6 +129,8 @@ impl Desktop {
             press: RefCell::new(Press::None),
             drag_from: Cell::default(),
             rename: Cell::default(),
+            veiled: Cell::default(),
+            seen: Cell::new(255),
         });
         unsafe {
             SetWindowLongPtrW(hwnd, GWLP_USERDATA, Rc::into_raw(desktop.clone()) as isize);
@@ -396,7 +402,29 @@ impl Desktop {
         RectF { left: r.left + i, top: r.top + i, right: r.right - i, bottom: r.bottom - i }
     }
 
+    /// Takes the icons out of sight, or brings them back.
+    pub fn veil(&self, hides: bool) {
+        if self.veiled.replace(hides) != hides {
+            self.select_only(None);
+            unsafe { SetTimer(Some(self.hwnd), TIMER_VEIL, 15, None) };
+        }
+    }
+
+    fn step_veil(&self) {
+        // With nothing at all, the mouse would go through.
+        let goal: u8 = if self.veiled.get() { 1 } else { 255 };
+        let next = if goal < self.seen.get() { self.seen.get().saturating_sub(32).max(goal) } else { self.seen.get().saturating_add(32) };
+        self.seen.set(next);
+        let _ = unsafe { SetLayeredWindowAttributes(self.hwnd, Default::default(), next, LWA_ALPHA) };
+        if next == goal {
+            let _ = unsafe { KillTimer(Some(self.hwnd), TIMER_VEIL) };
+        }
+    }
+
     fn hit(&self, p: POINT) -> Option<usize> {
+        if self.veiled.get() {
+            return None;
+        }
         self.items.borrow().iter().position(|i| contains(&self.inner(i.cell), p.x as f32, p.y as f32))
     }
 
@@ -611,8 +639,16 @@ impl Desktop {
         // Read first: releasing the capture resets it.
         let press = self.end_press();
         let _ = unsafe { ReleaseCapture() };
-        if let Press::Item { index, collapse: true, .. } = press {
-            self.select_only(Some(index));
+        match press {
+            Press::Item { index, collapse: true, .. } => self.select_only(Some(index)),
+            // A click on the wallpaper, and not a rectangle.
+            Press::Marquee { from, to, .. } if (from.x - to.x).abs() + (from.y - to.y).abs() < 6 && !key_down(VK_CONTROL.0) => {
+                let app = app::app();
+                if app.is_stage_on() && app.scene().config.stage.click {
+                    velora_core::process::ask_spaces(velora_core::ipc::SpacesOrder::Desktop);
+                }
+            }
+            _ => {}
         }
     }
 
@@ -948,6 +984,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) ->
             WM_KEYDOWN => desktop.on_key(VIRTUAL_KEY(w.0 as u16)),
             WM_CHAR => desktop.on_char(char::from_u32(w.0 as u32).unwrap_or('\0')),
             WM_SETFOCUS | WM_KILLFOCUS => desktop.invalidate_item(desktop.focus.get()),
+            WM_TIMER if w.0 == TIMER_VEIL => desktop.step_veil(),
             WM_TIMER if w.0 == TIMER_RELOAD => {
                 let _ = KillTimer(Some(hwnd), TIMER_RELOAD);
                 // Reloading would invalidate the item being dragged or renamed.

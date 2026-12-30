@@ -16,6 +16,7 @@ use velora_core::i18n::{locale, tr};
 use velora_core::ipc::{CaptureOrder, Recording, SpacesOrder};
 use velora_core::log;
 use velora_core::material::{self, Material, Shape};
+use velora_core::menu::Menu;
 use velora_core::process;
 use velora_core::theme::{Color, IconStyle, Theme};
 use velora_core::win::*;
@@ -50,6 +51,8 @@ enum Zone {
     Bluetooth,
     Battery,
     Spaces,
+    /// Turns stage mode on and off.
+    Stage,
     /// There is a new version of Velora.
     News,
     /// Nothing that programs tell appears.
@@ -343,6 +346,14 @@ impl Bar {
             c.text(&number, (x + sign + gap).round(), 0.0, glyph_color);
         }
 
+        if options.stage {
+            let cell = icons.status_spacing * s;
+            right -= cell;
+            button(&mut zones, Zone::Stage, right, cell);
+            let glyph = text("\u{E90C}", &view.glyphs, 2.0 * cell)?;
+            c.text(&glyph, (right + (cell - gfx::measure(&glyph).0) / 2.0).round(), 0.0, glyph_color.faded(if app.is_stage_on() { 1.0 } else { 0.5 }));
+        }
+
         if options.input {
             // A frame with the language inside, as tall as the symbols beside it.
             let label = text(&app.input.label(), &view.badge, 80.0 * s)?;
@@ -505,6 +516,8 @@ impl Bar {
             },
             Zone::Muted => tr("Do not disturb · Click to turn it off", "No molestar · Clic para quitarlo").to_owned(),
             Zone::Recording => tr("Recording · Click to stop", "Grabando · Clic para detener").to_owned(),
+            Zone::Stage if app.is_stage_on() => tr("Stage mode · On", "Modo escena · Activado").to_owned(),
+            Zone::Stage => tr("Stage mode · Off", "Modo escena · Desactivado").to_owned(),
             Zone::Spaces => match app.spaces() {
                 (_, 1) => tr("Desktops and open windows", "Escritorios y ventanas abiertas").to_owned(),
                 (current, count) => format!("{} {} {} {count}", tr("Desktop", "Escritorio"), current + 1, tr("of", "de")),
@@ -566,6 +579,9 @@ impl Bar {
             Some(Zone::Spaces) => {
                 process::ask_spaces(SpacesOrder::Overview);
             }
+            Some(Zone::Stage) => {
+                process::ask_spaces(SpacesOrder::Stage);
+            }
             Some(Zone::News) => {
                 process::open_velora_settings("updates");
             }
@@ -601,6 +617,35 @@ impl Bar {
         self.press(Some(Zone::System));
         sysmenu::show(&scene, &self.monitor, self.menu_corner(Zone::System));
         self.press(None);
+    }
+
+    /// How stage mode works, without going to Settings.
+    fn stage_menu(&self) {
+        use velora_core::config;
+        let options = app::app().scene().config.stage.clone();
+        let at = self.menu_corner(Zone::Stage);
+        self.press(Some(Zone::Stage));
+        let menu = Menu::new();
+        menu.check(options.on, 1, tr("Stage mode", "Modo escena"))
+            .separator()
+            .check(options.recent, 2, tr("Always show the recent applications", "Mostrar siempre las aplicaciones recientes"))
+            .check(options.icons, 3, tr("Desktop icons behind the windows", "Iconos del escritorio detrás de las ventanas"))
+            .separator()
+            .check(options.windows != "one", 4, tr("All the windows of an application at once", "Todas las ventanas de una aplicación a la vez"))
+            .check(options.windows == "one", 5, tr("One window at a time", "Una ventana cada vez"))
+            .separator()
+            .item(6, tr("Settings of stage mode…", "Configuración del modo escena…"));
+        let chosen = menu.popup(self.hwnd, at.x, at.y, TPM_LEFTALIGN);
+        self.press(None);
+        match chosen {
+            1 => drop(process::ask_spaces(SpacesOrder::Stage)),
+            2 => config::set("stage.recent", (!options.recent).into()),
+            3 => config::set("stage.icons", (!options.icons).into()),
+            4 => config::set("stage.windows", "all".into()),
+            5 => config::set("stage.windows", "one".into()),
+            6 => drop(process::open_velora_settings("spaces")),
+            _ => {}
+        }
     }
 
     fn app_menu(&self) {
@@ -739,6 +784,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) ->
                 Some(Zone::Tray(i)) => bar.tray_click(i, Click::Right),
                 Some(Zone::Volume) => app::app().status.toggle_mute(),
                 Some(Zone::System) => bar.open_system_menu(),
+                Some(Zone::Stage) => bar.stage_menu(),
                 _ => {}
             },
             WM_MBUTTONUP => {

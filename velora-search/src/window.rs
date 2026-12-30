@@ -114,6 +114,8 @@ pub struct Window {
     view: RefCell<Option<View>>,
     field: RefCell<Field>,
     mode: Cell<SearchMode>,
+    /// The dock knows that the launcher is here.
+    told: Cell<bool>,
     filter: Cell<Option<Filter>>,
     open: Cell<bool>,
     /// A menu or a question of ours has the keyboard.
@@ -184,6 +186,7 @@ impl Window {
             view: RefCell::default(),
             field: RefCell::default(),
             mode: Cell::new(SearchMode::Everything),
+            told: Cell::default(),
             filter: Cell::default(),
             open: Cell::default(),
             busy: Cell::default(),
@@ -338,7 +341,18 @@ impl Window {
                 SetTimer(Some(self.hwnd), TIMER_SPIN, 60, None);
             }
         }
+        self.tell_dock();
         take_foreground(self.hwnd);
+    }
+
+    /// The dock is on screen while the launcher is.
+    fn tell_dock(&self) {
+        // Its window has to be there by then: the dock looks at it.
+        let here = self.open.get() && self.mode.get() == SearchMode::Apps && unsafe { IsWindowVisible(self.hwnd) }.as_bool();
+        if self.told.replace(here) != here {
+            let window = if here { self.hwnd.0 as usize } else { 0 };
+            ipc::post(ipc::DOCK_CLASS, ipc::launcher_message(), WPARAM(window), LPARAM(0));
+        }
     }
 
     /// `back`: gives the keyboard back to the window the user was in.
@@ -360,6 +374,7 @@ impl Window {
             }
             fade::recede(self.hwnd);
         }
+        self.tell_dock();
         // A month of thumbnails is not worth keeping.
         if self.images.borrow().len() > 700 {
             self.images.borrow_mut().clear();
@@ -375,6 +390,7 @@ impl Window {
             self.prepare();
         }
         self.changed();
+        self.tell_dock();
     }
 
     /// Gets the agent ready while the user is still writing.
@@ -412,6 +428,7 @@ impl Window {
         self.to_bottom();
         self.scroll.set(self.goal.get());
         self.noticed();
+        self.tell_dock();
     }
 
     /// The user is looking at how it ended.

@@ -629,6 +629,14 @@ impl Surface {
             self.swap.Present(1, DXGI_PRESENT(0)).ok()
         }
     }
+
+    /// Without waiting for the screen, for who already keeps its pace in another way.
+    pub fn draw_at_once(&self, draw: impl FnOnce(&Canvas) -> Result<()>) -> Result<()> {
+        unsafe {
+            paint(&self.dc, &self.brush, draw)?;
+            self.swap.Present(0, DXGI_PRESENT(0)).ok()
+        }
+    }
 }
 
 /// What is in a window that is still most of the time, however large it is. Windows keeps it, so only what changes is

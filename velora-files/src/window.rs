@@ -1,5 +1,6 @@
 //! The window: frame, layout, input and commands.
 
+use crate::bar::{self, Bar, Writing};
 use crate::images::Images;
 use crate::layout::{HEADER, Style};
 use crate::model::{self, Batch, Column, Location, RECYCLE_BIN, Sort, THIS_PC};
@@ -21,6 +22,7 @@ use velora_core::shell::images::ImageLoader;
 use velora_core::shell::menu::{self as shellmenu, Choice, OWN_IDS};
 use velora_core::shell::{self, Pidl};
 use velora_core::theme::{self, Theme};
+use velora_core::ui::{Fonts, Tips};
 use velora_core::win::*;
 use velora_core::{edit, frame, ipc, log, material, preview, process};
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
@@ -50,6 +52,7 @@ const TIMER_REFRESH: usize = 1;
 const TIMER_SEARCH: usize = 2;
 const TIMER_REBUILD: usize = 3;
 const TIMER_AUTOSCROLL: usize = 4;
+pub const TIMER_TIP: usize = 5;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Command {
@@ -66,30 +69,49 @@ pub enum Command {
     EmptyBin,
 }
 
-/// Icon, label in English and Spanish, and whether it opens a menu.
-type Button = (Command, char, Option<(&'static str, &'static str)>, bool);
+/// Symbol, and name in English and Spanish.
+pub type Button = (Command, char, (&'static str, &'static str));
 
 const TOOLBAR: [Button; 9] = [
-    (Command::New, '\u{E710}', Some(("New", "Nuevo")), true),
-    (Command::Cut, '\u{E8C6}', None, false),
-    (Command::Copy, '\u{E8C8}', None, false),
-    (Command::Paste, '\u{E77F}', None, false),
-    (Command::Rename, '\u{E8AC}', None, false),
-    (Command::Delete, '\u{E74D}', None, false),
-    (Command::Sort, '\u{E8CB}', Some(("Sort", "Ordenar")), true),
-    (Command::View, '\u{ECA5}', Some(("View", "Ver")), true),
-    (Command::More, '\u{E712}', None, false),
+    (Command::New, '\u{E8F4}', ("New", "Nuevo")),
+    (Command::Cut, '\u{E8C6}', ("Cut", "Cortar")),
+    (Command::Copy, '\u{E8C8}', ("Copy", "Copiar")),
+    (Command::Paste, '\u{E77F}', ("Paste", "Pegar")),
+    (Command::Rename, '\u{E8AC}', ("Rename", "Cambiar nombre")),
+    (Command::Delete, '\u{E74D}', ("Delete", "Eliminar")),
+    (Command::Sort, '\u{E8CB}', ("Sort", "Ordenar")),
+    (Command::View, '\u{ECA5}', ("View", "Ver")),
+    (Command::More, '\u{E712}', ("More", "Más")),
 ];
 
 /// What makes sense in the Recycle Bin.
 const BIN_TOOLBAR: [Button; 6] = [
-    (Command::EmptyBin, '\u{E74D}', Some(("Empty Recycle Bin", "Vaciar papelera")), false),
-    (Command::Restore, '\u{E7A7}', Some(("Restore", "Restaurar")), false),
-    (Command::Delete, '\u{E711}', None, false),
-    (Command::Sort, '\u{E8CB}', Some(("Sort", "Ordenar")), true),
-    (Command::View, '\u{ECA5}', Some(("View", "Ver")), true),
-    (Command::More, '\u{E712}', None, false),
+    (Command::EmptyBin, '\u{E74D}', ("Empty Recycle Bin", "Vaciar papelera")),
+    (Command::Restore, '\u{E7A7}', ("Restore", "Restaurar")),
+    (Command::Delete, '\u{E711}', ("Delete", "Eliminar")),
+    (Command::Sort, '\u{E8CB}', ("Sort", "Ordenar")),
+    (Command::View, '\u{ECA5}', ("View", "Ver")),
+    (Command::More, '\u{E712}', ("More", "Más")),
 ];
+
+impl Command {
+    /// Its name goes beside the symbol, which does not say enough.
+    pub fn is_named(self) -> bool {
+        matches!(self, Self::EmptyBin | Self::Restore)
+    }
+
+    /// The name of its keys, if it can have any.
+    pub fn keys(self) -> &'static str {
+        match self {
+            Self::Cut => "files_cut",
+            Self::Copy => "files_copy",
+            Self::Paste => "files_paste",
+            Self::Rename => "files_rename",
+            Self::Delete => "files_delete",
+            _ => "",
+        }
+    }
+}
 
 pub fn toolbar(recycle_bin: bool) -> &'static [Button] {
     if recycle_bin { &BIN_TOOLBAR } else { &TOOLBAR }
@@ -107,6 +129,8 @@ pub enum Zone {
     Refresh,
     Address,
     Crumb(usize),
+    /// The folders that the short path leaves out.
+    Above,
     Search,
     SearchClear,
     Command(Command),
@@ -169,6 +193,9 @@ pub struct View {
     pub label: Font,
     pub glyphs: Font,
     pub small_glyphs: Font,
+    pub tiny_glyphs: Font,
+    /// For what is drawn by the common controls.
+    pub fonts: Fonts,
     /// Overlay for shortcuts.
     pub arrow: Option<Bitmap>,
     pub translucent: bool,
@@ -180,10 +207,7 @@ pub struct View {
 pub struct Areas {
     pub window: RectF,
     pub tabs: RectF,
-    pub nav: RectF,
-    pub address: RectF,
-    pub search: RectF,
-    pub commands: RectF,
+    pub bar: RectF,
     pub side: RectF,
     pub content: RectF,
     pub status: RectF,
@@ -192,6 +216,8 @@ pub struct Areas {
 pub struct Files {
     pub hwnd: HWND,
     pub buttons: frame::Buttons,
+    pub tips: Tips,
+    pub pointer: Cell<(f32, f32)>,
     glide: Glide,
     view: RefCell<Option<View>>,
     tabs: RefCell<Vec<Tab>>,
@@ -208,7 +234,7 @@ pub struct Files {
     pub cut: RefCell<HashSet<String>>,
     can_paste: Cell<bool>,
     zones: RefCell<Vec<(Zone, RectF)>>,
-    hover: Cell<Option<Zone>>,
+    pub hover: Cell<Option<Zone>>,
     press: RefCell<Press>,
     drop: Cell<Option<Zone>>,
     /// The folders that are being dragged over the window, if there is nothing else among them.
@@ -242,7 +268,9 @@ impl Files {
         let ex = WS_EX_NOREDIRECTIONBITMAP;
         let hwnd = create_window(CLASS, "Files", ex, WS_OVERLAPPEDWINDOW, area, None)?;
         let files = Rc::new(Self {
-            buttons: frame::Buttons::default(),
+            buttons: frame::Buttons::as_tall_as(bar::STRIP),
+            tips: Tips::default(),
+            pointer: Cell::new((-1.0, -1.0)),
             glide: Glide::default(),
             hwnd,
             view: RefCell::default(),
@@ -317,7 +345,7 @@ impl Files {
     fn dress(&self, gfx: Gfx, surface: Surface) -> Result<()> {
         let theme = Theme::load(theme::Surface::App);
         menu::follow(&theme);
-        let translucent = material::window(self.hwnd, &theme);
+        let translucent = material::window_without_buttons(self.hwnd, &theme);
         let s = frame::scale(self.hwnd);
         let (font, icons, size) = (&theme.fonts.text, &theme.fonts.icons, theme.window.font_size);
         let view = View {
@@ -326,7 +354,9 @@ impl Files {
             strong: gfx.font(font, (size + 0.5) * s, gfx::SEMIBOLD)?,
             label: gfx.label_font(font, (size - 1.0) * s)?,
             glyphs: gfx.font(icons, 16.0 * s, gfx::REGULAR)?,
-            small_glyphs: gfx.font(icons, 10.0 * s, gfx::REGULAR)?,
+            small_glyphs: gfx.font(icons, 12.0 * s, gfx::REGULAR)?,
+            tiny_glyphs: gfx.font(icons, 9.0 * s, gfx::REGULAR)?,
+            fonts: Fonts::new(&gfx, &theme, s)?,
             arrow: shell::images::shortcut_arrow(&gfx),
             surface,
             gfx,
@@ -395,20 +425,38 @@ impl Files {
         let s = frame::scale(self.hwnd);
         let (w, h) = self.client();
         let (w, h) = (w as f32, h as f32);
-        // Room for the minimize, maximize and close buttons that Windows draws.
-        let caption = frame::BUTTONS * s;
-        let tabs = rect(6.0 * s, 0.0, w - caption - 6.0 * s, 44.0 * s);
-        let nav = rect(0.0, tabs.bottom, w, 48.0 * s);
-        let search_width = (w * 0.22).clamp(140.0 * s, 320.0 * s);
-        let search = rect(w - search_width - 10.0 * s, nav.top + 8.0 * s, search_width, 32.0 * s);
-        let left = 164.0 * s;
-        let address = RectF { left, top: search.top, right: search.left - 8.0 * s, bottom: search.bottom };
-        let commands = rect(0.0, nav.bottom, w, 44.0 * s);
+        let strip = (bar::STRIP * s).round();
+        let tabs = rect(0.0, 0.0, w - frame::BUTTONS * s, strip);
+        let bar = rect(0.0, strip, w, (bar::BAR * s).round());
         let status = rect(0.0, h - 28.0 * s, w, 28.0 * s);
         let side_width = (self.side_width.get() * s).min(w * 0.5).round();
-        let side = RectF { left: 0.0, top: commands.bottom + s, right: side_width, bottom: status.top };
+        let side = RectF { left: 0.0, top: bar.bottom + s, right: side_width, bottom: status.top };
         let content = RectF { left: side.right + s, right: w, ..side };
-        Areas { window: rect(0.0, 0.0, w, h), tabs, nav, address, search, commands, side, content, status }
+        Areas { window: rect(0.0, 0.0, w, h), tabs, bar, side, content, status }
+    }
+
+    /// The bar under the tabs, while something is written in it or not.
+    pub fn bar(&self, tab: &Tab, writing: Writing) -> Bar {
+        let buttons = toolbar(tab.is_recycle_bin());
+        let s = frame::scale(self.hwnd);
+        let view = self.view.borrow();
+        let label = |b: &Button| {
+            let view = view.as_ref().filter(|_| b.0.is_named())?;
+            let layout = view.gfx.layout(tr(b.2.0, b.2.1), &view.text, 240.0 * s, 32.0 * s).ok()?;
+            Some(gfx::measure(&layout).0 + 10.0 * s)
+        };
+        let labels: Vec<f32> = buttons.iter().map(|b| label(b).unwrap_or(0.0)).collect();
+        // What was searched stays in sight.
+        let writing = if writing == Writing::Nothing && matches!(tab.location, Location::Search { .. }) { Writing::Search } else { writing };
+        bar::arrange(self.areas().bar, s, buttons, &labels, writing)
+    }
+
+    pub fn writing(&self) -> Writing {
+        match self.editing() {
+            Some(Field::Address) => Writing::Path,
+            Some(Field::Search) => Writing::Search,
+            _ => Writing::Nothing,
+        }
     }
 
     fn relayout(&self) {
@@ -958,6 +1006,18 @@ impl Files {
     fn more_menu(&self) {
         let on_disk = self.with_tab(|t| t.location.folder().is_some_and(|p| p.path().is_some()));
         let menu = Menu::new();
+        let folded: Vec<(Button, bool)> = self.with_tab(|t| {
+            let all = if self.bar(t, Writing::Nothing).folded { toolbar(t.is_recycle_bin()) } else { &[] };
+            all.iter().filter(|b| bar::folds(b.0)).map(|b| (*b, self.enabled(b.0, t))).collect()
+        });
+        for (i, ((command, glyph, name), enabled)) in folded.iter().enumerate() {
+            let (name, keys) = (tr(name.0, name.1), shortcuts::hint(command.keys()));
+            let text = if keys.is_empty() { name.to_owned() } else { format!("{name}\t{keys}") };
+            menu.item_if(*enabled, ID_FOLDED + i as u32, &text).glyph(*glyph);
+        }
+        if !folded.is_empty() {
+            menu.separator();
+        }
         menu.item(ID_SELECT_ALL, &shortcuts::label("files", tr("Select all", "Seleccionar todo"), "Ctrl+A"))
             .glyph('\u{E8B3}')
             .item(ID_COPY_PATH, &shortcuts::label("files", tr("Copy path", "Copiar ruta"), "Ctrl+Shift+C"))
@@ -970,7 +1030,28 @@ impl Files {
             .separator()
             .item(ID_PROPERTIES, &shortcuts::label("files", tr("Properties", "Propiedades"), "Alt+Enter"))
             .glyph('\u{E90F}');
-        self.own_command(self.popup(&menu, Command::More));
+        let chosen = self.popup(&menu, Command::More);
+        match chosen.checked_sub(ID_FOLDED).and_then(|i| folded.get(i as usize)) {
+            Some(((command, ..), _)) => self.run(*command),
+            None => self.own_command(chosen),
+        }
+    }
+
+    /// The folders above that the short path leaves out, the nearest one first.
+    fn above_menu(&self) {
+        let here = self.with_tab(|t| t.location.clone());
+        let mut above = self.crumbs(&here);
+        above.truncate(above.len().saturating_sub(SHORT_PATH));
+        above.reverse();
+        let menu = Menu::new();
+        for (i, (name, _)) in above.iter().enumerate() {
+            menu.item(1 + i as u32, &name.replace('&', "&&")).glyph('\u{E8B7}');
+        }
+        let at = self.below(Zone::Above);
+        let chosen = menu.popup(self.hwnd, at.x, at.y, TPM_LEFTALIGN);
+        if let Some((_, location)) = chosen.checked_sub(1).and_then(|i| above.get(i as usize)) {
+            self.navigate(location.clone());
+        }
     }
 
     fn copy_path(&self) {
@@ -1110,7 +1191,8 @@ impl Files {
         let text = self.with_tab(|t| {
             t.location.folder().map_or(String::new(), |p| p.path().unwrap_or_else(|| p.display_name()))
         });
-        let area = self.field_text(self.areas().address, 12.0, 8.0);
+        let Some(path) = self.with_tab(|t| self.bar(t, Writing::Path).path) else { return };
+        let area = self.field_text(path, 12.0, 8.0);
         self.open_field(Field::Address, area, &text, (0, -1));
     }
 
@@ -1119,7 +1201,7 @@ impl Files {
             Location::Search { query, .. } => query.clone(),
             _ => String::new(),
         });
-        let area = self.field_text(self.areas().search, 12.0, 34.0);
+        let area = self.field_text(self.with_tab(|t| self.bar(t, Writing::Search).search), 12.0, 34.0);
         self.open_field(Field::Search, area, &text, (0, -1));
     }
 
@@ -1267,6 +1349,7 @@ impl Files {
     fn on_left_down(&self, p: POINT) {
         let _ = unsafe { SetFocus(Some(self.hwnd)) };
         self.keyboard.set(false);
+        self.tips.forget();
         let zone = self.hit(p);
         let (ctrl, shift) = (key_down(VK_CONTROL.0), key_down(VK_SHIFT.0));
         let press = match zone {
@@ -1297,7 +1380,8 @@ impl Files {
             }
             // Tabs and menus react right away.
             Some(Zone::Tab(i)) => return self.switch_tab(i),
-            Some(Zone::Address) => return self.edit_address(),
+            Some(Zone::Address | Zone::Crumb(_)) => return self.edit_address(),
+            Some(Zone::Above) => return self.above_menu(),
             Some(Zone::Search) => return self.edit_search(),
             Some(Zone::Command(c)) if matches!(c, Command::New | Command::Sort | Command::View | Command::More) => {
                 return self.run(c);
@@ -1386,6 +1470,7 @@ impl Files {
             }
             return;
         }
+        self.pointer.set((p.x as f32, p.y as f32));
         let hit = self.hit(p);
         if self.hover.replace(hit) != hit {
             self.invalidate();
@@ -1420,7 +1505,7 @@ impl Files {
             Zone::Up => self.go_up(),
             Zone::Refresh => self.refresh(),
             Zone::SearchClear => self.clear_search(),
-            Zone::Crumb(_) | Zone::Side(_) => {
+            Zone::Side(_) => {
                 if let Some(location) = self.place(zone) {
                     self.navigate(location);
                 }
@@ -1589,7 +1674,7 @@ impl Files {
     fn on_cursor(&self) -> bool {
         let shape = match self.hover.get() {
             Some(Zone::SideEdge | Zone::HeaderEdge(_)) => IDC_SIZEWE,
-            Some(Zone::Address | Zone::Search) => IDC_IBEAM,
+            Some(Zone::Address | Zone::Crumb(_) | Zone::Search) => IDC_IBEAM,
             _ => return false,
         };
         unsafe { SetCursor(LoadCursorW(None, shape).ok()) };
@@ -1794,6 +1879,7 @@ impl Files {
         }
         let _ = unsafe { KillTimer(Some(self.hwnd), id) };
         match id {
+            TIMER_TIP => self.invalidate(),
             // Refreshing now would pull the entry from under the user.
             TIMER_REFRESH if self.dragging.get() || self.renaming().is_some() => self.refresh_soon(),
             TIMER_REFRESH => self.refresh(),
@@ -1838,6 +1924,11 @@ const ID_PROPERTIES: u32 = OWN_IDS + 33;
 const ID_SELECT_ALL: u32 = OWN_IDS + 34;
 const ID_EXPLORER: u32 = OWN_IDS + 35;
 const ID_PIN: u32 = OWN_IDS + 36;
+/// What the bar has no room for.
+const ID_FOLDED: u32 = OWN_IDS + 40;
+
+/// How many folders the path shows, counting the current one.
+pub const SHORT_PATH: usize = 2;
 
 fn all_pinned(folders: &[Pidl]) -> bool {
     pins::has_all(&folders.iter().map(Pidl::parsing_name).collect::<Vec<_>>())
@@ -2031,7 +2122,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) ->
         if files.buttons.watch(hwnd, msg, w) {
             files.invalidate();
         }
-        if let Some(result) = frame::handle(hwnd, msg, w, l, |p| files.is_caption(p)) {
+        if let Some(result) = files.buttons.handle(hwnd, msg, w, l, |p| files.is_caption(p)) {
             return result;
         }
         if let Some(result) = shellmenu::forward(msg, w, l) {
@@ -2073,6 +2164,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) ->
             WM_MOUSEMOVE => files.on_move(point_from(l), w.0 as u32 & MK_LBUTTON.0 != 0),
             WM_MOUSELEAVE => {
                 files.hover.set(None);
+                files.pointer.set((-1.0, -1.0));
                 files.invalidate();
             }
             WM_SETCURSOR if (l.0 & 0xFFFF) as u32 == HTCLIENT && files.on_cursor() => return LRESULT(1),

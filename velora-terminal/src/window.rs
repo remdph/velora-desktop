@@ -25,7 +25,7 @@ use velora_core::field::{Change, Field, Look as FieldLook};
 use velora_core::flyout::Flyout;
 use velora_core::gfx::{self, Canvas, Font, Gfx, RectF, Surface, contains, rect};
 use velora_core::i18n::tr;
-use velora_core::material::{Applied, Material, Shape};
+use velora_core::material::{self, Applied, Material, Shape};
 use velora_core::theme::{self, Color, MaterialKind, MaterialStyle, TerminalStyle, Theme};
 use velora_core::win::*;
 use velora_core::{clipboard, frame, ipc, log, process, schemes};
@@ -51,9 +51,11 @@ const TIMER_FIND: usize = 5;
 const TIMER_HELD: usize = 6;
 
 /// Device-independent pixels.
-const STRIP: f32 = 40.0;
-const BUTTON: f32 = 46.0;
+/// The tabs and the buttons of the window fill it.
+const STRIP: f32 = 36.0;
 const TAB_MAX: f32 = 220.0;
+/// How much of the colour of the text there is behind the tabs that are not in use.
+const STRIP_TINT: f32 = 0.08;
 const PALETTE_ROW: f32 = 36.0;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -62,9 +64,6 @@ enum Spot {
     CloseTab(usize),
     NewTab,
     Menu,
-    Minimize,
-    Maximize,
-    Close,
     Row(usize),
     FindPrevious,
     FindNext,
@@ -83,6 +82,7 @@ struct View {
     small: Font,
     glyphs: Font,
     small_glyphs: Font,
+    tiny_glyphs: Font,
     scale: f32,
 }
 
@@ -172,6 +172,7 @@ enum Press {
 pub struct Window {
     hwnd: HWND,
     material: Material,
+    buttons: frame::Buttons,
     view: RefCell<Option<View>>,
     options: RefCell<TerminalOptions>,
     tabs: RefCell<Vec<Rc<Tab>>>,
@@ -242,6 +243,7 @@ impl Window {
         let window = Rc::new(Self {
             hwnd,
             material: Material::new(hwnd),
+            buttons: frame::Buttons::as_tall_as(STRIP),
             view: RefCell::default(),
             options: RefCell::new(options),
             tabs: RefCell::default(),
@@ -269,6 +271,7 @@ impl Window {
         });
         unsafe {
             SetWindowLongPtrW(hwnd, GWLP_USERDATA, Rc::into_raw(window.clone()) as isize);
+            material::leave_out_buttons(hwnd);
             frame::apply(hwnd);
             DragAcceptFiles(hwnd, true);
         }
@@ -345,6 +348,7 @@ impl Window {
             small: gfx.font(font, 11.5 * s, gfx::REGULAR)?,
             glyphs: gfx.font(icons, 14.0 * s, gfx::REGULAR)?,
             small_glyphs: gfx.font(icons, 10.0 * s, gfx::REGULAR)?,
+            tiny_glyphs: gfx.font(icons, 8.0 * s, gfx::REGULAR)?,
             gfx,
             surface,
             theme,
@@ -776,58 +780,56 @@ impl Window {
         let tall = STRIP * s;
         let text = view.look.style.text.alpha(1.0);
         let tabs = self.tabs.borrow();
-        let buttons = [(Spot::Close, '\u{E8BB}'), (Spot::Maximize, if self.is_zoomed() { '\u{E923}' } else { '\u{E922}' }), (Spot::Minimize, '\u{E921}')];
-        let mut right = w;
-        for (spot, glyph) in buttons {
-            right -= BUTTON * s;
-            let r = rect(right, 0.0, BUTTON * s, 32.0 * s);
-            let hot = self.hover.get() == Some(spot);
-            if hot {
-                c.fill(r, if spot == Spot::Close { Color::rgb(0xC4, 0x2B, 0x1C) } else { text.faded(0.09) });
-            }
-            let color = if hot && spot == Spot::Close { Color::rgb(255, 255, 255) } else { text.faded(if self.focused.get() { 0.85 } else { 0.45 }) };
-            self.centred(c, view, &glyph.to_string(), &view.small_glyphs, r, color)?;
-        }
-        let mut x = 8.0 * s;
-        let room = right - x - 90.0 * s;
-        let each = (room / tabs.len().max(1) as f32).min(TAB_MAX * s).max(40.0 * s);
+        let radius = view.theme.shape.radius * s;
+        let line = s.floor().max(1.0);
+        let mut x = 0.0;
+        let each = tab_room(w, tabs.len(), s);
         let alone = tabs.len() == 1;
         for (i, tab) in tabs.iter().enumerate() {
             let title = self.title(tab);
             let layout = view.gfx.layout(&title, &view.text, (each - 46.0 * s).max(10.0), tall)?;
             // One tab is only a title. Several take the room of their names.
-            let wide = (gfx::measure(&layout).0 + 46.0 * s).clamp(70.0 * s, each).round();
-            let r = rect(x, 6.0 * s, wide, tall - 10.0 * s);
-            let (current, hot) = (i == self.current.get(), matches!(self.hover.get(), Some(Spot::Tab(t) | Spot::CloseTab(t)) if t == i));
-            if !alone && (current || hot) {
-                c.fill_round(r, 6.0 * s, text.faded(if current { 0.1 } else { 0.05 }));
-            }
-            let strength = if current { 0.92 } else { 0.55 };
+            let long = gfx::measure(&layout).0;
             // Alone, it is in line with the text below.
             let left = if alone { (self.options.borrow().padding * s).round().max(14.0 * s) } else { x + 14.0 * s };
-            c.text(&layout, left.round(), 1.0 * s, text.faded(strength));
+            let wide = if alone { (left + long + 6.0 * s).round() } else { tab_width(long, each, s) };
+            let r = rect(x, 0.0, wide, tall.round());
+            let (current, hot) = (i == self.current.get(), matches!(self.hover.get(), Some(Spot::Tab(t) | Spot::CloseTab(t)) if t == i));
+            // The one in use is part of what is below: the others, and the rest of the strip, are behind.
+            if !alone && !current {
+                c.fill(r, text.faded(if hot { 0.13 } else { STRIP_TINT }));
+            }
+            if !current && i + 1 != self.current.get() {
+                c.fill(rect(r.right - line, 10.0 * s, line, tall - 20.0 * s), text.faded(0.14));
+            }
+            c.text(&layout, left.round(), 0.0, text.faded(if current { 0.92 } else { 0.55 }));
             spots.push((Spot::Tab(i), r));
-            if hot && !alone {
-                let close = rect(r.right - 26.0 * s, r.top + (r.bottom - r.top - 20.0 * s) / 2.0, 20.0 * s, 20.0 * s);
+            // On the others it only gets in the way, and so it does on one that is too narrow to click on.
+            if !alone && (current || hot) && wide >= 46.0 * s {
+                let close = rect(r.right - 26.0 * s, (tall - 20.0 * s) / 2.0, 20.0 * s, 20.0 * s);
                 if self.hover.get() == Some(Spot::CloseTab(i)) {
-                    c.fill_round(close, 4.0 * s, text.faded(0.12));
+                    c.fill_round(close, radius, text.faded(0.12));
                 }
-                self.centred(c, view, "\u{E8BB}", &view.small_glyphs, close, text.faded(0.8))?;
+                self.centred(c, view, "\u{E8BB}", &view.tiny_glyphs, close, text.faded(if hot { 0.8 } else { 0.6 }))?;
                 spots.push((Spot::CloseTab(i), close));
             }
-            x += wide + 4.0 * s;
+            x += wide;
         }
+        if !alone {
+            c.fill(rect(x, 0.0, (w - x).max(0.0), tall.round()), text.faded(STRIP_TINT));
+        }
+        x += 6.0 * s;
         for (spot, glyph) in [(Spot::NewTab, '\u{E710}'), (Spot::Menu, '\u{E70D}')] {
-            let r = rect(x, 8.0 * s, if spot == Spot::Menu { 24.0 } else { 30.0 } * s, tall - 14.0 * s);
+            let r = rect(x, (tall - 22.0 * s) / 2.0, 22.0 * s, 22.0 * s);
             let hot = self.hover.get() == Some(spot);
             if hot {
-                c.fill_round(r, 6.0 * s, text.faded(0.1));
+                c.fill_round(r, radius, text.faded(0.1));
             }
             self.centred(c, view, &glyph.to_string(), &view.small_glyphs, r, text.faded(if hot { 0.9 } else { 0.5 }))?;
             spots.push((spot, r));
             x = r.right + 2.0 * s;
         }
-        Ok(())
+        self.buttons.draw_in(text, self.hwnd, c, &view.gfx, &view.theme, w)
     }
 
     fn centred(&self, c: &Canvas, view: &View, text: &str, font: &Font, r: RectF, color: Color) -> Result<()> {
@@ -2070,6 +2072,17 @@ impl Window {
     }
 }
 
+/// The most a tab can take, so that all of them fit before the buttons. What is left moves the window.
+fn tab_room(window: f32, tabs: usize, s: f32) -> f32 {
+    let room = window - (frame::BUTTONS + 84.0) * s;
+    (room / tabs.max(1) as f32).clamp(s, TAB_MAX * s)
+}
+
+/// Several tabs take the room of their names, `long`, unless there are too many.
+fn tab_width(long: f32, most: f32, s: f32) -> f32 {
+    (long + 46.0 * s).max(70.0 * s).min(most).floor()
+}
+
 /// Where the bar goes in its track, and how long it is.
 fn thumb(track: &RectF, lines: f32, history: f32, offset: f32, least: f32) -> (f32, f32) {
     let tall = track.bottom - track.top;
@@ -2087,26 +2100,10 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) ->
         // Keeps the object alive even if a nested message loop destroys the window.
         Rc::increment_strong_count(raw);
         let window = Rc::from_raw(raw);
-        // Windows moves and presses the buttons of the title. They are drawn here, so their colour is too.
-        match msg {
-            WM_NCMOUSEMOVE => {
-                let hot = match w.0 as u32 {
-                    HTMINBUTTON => Some(Spot::Minimize),
-                    HTMAXBUTTON => Some(Spot::Maximize),
-                    HTCLOSE => Some(Spot::Close),
-                    _ => None,
-                };
-                if window.hover.replace(hot) != hot {
-                    window.invalidate();
-                }
-                let flags = TME_LEAVE | TME_NONCLIENT;
-                let mut track = TRACKMOUSEEVENT { cbSize: size_of::<TRACKMOUSEEVENT>() as u32, dwFlags: flags, hwndTrack: hwnd, dwHoverTime: 0 };
-                let _ = TrackMouseEvent(&mut track);
-            }
-            WM_NCMOUSELEAVE if window.hover.take().is_some() => window.invalidate(),
-            _ => {}
+        if window.buttons.watch(hwnd, msg, w) {
+            window.invalidate();
         }
-        if let Some(result) = frame::handle(hwnd, msg, w, l, |p| window.is_caption(p)) {
+        if let Some(result) = window.buttons.handle(hwnd, msg, w, l, |p| window.is_caption(p)) {
             return result;
         }
         match msg {
@@ -2117,6 +2114,11 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) ->
             WM_ERASEBKGND => return LRESULT(1),
             WM_NCACTIVATE => return velora_core::material::stay_active(hwnd, l),
             WM_SIZE if w.0 as u32 != SIZE_MINIMIZED => window.resized(),
+            // It already fills the screen: the button takes it back to how it was.
+            WM_SYSCOMMAND if [SC_MAXIMIZE, SC_RESTORE].contains(&(w.0 as u32 & 0xFFF0)) && window.before_full.get().is_some() && !IsIconic(hwnd).as_bool() => {
+                window.full_screen();
+                return LRESULT(0);
+            }
             WM_GETMINMAXINFO => {
                 let s = frame::scale(hwnd);
                 (*(l.0 as *mut MINMAXINFO)).ptMinTrackSize = POINT { x: (360.0 * s) as i32, y: (200.0 * s) as i32 };
@@ -2216,6 +2218,22 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) ->
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn any_number_of_tabs_fits_before_the_buttons() {
+        for s in [1.0, 1.25, 1.5, 2.0] {
+            for window in (360..2600).step_by(20) {
+                for tabs in 1..80 {
+                    let w = window as f32 * s;
+                    let each = tab_room(w, tabs, s);
+                    let taken: f32 = (0..tabs).map(|i| tab_width(i as f32 * 9.0 * s, each, s)).sum();
+                    assert!(taken <= w - (frame::BUTTONS + 50.0) * s, "{tabs} tabs in {window} at {s}");
+                }
+            }
+        }
+        // With room, each one is as wide as its name.
+        assert_eq!((tab_width(10.0, tab_room(1000.0, 3, 1.0), 1.0), tab_width(80.0, tab_room(1000.0, 3, 1.0), 1.0)), (70.0, 126.0));
+    }
 
     #[test]
     fn the_cursor_glides_along_a_line_and_not_between_lines() {

@@ -32,6 +32,8 @@ pub struct BarOptions {
     pub show_desktop: bool,
     /// Which desktop is on screen.
     pub spaces: bool,
+    /// To turn stage mode on and off.
+    pub stage: bool,
     pub date: bool,
     pub date_format: String,
     /// `system`, `12` or `24`.
@@ -81,6 +83,20 @@ pub struct SpacesOptions {
     pub carry: bool,
 }
 
+/// Some windows in the middle and the others at the side, as in the Stage Manager of macOS.
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+pub struct StageOptions {
+    pub on: bool,
+    /// Whether the sets that wait are always at the side, or only when the mouse goes there.
+    pub recent: bool,
+    /// `all` the windows of an application at once, or `one` at a time.
+    pub windows: String,
+    /// Whether the icons of the desktop stay behind the windows.
+    pub icons: bool,
+    /// Whether a click on the wallpaper puts the windows aside.
+    pub click: bool,
+}
+
 /// How windows are put in a part of the screen.
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 pub struct TilingOptions {
@@ -102,6 +118,8 @@ pub struct DockOptions {
     pub full_width: bool,
     /// Where the icons are when there is room to spare: `left`, `center` or `right`.
     pub align: String,
+    /// On the monitor where the pointer is, and not always on the main one.
+    pub follow_mouse: bool,
     pub auto_hide: bool,
     pub tooltips: bool,
     /// Pictures of the windows of an application. `click`: when clicking it, if it has more than one. When the mouse
@@ -401,6 +419,7 @@ pub struct Config {
     pub calendar: CalendarOptions,
     pub notifications: NotificationOptions,
     pub spaces: SpacesOptions,
+    pub stage: StageOptions,
     pub tiling: TilingOptions,
     pub dock: DockOptions,
     pub desktop: DesktopOptions,

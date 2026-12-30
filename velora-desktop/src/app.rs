@@ -25,7 +25,7 @@ use std::rc::Rc;
 use std::time::{Duration, Instant};
 use velora_core::backdrop::{self, Monitor};
 use velora_core::gfx::{Bitmap, Gfx, Pixels};
-use velora_core::ipc::{self, CaptureOrder, Command, Recording};
+use velora_core::ipc::{self, CaptureOrder, Command, Recording, Room};
 use velora_core::log;
 use velora_core::menu;
 use velora_core::shortcuts::{self, Chord};
@@ -159,11 +159,13 @@ pub struct App {
     unseen: Cell<u32>,
     pub loader: ImageLoader,
     /// Dock window and the space it needs.
-    reserved: Cell<(HWND, i32)>,
+    reserved: Cell<(HWND, Room)>,
     /// Seconds without the dock, the search box, the keyboard layer and the spaces, and times each was started again.
     absent: [(Cell<u32>, Cell<u32>); 4],
     /// The space on screen, and how many there are.
     spaces: Cell<(usize, usize)>,
+    /// What Velora Spaces says of stage mode.
+    stage: Cell<usize>,
     /// What Velora Capture is recording, and for how many seconds.
     recording: Cell<(Recording, u64)>,
     watch: Watch,
@@ -259,6 +261,7 @@ pub fn start(preview: Option<Monitor>, first: bool) -> std::result::Result<(), S
         reserved: Cell::default(),
         absent: Default::default(),
         spaces: Cell::new((0, 1)),
+        stage: Cell::default(),
         recording: Cell::default(),
         watch: Watch::default(),
         filled: RefCell::default(),
@@ -461,6 +464,7 @@ impl App {
         // The one that waits for the space bar. Documents that are open stay.
         ipc::send(velora_core::preview::HOST_CLASS, Command::Quit);
         self.reserved.set(Default::default());
+        self.stage.set(0);
         crate::gamepad::stop();
         self.alt_tab.stop();
         self.close_panel();
@@ -770,6 +774,8 @@ impl App {
             self.device_lost();
         }
         self.schedule_clock();
+        // Its options may have changed too.
+        self.stage_changed(self.stage.get());
     }
 
     fn rebuild_in(&self, ms: u32) {
@@ -914,8 +920,10 @@ impl App {
         // While taking over, the desktop is laid out before the mode changes.
         if self.mode.get() == Mode::Velora || self.busy.get() {
             area.top += self.scene.borrow().as_ref().map_or(0, |s| bar::height_px(&s.theme, monitor.scale));
-            if monitor.primary {
-                area.bottom -= self.reserved.get().1;
+            area.bottom -= self.reserved.get().1.on(monitor.scale, monitor.primary);
+            if self.stage.get() & ipc::STAGE_SIDE != 0 {
+                // The sets that wait in stage mode.
+                area.left += (ipc::stage_column((monitor.rect.right - monitor.rect.left) as f32 / monitor.scale) * monitor.scale).round() as i32;
             }
         }
         area
@@ -939,16 +947,37 @@ impl App {
         }
     }
 
-    fn reserve(&self, dock: HWND, pixels: i32) {
-        if self.mode.get() != Mode::Velora || self.reserved.get() == (dock, pixels) {
+    fn reserve(&self, dock: HWND, room: Room) {
+        if self.mode.get() != Mode::Velora || self.reserved.get() == (dock, room) {
             return;
         }
-        self.reserved.set((dock, pixels.max(0)));
+        self.reserved.set((dock, room));
         self.apply_work_area();
         if let Some(desktop) = self.desktop.borrow().clone() {
             desktop.update_grid(&self.scene());
             desktop.arrange();
         }
+    }
+
+    pub fn is_stage_on(&self) -> bool {
+        self.stage.get() & ipc::STAGE_ON != 0
+    }
+
+    /// Stage mode is not as it was: windows have another room, and the icons go or come back.
+    fn stage_changed(&self, state: usize) {
+        let before = self.stage.replace(state);
+        if (before ^ state) & ipc::STAGE_SIDE != 0 {
+            self.apply_work_area();
+        }
+        if let Some(desktop) = self.desktop.borrow().clone() {
+            if (before ^ state) & ipc::STAGE_SIDE != 0 {
+                desktop.update_grid(&self.scene());
+                desktop.arrange();
+            }
+            let hides = self.is_stage_on() && state & ipc::STAGE_DESKTOP == 0 && !self.scene().config.stage.icons;
+            desktop.veil(hides);
+        }
+        self.repaint_bars();
     }
 
     fn start_dock(&self) {
@@ -1060,10 +1089,10 @@ impl App {
             crate::news::set_busy(false);
             self.repaint_bars();
         }
-        let (dock, pixels) = self.reserved.get();
-        if pixels > 0 && !unsafe { IsWindow(Some(dock)) }.as_bool() {
+        let (dock, room) = self.reserved.get();
+        if room.tall > 0.0 && !unsafe { IsWindow(Some(dock)) }.as_bool() {
             log!("the dock closed unexpectedly");
-            self.reserve(HWND::default(), 0);
+            self.reserve(HWND::default(), Room::default());
         }
     }
 
@@ -1321,6 +1350,9 @@ impl App {
 
     /// Puts all windows aside, or brings them back.
     pub fn show_desktop(&self) {
+        if self.is_stage_on() && process::ask_spaces(ipc::SpacesOrder::Aside) {
+            return;
+        }
         self.aside.toggle(self.spaces().0);
     }
 
@@ -1453,9 +1485,10 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) ->
             app.spaces.set((w.0, l.0.max(1) as usize));
             app.repaint_bars();
         }
+        m if m == ipc::stage_state_message() => app.stage_changed(w.0),
         m if m == ipc::keys_layout_message() => app.input.use_layout(&remote::layout(w)),
         m if m == ipc::config_message() => app.reload_config(),
-        m if m == ipc::reserve_message() => app.reserve(HWND(w.0 as *mut _), l.0 as i32),
+        m if m == ipc::reserve_message() => app.reserve(HWND(w.0 as *mut _), Room::unpack(l)),
         m if m == app.taskbar_created => app.on_taskbar_created(),
         m if m == app.shell_hook => app.on_shell_hook(w.0 as u32, l),
         _ => return default(),

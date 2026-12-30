@@ -346,9 +346,24 @@ fn older_backdrop(hwnd: HWND) -> bool {
 
 /// The material of application windows. Returns whether it is translucent.
 pub fn window(hwnd: HWND, theme: &Theme) -> bool {
+    dress_window(hwnd, theme, MARGINS { cxLeftWidth: -1, cxRightWidth: -1, cyTopHeight: -1, cyBottomHeight: -1 })
+}
+
+/// The same for a window that draws its own caption buttons, with [`crate::frame::Buttons::as_tall_as`]: those of
+/// Windows are part of the frame, so it does not go into the window.
+pub fn window_without_buttons(hwnd: HWND, theme: &Theme) -> bool {
+    dress_window(hwnd, theme, MARGINS::default())
+}
+
+/// The same for a window with a [`Material`]: it is over the buttons of Windows, but they are seen through one that is
+/// transparent.
+pub fn leave_out_buttons(hwnd: HWND) {
+    let _ = unsafe { DwmExtendFrameIntoClientArea(hwnd, &MARGINS::default()) };
+}
+
+fn dress_window(hwnd: HWND, theme: &Theme, frame: MARGINS) -> bool {
     attribute_i32(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, theme.dark as i32);
-    let whole = MARGINS { cxLeftWidth: -1, cxRightWidth: -1, cyTopHeight: -1, cyBottomHeight: -1 };
-    let _ = unsafe { DwmExtendFrameIntoClientArea(hwnd, &whole) };
+    let _ = unsafe { DwmExtendFrameIntoClientArea(hwnd, &frame) };
     let kind = match theme.window.material {
         WindowMaterial::MicaAlt => DWMSBT_TABBEDWINDOW,
         WindowMaterial::Mica => DWMSBT_MAINWINDOW,

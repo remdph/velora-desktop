@@ -21,6 +21,8 @@ use windows::Win32::UI::Input::KeyboardAndMouse::*;
 use windows::Win32::UI::WindowsAndMessaging::*;
 use windows::core::Result;
 
+mod turns;
+
 const TIMER_DRAG: usize = 1;
 const TIMER_FOLLOW: usize = 2;
 const TIMER_LOOK: usize = 3;
@@ -28,6 +30,8 @@ const TIMER_SCREEN: usize = 4;
 const TIMER_WARM: usize = 5;
 const TIMER_LOST: usize = 6;
 const TIMER_KEYS: usize = 7;
+const TIMER_WATCH: usize = 8;
+const TIMER_NOTICE: usize = 9;
 
 pub struct Host {
     hwnd: HWND,
@@ -35,7 +39,10 @@ pub struct Host {
     stage: Rc<Stage>,
     tiling: Tiling,
     config: RefCell<Config>,
-    hooks: Cell<[HWINEVENTHOOK; 2]>,
+    hooks: Cell<[HWINEVENTHOOK; 3]>,
+    /// Of the windows that come and go.
+    shell_hook: u32,
+    turns: turns::Turns,
     /// The last window in front that was meant to be there.
     front: Cell<Id>,
     carry: Cell<Option<Carry>>,
@@ -77,6 +84,7 @@ fn file() -> std::path::PathBuf {
 /// What each shortcut asks for, by its name.
 const KEYS: &[(SpacesOrder, &str)] = &[
     (SpacesOrder::Overview, "desktops_overview"),
+    (SpacesOrder::Stage, "desktops_stage"),
     (SpacesOrder::Previous, "desktops_previous"),
     (SpacesOrder::Next, "desktops_next"),
     (SpacesOrder::To1, "desktops_1"),
@@ -152,6 +160,8 @@ impl Host {
             tiling: Tiling::new(),
             config: RefCell::new(Config::load()),
             hooks: Cell::default(),
+            shell_hook: unsafe { RegisterWindowMessageW(windows::core::w!("SHELLHOOK")) },
+            turns: turns::Turns::default(),
             front: Cell::default(),
             carry: Cell::default(),
             late: RefCell::default(),
@@ -166,6 +176,9 @@ impl Host {
         host.announce();
         let count = host.model.borrow().spaces.len();
         host.warm_soon();
+        let _ = unsafe { RegisterShellHookWindow(hwnd) };
+        host.follow_stage();
+        host.tell_desktop();
         log!("{count} spaces, on {}", current + 1);
         Ok(())
     }
@@ -185,7 +198,7 @@ impl Host {
             let theirs = |c: &Chord| *order == SpacesOrder::Overview && *c == Chord::new(shortcuts::WIN, VK_TAB);
             for (n, chord) in (0..ROOM).zip(shortcuts::chords(name).into_iter().filter(|c| !theirs(c))) {
                 // Holding it down goes through spaces, but windows must not flicker.
-                let repeats = !order.is_tile() && *order != SpacesOrder::Overview;
+                let repeats = !order.is_tile() && !matches!(order, SpacesOrder::Overview | SpacesOrder::Stage);
                 missing |= !shortcuts::register(Some(self.hwnd), *order as i32 + n * ANOTHER, chord, repeats);
             }
         }
@@ -199,7 +212,7 @@ impl Host {
     fn listen(&self) {
         let flags = WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS;
         let hook = |from, to| unsafe { SetWinEventHook(from, to, None, Some(on_event), 0, 0, flags) };
-        self.hooks.set([hook(EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_FOREGROUND), hook(EVENT_SYSTEM_MOVESIZESTART, EVENT_SYSTEM_MOVESIZEEND)]);
+        self.hooks.set([hook(EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_FOREGROUND), hook(EVENT_SYSTEM_MOVESIZESTART, EVENT_SYSTEM_MOVESIZEEND), hook(EVENT_SYSTEM_MINIMIZESTART, EVENT_SYSTEM_MINIMIZEEND)]);
         self.front.set(id(unsafe { GetForegroundWindow() }));
     }
 
@@ -221,24 +234,26 @@ impl Host {
         alive
     }
 
-    /// Makes `to` the space on screen: its windows come, and the others go out. Nothing is animated here.
+    /// Makes `to` the space on screen: its windows come, and the others go out. In stage mode, those that wait at the
+    /// side go out too. Nothing is animated here.
     ///
     /// While everything slides, the maximized ones wait for the end to go out. Windows cuts them in another way when they
     /// are away, and that would be seen in their picture.
     fn commit(&self, to: usize) {
         let alive = self.sync();
+        self.notice();
         let parts = parts_of(&alive);
         let screen = bounds(&monitors());
         // Straight down, so that they stay nearest to the same monitor and keep its scale.
         let away = height(&screen) + 600;
-        let slides = matches!(self.stage.mode.get(), Mode::Sliding | Mode::Leaving);
+        let slides = self.stage.mode.get().is_passing();
         let mut model = self.model.borrow_mut();
         model.current = to;
         let here = model.spaces[to];
         for (owner, _) in &alive {
             let Some(placed) = model.windows.get_mut(owner) else { continue };
             let main = hwnd(*owner);
-            if placed.space == here {
+            if placed.space == here && self.turns.stays(*owner) {
                 if let Some(home) = placed.home.take() {
                     bring_group(&parts, *owner, &unpack(&home));
                 }
@@ -283,11 +298,11 @@ impl Host {
 
     /// Before anything moves, the maximized windows that come are already in their place.
     fn begin(&self) {
-        if !matches!(self.stage.mode.get(), Mode::Sliding | Mode::Leaving) || !self.stage.is_still() {
+        if !self.stage.mode.get().is_passing() || !self.stage.is_still() {
             return;
         }
         let zoomed = |id: &Id| unsafe { IsZoomed(hwnd(*id)) }.as_bool();
-        let come = self.model.borrow().windows.keys().any(|id| self.model.borrow().is_here(*id) && zoomed(id));
+        let come = self.model.borrow().windows.keys().any(|id| self.on_screen(*id) && zoomed(id));
         if come {
             self.settle(Duration::from_millis(100));
             self.stage.begin();
@@ -310,10 +325,7 @@ impl Host {
 
     /// Gives the keyboard to a window, or to the first of this space, or to the desktop.
     fn focus(&self, wanted: Option<Id>) {
-        let first = || {
-            let model = self.model.borrow();
-            applications().into_iter().map(|(id, _)| id).find(|id| model.is_here(*id) && !tasks::is_minimized(hwnd(*id)))
-        };
+        let first = || applications().into_iter().map(|(id, _)| id).find(|id| self.on_screen(*id) && !tasks::is_minimized(hwnd(*id)));
         match wanted.or_else(first) {
             Some(target) => {
                 self.front.set(target);
@@ -341,9 +353,16 @@ impl Host {
             return;
         }
         self.clear_out();
-        if matches!(self.stage.mode.get(), Mode::Sliding | Mode::Leaving) {
+        let mode = self.stage.mode.get();
+        if mode.is_passing() {
             self.settle(Duration::from_millis(220));
+            // The sides are over the stage, and already have what it was taking there.
+            self.land();
+            if mode == Mode::Leaving {
+                self.show_sides(true);
+            }
             self.stage.hide();
+            self.look_soon();
         }
     }
 
@@ -361,23 +380,32 @@ impl Host {
         }
         self.sync();
         let same = self.model.borrow().current == to;
+        self.bring(wanted);
         match self.stage.mode.get() {
-            Mode::Overview | Mode::Leaving => self.stage.leave(to, wanted),
+            Mode::Overview | Mode::Leaving => self.stage.leave(to, wanted, &self.reseat(to)),
             Mode::Beside => self.stage.hide(),
             _ if same => return self.focus(wanted),
             _ => {}
         }
         if self.config.borrow().spaces.animation && self.stage.mode.get() != Mode::Leaving {
-            let slide = self.stage.slide(&self.model.borrow(), to, None);
+            let slide = self.stage.slide(&self.model.borrow(), to, None, |id| self.turns.stays(id));
             if let Err(e) = slide {
                 log!("slide: {e}");
                 self.stage.hide();
             }
         }
         self.commit(to);
+        self.reseat(to);
         self.focus(wanted);
         self.announce();
+        self.tell_desktop();
         self.play();
+    }
+
+    /// In stage mode, puts a window in the middle of its space.
+    fn bring(&self, wanted: Option<Id>) {
+        self.notice();
+        wanted.into_iter().for_each(|id| self.turns.bring(id));
     }
 
     /// The overview stays, and shows another space.
@@ -400,11 +428,15 @@ impl Host {
         if !front.is_invalid() {
             self.front.set(id(front));
         }
-        let opened = self.stage.overview(&self.model.borrow());
+        self.notice();
+        let current = self.model.borrow().current;
+        let poses = self.reseat(current);
+        let opened = self.stage.overview(&self.model.borrow(), &poses);
         if let Err(e) = opened {
             log!("overview: {e}");
             return self.stage.hide();
         }
+        self.show_sides(false);
         self.play();
     }
 
@@ -420,11 +452,14 @@ impl Host {
         }
         let current = self.model.borrow().current;
         match choice {
-            Choice::Lost => self.stage.hide(),
+            Choice::Lost => {
+                self.stage.hide();
+                self.show_sides(true);
+            }
             Choice::Leave if self.stage.mode.get() == Mode::Beside => self.stage.hide(),
             Choice::Leave => {
                 let kept = Some(self.front.get()).filter(|f| unsafe { IsWindow(Some(hwnd(*f))) }.as_bool() && self.model.borrow().is_here(*f) && !tasks::is_minimized(hwnd(*f)));
-                self.stage.leave(current, kept.filter(|f| self.model.borrow().windows.contains_key(f)));
+                self.stage.leave(current, kept.filter(|f| self.model.borrow().windows.contains_key(f)), &self.reseat(current));
                 // Whatever is in front now was chosen by the user, unless it is the stage.
                 if unsafe { GetForegroundWindow() } == self.stage.glass() {
                     self.focus(kept);
@@ -432,7 +467,12 @@ impl Host {
                 self.play();
             }
             Choice::Window(id) => {
-                self.stage.leave(current, Some(id));
+                self.bring(Some(id));
+                self.stage.leave(current, Some(id), &self.reseat(current));
+                if self.turns.is_on() {
+                    self.commit(current);
+                    self.tell_desktop();
+                }
                 self.focus(Some(id));
                 self.play();
             }
@@ -466,6 +506,10 @@ impl Host {
             Choice::Beside(id) => {
                 let free = self.stage.free_side();
                 self.stage.hide();
+                if self.turns.gather(id) {
+                    self.commit(current);
+                    self.reseat(current);
+                }
                 let options = self.config.borrow().tiling.clone();
                 if let Some((zone, monitor)) = crate::zones::of(&free, options.gap) {
                     self.tiling.put(hwnd(id), zone, Some(monitor), &options);
@@ -514,6 +558,10 @@ impl Host {
         let current = self.model.borrow().current;
         match order {
             SpacesOrder::Overview => self.overview(),
+            SpacesOrder::Stage => self.toggle_stage(),
+            SpacesOrder::Desktop if self.turns.is_on() => self.see_desktop(Some(self.pointed_monitor()), false),
+            SpacesOrder::Aside if self.turns.is_on() => self.see_desktop(None, true),
+            SpacesOrder::Desktop | SpacesOrder::Aside => {}
             SpacesOrder::Previous | SpacesOrder::Next => {
                 let step = if order == SpacesOrder::Next { 1 } else { -1 };
                 let to = self.model.borrow().beside(step);
@@ -597,9 +645,13 @@ impl Host {
         if self.stage.is_shown() || window.is_invalid() {
             return;
         }
-        if self.model.borrow().is_here(owner) {
-            if !class_name(window).starts_with("Velora.") {
+        let ours = class_name(window).starts_with("Velora.");
+        if self.turns.is_on() && !ours && (!self.turns.knows(owner) || !self.on_screen(owner)) {
+            // It has just opened, or it was at the side.
+        } else if self.model.borrow().is_here(owner) {
+            if !ours {
                 self.front.set(owner);
+                self.turns.touch(owner);
             }
             return;
         }
@@ -610,10 +662,19 @@ impl Host {
     /// A window of another space is in front. If someone wanted it, that space comes.
     fn follow(&self) {
         let owner = root(unsafe { GetForegroundWindow() });
+        if self.turns.is_on() {
+            if self.stage.is_shown() {
+                return self.look_soon();
+            }
+            self.sync();
+        }
         let to = self.model.borrow().index_of(id(owner));
-        let Some(to) = to.filter(|to| *to != self.model.borrow().current && !self.stage.is_shown()) else { return };
         let before = hwnd(self.front.get());
         let left = unsafe { !IsWindowVisible(before).as_bool() } || tasks::is_minimized(before);
+        if self.turns.is_on() && to.is_none_or(|to| to == self.model.borrow().current) {
+            return self.turn_to(id(owner), left);
+        }
+        let Some(to) = to.filter(|to| *to != self.model.borrow().current && !self.stage.is_shown()) else { return };
         if left || !self.config.borrow().spaces.follow {
             return self.focus(None);
         }
@@ -623,6 +684,7 @@ impl Host {
     fn on_drag(&self, window: HWND, begins: bool) {
         let options = self.config.borrow().tiling.clone();
         if begins {
+            self.grab(window);
             let tiles = (options.edges || options.layouts) && self.tiling.begin(window, &options);
             let with_mouse = unsafe { GetAsyncKeyState(VK_LBUTTON.0 as i32) } < 0;
             let travels = with_mouse && self.config.borrow().spaces.carry && !velora_core::win::is_out_of_reach(window);
@@ -634,7 +696,14 @@ impl Host {
         }
         let _ = unsafe { KillTimer(Some(self.hwnd), TIMER_DRAG) };
         self.carry.set(None);
-        let Some((window, zone, monitor)) = self.tiling.end().filter(|_| !self.stage.is_shown()) else { return };
+        if self.is_over_side() {
+            self.tiling.let_go_of_edge();
+        }
+        let end = self.tiling.end();
+        if self.leave_aside() {
+            return;
+        }
+        let Some((window, zone, monitor)) = end.filter(|_| !self.stage.is_shown()) else { return };
         let free = self.tiling.put(window, zone, monitor, &options);
         if let Some(free) = free.filter(|_| options.beside) {
             self.sync();
@@ -665,6 +734,8 @@ impl Host {
         }
         let (screen, mouse) = (bounds(&monitors()), velora_core::win::cursor());
         let side = match mouse.x {
+            // There it goes with the sets of stage mode.
+            _ if self.is_over_side() => 0,
             x if x <= screen.left => -1,
             x if x >= screen.right - 1 => 1,
             _ => 0,
@@ -695,13 +766,15 @@ impl Host {
         self.tiling.let_go_of_edge();
         self.model.borrow_mut().send(owner, to);
         if self.config.borrow().spaces.animation {
-            let slide = self.stage.slide(&self.model.borrow(), to, Some(owner));
+            let slide = self.stage.slide(&self.model.borrow(), to, Some(owner), |id| self.turns.stays(id));
             if let Err(e) = slide {
                 log!("slide: {e}");
                 self.stage.hide();
             }
         }
+        self.bring(Some(owner));
         self.commit(to);
+        self.reseat(to);
         // It already has the keyboard, and taking it again would end the movement.
         self.front.set(owner);
         self.announce();
@@ -713,13 +786,21 @@ impl Host {
             // The movement between spaces attends messages too.
             if !self.stage.is_shown() {
                 let options = self.config.borrow().tiling.clone();
-                self.tiling.go_on(&options);
+                if self.is_over_side() {
+                    self.tiling.let_go_of_edge();
+                } else {
+                    self.tiling.go_on(&options);
+                }
                 self.carry_on();
             }
             return;
         }
+        if timer == TIMER_WATCH {
+            return self.watch_sides();
+        }
         let _ = unsafe { KillTimer(Some(self.hwnd), timer) };
         match timer {
+            TIMER_NOTICE => self.look_again(),
             TIMER_FOLLOW => self.follow(),
             TIMER_LOST => self.make_way(),
             TIMER_KEYS => self.register(),
@@ -743,6 +824,8 @@ impl Host {
                     let r = rect_of(hwnd(id));
                     move_to(hwnd(id), r.left, r.top + down);
                 }
+                self.build_sides();
+                self.look_again();
             }
             _ => {}
         }
@@ -760,10 +843,14 @@ impl Host {
             self.tries.set(0);
             self.register();
         }
+        if old.stage != new.stage {
+            self.follow_stage();
+        }
     }
 
     fn quit(&self) {
         self.stage.hide();
+        self.turns.clear();
         self.sync();
         let mut away = self.model.borrow().clone();
         bring_all_home(&mut away);
@@ -785,6 +872,7 @@ unsafe extern "system" fn on_event(_: HWINEVENTHOOK, event: u32, hwnd: HWND, obj
         EVENT_SYSTEM_FOREGROUND => h.on_front(hwnd),
         EVENT_SYSTEM_MOVESIZESTART => h.on_drag(hwnd, true),
         EVENT_SYSTEM_MOVESIZEEND => h.on_drag(hwnd, false),
+        EVENT_SYSTEM_MINIMIZESTART | EVENT_SYSTEM_MINIMIZEEND => h.look_soon(),
         _ => {}
     });
 }
@@ -815,9 +903,14 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) ->
                 }
             }
             m if m == ipc::config_message() => h.reload(),
+            m if m == h.shell_hook => {
+                if matches!(w.0 as u32, HSHELL_WINDOWCREATED | HSHELL_WINDOWDESTROYED) {
+                    h.look_soon();
+                }
+            }
             #[cfg(debug_assertions)]
             m if m == unsafe { RegisterWindowMessageW(windows::core::w!("Velora.Spaces.Debug")) } => {
-                log!("STATE {} | {}", h.model.borrow().write(), h.stage.describe());
+                log!("STATE {} | {} | {}", h.model.borrow().write(), h.stage.describe(), h.describe_turns());
                 // Everything moves but the real windows: to look at it on a computer in use. Half of them go to a space
                 // that does not exist.
                 if w.0 > 0 {
@@ -828,7 +921,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) ->
                     if w.0 == 1 {
                         all.iter().skip(1).step_by(2).for_each(|id| model.send(*id, 1));
                     }
-                    let shown = h.stage.slide(&model, if w.0 == 1 { 1 } else { 0 }, None);
+                    let shown = h.stage.slide(&model, if w.0 == 1 { 1 } else { 0 }, None, |_| true);
                     log!("REHEARSAL {shown:?}");
                     if w.0 == 2 {
                         std::thread::sleep(Duration::from_millis(700));
