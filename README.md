@@ -11,7 +11,13 @@
 [![Built with Rust](https://img.shields.io/badge/Built%20with-Rust%20100%25-dea584.svg)](#build-from-source)
 [![Version 0.6.0](https://img.shields.io/badge/version-0.6.0-22a56b.svg)](https://github.com/remdph/velora-desktop/releases)
 
-![Velora in dark mode: Files, Monitor and Terminal, with the status bar and the Dock](docs/images/hero-dark.webp)
+![Stage mode: turning it on, going from one app to another, and putting two together](docs/images/stage.webp)
+
+**[Stage mode](#stage-mode)** — one app in the middle, the others waiting at the side
+
+![Dragging a window into another desktop in the overview](docs/images/spaces.webp)
+
+**[The overview](#spaces--windows)** — every window and every desktop, one drag away
 
 </div>
 
@@ -25,6 +31,7 @@ Nothing here is a web view or an Electron wrapper. Every pixel is drawn in Rust 
 
 <div align="center">
 
+![Velora in dark mode: Files, Monitor and Terminal, with the status bar and the Dock](docs/images/hero-dark.webp)
 ![The same desktop in light mode](docs/images/hero-light.webp)
 
 </div>
@@ -171,12 +178,6 @@ A dot beside each command shows whether it succeeded. With macOS shortcuts, `Cmd
 
 Velora brings its own **virtual desktops and Mission Control** — Windows' own belong to Explorer. Open the overview on all your monitors at once, create and remove spaces, and **drag a window onto a small desktop**: it shrinks and glides into place, exactly like macOS. The whole desktop — wallpaper, icons and windows — slides as one when you switch.
 
-<div align="center">
-
-![Dragging a window into another desktop in the overview](docs/images/spaces.webp)
-
-</div>
-
 | Action | Windows shortcuts | macOS shortcuts |
 | --- | --- | --- |
 | Overview of all windows & desktops | `Win+Tab` | `Ctrl+↑` |
@@ -195,19 +196,13 @@ Drag a window to a side (half), a corner (quarter), the bottom (a third) or the 
 
 With several monitors, the Dock goes to the one where the pointer is, and the overview is on all of them.
 
+A thin transparent strip in the corner of the screen hides every window to show the desktop, and brings them back.
+
 ### Stage mode
 
 One app in the middle, and the others at the left as small live windows, like the Stage Manager of macOS. **Click one to swap it in; drag it to the middle, or `Shift`+click it, to use both together**; from then on they come and go as one. Drag a window to the side to take it out, and click the wallpaper to see the desktop.
 
-<div align="center">
-
-![Stage mode: turning it on, going from one app to another, and putting two together](docs/images/stage.webp)
-
-</div>
-
 Turn it on with its icon in the status bar, in *Settings → Desktops and windows*, or with the keys you choose for it.
-
-A thin transparent strip in the corner of the screen hides every window to show the desktop, and brings them back.
 
 ## Keyboard
 
