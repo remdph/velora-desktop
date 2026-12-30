@@ -6,6 +6,8 @@
 
 **The look of Windows. The feel of macOS. Not a theme — a real shell that replaces `explorer.exe`.**
 
+**Made with Rust and a lot of Direct2D. Native, fast, and it looks great.**
+
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-2d8cf0.svg)](LICENSE)
 [![Platform: Windows 10 & 11](https://img.shields.io/badge/Windows-10%20%26%2011-0078d6.svg)](#install)
 [![Built with Rust](https://img.shields.io/badge/Built%20with-Rust%20100%25-dea584.svg)](#build-from-source)
