@@ -2,6 +2,12 @@
 
 What changes in each version of Velora Desktop. The newest one is first.
 
+## 0.6.1 — 2026-12-30
+
+### Fixed
+
+- **Overview from stage mode:** the windows that wait at the side are sharp all the way to their place, and not only when they arrive.
+
 ## 0.6.0 — 2026-12-30
 
 ### Added

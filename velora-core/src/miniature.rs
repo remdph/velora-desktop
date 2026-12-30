@@ -217,6 +217,12 @@ impl Maker {
     }
 }
 
+/// How much of the small picture is seen over the true one, when it is `stretch` times as large as it was made. It takes
+/// its place little by little, and never when it would have to be stretched much: it would be blurred.
+fn share_of_small(stretch: f32) -> f32 {
+    ((1.5 - stretch) / 0.5).clamp(0.0, 1.0)
+}
+
 /// How one is seen.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Shape {
@@ -289,10 +295,9 @@ impl Miniature {
         unsafe {
             self.inside.SetTransform2(&placed(1.0, 1.0, (-out, -out)))?;
             if let Some(small) = &self.small {
-                // It takes the place of the other little by little.
                 let much = match () {
                     _ if self.picture.is_none() => 1.0,
-                    _ if shape.turned => ((0.5 - across) / 0.2).clamp(0.0, 1.0),
+                    _ if shape.turned => share_of_small(wide / small.seen.0),
                     _ => 0.0,
                 };
                 small.holder.SetTransform2(&placed(wide / small.seen.0, tall / small.seen.1, (0.0, 0.0)))?;
@@ -462,6 +467,15 @@ mod tests {
         let time = Duration::from_millis;
         assert!(!is_slow(42, time(637)) && !is_slow(5, time(500)) && !is_slow(20, time(20 * 17 + 150)));
         assert!(is_slow(20, time(700)));
+    }
+
+    #[test]
+    fn a_small_picture_is_not_stretched_over_the_good_one() {
+        // At the side it is seen at half of what it was made with.
+        assert_eq!((share_of_small(0.5), share_of_small(1.0)), (1.0, 1.0));
+        // In the overview the same window is much larger.
+        assert_eq!((share_of_small(1.5), share_of_small(2.4)), (0.0, 0.0));
+        assert!((0.4..0.6).contains(&share_of_small(1.25)));
     }
 
     #[test]

@@ -84,7 +84,9 @@ impl Card {
     }
 
     pub fn pose(&self, pose: &Pose) {
-        let (r, turn) = (&pose.r, pose.turn.max(0.0));
+        /// With less than this nobody sees that it is turned, and one that is straight can have the good filter.
+        const STRAIGHT: f32 = 0.02;
+        let (r, turn) = (&pose.r, if pose.turn < STRAIGHT { 0.0 } else { pose.turn });
         let size = ((r.right - r.left).max(1.0), (r.bottom - r.top).max(1.0));
         let zoom = size.0 / self.miniature.full().0;
         // In its true size it has to be like the window.
