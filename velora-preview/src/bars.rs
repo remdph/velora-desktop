@@ -1243,7 +1243,10 @@ impl Window {
         }
         let list = self.bookmarks();
         if list.is_empty() {
-            self.nothing(ui, r, y, tr("Ctrl+D puts a bookmark on the page that is seen.", "Ctrl+D pone un marcador en la página que se ve."));
+            let keys = Order::Bookmark.keys();
+            if !keys.is_empty() {
+                self.nothing(ui, r, y, &format!("{keys} {}", tr("puts a bookmark on the page that is seen.", "pone un marcador en la página que se ve.")));
+            }
         }
         for index in list {
             let row = rect(r.left + 6.0 * s, y, width(&r) - 12.0 * s, ROW * s);
@@ -1880,7 +1883,7 @@ impl Menu {
 
     fn order_with(&mut self, w: &Window, order: Order, glyph: char) {
         self.add(Choice::Do(order), glyph, order.name());
-        self.flyout.hint(order.keys()).when(w.can(order));
+        self.flyout.hint(&order.keys()).when(w.can(order));
     }
 
     fn orders(&mut self, w: &Window, list: &[Order]) {
@@ -1889,14 +1892,14 @@ impl Menu {
 
     fn named(&mut self, w: &Window, order: Order, name: &str) {
         self.add(Choice::Do(order), order.glyph(), name);
-        self.flyout.hint(order.keys()).when(w.can(order));
+        self.flyout.hint(&order.keys()).when(w.can(order));
     }
 
     fn sub(&mut self, w: &Window, glyph: char, name: &str, list: &[Order]) {
         let mut inner = Flyout::new();
         for o in list {
             self.list.push(Choice::Do(*o));
-            inner.item(self.list.len() as u32, o.glyph(), o.name()).hint(o.keys()).when(w.can(*o));
+            inner.item(self.list.len() as u32, o.glyph(), o.name()).hint(&o.keys()).when(w.can(*o));
         }
         self.flyout.submenu(glyph, name, inner);
     }

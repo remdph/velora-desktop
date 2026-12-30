@@ -85,6 +85,7 @@ fn main() {
         }
     };
     log::init(if preview { "desktop-preview" } else { "desktop" });
+    velora_core::shortcuts::serve("desktop");
     if first.is_none() {
         takeover::replace_older_instance();
     }

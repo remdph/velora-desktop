@@ -20,6 +20,7 @@ use windows::Win32::System::Ole::OleInitialize;
 
 fn main() {
     log::init("search");
+    velora_core::shortcuts::serve("search");
     let args: Vec<String> = std::env::args().skip(1).collect();
     let has = |name: &str| args.iter().any(|a| a == name);
     if has("--quit") {

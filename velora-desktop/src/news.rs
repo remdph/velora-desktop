@@ -1,6 +1,5 @@
 //! Looks for new versions of Velora from time to time, and puts them in place when nobody is using the computer.
 
-use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, OnceLock};
 use std::thread::Thread;
@@ -67,7 +66,8 @@ pub fn start(window: HWND, message: u32) {
     std::thread::spawn(move || {
         let _ = LOOKER.set(std::thread::current());
         std::thread::park_timeout(FIRST);
-        let mut ready: Option<(Release, PathBuf)> = None;
+        releases::tidy();
+        let mut ready: Option<Release> = None;
         let mut next = Instant::now();
         loop {
             let mode = Config::load().updates.velora;
@@ -82,7 +82,7 @@ pub fn start(window: HWND, message: u32) {
                         ready = None;
                         if mode == "auto" {
                             match releases::download(&new, |_| {}) {
-                                Ok(file) => ready = Some((new, file)),
+                                Ok(()) => ready = Some(new),
                                 Err(e) => log!("new version: {e}"),
                             }
                         }
@@ -97,10 +97,10 @@ pub fn start(window: HWND, message: u32) {
             if mode == "auto"
                 && quiet_for() >= ALONE
                 && !BUSY.load(Ordering::Relaxed)
-                && let Some((release, file)) = ready.take()
+                && let Some(release) = ready.take()
             {
                 log!("installing {}", release.version);
-                if let Err(e) = releases::install(&file, &release.version) {
+                if let Err(e) = releases::install(&release) {
                     log!("new version: {e}");
                 }
             }

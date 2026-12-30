@@ -32,6 +32,41 @@ pub enum Swap {
     Both,
 }
 
+/// Lo que hay que saber de un teclado para entender sus teclas sin la capa.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Habits {
+    pub swap: Swap,
+    /// Con los atajos de macOS.
+    pub mac: bool,
+    /// La capa lo atiende.
+    pub served: bool,
+}
+
+impl Habits {
+    /// Como viaja en la respuesta a un mensaje.
+    pub(crate) fn pack(self) -> isize {
+        self.swap as isize | (self.mac as isize) << 2 | (self.served as isize) << 3
+    }
+
+    pub(crate) fn unpack(bits: usize) -> Self {
+        let swap = [Swap::None, Swap::Left, Swap::Both, Swap::None][bits & 3];
+        Self { swap, mac: bits & 4 != 0, served: bits & 8 != 0 }
+    }
+}
+
+/// Lo que es una tecla en un teclado con las de los lados del espacio cambiadas, o no.
+pub fn stands_for(swap: Swap, mac: bool, v: Vk) -> Vk {
+    match (swap, v) {
+        (Swap::Left | Swap::Both, vk::LMENU) => vk::LWIN,
+        (Swap::Left | Swap::Both, vk::LWIN) => vk::LMENU,
+        (Swap::Both, vk::RMENU) => vk::RWIN,
+        // Los teclados de PC no siempre llevan Win a la derecha, pero sí la del menú.
+        (Swap::Both, vk::RWIN) => vk::RMENU,
+        (Swap::Both, vk::APPS) if mac => vk::RMENU,
+        _ => v,
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Owner {
     /// Sin dueño: decide el motor (p. ej. teclas pulsadas estando en pausa).
@@ -168,15 +203,7 @@ impl Router {
 
     /// Lo que es una tecla para el motor.
     fn meaning(&self, v: Vk) -> Vk {
-        match (self.swap, v) {
-            (Swap::Left | Swap::Both, vk::LMENU) => vk::LWIN,
-            (Swap::Left | Swap::Both, vk::LWIN) => vk::LMENU,
-            (Swap::Both, vk::RMENU) => vk::RWIN,
-            // Los teclados de PC no siempre llevan Win a la derecha, pero sí la del menú.
-            (Swap::Both, vk::RWIN) => vk::RMENU,
-            (Swap::Both, vk::APPS) if self.engine.options.mac => vk::RMENU,
-            _ => v,
-        }
+        stands_for(self.swap, self.engine.options.mac, v)
     }
 
     /// AltGr, cuando no tiene que hacer nada más: Windows lo lleva mejor solo, con su Ctrl falso.

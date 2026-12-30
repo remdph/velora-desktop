@@ -28,6 +28,7 @@ use velora_core::gfx::{Bitmap, Gfx, Pixels};
 use velora_core::ipc::{self, CaptureOrder, Command, Recording};
 use velora_core::log;
 use velora_core::menu;
+use velora_core::shortcuts::{self, Chord};
 use velora_core::{process, reports, tasks};
 use velora_core::shell::images::ImageLoader;
 use velora_core::theme::{Surface, Theme};
@@ -62,22 +63,56 @@ const TIMER_INPUT: usize = 5;
 const TIMER_ASKED: usize = 7;
 const TIMER_OFFER: usize = 8;
 const TIMER_STARTUP: usize = 9;
+const TIMER_KEYS: usize = 11;
 pub const TIMER_WINDOW_KEY: usize = 6;
 
 /// Start page of Velora Files.
 const FILES_HOME: &str = "velora:home";
 
-const HOTKEY_TOGGLE: i32 = 1;
-const HOTKEY_RUN: i32 = 2;
-const HOTKEY_FILES: i32 = 3;
-const HOTKEY_CAPTURE: i32 = 4;
-const HOTKEY_CAPTURE_AREA: i32 = 5;
-const HOTKEY_TERMINAL: i32 = 6;
+/// Those of the user: the first number for the first of [`KEYS`], with room for a few keys for each.
+const HOTKEY_USER: i32 = 200;
+const ROOM: usize = 8;
+
+#[derive(Clone, Copy, PartialEq)]
+enum Does {
+    Toggle,
+    Run,
+    Files,
+    Terminal,
+    Settings,
+    Capture(CaptureOrder),
+    Perform(Action),
+}
+
+/// What this program does with the keys of the user, by the name of each shortcut. Search has its own, and so do the
+/// windows and the desktops.
+const KEYS: [(&str, Does); 21] = [
+    ("general_explorer", Does::Toggle),
+    ("general_run", Does::Run),
+    ("general_files", Does::Files),
+    ("general_terminal", Does::Terminal),
+    ("general_settings", Does::Settings),
+    ("general_find_files", Does::Perform(Action::FindFiles)),
+    ("general_apps", Does::Perform(Action::Apps)),
+    ("general_monitor", Does::Perform(Action::Monitor)),
+    ("general_show_desktop", Does::Perform(Action::ShowDesktop)),
+    ("general_dock", Does::Perform(Action::ToggleDock)),
+    ("general_language", Does::Perform(Action::NextLanguage)),
+    ("windows_minimize", Does::Perform(Action::Minimize)),
+    ("windows_hide", Does::Perform(Action::Hide)),
+    ("windows_hide_others", Does::Perform(Action::HideOthers)),
+    ("windows_quit", Does::Perform(Action::Quit)),
+    ("capture_area", Does::Capture(CaptureOrder::Area)),
+    ("capture_later", Does::Capture(CaptureOrder::Later)),
+    ("capture_screen", Does::Capture(CaptureOrder::Screen)),
+    ("capture_copy_area", Does::Capture(CaptureOrder::CopyArea)),
+    ("capture_copy_screen", Does::Capture(CaptureOrder::CopyScreen)),
+    // The same one stops it.
+    ("capture_video", Does::Capture(CaptureOrder::Video)),
+];
+
 /// Only while a window of administrator is in front.
 const HOTKEY_SEARCH: i32 = 7;
-const HOTKEY_RECORD: i32 = 8;
-const HOTKEY_PRINT: i32 = 9;
-const HOTKEY_PRINT_LATER: i32 = 10;
 /// The first of sixteen, one for each set of modifiers that may be down.
 const HOTKEY_ASKED: i32 = 100;
 
@@ -148,6 +183,8 @@ pub struct App {
     explorer_returns: RefCell<Vec<Instant>>,
     /// Whether the hotkey of the search for windows of administrator is registered.
     search_hotkey: Cell<bool>,
+    /// How many times the keys of the user were asked for again.
+    tries: Cell<u32>,
     /// What the keyboard layer asked for, until the key that follows arrives.
     asked: RefCell<Vec<Action>>,
     taskbar_created: u32,
@@ -233,6 +270,7 @@ pub fn start(preview: Option<Monitor>, first: bool) -> std::result::Result<(), S
         config_stamp: Cell::new(config::stamp()),
         explorer_returns: RefCell::default(),
         search_hotkey: Cell::default(),
+        tries: Cell::default(),
         asked: RefCell::default(),
         taskbar_created: unsafe { RegisterWindowMessageW(w!("TaskbarCreated")) },
         shell_hook: unsafe { RegisterWindowMessageW(w!("SHELLHOOK")) },
@@ -246,7 +284,7 @@ pub fn start(preview: Option<Monitor>, first: bool) -> std::result::Result<(), S
         integration::sync(&Config::load());
     }
     if app.preview.is_none() {
-        app.hotkey(HOTKEY_TOGGLE, MOD_CONTROL | MOD_ALT | MOD_SHIFT, b'V');
+        app.user_hotkeys(false);
     }
     // With either shell. A development build has it in its preview too, unless another Velora does.
     if app.preview.is_none() || cfg!(debug_assertions) {
@@ -284,35 +322,42 @@ impl App {
         self.tray.borrow().clone()
     }
 
-    fn hotkey(&self, id: i32, modifiers: HOT_KEY_MODIFIERS, key: u8) {
-        if let Err(e) = unsafe { RegisterHotKey(Some(self.hwnd), id, modifiers | MOD_NOREPEAT, key as u32) } {
-            log!("hotkey {id}: {e}");
-        }
-    }
-
-    /// Ctrl+Alt+T, as in many Linux desktops, unless the user does not want it.
-    fn terminal_hotkey(&self) {
-        let _ = unsafe { UnregisterHotKey(Some(self.hwnd), HOTKEY_TERMINAL) };
-        if self.scene().config.terminal.hotkey {
-            self.hotkey(HOTKEY_TERMINAL, MOD_CONTROL | MOD_ALT, b'T');
-        }
-    }
-
-    /// The keys Windows gives to its own captures, which do not work without Explorer.
-    fn capture_hotkeys(&self) {
-        self.hotkey(HOTKEY_CAPTURE, MOD_WIN, VK_SNAPSHOT.0 as u8);
-        self.hotkey(HOTKEY_CAPTURE_AREA, MOD_WIN | MOD_SHIFT, b'S');
-        self.hotkey(HOTKEY_RECORD, MOD_WIN | MOD_SHIFT, b'R');
-        self.print_hotkeys();
-    }
-
-    /// The Print Screen key on its own, unless the user prefers what Windows does with it.
-    fn print_hotkeys(&self) {
-        for (id, modifiers) in [(HOTKEY_PRINT, HOT_KEY_MODIFIERS(0)), (HOTKEY_PRINT_LATER, MOD_CONTROL)] {
-            let _ = unsafe { UnregisterHotKey(Some(self.hwnd), id) };
-            if self.scene().config.capture.print_screen {
-                self.hotkey(id, modifiers, VK_SNAPSHOT.0 as u8);
+    /// Takes the keys of the user, and lets go of those of before. While Explorer is the desktop, only the way back.
+    fn user_hotkeys(&self, shell: bool) {
+        let config = Config::load();
+        let mut missing = false;
+        for (i, (name, does)) in KEYS.iter().enumerate() {
+            let ids = HOTKEY_USER + (i * ROOM) as i32..;
+            ids.clone().take(ROOM).for_each(|id| drop(unsafe { UnregisterHotKey(Some(self.hwnd), id) }));
+            if !shell && *does != Does::Toggle {
+                continue;
             }
+            let wanted = |chord: &Chord| match *name {
+                "general_terminal" => config.terminal.hotkey,
+                // The Print Screen key, unless the user prefers what Windows does with it.
+                "capture_area" | "capture_later" => config.capture.print_screen || chord.key != VK_SNAPSHOT.0 || chord.mods & !shortcuts::CTRL != 0,
+                _ => true,
+            };
+            for (id, chord) in ids.zip(shortcuts::chords(name).into_iter().take(ROOM).filter(wanted)) {
+                missing |= !shortcuts::register(Some(self.hwnd), id, chord, false);
+            }
+        }
+        // Another program of Velora may be about to let go of them.
+        if missing && self.tries.replace(self.tries.get() + 1) < 3 {
+            unsafe { SetTimer(Some(self.hwnd), TIMER_KEYS, 400, None) };
+        }
+    }
+
+    fn user_key(&self, id: i32) {
+        let Some((_, does)) = usize::try_from(id - HOTKEY_USER).ok().and_then(|i| KEYS.get(i / ROOM)) else { return };
+        match *does {
+            Does::Toggle => self.command(Command::Toggle),
+            Does::Run => self.show_run_dialog(),
+            Does::Files => drop(process::open_folder(FILES_HOME)),
+            Does::Terminal => drop(process::open_terminal(None)),
+            Does::Settings => drop(process::open_velora_settings("")),
+            Does::Capture(order) => drop(process::ask_capture(order)),
+            Does::Perform(action) => self.input.perform(action),
         }
     }
 
@@ -348,10 +393,8 @@ impl App {
             takeover::close_panels();
             self.settling.set(0);
             let _ = unsafe { RegisterShellHookWindow(self.hwnd) };
-            self.hotkey(HOTKEY_RUN, MOD_WIN, b'R');
-            self.hotkey(HOTKEY_FILES, MOD_WIN, b'E');
-            self.capture_hotkeys();
-            self.terminal_hotkey();
+            self.tries.set(0);
+            self.user_hotkeys(true);
         }
         self.mode.set(Mode::Velora);
         self.claim_shell();
@@ -428,12 +471,7 @@ impl App {
             let _ = KillTimer(Some(self.hwnd), TIMER_HOUSEKEEPING);
             if !self.preview() {
                 let _ = DeregisterShellHookWindow(self.hwnd);
-                let _ = UnregisterHotKey(Some(self.hwnd), HOTKEY_RUN);
-                for id in [
-                    HOTKEY_FILES, HOTKEY_CAPTURE, HOTKEY_CAPTURE_AREA, HOTKEY_TERMINAL, HOTKEY_RECORD, HOTKEY_PRINT, HOTKEY_PRINT_LATER,
-                ] {
-                    let _ = UnregisterHotKey(Some(self.hwnd), id);
-                }
+                self.user_hotkeys(false);
                 takeover::set_taskman_window(HWND::default());
             }
         }
@@ -499,10 +537,10 @@ impl App {
             (Command::NeedsExplorer, Mode::Velora) => {
                 self.offer_explorer(
                     tr("This app needs the Windows desktop", "Esta aplicación necesita el escritorio de Windows"),
-                    tr(
+                    &shortcuts::way_back(tr(
                         "It is one of the few that only start with Explorer. Ctrl+Alt+Shift+V brings Velora back.",
                         "Es de las pocas que solo arrancan con Explorer. Ctrl+Alt+Mayús+V te devuelve a Velora.",
-                    ),
+                    )),
                     None,
                 );
             }
@@ -671,7 +709,8 @@ impl App {
         if config != old.config && !self.preview() {
             integration::sync(&config);
         }
-        if config.keyboard != old.config.keyboard {
+        let keys = config.shortcuts != old.config.shortcuts;
+        if config.keyboard != old.config.keyboard || keys {
             remote::reload();
         }
         let picture = |c: &Config| (c.desktop.wallpaper.clone(), c.desktop.fit.clone());
@@ -691,20 +730,25 @@ impl App {
             config,
         })));
         if self.mode.get() != Mode::Velora || self.busy.get() {
+            if keys && !self.preview() {
+                self.user_hotkeys(false);
+            }
             return;
         }
         let scene = self.scene();
+        if keys {
+            self.alt_tab.renew();
+        }
         if scene.config.notifications.mute {
             self.banners.clear();
         }
-        if scene.config.terminal.hotkey != old.config.terminal.hotkey && !self.preview() {
-            self.terminal_hotkey();
+        let asked = |c: &Config| (c.terminal.hotkey, c.capture.print_screen);
+        if (keys || asked(&scene.config) != asked(&old.config)) && !self.preview() {
+            self.tries.set(0);
+            self.user_hotkeys(true);
         }
         if scene.config.system.xbox_button != old.config.system.xbox_button && !self.preview() {
             self.follow_controllers();
-        }
-        if scene.config.capture.print_screen != old.config.capture.print_screen && !self.preview() {
-            self.print_hotkeys();
         }
         let run = || -> Result<()> {
             if scene.theme.bar.height != old.theme.bar.height {
@@ -831,7 +875,7 @@ impl App {
             return;
         }
         if needed {
-            self.hotkey(HOTKEY_SEARCH, MOD_ALT, VK_SPACE.0 as u8);
+            shortcuts::register(Some(self.hwnd), HOTKEY_SEARCH, Chord::new(shortcuts::ALT, VK_SPACE), false);
             unsafe { SetTimer(Some(self.hwnd), TIMER_OFFER, 1500, None) };
         } else {
             let _ = unsafe { UnregisterHotKey(Some(self.hwnd), HOTKEY_SEARCH) };
@@ -923,7 +967,7 @@ impl App {
             return;
         }
         // Written down before, so that nothing that goes wrong with it can make it come back every time.
-        if let Err(e) = std::fs::write(&seen, env!("CARGO_PKG_VERSION")) {
+        if let Err(e) = std::fs::write(&seen, velora_core::releases::version()) {
             return log!("introduction: {e}");
         }
         if let Some(settings) = process::component(process::SETTINGS)
@@ -1095,6 +1139,10 @@ impl App {
                 let _ = unsafe { KillTimer(Some(self.hwnd), TIMER_STARTUP) };
                 crate::startup::run();
             }
+            TIMER_KEYS => {
+                let _ = unsafe { KillTimer(Some(self.hwnd), TIMER_KEYS) };
+                self.user_hotkeys(self.mode.get() == Mode::Velora);
+            }
             TIMER_ASKED => self.perform_asked(),
             TIMER_OFFER => {
                 let _ = unsafe { KillTimer(Some(self.hwnd), TIMER_OFFER) };
@@ -1143,10 +1191,10 @@ impl App {
         if !self.is_filled() && !crate::gamepad::is_taken() {
             self.offer_explorer(
                 tr("Xbox needs the Windows desktop", "Xbox necesita el escritorio de Windows"),
-                tr(
+                &shortcuts::way_back(tr(
                     "Neither its app nor the Game Bar work without Explorer. Velora can change to it and open Xbox there. Ctrl+Alt+Shift+V brings Velora back.",
                     "Ni su aplicación ni la barra de juegos funcionan sin Explorer. Velora puede cambiar a él y abrir Xbox allí. Ctrl+Alt+Mayús+V te devuelve a Velora.",
-                ),
+                )),
                 Some(crate::gamepad::XBOX),
             );
         }
@@ -1347,24 +1395,11 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) ->
         MSG_APP_ICON => unsafe { app.alt_tab.set_icon(l, &app.scene().gfx) },
         WM_HOTKEY if app.mode.get() == Mode::Velora && app.alt_tab.on_hotkey(w.0 as i32, &app.scene()) => {}
         WM_HOTKEY => match w.0 as i32 {
-            HOTKEY_TOGGLE => app.command(Command::Toggle),
-            HOTKEY_RUN => app.show_run_dialog(),
-            HOTKEY_TERMINAL => {
-                process::open_terminal(None);
-            }
             HOTKEY_SEARCH => {
                 process::open_search(ipc::SearchMode::Everything);
             }
             id if (HOTKEY_ASKED..HOTKEY_ASKED + 16).contains(&id) => app.perform_asked(),
-            HOTKEY_CAPTURE => drop(process::ask_capture(CaptureOrder::Screen)),
-            HOTKEY_CAPTURE_AREA | HOTKEY_PRINT => drop(process::ask_capture(CaptureOrder::Area)),
-            HOTKEY_PRINT_LATER => drop(process::ask_capture(CaptureOrder::Later)),
-            // The same one stops it.
-            HOTKEY_RECORD => drop(process::ask_capture(CaptureOrder::Video)),
-            HOTKEY_FILES => {
-                process::open_folder(FILES_HOME);
-            }
-            _ => {}
+            id => app.user_key(id),
         },
         WM_SETTINGCHANGE => {
             // Some program was asked to use a picture as the wallpaper, the way Windows knows.

@@ -9,6 +9,7 @@ use std::collections::HashMap;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 use velora_core::config::Config;
+use velora_core::shortcuts;
 use velora_core::gfx::{self, Bitmap, Canvas, Gfx, Pixels, RectF, contains, rect};
 use velora_core::i18n::tr;
 use velora_core::theme::schema::{self, Kind as OptionKind};
@@ -205,16 +206,16 @@ impl Act {
     fn tip(self, config: &Config) -> String {
         let on = |now: bool| if now { tr("on", "sí") } else { tr("off", "no") };
         match self {
-            Self::Undo => format!("{} · Ctrl+Z", tr("Undo", "Deshacer")),
-            Self::Redo => format!("{} · Ctrl+Shift+Z", tr("Redo", "Rehacer")),
+            Self::Undo => with_keys(tr("Undo", "Deshacer"), "Ctrl+Z"),
+            Self::Redo => with_keys(tr("Redo", "Rehacer"), "Ctrl+Shift+Z"),
             Self::ToVideo => tr("Record this area", "Grabar esta zona").into(),
             Self::ToPicture => tr("Take a picture instead", "Mejor una imagen").into(),
-            Self::Pin => format!("{} · Ctrl+P", tr("Pin over everything", "Fijar encima de todo")),
-            Self::OpenWith => format!("{} · Ctrl+O", tr("Open with…", "Abrir con…")),
-            Self::Copy => format!("{} · Ctrl+C", tr("Copy", "Copiar")),
-            Self::Save => format!("{} · Ctrl+S", tr("Save", "Guardar")),
+            Self::Pin => with_keys(tr("Pin over everything", "Fijar encima de todo"), "Ctrl+P"),
+            Self::OpenWith => with_keys(tr("Open with…", "Abrir con…"), "Ctrl+O"),
+            Self::Copy => with_keys(tr("Copy", "Copiar"), "Ctrl+C"),
+            Self::Save => with_keys(tr("Save", "Guardar"), "Ctrl+S"),
             Self::Close => format!("{} · Esc", tr("Close", "Cerrar")),
-            Self::Everything => format!("{} · Ctrl+A", tr("The whole screen", "Toda la pantalla")),
+            Self::Everything => with_keys(tr("The whole screen", "Toda la pantalla"), "Ctrl+A"),
             Self::Later => tr("In 3 seconds, to catch an open menu", "En 3 segundos, para capturar un menú abierto").into(),
             Self::Folder => tr("Open the folder", "Abrir la carpeta").into(),
             Self::Settings => tr("Settings", "Configuración").into(),
@@ -1289,7 +1290,7 @@ impl Editor {
                 if let Some(c) = ui.canvas {
                     draw::symbol(c, ui.gfx, tool, &ui.fonts.glyphs, r, s, if on { ui::on(t.colors.accent) } else { t.colors.text });
                 }
-                tell(format!("{} · {}", tool.name(), tool.key()), &touch);
+                tell(with_keys(tool.name(), &tool.key().to_string()), &touch);
                 if touch.clicked {
                     self.choose_tool(tool);
                 }
@@ -1731,6 +1732,12 @@ impl Editor {
 
 /// Of what is recorded.
 pub const RED: Color = Color::rgb(0xE0, 0x35, 0x35);
+
+/// What something is called, with the keys that do the same.
+fn with_keys(name: &str, at_first: &str) -> String {
+    let keys = shortcuts::now("editor", at_first);
+    if keys.is_empty() { name.into() } else { format!("{name} · {keys}") }
+}
 
 #[cfg(test)]
 #[path = "editor_tests.rs"]

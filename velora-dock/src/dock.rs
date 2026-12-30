@@ -135,6 +135,10 @@ pub struct Dock {
     peek: RefCell<Option<Rc<Peek>>>,
     /// Since when the mouse has been away from it.
     peek_left: Cell<Option<Instant>>,
+    /// The application whose windows were on screen when the mouse was pressed, which put them away.
+    put_away: Cell<Option<u32>>,
+    /// Where Velora Spaces shows every window, while it does.
+    overview: Cell<HWND>,
     view: RefCell<Option<View>>,
     apps: RefCell<Apps>,
     images: RefCell<HashMap<u32, Image>>,
@@ -186,6 +190,8 @@ impl Dock {
             stack: RefCell::default(),
             peek: RefCell::default(),
             peek_left: Cell::default(),
+            put_away: Cell::default(),
+            overview: Cell::default(),
             view: RefCell::default(),
             apps: RefCell::new(Apps::load()),
             images: RefCell::default(),
@@ -449,7 +455,7 @@ impl Dock {
             self.active.set(root);
             self.attention.borrow_mut().remove(&(root.0 as isize));
         }
-        let covered = !class.starts_with("Velora.") && self.view.borrow().as_ref().is_some_and(|v| is_filled(&v.monitor.rect));
+        let covered = !class.starts_with("Velora.") && !self.in_overview() && self.view.borrow().as_ref().is_some_and(|v| is_filled(&v.monitor.rect));
         if self.fullscreen.replace(covered) != covered {
             self.note(|| format!("{} by something that fills the screen", if covered { "covered" } else { "no longer covered" }));
             let _ = unsafe { ShowWindow(self.hwnd, if covered { SW_HIDE } else { SW_SHOWNOACTIVATE }) };
@@ -752,6 +758,7 @@ impl Dock {
 
     fn on_left_down(&self, p: POINT) {
         self.hide_tooltip();
+        self.put_away.set(self.peek.borrow().as_ref().filter(|p| p.is_open()).map(|p| p.id));
         self.close_peek();
         let target = self.hit(p).filter(|t| *t != Target::Background);
         self.pressed.set(target);
@@ -935,13 +942,26 @@ impl Dock {
         self.view.borrow().as_ref().is_some_and(|v| read(&v.options))
     }
 
-    /// Starts the application, or brings all its windows to the front.
+    /// Whether the windows of an application with several are chosen by clicking on it.
+    fn click_shows_windows(&self) -> bool {
+        self.option(|o| o.previews == "click")
+    }
+
+    /// Starts the application, brings it to the front, or shows its windows to choose one.
     fn activate(&self, id: u32) {
         let Some(app) = self.app(id) else { return };
         // Topmost first.
         let windows: Vec<HWND> = app_windows().into_iter().filter(|h| app.windows.contains(h)).collect();
         let Some(&top) = windows.first() else { return self.launch(id) };
-        if self.is_active(&app) && !is_minimized(self.active.get()) {
+        if windows.len() > 1 && self.click_shows_windows() {
+            // A second click only puts them away.
+            if self.put_away.take() != Some(id) {
+                self.peek_at(&app);
+            }
+            return;
+        }
+        // In the overview none is in use, whichever was before.
+        if self.is_active(&app) && !is_minimized(self.active.get()) && !self.in_overview() {
             match windows.iter().rev().find(|h| !is_minimized(**h) && **h != self.active.get()) {
                 Some(&next) => focus(next), // Cycles through the application's windows.
                 None if !self.option(|o| o.click_minimizes) => {}
@@ -1182,6 +1202,9 @@ impl Dock {
 
     /// Shows the windows of what is under the mouse, if it has any.
     fn show_peek(&self) {
+        if self.click_shows_windows() {
+            return;
+        }
         let app = match self.hover.get() {
             Some(Target::App(id)) if !self.stack_open() && !self.menu_open.get() && self.drag.borrow().is_none() => self.app(id),
             _ => None,
@@ -1244,7 +1267,10 @@ impl Dock {
         }
         let since = self.peek_left.get().unwrap_or_else(Instant::now);
         self.peek_left.set(Some(since));
-        if since.elapsed() > Duration::from_millis(280) {
+        // Whoever asked for them with a click has more time to come back, but not after clicking somewhere else.
+        let asked = self.click_shows_windows();
+        let clicked = || unsafe { GetAsyncKeyState(VK_LBUTTON.0 as i32) } < 0;
+        if since.elapsed() > Duration::from_millis(if asked { 900 } else { 280 }) || asked && clicked() {
             self.close_peek();
         }
     }
@@ -1265,6 +1291,27 @@ impl Dock {
         self.invalidate();
     }
 
+    fn in_overview(&self) -> bool {
+        // If who shows it fails, its window goes too.
+        !self.overview.get().is_invalid() && unsafe { IsWindowVisible(self.overview.get()) }.as_bool()
+    }
+
+    /// While every window is seen the dock is too, even if it hides or there is a game over it.
+    fn on_overview(&self, glass: HWND) {
+        self.overview.set(glass);
+        self.refresh();
+        if self.in_overview() {
+            // Behind a game, it was not there when the overview took its place under the dock.
+            let flags = SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE;
+            let _ = unsafe { SetWindowPos(self.hwnd, Some(HWND_TOPMOST), 0, 0, 0, 0, flags) };
+        }
+        if self.option(|o| o.auto_hide) {
+            // It leaves together with the overview.
+            self.left_at.set(Instant::now().checked_sub(Duration::from_secs(1)));
+            self.check_auto_hide();
+        }
+    }
+
     /// Steps aside for the window that covers it, and stays in sight while none does.
     fn check_auto_hide(&self) {
         let (home, bottom) = match &*self.view.borrow() {
@@ -1275,7 +1322,7 @@ impl Dock {
         // While hidden, only the edge of the screen calls it back.
         let reach = if self.hide.get() { bottom - 2 } else { home.top };
         let pointed = (home.left..home.right).contains(&p.x) && p.y >= reach;
-        let busy = self.menu_open.get() || self.stack_open() || self.peeking() || self.drag.borrow().is_some() || self.drop_gap.get().is_some();
+        let busy = self.in_overview() || self.menu_open.get() || self.stack_open() || self.peeking() || self.drag.borrow().is_some() || self.drop_gap.get().is_some();
         let hide = if pointed || busy || !is_covered(&home) {
             self.left_at.set(None);
             false
@@ -1427,6 +1474,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) ->
                 }
             }
             m if m == ipc::config_message() => dock.restyle(),
+            m if m == ipc::overview_message() => dock.on_overview(HWND(w.0 as *mut _)),
             WM_COPYDATA => {
                 let Some([name, id, program]) = ipc::pinned(l) else { return LRESULT(0) };
                 dock.apps.borrow_mut().pin_app(&name, &id, &program);

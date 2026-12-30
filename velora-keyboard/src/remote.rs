@@ -6,6 +6,7 @@
 
 use crate::everywhere;
 use crate::engine::Action;
+use crate::router::Habits;
 use std::sync::atomic::{AtomicUsize, Ordering::Relaxed};
 use velora_core::ipc::{self, KeysOrder};
 use windows::Win32::Foundation::{LPARAM, WPARAM};
@@ -30,6 +31,19 @@ pub fn reload() {
 /// Deja de tocar las teclas hasta que se llame otra vez.
 pub fn toggle_pause() {
     order(KeysOrder::TogglePause);
+}
+
+/// Deja las teclas como vienen, para quien va a leerlas todas, y dice cómo es el teclado en el que se escribe. Se acaba con
+/// [`wake`], o al rato sola. Vale desde cualquier programa.
+pub fn rest() -> Habits {
+    let Some(hwnd) = ipc::find(ipc::KEYS_CLASS) else { return Habits::default() };
+    let (order, mut answer) = (WPARAM(KeysOrder::Rest as usize), 0);
+    unsafe { SendMessageTimeoutW(hwnd, ipc::keys_order_message(), order, LPARAM(0), SMTO_ABORTIFHUNG, 300, Some(&mut answer)) };
+    Habits::unpack(answer)
+}
+
+pub fn wake() {
+    order(KeysOrder::Wake);
 }
 
 /// Suelta lo que tenga pulsado y se cierra. Para antes de cerrar el programa.

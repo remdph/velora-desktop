@@ -1,13 +1,15 @@
 //! Puts Velora in the user's own folder, and takes it out. Nothing here needs an administrator.
 
-use crate::payload::{self, Program};
+use crate::payload;
 use std::io;
 use std::os::windows::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use velora_core::i18n::tr;
 use velora_core::ipc::{self, Command};
+use velora_core::pack::{LIST, List, Program};
 use velora_core::reg::{self, HKCU};
+use velora_core::releases::{SETUP, TITLE, entry};
 use velora_core::win::{DESKTOP_LEFT, Handle, process_path, window_pid};
 use velora_core::{integration, log, process};
 use velora_keyboard::everywhere;
@@ -21,31 +23,19 @@ use windows::Win32::UI::Shell::{FOLDERID_Programs, IShellLinkW, KF_FLAG_DEFAULT,
 use windows::Win32::UI::WindowsAndMessaging::{EnumWindows, GetShellWindow, PostMessageW, WM_CLOSE};
 use windows::core::{BOOL, HSTRING, Interface, PCWSTR, w};
 
-pub const SETUP: &str = "velora-setup.exe";
 pub const DESKTOP: &str = "velora-desktop.exe";
 
-/// Debug builds have their own name, so that trying the installer leaves a real one alone.
-const TITLE: &str = if cfg!(debug_assertions) { "Velora Dev" } else { "Velora" };
 const PUBLISHER: &str = "Velora";
-const VERSION: &str = env!("CARGO_PKG_VERSION");
-
-/// Where Windows lists what is installed.
-fn entry() -> String {
-    format!(r"Software\Microsoft\Windows\CurrentVersion\Uninstall\{TITLE}")
-}
 
 pub struct Options {
     pub folder: PathBuf,
+    /// Where what is new was left by who downloaded it. Without it, everything is inside this program.
+    pub from: Option<PathBuf>,
     /// Whether Velora takes over at the end.
     pub start: bool,
 }
 
 type Progress<'a> = &'a dyn Fn(f32);
-
-pub fn default_folder() -> PathBuf {
-    let base = std::env::var_os("LOCALAPPDATA").map(PathBuf::from).unwrap_or_else(std::env::temp_dir);
-    base.join("Programs").join(TITLE)
-}
 
 fn within(path: &Path, folder: &Path) -> bool {
     let lower = |p: &Path| PathBuf::from(p.to_string_lossy().to_lowercase());
@@ -56,12 +46,17 @@ fn within(path: &Path, folder: &Path) -> bool {
 
 pub fn install(options: &Options, progress: Progress) -> Result<(), String> {
     let folder = &options.folder;
-    log!("installing {VERSION} in {}", folder.display());
     let damaged = || tr("The installer is damaged. Download it again.", "El instalador está dañado. Descárgalo de nuevo.").to_owned();
-    let mut programs = payload::read().ok_or_else(damaged)?;
-    // It stays to remove Velora later.
-    let own = std::env::current_exe().and_then(std::fs::read).map_err(|e| e.to_string())?;
-    programs.push(Program { name: SETUP.into(), data: own });
+    let (list, mut programs) = match &options.from {
+        None => payload::read(),
+        Some(from) => waiting(from, folder),
+    }
+    .ok_or_else(damaged)?;
+    // What is the same stays as it is.
+    programs.retain(|p| list.file(&p.name).is_some_and(|f| !f.is_in(folder)));
+    log!("installing {} in {}: {} of {} files", list.version, folder.display(), programs.len(), list.files.len());
+    // The last one, because it says that the others are there.
+    programs.push(Program { name: LIST.into(), data: list.to_json() });
     progress(0.3);
 
     clean(folder);
@@ -71,23 +66,42 @@ pub fn install(options: &Options, progress: Progress) -> Result<(), String> {
         let reason = e.to_string().split(" (os error").next().unwrap_or_default().to_owned();
         format!("{} {reason}", tr("The programs could not be copied.", "No se pudieron copiar los programas."))
     })?;
-    register(folder, &programs)?;
+    register(folder, &list)?;
     progress(0.7);
     if options.start {
         start(folder, progress)?;
         reopen_settings(folder);
-        // What the version before was using until now.
-        clean(folder);
+    }
+    // What the version before was using until now.
+    clean(folder);
+    if let Some(from) = &options.from {
+        // This program may be one of them. Velora takes away what stays, the next time it looks for versions.
+        list.files.iter().map(|f| &f.name[..]).chain([LIST]).for_each(|name| drop(std::fs::remove_file(from.join(name))));
+        let _ = std::fs::remove_dir(from);
     }
     log!("installed");
     Ok(())
+}
+
+/// What was downloaded, once checked. The rest has to be in its place already.
+fn waiting(from: &Path, folder: &Path) -> Option<(List, Vec<Program>)> {
+    let list = List::of(from)?;
+    let mut programs = Vec::new();
+    for file in list.files.iter().filter(|f| !f.is_in(folder)) {
+        if !is_ours(&file.name) || !file.is_in(from) {
+            log!("{} is not what it should be", file.name);
+            return None;
+        }
+        programs.push(Program { name: file.name.clone(), data: std::fs::read(from.join(&file.name)).ok()? });
+    }
+    Some((list, programs))
 }
 
 /// Whether a file is one a previous installation left behind.
 fn is_leftover(name: &str) -> bool {
     let name = name.to_lowercase();
     let left = |kind: &str| name.ends_with(&format!("{kind}.new")) || name.contains(&format!("{kind}.old-"));
-    name.starts_with("velora-") && [".exe", ".dll", ".txt"].into_iter().any(left)
+    name.starts_with("velora-") && [".exe", ".dll", ".txt"].into_iter().any(left) || name.starts_with(LIST) && left(LIST)
 }
 
 /// Whether a file is one of those that are installed: the programs, and what comes from others with its licence.
@@ -145,12 +159,12 @@ fn put(folder: &Path, programs: &[Program], step: Progress) -> io::Result<()> {
 }
 
 /// Tells Windows that Velora is installed, and leaves a way to open it from the Start menu.
-fn register(folder: &Path, programs: &[Program]) -> Result<(), String> {
+fn register(folder: &Path, list: &List) -> Result<(), String> {
     let key = entry();
     let path = |name: &str| folder.join(name).to_string_lossy().into_owned();
     let texts = [
         ("DisplayName", TITLE.to_owned()),
-        ("DisplayVersion", VERSION.to_owned()),
+        ("DisplayVersion", list.version.clone()),
         ("Publisher", PUBLISHER.to_owned()),
         ("DisplayIcon", path(DESKTOP)),
         ("InstallLocation", folder.to_string_lossy().into_owned()),
@@ -159,7 +173,7 @@ fn register(folder: &Path, programs: &[Program]) -> Result<(), String> {
     for (name, value) in &texts {
         reg::set_string(HKCU, &key, name, value)?;
     }
-    let size = programs.iter().map(|p| p.data.len()).sum::<usize>() / 1024;
+    let size = list.files.iter().map(|f| f.size).sum::<u64>() / 1024;
     for (name, value) in [("EstimatedSize", size as u32), ("NoModify", 1), ("NoRepair", 1)] {
         reg::set_dword(HKCU, &key, name, value)?;
     }
@@ -295,7 +309,7 @@ fn reopen_settings(folder: &Path) {
 /// Takes Velora out and gives the desktop back to Windows. The user's settings and themes stay.
 pub fn uninstall(folder: &Path, progress: Progress) -> Result<(), String> {
     log!("removing {}", folder.display());
-    let is_program = |name: &str| is_ours(name) || is_leftover(name);
+    let is_program = |name: &str| is_ours(name) || is_leftover(name) || name.eq_ignore_ascii_case(LIST);
     if !folder.join(DESKTOP).exists() && !folder.join(SETUP).exists() {
         return Err(tr("Velora is not there any more.", "Velora ya no está ahí.").into());
     }
@@ -417,6 +431,23 @@ mod tests {
     }
 
     #[test]
+    fn what_was_downloaded_is_used_only_when_it_is_right() {
+        let (folder, from) = (folder("in-place"), folder("downloaded"));
+        put(&folder, &[program("velora-a.exe", b"same"), program("velora-b.exe", b"old")], &|_| {}).unwrap();
+        let both = [program("velora-a.exe", b"same"), program("velora-b.exe", b"new")];
+        let (list, _) = velora_core::pack::write("1.0.0", "", &both, &[]).unwrap();
+        put(&from, &[program(LIST, &list.to_json())], &|_| {}).unwrap();
+        assert_eq!(waiting(&from, &folder), None);
+        put(&from, &[program("velora-b.exe", b"bad")], &|_| {}).unwrap();
+        assert_eq!(waiting(&from, &folder), None);
+        put(&from, &[program("velora-b.exe", b"new")], &|_| {}).unwrap();
+        // Only what changes.
+        assert_eq!(waiting(&from, &folder), Some((list, vec![program("velora-b.exe", b"new")])));
+        std::fs::remove_dir_all(folder).unwrap();
+        std::fs::remove_dir_all(from).unwrap();
+    }
+
+    #[test]
     fn a_failure_leaves_what_was_there() {
         let folder = folder("failure");
         put(&folder, &[program("velora-a.exe", b"old")], &|_| {}).unwrap();
@@ -438,6 +469,7 @@ mod tests {
         assert!(is_leftover("velora-dock.exe.new") && is_leftover("Velora-Dock.exe.old-123") && is_leftover("velora-ffmpeg-license.txt.old-1"));
         assert!(is_ours("Velora-ffmpeg.exe") && is_ours("velora-ffmpeg-license.txt") && !is_ours("velora-notes.txt") && !is_ours("notes.exe"));
         assert!(is_ours("velora-pdfium.dll") && is_leftover("velora-pdfium.dll.old-7") && !is_ours("other.dll"));
+        assert!(is_leftover("velora.json.new") && is_leftover("velora.json.old-3") && !is_leftover("velora.json") && !is_ours("velora.json"));
         assert!(!is_leftover("velora-dock.exe") && !is_leftover("notes.old-1") && !is_leftover("velora-notes.txt"));
         assert!(within(Path::new(r"C:\Apps\Velora\velora-dock.exe"), Path::new(r"c:\apps\velora")));
         assert!(!within(Path::new(r"C:\Apps\Velora 2\velora-dock.exe"), Path::new(r"C:\Apps\Velora")));

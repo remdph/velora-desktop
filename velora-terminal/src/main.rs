@@ -20,6 +20,8 @@ use windows::Win32::System::Ole::OleInitialize;
 
 fn main() {
     log::init("terminal");
+    // It has its own table: what is not a shortcut goes to the shell.
+    velora_core::shortcuts::keep(&velora_core::config::Config::load().shortcuts);
     if velora_keyboard::layer::is_helper() {
         return;
     }

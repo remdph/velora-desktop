@@ -3,7 +3,7 @@
 //! The real ones are put in their place behind, at once, so no program has to redraw or keep up.
 
 use crate::arrange::arrange;
-use crate::model::{Id, Model};
+use crate::model::{Id, MOST, Model};
 use crate::sheet::{Card, Look, Sheet, Small};
 use crate::windows_now::{hwnd as window, id, loose, parts_of, rect_of, unpack};
 use std::cell::{Cell, RefCell};
@@ -12,9 +12,9 @@ use std::time::{Duration, Instant};
 use velora_core::anim::{Clock, Spring};
 use velora_core::backdrop::{self, Monitor, bounds, monitors};
 use velora_core::config::Config;
-use velora_core::gfx::{Bitmap, Canvas, Gfx, RectF, Surface, contains, rect};
+use velora_core::gfx::{Bitmap, Canvas, Font, Gfx, RectF, Surface, contains, rect};
 use velora_core::i18n::tr;
-use velora_core::log;
+use velora_core::{ipc, log};
 use velora_core::shadow;
 use velora_core::theme::{self, Color, Theme};
 use velora_core::thumbnail::Thumbnail;
@@ -74,6 +74,8 @@ pub enum Choice {
     /// Put a window in the free side.
     Beside(Id),
     Leave,
+    /// Not a choice either: another window has come to the front, which may be of another space.
+    Lost,
     /// Not a choice: what the mouse had set in motion has stopped, and meanwhile the user may have gone somewhere.
     Still,
 }
@@ -120,12 +122,21 @@ struct Item {
 struct View {
     gfx: Gfx,
     theme: Theme,
-    fonts: Fonts,
+    /// Of each monitor, which may have a scale of its own.
+    fonts: Vec<Fonts>,
     /// Before the surface, which it shows.
     sheet: Option<Sheet>,
     surface: Surface,
-    /// The wallpaper of the first monitor, small.
-    paper: Option<Bitmap>,
+    /// The wallpaper of each monitor, small.
+    papers: Vec<Bitmap>,
+}
+
+impl View {
+    fn font(&self, monitor: usize, strong: bool) -> &Font {
+        // One that has just come has none of its own until the next time.
+        let fonts = self.fonts.get(monitor).unwrap_or(&self.fonts[0]);
+        if strong { &fonts.strong } else { &fonts.text }
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -162,6 +173,10 @@ pub struct Stage {
     clock: Clock,
     /// Height of the status bar, in device-independent pixels.
     bar: Cell<f32>,
+    /// Room that the dock takes at the bottom of the first monitor, in the same.
+    dock: Cell<f32>,
+    /// The dock knows that the overview is here.
+    told: Cell<bool>,
     running: Cell<bool>,
     pointer: Cell<(f32, f32)>,
     hover: Cell<Option<Spot>>,
@@ -205,6 +220,8 @@ impl Stage {
             open: Cell::default(),
             clock: Clock::default(),
             bar: Cell::default(),
+            dock: Cell::default(),
+            told: Cell::default(),
             running: Cell::default(),
             pointer: Cell::new((-1.0, -1.0)),
             hover: Cell::default(),
@@ -238,7 +255,29 @@ impl Stage {
     }
 
     fn scale(&self) -> f32 {
-        self.monitors.borrow().first().map_or(1.0, |m| m.scale)
+        self.scale_of(0)
+    }
+
+    fn scale_of(&self, monitor: usize) -> f32 {
+        self.monitors.borrow().get(monitor).map_or(1.0, |m| m.scale)
+    }
+
+    /// The monitor where a point of the glass is.
+    fn monitor_at(&self, x: f32, y: f32) -> usize {
+        self.places().iter().position(|r| contains(r, x, y)).unwrap_or(0)
+    }
+
+    /// The monitor where the mouse is.
+    fn pointed(&self) -> usize {
+        self.monitor_at(self.pointer.get().0, self.pointer.get().1)
+    }
+
+    /// The dock is on screen while the overview is.
+    fn tell_dock(&self, here: bool) {
+        if self.told.replace(here) != here {
+            let glass = if here { self.glass.0 as usize } else { 0 };
+            ipc::post(ipc::DOCK_CLASS, ipc::overview_message(), WPARAM(glass), LPARAM(0));
+        }
     }
 
     /// From screen coordinates to those of the glass.
@@ -253,22 +292,25 @@ impl Stage {
         let same = *self.monitors.borrow() == list;
         self.monitors.replace(list);
         self.whole.set(whole);
+        // Always: Windows moves windows on its own when a monitor comes or goes.
+        for hwnd in [self.back, self.glass].into_iter().filter(|h| rect_of(*h) != whole) {
+            unsafe { SetWindowPos(hwnd, None, whole.left, whole.top, width(&whole), height(&whole), SWP_NOZORDER | SWP_NOACTIVATE)? };
+        }
         if same && self.view.borrow().is_some() {
             return Ok(());
         }
-        for hwnd in [self.back, self.glass] {
-            unsafe { SetWindowPos(hwnd, None, whole.left, whole.top, width(&whole), height(&whole), SWP_NOZORDER | SWP_NOACTIVATE)? };
-        }
         let gfx = Gfx::new()?;
         let theme = Theme::load(theme::Surface::System);
-        let s = self.scale();
+        let config = Config::load();
         self.bar.set(theme.bar.height);
-        let paper = self.small_wallpaper(&gfx).inspect_err(|e| log!("wallpaper: {e}")).ok();
+        self.dock.set(theme.dock.height + if config.dock.full_width { 0.0 } else { 2.0 * theme.dock.margin });
+        let papers = self.small_wallpapers(&gfx, &config).inspect_err(|e| log!("wallpaper: {e}")).unwrap_or_default();
+        let fonts = self.monitors.borrow().iter().map(|m| Fonts::new(&gfx, &theme, m.scale)).collect::<Result<Vec<_>>>()?;
         let (w, h) = (width(&whole) as u32, height(&whole) as u32);
         // The window can only show one tree, so the one before goes first.
         self.view.replace(None);
         let mut surface = Surface::detached(&gfx, w, h, true)?;
-        let made = Sheet::new(&gfx, self.glass, &surface, &self.places(), crate::model::MOST);
+        let made = Sheet::new(&gfx, self.glass, &surface, &self.places(), MOST);
         let sheet = match made.and_then(|s| s.try_out(unsafe { GetShellWindow() }).map(|()| s)) {
             Ok(sheet) => Some(sheet),
             Err(e) => {
@@ -280,9 +322,9 @@ impl Stage {
         self.view.replace(Some(View {
             sheet,
             surface,
-            fonts: Fonts::new(&gfx, &theme, s)?,
+            fonts,
             theme,
-            paper,
+            papers,
             gfx,
         }));
         Ok(())
@@ -297,15 +339,18 @@ impl Stage {
         self.view.borrow().as_ref().is_some_and(|v| v.sheet.is_some())
     }
 
-    fn small_wallpaper(&self, gfx: &Gfx) -> Result<Bitmap> {
-        let first = self.monitors.borrow().first().copied().ok_or_else(windows::core::Error::empty)?;
-        let large = backdrop::compose(gfx, &[first], &Config::load().desktop)?.pop().ok_or_else(windows::core::Error::empty)?;
-        let h = (TILE * first.scale * 1.5).round();
-        let w = (h * width(&first.rect) as f32 / height(&first.rect) as f32).round();
-        gfx.offscreen(w as u32, h as u32, |c| {
-            c.image(&large, rect(0.0, 0.0, w, h), 1.0);
-            Ok(())
-        })
+    fn small_wallpapers(&self, gfx: &Gfx, config: &Config) -> Result<Vec<Bitmap>> {
+        let list = self.monitors.borrow();
+        let large = backdrop::compose(gfx, &list, &config.desktop)?;
+        let small = |(monitor, large): (&Monitor, Bitmap)| {
+            let h = (TILE * monitor.scale * 1.5).round();
+            let w = (h * width(&monitor.rect) as f32 / height(&monitor.rect) as f32).round();
+            gfx.offscreen(w as u32, h as u32, |c| {
+                c.image(&large, rect(0.0, 0.0, w, h), 1.0);
+                Ok(())
+            })
+        };
+        list.iter().zip(large).map(small).collect()
     }
 
     /// Takes a picture of every window of every space. The ones in `before` that are still good stay: Windows takes a
@@ -359,7 +404,7 @@ impl Stage {
                 (Some(sheet), Some(Item { picture: Picture::Card(mut card), small: old, home: was, shadow: had, .. })) => {
                     sheet.put_back(&mut card, space.map(|_| monitor));
                     is_bare = was != home || had != shadow;
-                    small = old.filter(|_| was == home && monitor == 0);
+                    small = old.filter(|_| was == home);
                     Some(Picture::Card(card))
                 }
                 (Some(sheet), _) => sheet.add(part, cut, space.map(|_| monitor)).ok().map(Picture::Card),
@@ -395,14 +440,14 @@ impl Stage {
         }
         if minis {
             // After the others, to be on top of them.
-            let scale = self.tile_scale();
-            for item in items.iter_mut().filter(|i| i.monitor == 0) {
+            for item in items.iter_mut() {
+                let tile = tile_number(item.monitor, item.space.unwrap_or_default());
                 if let (Some(sheet), Some(SmallPicture::Sheet(small))) = (sheet, &item.small) {
-                    sheet.put_back_small(small, item.space.unwrap_or_default());
+                    sheet.put_back_small(small, tile);
                     continue;
                 }
                 item.small = match sheet {
-                    Some(sheet) => sheet.add_small(item.part, item.cut, item.space.unwrap_or_default(), self.on_tile(&item.home, scale)).ok().map(SmallPicture::Sheet),
+                    Some(sheet) => sheet.add_small(item.part, item.cut, tile, self.on_tile(item.monitor, &item.home)).ok().map(SmallPicture::Sheet),
                     None => Thumbnail::new(self.glass, item.part).map(SmallPicture::Plain),
                 };
             }
@@ -504,6 +549,7 @@ impl Stage {
         self.mode.set(Mode::Overview);
         self.arrange_all();
         self.cover();
+        self.tell_dock(true);
         velora_core::tasks::take_foreground(self.glass);
         self.clock.wake();
         Ok(())
@@ -525,7 +571,7 @@ impl Stage {
         self.selected.set(None);
         self.free.set(self.local(&free));
         self.mode.set(Mode::Beside);
-        let s = self.scale();
+        let s = self.scale_of(self.free_monitor());
         {
             let mut items = self.items.borrow_mut();
             let sizes: Vec<RectF> = items.iter().map(|i| i.home).collect();
@@ -549,6 +595,7 @@ impl Stage {
         self.crown(to, front);
         self.goal.set(to as f32);
         self.mode.set(Mode::Leaving);
+        self.tell_dock(false);
         self.hover.set(None);
         for item in self.items.borrow_mut().iter_mut() {
             item.goal = item.home;
@@ -596,18 +643,23 @@ impl Stage {
         RECT { left: r.left as i32 + whole.left, top: r.top as i32 + whole.top, right: r.right as i32 + whole.left, bottom: r.bottom as i32 + whole.top }
     }
 
+    fn free_monitor(&self) -> usize {
+        let r = self.free.get();
+        self.monitor_at((r.left + r.right) / 2.0, (r.top + r.bottom) / 2.0)
+    }
+
     pub fn is_shown(&self) -> bool {
         self.mode.get() != Mode::Hidden
     }
 
     fn arrange_all(&self) {
-        let (s, list) = (self.scale(), self.monitors.borrow());
+        let list = self.monitors.borrow();
         let mut items = self.items.borrow_mut();
         for space in 0..self.count.get() {
             for (m, monitor) in list.iter().enumerate() {
-                let whole = self.local(&monitor.rect);
-                let top = if m == 0 { self.strip_bottom() + 20.0 * s } else { whole.top + 56.0 * s };
-                let area = RectF { left: whole.left + 56.0 * s, top, right: whole.right - 56.0 * s, bottom: whole.bottom - 96.0 * s };
+                let (s, whole) = (monitor.scale, self.local(&monitor.rect));
+                let dock = if m == 0 { self.dock.get() + 12.0 } else { 0.0 };
+                let area = RectF { left: whole.left + 56.0 * s, top: self.strip_bottom(m) + 20.0 * s, right: whole.right - 56.0 * s, bottom: whole.bottom - dock.max(96.0) * s };
                 // Dialogs go with their window.
                 let main: Vec<usize> = (0..items.len()).filter(|i| self.dropped.get().is_none_or(|(id, _)| id != items[*i].owner) && items[*i].space == Some(space) && items[*i].monitor == m && items[*i].part == window(items[*i].owner)).collect();
                 let sizes: Vec<RectF> = main.iter().map(|i| items[*i].home).collect();
@@ -769,11 +821,12 @@ impl Stage {
     /// How large a window is while the user holds it: the nearer to the row of spaces the smaller, and over one of them
     /// as it will be in it.
     fn held_size(&self, drag: &Drag) -> f32 {
-        let tile = self.tile_scale();
+        let monitor = self.pointed();
+        let tile = self.tile_scale(monitor);
         if matches!(self.hover.get(), Some(Spot::Space(_) | Spot::RemoveSpace(_) | Spot::AddSpace)) {
             return tile;
         }
-        let near = self.strip_bottom();
+        let near = self.strip_bottom(monitor);
         let top = self.items.borrow().iter().find(|i| i.owner == drag.window && i.part == window(i.owner)).map_or(near, |i| i.goal.top);
         let far = ((self.pointer.get().1 - near) / (top.max(near + 1.0) - near)).clamp(0.0, 1.0);
         let least = (tile * 1.8).min(drag.full);
@@ -794,16 +847,17 @@ impl Stage {
     }
 
     /// The window goes into the picture of a space, to the very place it will have there. The others make room.
+    ///
+    /// It stays on its monitor, so it always goes to the row of that one.
     fn drop_in(&self, id: Id, space: usize) {
-        let (tiles, plus) = self.tiles();
-        let scale = self.tile_scale();
-        // A space that does not exist yet begins in the middle of its button.
-        let corner = tiles.get(space).map(|t| (t.left, t.top)).unwrap_or_else(|| {
-            let wide = tiles.first().map_or(plus.right - plus.left, |t| t.right - t.left);
-            ((plus.left + plus.right - wide) / 2.0, plus.top)
-        });
         for item in self.items.borrow_mut().iter_mut().filter(|i| i.owner == id) {
-            let r = self.on_tile(&item.home, scale);
+            let (tiles, plus) = self.tiles(item.monitor);
+            // A space that does not exist yet begins in the middle of its button.
+            let corner = tiles.get(space).map(|t| (t.left, t.top)).unwrap_or_else(|| {
+                let wide = tiles.first().map_or(plus.right - plus.left, |t| t.right - t.left);
+                ((plus.left + plus.right - wide) / 2.0, plus.top)
+            });
+            let r = self.on_tile(item.monitor, &item.home);
             item.goal = RectF { left: corner.0 + r.left, top: corner.1 + r.top, right: corner.0 + r.right, bottom: corner.1 + r.bottom };
         }
         self.dropped.set(Some((id, space)));
@@ -847,33 +901,35 @@ impl Stage {
         true
     }
 
-    fn strip_top(&self) -> f32 {
+    // Every monitor has its row of spaces, with its own windows in it.
+
+    fn strip_top(&self, monitor: usize) -> f32 {
         let list = self.monitors.borrow();
-        let Some(first) = list.first() else { return 0.0 };
-        let s = first.scale;
+        let Some(monitor) = list.get(monitor) else { return 0.0 };
+        let s = monitor.scale;
         let bar = self.bar.get() * s;
-        self.local(&first.rect).top + bar + TOP * s
+        self.local(&monitor.rect).top + bar + TOP * s
     }
 
-    fn strip_bottom(&self) -> f32 {
-        self.strip_top() + (TILE + LABEL) * self.scale()
+    fn strip_bottom(&self, monitor: usize) -> f32 {
+        self.strip_top(monitor) + (TILE + LABEL) * self.scale_of(monitor)
     }
 
-    /// Where the picture of each space goes in the row at the top, and the button to add one.
-    fn tiles(&self) -> (Vec<RectF>, RectF) {
+    /// Where the picture of each space goes in the row at the top of a monitor, and the button to add one.
+    fn tiles(&self, monitor: usize) -> (Vec<RectF>, RectF) {
         let list = self.monitors.borrow();
-        let Some(first) = list.first() else { return Default::default() };
-        let (s, whole) = (first.scale, self.local(&first.rect));
-        let (w, h) = tile_size(first);
+        let Some(own) = list.get(monitor) else { return Default::default() };
+        let (s, whole) = (own.scale, self.local(&own.rect));
+        let (w, h) = tile_size(own);
         let (gap, plus) = (16.0 * s, h * 0.6);
-        let top = (self.strip_top() - (1.0 - self.open.get()) * (TILE + LABEL + TOP + 60.0) * s).round();
+        let top = (self.strip_top(monitor) - (1.0 - self.open.get()) * (TILE + LABEL + TOP + 60.0) * s).round();
         row(self.count.get(), self.grown.get().value, (whole.left + whole.right) / 2.0, top, (w, h), gap, plus)
     }
 
     /// The corner of the picture of a space as if it had all its size already. What is in it does not grow: the picture
     /// opens around it.
-    fn corner(&self, tile: &RectF) -> (f32, f32) {
-        let (w, h) = self.monitors.borrow().first().map_or((0.0, 0.0), tile_size);
+    fn corner(&self, monitor: usize, tile: &RectF) -> (f32, f32) {
+        let (w, h) = self.monitors.borrow().get(monitor).map_or((0.0, 0.0), tile_size);
         ((tile.left + tile.right - w) / 2.0, (tile.top + tile.bottom - h) / 2.0)
     }
 
@@ -883,16 +939,16 @@ impl Stage {
     }
 
     /// How much smaller the picture of a space is.
-    fn tile_scale(&self) -> f32 {
+    fn tile_scale(&self, monitor: usize) -> f32 {
         let list = self.monitors.borrow();
-        list.first().map_or(0.1, |m| (TILE * m.scale).round() / height(&m.rect) as f32)
+        list.get(monitor).map_or(0.1, |m| (TILE * m.scale).round() / height(&m.rect) as f32)
     }
 
-    /// Where something of the first monitor is on the picture of its space.
-    fn on_tile(&self, r: &RectF, scale: f32) -> RectF {
-        let list = self.monitors.borrow();
-        let first = list.first().map_or(RectF::default(), |m| self.local(&m.rect));
-        RectF { left: (r.left - first.left) * scale, top: (r.top - first.top) * scale, right: (r.right - first.left) * scale, bottom: (r.bottom - first.top) * scale }
+    /// Where something of a monitor is on the picture of its space.
+    fn on_tile(&self, monitor: usize, r: &RectF) -> RectF {
+        let scale = self.tile_scale(monitor);
+        let own = self.monitors.borrow().get(monitor).map_or(RectF::default(), |m| self.local(&m.rect));
+        RectF { left: (r.left - own.left) * scale, top: (r.top - own.top) * scale, right: (r.right - own.left) * scale, bottom: (r.bottom - own.top) * scale }
     }
 
     /// How far to one side the windows of a space are now, on a monitor.
@@ -903,7 +959,7 @@ impl Stage {
 
     fn place_pictures(&self) {
         let list = self.monitors.borrow();
-        let (tiles, _) = self.tiles();
+        let rows: Vec<Vec<RectF>> = (0..list.len()).map(|m| self.tiles(m).0).collect();
         let drag = self.drag.get().filter(|d| d.moved);
         let beside = self.mode.get() == Mode::Beside;
         let (whole, open) = (self.local(&self.whole.get()), self.open.get());
@@ -929,9 +985,9 @@ impl Stage {
                 Picture::Plain(picture) => picture.show_within(r, if held { whole } else { monitor }, item.size, opacity),
             }
             // On the sheet they go with the picture of their space.
-            if let (Some(SmallPicture::Plain(small)), Some(tile)) = (&item.small, item.space.and_then(|s| tiles.get(s))) {
-                let place = self.on_tile(&item.home, self.tile_scale());
-                let (x, y) = self.corner(tile);
+            if let (Some(SmallPicture::Plain(small)), Some(tile)) = (&item.small, item.space.and_then(|s| rows[item.monitor].get(s))) {
+                let place = self.on_tile(item.monitor, &item.home);
+                let (x, y) = self.corner(item.monitor, tile);
                 let place = RectF { left: place.left + x, top: place.top + y, right: place.right + x, bottom: place.bottom + y };
                 small.show_within(place, *tile, item.size, if open > 0.02 { 1.0 } else { 0.0 });
             }
@@ -942,15 +998,15 @@ impl Stage {
             let shown = open > 0.02 && !beside;
             let window = if open > 0.0 { self.chosen(&view.theme, &list) } else { None };
             sheet.surround(&view.gfx, window, open);
-            (0..crate::model::MOST).for_each(|i| sheet.place_tile(i, tiles.get(i).filter(|_| shown).map(|t| (*t, self.corner(t)))));
+            for (m, tiles) in rows.iter().enumerate() {
+                (0..MOST).for_each(|i| sheet.place_tile(tile_number(m, i), tiles.get(i).filter(|_| shown).map(|t| (*t, self.corner(m, t)))));
+            }
             // A window that has just gone into a space goes with the picture of it, which may still be on its way.
-            if let Some((there, _, space)) = &*self.landed.borrow()
-                && let Some(tile) = tiles.get(*space)
-            {
-                let (x, y) = self.corner(tile);
+            if let Some((there, _, space)) = &*self.landed.borrow() {
                 for item in there {
-                    if let Picture::Card(card) = &item.picture {
-                        let r = self.on_tile(&item.home, self.tile_scale());
+                    if let (Picture::Card(card), Some(tile)) = (&item.picture, rows.get(item.monitor).and_then(|t| t.get(*space))) {
+                        let (x, y) = self.corner(item.monitor, tile);
+                        let r = self.on_tile(item.monitor, &item.home);
                         card.place(RectF { left: x + r.left, top: y + r.top, right: x + r.right, bottom: y + r.bottom }, 1.0);
                     }
                 }
@@ -970,7 +1026,7 @@ impl Stage {
         let monitor = self.local(&list.get(item.monitor)?.rect);
         let dx = self.shift(item.space, &monitor);
         let r = RectF { left: item.shown.left + dx, right: item.shown.right + dx, ..item.shown };
-        let look = Look { radius: bend(item), thick: (LINE * self.scale()).round().max(2.0), color: theme.colors.accent.alpha(1.0) };
+        let look = Look { radius: bend(item), thick: (LINE * self.scale_of(item.monitor)).round().max(2.0), color: theme.colors.accent.alpha(1.0) };
         (dx.abs() < monitor.right - monitor.left).then_some((r, look))
     }
 
@@ -1031,15 +1087,14 @@ impl Stage {
     }
 
     /// In the middle of a place.
-    fn write(&self, c: &Canvas, view: &View, text: &str, strong: bool, r: RectF, color: Color) {
-        let font = if strong { &view.fonts.strong } else { &view.fonts.text };
-        let Ok(layout) = view.gfx.layout(text, font, (r.right - r.left).max(1.0), r.bottom - r.top) else { return };
+    fn write(&self, c: &Canvas, gfx: &Gfx, font: &Font, text: &str, r: RectF, color: Color) {
+        let Ok(layout) = gfx.layout(text, font, (r.right - r.left).max(1.0), r.bottom - r.top) else { return };
         let used = velora_core::gfx::measure(&layout).0.min(r.right - r.left);
         c.text(&layout, (r.left + (r.right - r.left - used) / 2.0).round(), r.top, color);
     }
 
     fn draw_window(&self, c: &Canvas, view: &View, item: &Item, r: RectF) {
-        let (s, open) = (self.scale(), self.open.get());
+        let (s, open) = (self.scale_of(item.monitor), self.open.get());
         let white = Color::rgb(255, 255, 255);
         let chosen = self.is_chosen(item);
         if self.has_sheet() {
@@ -1059,11 +1114,11 @@ impl Stage {
         let titles = self.titles.borrow();
         let title = titles.iter().find(|(id, _)| *id == item.owner).map_or("", |(_, t)| t.as_str());
         let line = RectF { left: r.left, right: r.right, top: r.bottom + 6.0 * s, bottom: r.bottom + CAPTION * s };
-        self.write(c, view, title, chosen, line, white.faded(open * if chosen { 1.0 } else { 0.78 }));
+        self.write(c, &view.gfx, view.font(item.monitor, chosen), title, line, white.faded(open * if chosen { 1.0 } else { 0.78 }));
     }
 
     fn draw_overview(&self, c: &Canvas, view: &View) {
-        let (s, open) = (self.scale(), self.open.get());
+        let open = self.open.get();
         let whole = self.local(&self.whole.get());
         let white = Color::rgb(255, 255, 255);
         c.fill(whole, Color::rgb(8, 12, 18).alpha(0.58 * open));
@@ -1075,42 +1130,54 @@ impl Stage {
                 self.draw_window(c, view, item, RectF { left: item.shown.left + dx, right: item.shown.right + dx, ..item.shown });
             }
         }
-        let (tiles, plus) = self.tiles();
+        (0..list.len()).for_each(|m| self.draw_row(c, view, m));
+        let current = self.goal.get().round() as usize;
+        for (m, monitor) in list.iter().enumerate() {
+            if !self.items.borrow().iter().any(|i| i.space == Some(current) && i.monitor == m) {
+                self.write(c, &view.gfx, view.font(m, false), tr("Nothing is open here", "Aquí no hay nada abierto"), self.local(&monitor.rect), white.faded(0.7 * open));
+            }
+        }
+    }
+
+    /// The spaces, at the top of a monitor.
+    fn draw_row(&self, c: &Canvas, view: &View, m: usize) {
+        let Some(fonts) = view.fonts.get(m) else { return };
+        let (s, white) = (self.scale_of(m), Color::rgb(255, 255, 255));
+        // The others show the same spaces, but the mouse is only on one.
+        let hover = self.hover.get().filter(|_| self.pointed() == m);
+        let (tiles, plus) = self.tiles(m);
         let current = self.goal.get().round() as usize;
         for (i, tile) in tiles.iter().enumerate() {
-            let hot = matches!(self.hover.get(), Some(Spot::Space(n) | Spot::RemoveSpace(n)) if n == i);
+            let hot = matches!(hover, Some(Spot::Space(n) | Spot::RemoveSpace(n)) if n == i);
             let edge = if i == current || hot { 3.0 * s } else { 1.0 * s };
             let there = self.presence(i);
             let color = if i == current { view.theme.colors.accent.alpha(1.0) } else { white.faded(if hot { 0.9 } else { 0.35 }) };
             c.fill_round(inset(*tile, -edge, -edge), 7.0 * s, color.faded(there));
-            match &view.paper {
+            match view.papers.get(m) {
                 Some(paper) => c.image(paper, *tile, there),
                 None => c.fill(*tile, Color::rgb(24, 32, 44).faded(there)),
             }
             let name = format!("{} {}", tr("Desktop", "Escritorio"), i + 1);
             let line = RectF { left: tile.left, right: tile.right, top: tile.bottom + 5.0 * s, bottom: tile.bottom + LABEL * s };
-            self.write(c, view, &name, i == current, line, white.faded(there * if i == current || hot { 1.0 } else { 0.75 }));
+            self.write(c, &view.gfx, view.font(m, i == current), &name, line, white.faded(there * if i == current || hot { 1.0 } else { 0.75 }));
             if hot && tiles.len() > 1 {
                 let r = remove_button(tile, s);
-                if self.hover.get() == Some(Spot::RemoveSpace(i)) {
+                if hover == Some(Spot::RemoveSpace(i)) {
                     c.fill_round(r, 4.0 * s, white.faded(0.22));
                 }
-                c.text_centred(&view.gfx, "\u{E711}", &view.fonts.small_glyphs, r, white);
+                c.text_centred(&view.gfx, "\u{E711}", &fonts.small_glyphs, r, white);
             }
         }
-        if tiles.len() < crate::model::MOST {
-            let hot = self.hover.get() == Some(Spot::AddSpace);
+        if tiles.len() < MOST {
+            let hot = hover == Some(Spot::AddSpace);
             c.fill_round(plus, 7.0 * s, white.faded(if hot { 0.26 } else { 0.12 }));
-            c.text_centred(&view.gfx, "\u{E710}", &view.fonts.glyphs, plus, white);
-        }
-        if !self.items.borrow().iter().any(|i| i.space == Some(current)) {
-            let r = rect(whole.left, whole.top, width(&list[0].rect) as f32, height(&list[0].rect) as f32);
-            self.write(c, view, tr("Nothing is open here", "Aquí no hay nada abierto"), false, r, white.faded(0.7 * open));
+            c.text_centred(&view.gfx, "\u{E710}", &fonts.glyphs, plus, white);
         }
     }
 
     fn draw_beside(&self, c: &Canvas, view: &View) {
-        let (s, open, t) = (self.scale(), self.open.get(), &view.theme);
+        let monitor = self.free_monitor();
+        let (s, open, t) = (self.scale_of(monitor), self.open.get(), &view.theme);
         let back = if t.dark { Color::rgb(28, 30, 34) } else { Color::rgb(238, 240, 243) };
         c.fill_round(self.free.get(), 10.0 * s, back.alpha(0.82 * open));
         c.stroke_round(self.free.get(), 10.0 * s, s.round().max(1.0), t.colors.text.alpha(0.14 * open));
@@ -1123,7 +1190,7 @@ impl Stage {
             let titles = self.titles.borrow();
             let title = titles.iter().find(|(id, _)| *id == item.owner).map_or("", |(_, t)| t.as_str());
             let line = RectF { left: item.shown.left, right: item.shown.right, top: item.shown.bottom + 6.0 * s, bottom: item.shown.bottom + CAPTION * s };
-            self.write(c, view, title, chosen, line, t.colors.text.faded(open));
+            self.write(c, &view.gfx, view.font(monitor, chosen), title, line, t.colors.text.faded(open));
         }
     }
 
@@ -1143,6 +1210,7 @@ impl Stage {
         }
         self.dropped.set(None);
         self.mode.set(Mode::Hidden);
+        self.tell_dock(false);
         if matches!(mode, Mode::Sliding | Mode::Leaving)
             && !at_once
             && let Some(sheet) = self.view.borrow().as_ref().and_then(|v| v.sheet.as_ref())
@@ -1177,8 +1245,9 @@ impl Stage {
 
     fn hit(&self, x: f32, y: f32) -> Option<Spot> {
         if self.mode.get() == Mode::Overview {
-            let (tiles, plus) = self.tiles();
-            let s = self.scale();
+            let monitor = self.monitor_at(x, y);
+            let (tiles, plus) = self.tiles(monitor);
+            let s = self.scale_of(monitor);
             for (i, tile) in tiles.iter().enumerate() {
                 if tiles.len() > 1 && contains(&remove_button(tile, s), x, y) {
                     return Some(Spot::RemoveSpace(i));
@@ -1187,7 +1256,7 @@ impl Stage {
                     return Some(Spot::Space(i));
                 }
             }
-            if contains(&plus, x, y) && tiles.len() < crate::model::MOST {
+            if contains(&plus, x, y) && tiles.len() < MOST {
                 return Some(Spot::AddSpace);
             }
         }
@@ -1369,6 +1438,11 @@ fn bend(item: &Item) -> f32 {
     }
 }
 
+/// The picture of a space among all those of the sheet.
+fn tile_number(monitor: usize, space: usize) -> usize {
+    monitor * MOST + space
+}
+
 /// How large the picture of a space is in the row at the top.
 fn tile_size(monitor: &Monitor) -> (f32, f32) {
     let h = (TILE * monitor.scale).round();
@@ -1481,6 +1555,9 @@ fn pump() -> bool {
 
 unsafe extern "system" fn back_proc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) -> LRESULT {
     unsafe {
+        if msg == WM_DPICHANGED {
+            return LRESULT(0);
+        }
         if msg == WM_ERASEBKGND {
             let mut r = RECT::default();
             let _ = GetClientRect(hwnd, &mut r);
@@ -1526,7 +1603,9 @@ unsafe extern "system" fn glass_proc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM)
             }
             WM_KEYDOWN | WM_SYSKEYDOWN if listens => stage.on_key(VIRTUAL_KEY(w.0 as u16)),
             // Something else took the place in front.
-            WM_ACTIVATE if w.0 & 0xFFFF == 0 && listens => (stage.listener)(Choice::Leave),
+            WM_ACTIVATE if w.0 & 0xFFFF == 0 && listens => (stage.listener)(Choice::Lost),
+            // It covers monitors of different scales, and keeps its size on all of them.
+            WM_DPICHANGED => {}
             _ => return DefWindowProcW(hwnd, msg, w, l),
         }
         LRESULT(0)

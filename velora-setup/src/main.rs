@@ -4,12 +4,14 @@
 
 mod install;
 mod payload;
-mod window;
+mod release;
 
 use install::Options;
 use std::path::{Path, PathBuf};
 use velora_core::i18n::tr;
 use velora_core::log;
+use velora_core::progress::{self, Bar};
+use velora_core::releases;
 use windows::Win32::Foundation::{ERROR_ALREADY_EXISTS, GetLastError};
 use windows::Win32::System::Com::{COINIT_APARTMENTTHREADED, CoInitializeEx};
 use windows::Win32::System::Threading::CreateMutexW;
@@ -21,8 +23,15 @@ const OLDEST_WINDOWS: u32 = 19041;
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let value = |name: &str| args.iter().position(|a| a == name).and_then(|i| args.get(i + 1)).map(PathBuf::from);
-    if let (Some("--pack"), Some(programs), Some(output)) = (args.first().map(String::as_str), args.get(1), args.get(2)) {
-        if let Err(e) = payload::pack(Path::new(programs), Path::new(output)) {
+    let words: Vec<&str> = args.iter().map(String::as_str).collect();
+    let prepared = match words[..] {
+        ["--gather", folder, store, programs, version] => Some(release::gather(Path::new(folder), Path::new(store), Path::new(programs), version)),
+        ["--publish", folder, store, programs, out, version] => Some(release::publish(Path::new(folder), Path::new(store), Path::new(programs), Path::new(out), version)),
+        ["--mark", folder, version] => Some(release::mark(Path::new(folder), version)),
+        _ => None,
+    };
+    if let Some(prepared) = prepared {
+        if let Err(e) = prepared {
             eprintln!("{e}");
             std::process::exit(1);
         }
@@ -38,7 +47,9 @@ fn main() {
         if install::continue_outside(&folder) {
             return;
         }
-        window::run(tr("Velora could not be removed", "No se pudo quitar Velora"), true, move |progress| {
+        let failed = tr("Velora could not be removed", "No se pudo quitar Velora");
+        let bar = Bar { class: progress::SETUP, failed, backwards: true, from: 0.0, can_stop: false, plain: false };
+        progress::run(bar, move |progress| {
             install::uninstall(&folder, progress)
         });
         install::forget_this_copy();
@@ -53,12 +64,16 @@ fn main() {
     let failed = tr("Velora could not be installed", "No se pudo instalar Velora");
     if velora_core::win::windows_build() < OLDEST_WINDOWS {
         let needed = tr("Velora needs Windows 11, or an up to date Windows 10.", "Velora necesita Windows 11, o Windows 10 actualizado.");
-        return window::tell(failed, needed);
+        return progress::tell(failed, needed);
     }
+    // Who downloaded it did a part, and its bar was there.
+    let done = value(releases::AT).and_then(|v| v.to_str()?.parse().ok()).unwrap_or(0.0f32).clamp(0.0, 0.95);
     let options = Options {
-        folder: value("--folder").unwrap_or_else(install::default_folder),
+        folder: value("--folder").unwrap_or_else(releases::folder),
+        from: value(releases::FROM),
         start: !args.iter().any(|a| a == "--no-start"),
     };
-    window::run(failed, false, move |progress| install::install(&options, progress));
+    let bar = Bar { class: progress::SETUP, failed, backwards: false, from: done, can_stop: false, plain: done > 0.0 };
+    progress::run(bar, move |progress| install::install(&options, &|at| progress(done + (1.0 - done) * at)));
     velora_core::win::end();
 }

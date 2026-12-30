@@ -46,6 +46,7 @@ fn start(args: &[String]) -> (Location, Vec<String>) {
 
 fn main() {
     log::init("files");
+    velora_core::shortcuts::serve("files");
     if velora_keyboard::layer::is_helper() {
         return;
     }

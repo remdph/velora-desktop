@@ -16,6 +16,7 @@ mod words;
 
 fn main() {
     velora_core::log::init("monitor");
+    velora_core::shortcuts::serve("monitor");
     if velora_keyboard::layer::is_helper() {
         return;
     }

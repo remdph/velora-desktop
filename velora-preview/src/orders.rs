@@ -4,6 +4,7 @@
 use crate::marks::Form;
 use crate::view::Mode;
 use velora_core::i18n::tr;
+use velora_core::shortcuts;
 use windows::Win32::UI::Input::KeyboardAndMouse::*;
 
 /// What the pointer does on the pages.
@@ -106,7 +107,7 @@ const ALT: u8 = 4;
 
 type Key = (u8, VIRTUAL_KEY, &'static str);
 
-/// The first of each is the one that is shown.
+/// The keys at first: those of the user get here as these. The first of each is the one that is shown.
 const KEYS: &[(Order, Key)] = &[
     (Order::Open, (CTRL, VK_O, "Ctrl+O")),
     (Order::Save, (CTRL, VK_S, "Ctrl+S")),
@@ -181,8 +182,9 @@ pub fn pressed(key: VIRTUAL_KEY, ctrl: bool, shift: bool, alt: bool) -> Option<O
 }
 
 impl Order {
-    pub fn keys(self) -> &'static str {
-        KEYS.iter().find(|(o, _)| *o == self).map_or("", |(_, k)| k.2)
+    /// The keys of the user for this, as they are shown.
+    pub fn keys(self) -> String {
+        KEYS.iter().find(|(o, _)| *o == self).map_or_else(String::new, |(_, k)| shortcuts::now("preview", k.2))
     }
 
     pub fn glyph(self) -> char {
@@ -354,6 +356,13 @@ mod tests {
         assert_eq!(pressed(VK_S, true, true, false), Some(Order::SaveAs));
         assert_eq!(pressed(VK_OEM_PLUS, true, true, false), Some(Order::ZoomIn));
         assert_eq!(pressed(VK_S, false, false, false), None);
-        assert_eq!((Order::Redo.keys(), Order::Reveal.keys()), ("Ctrl+Shift+Z", ""));
+        assert!(Order::Redo.keys().ends_with("+Z") && Order::Reveal.keys().is_empty());
+    }
+
+    #[test]
+    fn all_of_them_can_be_changed() {
+        for (order, key) in KEYS {
+            assert!(shortcuts::is_known("preview", key.2), "{order:?}: {}", key.2);
+        }
     }
 }

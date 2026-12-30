@@ -6,6 +6,7 @@ The engine (`engine.rs`) and the router (`router.rs`) come from MagicKey and kee
 
 There are two independent choices:
 
+- **Your own keys** (`shortcuts.mac_…`): what each shortcut of macOS does is in `mac.rs`, and its keys in the configuration.
 - **Shortcuts** (`keyboard.shortcuts`): the Windows ones, the macOS ones, or those of each keyboard's system.
 - **Each keyboard** (`keyboard.devices`, by vendor and model): what type it is, what the keys next to the space bar do and which layout is used when typing on it.
 

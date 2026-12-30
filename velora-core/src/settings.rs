@@ -361,6 +361,13 @@ pub const PAGES: &[Page] = &[
         ..own("keyboard", ("Keyboard", "Teclado"), '\u{E765}')
     },
     Page {
+        words: "keys hotkeys keyboard combination customize atajos teclas combinación personalizar",
+        config: schema::CONFIG_SHORTCUTS,
+        theme: &[],
+        simple: &[],
+        ..own("shortcuts", ("Keyboard shortcuts", "Atajos de teclado"), '\u{E92E}')
+    },
+    Page {
         words: "console shell powershell bash colors consola intérprete colores",
         config: schema::CONFIG_TERMINAL,
         theme: schema::THEME_TERMINAL,

@@ -12,6 +12,7 @@ use velora_core::backdrop::{bounds, monitors};
 use velora_core::config::Config;
 use velora_core::ipc::{self, Command, SpacesOrder};
 use velora_core::log;
+use velora_core::shortcuts::{self, Chord};
 use velora_core::tasks;
 use velora_core::win::{class_name, create_window, height, overlap, register_class};
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM};
@@ -25,6 +26,8 @@ const TIMER_FOLLOW: usize = 2;
 const TIMER_LOOK: usize = 3;
 const TIMER_SCREEN: usize = 4;
 const TIMER_WARM: usize = 5;
+const TIMER_LOST: usize = 6;
+const TIMER_KEYS: usize = 7;
 
 pub struct Host {
     hwnd: HWND,
@@ -38,6 +41,10 @@ pub struct Host {
     carry: Cell<Option<Carry>>,
     /// Those that go out once nobody sees them.
     late: RefCell<Vec<Id>>,
+    /// How many times more it looks for the window that has taken the place of the overview.
+    waits: Cell<u32>,
+    /// How many times the keys were asked for again.
+    tries: Cell<u32>,
 }
 
 /// A window that the user is dragging, which may go to another space with them.
@@ -67,26 +74,31 @@ fn file() -> std::path::PathBuf {
     log::data_dir().join("spaces.json")
 }
 
-const KEYS: &[(SpacesOrder, HOT_KEY_MODIFIERS, VIRTUAL_KEY)] = &[
-    (SpacesOrder::Previous, HOT_KEY_MODIFIERS(MOD_CONTROL.0 | MOD_WIN.0), VK_LEFT),
-    (SpacesOrder::Next, HOT_KEY_MODIFIERS(MOD_CONTROL.0 | MOD_WIN.0), VK_RIGHT),
-    (SpacesOrder::To1, HOT_KEY_MODIFIERS(MOD_CONTROL.0 | MOD_WIN.0), VIRTUAL_KEY(b'1' as u16)),
-    (SpacesOrder::To2, HOT_KEY_MODIFIERS(MOD_CONTROL.0 | MOD_WIN.0), VIRTUAL_KEY(b'2' as u16)),
-    (SpacesOrder::To3, HOT_KEY_MODIFIERS(MOD_CONTROL.0 | MOD_WIN.0), VIRTUAL_KEY(b'3' as u16)),
-    (SpacesOrder::To4, HOT_KEY_MODIFIERS(MOD_CONTROL.0 | MOD_WIN.0), VIRTUAL_KEY(b'4' as u16)),
-    (SpacesOrder::To5, HOT_KEY_MODIFIERS(MOD_CONTROL.0 | MOD_WIN.0), VIRTUAL_KEY(b'5' as u16)),
-    (SpacesOrder::To6, HOT_KEY_MODIFIERS(MOD_CONTROL.0 | MOD_WIN.0), VIRTUAL_KEY(b'6' as u16)),
-    (SpacesOrder::New, HOT_KEY_MODIFIERS(MOD_CONTROL.0 | MOD_WIN.0), VIRTUAL_KEY(b'D' as u16)),
-    (SpacesOrder::Remove, HOT_KEY_MODIFIERS(MOD_CONTROL.0 | MOD_WIN.0), VK_F4),
-    (SpacesOrder::SendPrevious, HOT_KEY_MODIFIERS(MOD_CONTROL.0 | MOD_WIN.0 | MOD_ALT.0), VK_LEFT),
-    (SpacesOrder::SendNext, HOT_KEY_MODIFIERS(MOD_CONTROL.0 | MOD_WIN.0 | MOD_ALT.0), VK_RIGHT),
-    (SpacesOrder::TileLeft, HOT_KEY_MODIFIERS(MOD_CONTROL.0 | MOD_ALT.0), VK_LEFT),
-    (SpacesOrder::TileRight, HOT_KEY_MODIFIERS(MOD_CONTROL.0 | MOD_ALT.0), VK_RIGHT),
-    (SpacesOrder::TileUp, HOT_KEY_MODIFIERS(MOD_CONTROL.0 | MOD_ALT.0), VK_UP),
-    (SpacesOrder::TileDown, HOT_KEY_MODIFIERS(MOD_CONTROL.0 | MOD_ALT.0), VK_DOWN),
-    (SpacesOrder::Fill, HOT_KEY_MODIFIERS(MOD_CONTROL.0 | MOD_ALT.0), VK_RETURN),
-    (SpacesOrder::Restore, HOT_KEY_MODIFIERS(MOD_CONTROL.0 | MOD_ALT.0), VK_BACK),
+/// What each shortcut asks for, by its name.
+const KEYS: &[(SpacesOrder, &str)] = &[
+    (SpacesOrder::Overview, "desktops_overview"),
+    (SpacesOrder::Previous, "desktops_previous"),
+    (SpacesOrder::Next, "desktops_next"),
+    (SpacesOrder::To1, "desktops_1"),
+    (SpacesOrder::To2, "desktops_2"),
+    (SpacesOrder::To3, "desktops_3"),
+    (SpacesOrder::To4, "desktops_4"),
+    (SpacesOrder::To5, "desktops_5"),
+    (SpacesOrder::To6, "desktops_6"),
+    (SpacesOrder::New, "desktops_new"),
+    (SpacesOrder::Remove, "desktops_remove"),
+    (SpacesOrder::SendPrevious, "desktops_send_previous"),
+    (SpacesOrder::SendNext, "desktops_send_next"),
+    (SpacesOrder::TileLeft, "windows_left"),
+    (SpacesOrder::TileRight, "windows_right"),
+    (SpacesOrder::TileUp, "windows_up"),
+    (SpacesOrder::TileDown, "windows_down"),
+    (SpacesOrder::Fill, "windows_fill"),
+    (SpacesOrder::Restore, "windows_restore"),
 ];
+/// The second keys for something go this far from the first ones, and so on.
+const ANOTHER: i32 = 100;
+const ROOM: i32 = 8;
 
 /// Brings back every window that waits out of the screen. For when nobody else will.
 pub fn rescue() {
@@ -143,6 +155,8 @@ impl Host {
             front: Cell::default(),
             carry: Cell::default(),
             late: RefCell::default(),
+            waits: Cell::default(),
+            tries: Cell::default(),
         });
         HOST.with(|h| drop(h.set(host.clone())));
         host.register();
@@ -162,18 +176,22 @@ impl Host {
 
     fn register(&self) {
         let options = self.config.borrow().tiling.clone();
-        for (order, modifiers, key) in KEYS {
-            let id = *order as i32;
-            let _ = unsafe { UnregisterHotKey(Some(self.hwnd), id) };
-            let is_tile = order.is_tile();
-            if is_tile && !options.keys {
-                continue;
+        for (order, _) in KEYS {
+            (0..ROOM).for_each(|n| drop(unsafe { UnregisterHotKey(Some(self.hwnd), *order as i32 + n * ANOTHER) }));
+        }
+        let mut missing = false;
+        for (order, name) in KEYS.iter().filter(|(order, _)| options.keys || !order.is_tile()) {
+            // The desktop has Win+Tab, which is also for the switcher of applications.
+            let theirs = |c: &Chord| *order == SpacesOrder::Overview && *c == Chord::new(shortcuts::WIN, VK_TAB);
+            for (n, chord) in (0..ROOM).zip(shortcuts::chords(name).into_iter().filter(|c| !theirs(c))) {
+                // Holding it down goes through spaces, but windows must not flicker.
+                let repeats = !order.is_tile() && *order != SpacesOrder::Overview;
+                missing |= !shortcuts::register(Some(self.hwnd), *order as i32 + n * ANOTHER, chord, repeats);
             }
-            // Holding it down goes through spaces, but windows must not flicker.
-            let modifiers = if is_tile { *modifiers | MOD_NOREPEAT } else { *modifiers };
-            if let Err(e) = unsafe { RegisterHotKey(Some(self.hwnd), id, modifiers, key.0 as u32) } {
-                log!("hotkey {order:?}: {e}");
-            }
+        }
+        // Another program of Velora may be about to let go of them.
+        if missing && self.tries.replace(self.tries.get() + 1) < 3 {
+            unsafe { SetTimer(Some(self.hwnd), TIMER_KEYS, 400, None) };
         }
         let_windows_dock(!options.edges);
     }
@@ -391,11 +409,18 @@ impl Host {
     }
 
     fn chosen(&self, choice: Choice) {
+        if choice == Choice::Lost && self.stage.mode.get() == Mode::Overview {
+            // Windows says it before the other one is in front.
+            self.waits.set(20);
+            unsafe { SetTimer(Some(self.hwnd), TIMER_LOST, 10, None) };
+            return;
+        }
         if !matches!(choice, Choice::Send(..) | Choice::Still) {
             self.deliver();
         }
         let current = self.model.borrow().current;
         match choice {
+            Choice::Lost => self.stage.hide(),
             Choice::Leave if self.stage.mode.get() == Mode::Beside => self.stage.hide(),
             Choice::Leave => {
                 let kept = Some(self.front.get()).filter(|f| unsafe { IsWindow(Some(hwnd(*f))) }.as_bool() && self.model.borrow().is_here(*f) && !tasks::is_minimized(hwnd(*f)));
@@ -448,6 +473,31 @@ impl Host {
                 self.focus(Some(id));
             }
         }
+    }
+
+    /// Another window has taken the place of the overview, because the user has chosen it in the dock, for example. The
+    /// overview goes to it, in whatever space it is.
+    fn make_way(&self) {
+        let front = unsafe { GetForegroundWindow() };
+        if self.stage.mode.get() != Mode::Overview || front == self.stage.glass() {
+            return;
+        }
+        let waits = self.waits.get();
+        if front.is_invalid() && waits > 0 {
+            self.waits.set(waits - 1);
+            unsafe { SetTimer(Some(self.hwnd), TIMER_LOST, 10, None) };
+            return;
+        }
+        self.sync();
+        let front = id(root(front));
+        let to = self.model.borrow().index_of(front);
+        if let Some(to) = to {
+            if to == self.model.borrow().current || self.config.borrow().spaces.follow {
+                return self.go(to, Some(front));
+            }
+            self.focus(None);
+        }
+        self.chosen(Choice::Leave);
     }
 
     /// Spaces or their windows are not the same: the stage and the bar have to know.
@@ -671,6 +721,8 @@ impl Host {
         let _ = unsafe { KillTimer(Some(self.hwnd), timer) };
         match timer {
             TIMER_FOLLOW => self.follow(),
+            TIMER_LOST => self.make_way(),
+            TIMER_KEYS => self.register(),
             TIMER_WARM => self.stage.warm(),
             TIMER_LOOK => {
                 self.sync();
@@ -704,7 +756,8 @@ impl Host {
             self.tiling.forget_looks();
             self.warm_soon();
         }
-        if old.tiling != new.tiling {
+        if old.tiling != new.tiling || old.shortcuts != new.shortcuts {
+            self.tries.set(0);
             self.register();
         }
     }
@@ -743,7 +796,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) ->
     let handled = with(|h| {
         match msg {
             WM_HOTKEY => {
-                if let Some(order) = SpacesOrder::from_wparam(w) {
+                if let Some(order) = SpacesOrder::from_wparam(WPARAM(w.0 % ANOTHER as usize)) {
                     h.order(order);
                 }
             }

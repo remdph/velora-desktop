@@ -2,6 +2,25 @@
 
 What changes in each version of Velora Desktop. The newest one is first.
 
+## 0.5.0 — 2026-12-29
+
+### Added
+
+- **`VeloraSetup.exe`:** a small program of about a megabyte that downloads the last version and installs it. It is the same file in every version, so that Windows can get to know it. If something is missing or damaged, running it again puts it right. The complete installer is still there, to install without a connection.
+
+- **Overview on every monitor:** each one has its own row of spaces at the top, with the windows that are on it. Until now only the main one did, and the others only showed their windows.
+- **Overview and Dock:** the Dock is on screen while the overview is, even if it is set to hide. Choosing an application in it closes the overview and goes to its window, in whatever space it is.
+- **Keyboard shortcuts of your own:** *Settings → Keyboard shortcuts* has all of them, 294 in 17 groups: those that work everywhere, those of windows, desktops and captures, those of macOS, and those of each application. Click on one and press the new keys. It can have more than one, or none, and it tells when some keys already belong to something else. Menus show the keys there are now.
+- **Things that had no keys and can have them now:** open the monitor or Settings, all the applications, show the desktop, minimize, hide or close the application, copy the screen or a part of it, and some of the terminal.
+- **Alt+Tab on every monitor:** the switcher is seen on all of them at once. *Settings → System* can leave it only on the one where the pointer is, whatever window is in use. Until now it was on the monitor of that window.
+
+### Changed
+
+- **Dock:** a click opens the application, or brings its window to the front if it has one. With more than one, the click shows a picture of each to choose from, and another click puts them away. Resting the mouse on an icon only shows its name. *Settings → Dock* still has the way it was before.
+- **Updates download only the programs that change**, instead of everything. If the connection breaks, they go on from where they were.
+- The version of Velora is no longer inside each program, but in a list next to them. The one in the properties of a file is the version in which it last changed.
+- A copy of Velora made from its source no longer looks for new versions, which would have taken its place.
+
 ## 0.4.0 — 2026-12-29
 
 ### Added

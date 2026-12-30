@@ -1,4 +1,4 @@
-//! The windows of an application, seen over its icon while the mouse rests on it.
+//! The windows of an application, seen over its icon after clicking on it, or while the mouse rests on it.
 
 use crate::apps::App;
 use std::cell::Cell;

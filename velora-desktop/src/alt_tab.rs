@@ -1,7 +1,10 @@
 //! The application switcher behind Alt+Tab. It works like the one in macOS: one icon per application, most
 //! recent first, and the choice is made by letting go of Alt. The arrow down shows the windows of one.
 //!
-//! The keys are ordinary hotkeys. Explorer owns them while it is the shell; without it nobody does, and unlike
+//! It is on every monitor, or only where the pointer is, as the user prefers. All of them show the same; the one where the
+//! pointer is has the keyboard.
+//!
+//! The user can choose others. The keys are ordinary hotkeys. Explorer owns them while it is the shell; without it nobody does, and unlike
 //! a keyboard hook they also arrive while a program run as administrator is in front.
 
 use crate::app;
@@ -18,6 +21,7 @@ use velora_core::process;
 use velora_core::log;
 use velora_core::material::{self, Applied, Material, Shape};
 use velora_core::shell::images::app_icon;
+use velora_core::shortcuts::{self, Chord};
 use velora_core::thumbnail::Thumbnail;
 use velora_core::tasks::{Identifier, Identity, app_windows, bring_forward, focus, is_minimized, take_foreground};
 use velora_core::win::*;
@@ -50,6 +54,8 @@ const CANCEL_SHIFT: i32 = 25;
 /// The same with the Windows key: Cmd on an Apple keyboard, when a window of administrator is in front and the
 /// keyboard layer cannot turn it into Alt.
 const WITH_WINDOWS: i32 = 10;
+/// And with the keys of the user, if they are not Alt+Tab.
+const OWN: i32 = 20;
 
 /// An application with windows, most recently used first.
 #[derive(Clone)]
@@ -86,14 +92,31 @@ pub struct AltTab {
     /// The last one, while it fades.
     leaving: RefCell<Option<Rc<Session>>>,
     started: Cell<bool>,
-    /// The key above Tab in the layout in use, whatever it types: it goes through the windows of one application.
-    above_tab: Cell<u16>,
-    /// The modifier of this session is the Windows key and not Alt.
-    windows_key: Cell<bool>,
+    /// What goes through the windows of one application: the key above Tab in the layout in use, whatever it types, or the
+    /// one that the user prefers.
+    window_key: Cell<u16>,
+    /// What keeps this session open, as in `shortcuts`.
+    held: Cell<u8>,
     /// When that key was pressed, until it is released. Windows repeats the hotkey meanwhile.
     holding: Cell<Option<Instant>>,
     /// Windows in the order they were first seen, which does not change with use, to go through all of them.
     order: RefCell<Vec<isize>>,
+}
+
+/// The names of the shortcuts of this.
+const SWITCH: &str = "general_switch";
+const WINDOWS: &str = "general_windows";
+/// What can keep it open.
+const HOLDING: u8 = shortcuts::CTRL | shortcuts::ALT | shortcuts::WIN;
+
+fn holders() -> impl Iterator<Item = (u8, &'static [VIRTUAL_KEY])> {
+    let all: [(u8, &[VIRTUAL_KEY]); 3] = [(shortcuts::CTRL, &[VK_CONTROL]), (shortcuts::ALT, &[VK_MENU]), (shortcuts::WIN, &[VK_LWIN, VK_RWIN])];
+    all.into_iter()
+}
+
+/// Whether Win+Tab, which gets here, is for the overview.
+fn has_overview() -> bool {
+    shortcuts::chords("desktops_overview").contains(&Chord::new(shortcuts::WIN, VK_TAB))
 }
 
 /// How a session ends.
@@ -139,19 +162,26 @@ impl AltTab {
             session: RefCell::default(),
             leaving: RefCell::default(),
             started: Cell::default(),
-            above_tab: Cell::default(),
-            windows_key: Cell::default(),
+            window_key: Cell::default(),
+            held: Cell::new(shortcuts::ALT),
             holding: Cell::default(),
             order: RefCell::default(),
         }
     }
 
     pub fn start(&self) {
-        self.register_both(NEXT, HOT_KEY_MODIFIERS(0), VK_TAB);
-        self.register_both(PREVIOUS, MOD_SHIFT, VK_TAB);
         self.started.set(true);
-        self.above_tab.set(0);
+        self.register_pair(NEXT, SWITCH, VK_TAB.0);
+        self.window_key.set(0);
         self.follow_layout(0);
+    }
+
+    /// Takes the keys that the user has now.
+    pub fn renew(&self) {
+        if self.started.get() {
+            self.stop();
+            self.start();
+        }
     }
 
     /// The key above Tab has another code in each layout. 0 stands for that of this program.
@@ -161,33 +191,55 @@ impl AltTab {
             return;
         }
         let layout = if layout == 0 { unsafe { GetKeyboardLayout(0) } } else { HKL(layout as *mut _) };
-        let key = unsafe { MapVirtualKeyExW(ABOVE_TAB, MAPVK_VSC_TO_VK, Some(layout)) } as u16;
-        if key == 0 || self.above_tab.replace(key) == key {
+        let above_tab = unsafe { MapVirtualKeyExW(ABOVE_TAB, MAPVK_VSC_TO_VK, Some(layout)) } as u16;
+        let own = shortcuts::chords(WINDOWS).first().map(|c| c.key).filter(|key| *key != shortcuts::ABOVE_TAB);
+        let key = own.unwrap_or(above_tab);
+        if key == 0 || self.window_key.replace(key) == key {
             return;
         }
-        self.unregister(&[NEXT_WINDOW, PREVIOUS_WINDOW, NEXT_WINDOW + WITH_WINDOWS, PREVIOUS_WINDOW + WITH_WINDOWS]);
-        self.register_both(NEXT_WINDOW, HOT_KEY_MODIFIERS(0), VIRTUAL_KEY(key));
-        self.register_both(PREVIOUS_WINDOW, MOD_SHIFT, VIRTUAL_KEY(key));
+        [0, WITH_WINDOWS, OWN].into_iter().for_each(|with| self.unregister(&[NEXT_WINDOW + with, PREVIOUS_WINDOW + with]));
+        self.register_pair(NEXT_WINDOW, WINDOWS, above_tab);
     }
 
     pub fn stop(&self) {
         self.finish(End::Yield);
         self.started.set(false);
         for id in [NEXT, PREVIOUS, NEXT_WINDOW, PREVIOUS_WINDOW] {
-            self.unregister(&[id, id + WITH_WINDOWS]);
+            self.unregister(&[id, id + WITH_WINDOWS, id + OWN]);
         }
     }
 
-    /// With Alt, and with the Windows key.
-    fn register_both(&self, id: i32, more: HOT_KEY_MODIFIERS, key: VIRTUAL_KEY) {
-        self.register(id, MOD_ALT | more, key);
-        self.register(id + WITH_WINDOWS, MOD_WIN | more, key);
+    /// Forwards, and backwards with Shift. `usual`: the key that goes with Alt, and with the Windows key, unless the user has
+    /// changed it. Those that are for something else now are left alone.
+    fn register_pair(&self, id: i32, name: &str, usual: u16) {
+        let pair = |id: i32, mods: u8, key: u16| {
+            self.register(id, shortcuts::modifiers(mods), VIRTUAL_KEY(key));
+            self.register(id + 1, shortcuts::modifiers(mods) | MOD_SHIFT, VIRTUAL_KEY(key));
+        };
+        let wanted = shortcuts::chords(name).first().copied();
+        let is_usual = wanted.is_some_and(|c| c.mods == shortcuts::ALT && shortcuts::here(c.key) == shortcuts::here(usual) || c.key == shortcuts::ABOVE_TAB && c.mods == shortcuts::ALT);
+        if let Some(own) = wanted.filter(|c| !is_usual && c.mods & HOLDING != 0) {
+            pair(id + OWN, own.mods & !shortcuts::SHIFT, if own.key == shortcuts::ABOVE_TAB { usual } else { own.key });
+        }
+        // The layer of macOS turns Cmd+Tab into Alt+Tab, whatever the user has for the keyboards of Windows.
+        let free = |mods: u8| !shortcuts::is_taken(Chord { mods, key: usual }, name);
+        if is_usual || velora_keyboard::remote::is_on() && free(shortcuts::ALT) {
+            pair(id, shortcuts::ALT, usual);
+        }
+        if name == SWITCH && has_overview() || free(shortcuts::WIN) {
+            pair(id + WITH_WINDOWS, shortcuts::WIN, usual);
+        }
     }
 
-    /// Whether the modifier that keeps the switcher open is still down.
+    /// Whether what keeps the switcher open is still down.
     fn is_held(&self) -> bool {
         let down = |key: VIRTUAL_KEY| unsafe { GetAsyncKeyState(key.0 as i32) } < 0;
-        if self.windows_key.get() { down(VK_LWIN) || down(VK_RWIN) } else { down(VK_MENU) }
+        holders().filter(|(bit, _)| self.held.get() & bit != 0).all(|(_, keys)| keys.iter().any(|k| down(*k)))
+    }
+
+    /// Whether a key that was released is one of those.
+    fn was_holding(&self, key: VIRTUAL_KEY) -> bool {
+        holders().any(|(bit, keys)| self.held.get() & bit != 0 && keys.contains(&key))
     }
 
     fn register(&self, id: i32, modifiers: HOT_KEY_MODIFIERS, key: VIRTUAL_KEY) {
@@ -281,15 +333,18 @@ impl AltTab {
     /// Handles a hotkey. Returns whether it was one of ours.
     pub fn on_hotkey(&self, id: i32, scene: &Rc<app::Scene>) -> bool {
         let with_windows = (NEXT + WITH_WINDOWS..=PREVIOUS_WINDOW + WITH_WINDOWS).contains(&id);
+        let own = (NEXT + OWN..=PREVIOUS_WINDOW + OWN).contains(&id);
         // On a Windows keyboard those keys show everything that is open. In front of a window of administrator they may be
         // Cmd+Tab on one of Apple, which nobody has translated.
         let of_windows = || scene.config.keyboard.shortcuts != "macos" && !is_out_of_reach(unsafe { GetForegroundWindow() });
-        if with_windows && id == NEXT + WITH_WINDOWS && self.session().is_none() && of_windows() && process::ask_spaces(SpacesOrder::Overview) {
+        if with_windows && id == NEXT + WITH_WINDOWS && self.session().is_none() && has_overview() && of_windows() && process::ask_spaces(SpacesOrder::Overview) {
             return true;
         }
-        let id = if with_windows { id - WITH_WINDOWS } else { id };
+        let id = id - if with_windows { WITH_WINDOWS } else if own { OWN } else { 0 };
         if (NEXT..=PREVIOUS_WINDOW).contains(&id) && self.session().is_none() {
-            self.windows_key.set(with_windows);
+            let name = if id < NEXT_WINDOW { SWITCH } else { WINDOWS };
+            let theirs = || shortcuts::chords(name).first().map_or(shortcuts::ALT, |c| c.mods & HOLDING);
+            self.held.set(if with_windows { shortcuts::WIN } else if own { theirs() } else { shortcuts::ALT });
         }
         match id {
             NEXT_WINDOW | PREVIOUS_WINDOW if self.holding.get().is_some() => {}
@@ -328,7 +383,7 @@ impl AltTab {
     /// Looks at the key above Tab while it is down.
     pub fn watch_window_key(&self, scene: &Rc<app::Scene>) {
         let down = |key: u16| unsafe { GetAsyncKeyState(key as i32) } < 0;
-        let Some(since) = self.holding.get().filter(|_| down(self.above_tab.get())) else {
+        let Some(since) = self.holding.get().filter(|_| down(self.window_key.get())) else {
             self.holding.set(None);
             let _ = unsafe { KillTimer(Some(self.owner), app::TIMER_WINDOW_KEY) };
             return;
@@ -401,18 +456,17 @@ impl AltTab {
         let root = unsafe { GetAncestor(before, GA_ROOTOWNER) };
         // With the desktop in front, the first application is already somewhere to go.
         let inside = entries[0].windows.iter().any(|h| *h == root || *h == before);
-        let monitor = monitor_of(scene, if inside { before } else { HWND::default() });
+        let (monitor, beside) = places(&scene.monitors, cursor(), scene.config.system.alt_tab_all_monitors);
         let session = Rc::new(Session {
-            hwnd,
+            main: Panel::new(hwnd, monitor),
+            beside,
+            others: OnceCell::new(),
+            gone: Cell::default(),
             before,
             scene: scene.clone(),
-            monitor,
             selected: Cell::new(first(entries.len(), inside && !held, forward || held)),
             window: Cell::default(),
             entries: RefCell::new(entries),
-            view: OnceCell::new(),
-            layout: RefCell::default(),
-            thumbnails: RefCell::default(),
             pointer: Cell::new(cursor()),
             pressed: Cell::new(Instant::now()),
             stepped: Cell::new(Instant::now()),
@@ -422,8 +476,10 @@ impl AltTab {
             session.window.set(Some(0));
         }
         self.session.replace(Some(session));
-        self.register(CANCEL, MOD_ALT, VK_ESCAPE);
-        self.register(CANCEL_SHIFT, MOD_ALT | MOD_SHIFT, VK_ESCAPE);
+        // With the Windows key, that of Alt is enough: it is only for when the panel does not have the keyboard.
+        let with = shortcuts::modifiers(if self.held.get() == shortcuts::WIN { shortcuts::ALT } else { self.held.get() });
+        self.register(CANCEL, with, VK_ESCAPE);
+        self.register(CANCEL_SHIFT, with | MOD_SHIFT, VK_ESCAPE);
         unsafe {
             SetTimer(Some(hwnd), TIMER_SHOW, if held { 1 } else { SHOW_AFTER }, None);
             SetTimer(Some(hwnd), TIMER_WATCH, 15, None);
@@ -446,9 +502,20 @@ impl AltTab {
             let _ = unsafe { SetForegroundWindow(session.before) };
         }
         // It goes on being seen while it fades.
-        let hwnd = session.hwnd;
+        let windows: Vec<HWND> = session.panels().map(|p| p.hwnd).collect();
         self.leaving.replace(Some(session));
-        velora_core::fade::vanish(hwnd);
+        windows.into_iter().for_each(velora_core::fade::vanish);
+    }
+
+    /// Lets go of the last session once none of its windows is left.
+    fn forget(&self, hwnd: HWND) {
+        let ended = self.leaving.borrow().as_ref().is_some_and(|s| {
+            s.panel(hwnd).is_some() && {
+                s.gone.set(s.gone.get() + 1);
+                s.gone.get() == s.panels().count()
+            }
+        });
+        let _ended = ended.then(|| self.leaving.take());
     }
 
     /// Drops what was closed meanwhile, for instance with Q.
@@ -496,17 +563,12 @@ fn first(count: usize, inside: bool, forward: bool) -> usize {
     }
 }
 
-fn monitor_of(scene: &app::Scene, hwnd: HWND) -> Monitor {
-    let p = if hwnd.is_invalid() {
-        cursor()
-    } else {
-        let mut r = RECT::default();
-        let _ = unsafe { GetWindowRect(hwnd, &mut r) };
-        POINT { x: (r.left + r.right) / 2, y: (r.top + r.bottom) / 2 }
-    };
+/// Where it is shown: the monitor where the pointer is, whatever window is in use, and the other ones if it is on `all`.
+fn places(monitors: &[Monitor], p: POINT, all: bool) -> (Monitor, Vec<Monitor>) {
     let holds = |m: &&Monitor| (m.rect.left..m.rect.right).contains(&p.x) && (m.rect.top..m.rect.bottom).contains(&p.y);
-    let primary = || scene.monitors.iter().find(|m| m.primary).or(scene.monitors.first());
-    *scene.monitors.iter().find(holds).or_else(primary).expect("there is always a monitor")
+    let primary = || monitors.iter().find(|m| m.primary).or(monitors.first());
+    let here = *monitors.iter().find(holds).or_else(primary).expect("there is always a monitor");
+    (here, monitors.iter().filter(|m| all && m.rect != here.rect).copied().collect())
 }
 
 fn cloak(hwnd: HWND, on: bool) {
@@ -535,19 +597,30 @@ struct Layout {
     windows: Vec<(RectF, RectF)>,
 }
 
-struct Session {
+/// What is seen on one monitor.
+struct Panel {
     hwnd: HWND,
+    monitor: Monitor,
+    view: OnceCell<View>,
+    layout: RefCell<Layout>,
+    thumbnails: RefCell<Vec<Option<Thumbnail>>>,
+}
+
+struct Session {
+    /// The one with the keyboard.
+    main: Panel,
+    /// The other monitors, and their panels once they are going to be seen.
+    beside: Vec<Monitor>,
+    others: OnceCell<Vec<Panel>>,
+    /// How many of its windows are gone.
+    gone: Cell<usize>,
     /// Window the user was in.
     before: HWND,
     scene: Rc<app::Scene>,
-    monitor: Monitor,
     entries: RefCell<Vec<Entry>>,
     selected: Cell<usize>,
     /// Selected window of that application, while its windows are shown.
     window: Cell<Option<usize>>,
-    view: OnceCell<View>,
-    layout: RefCell<Layout>,
-    thumbnails: RefCell<Vec<Option<Thumbnail>>>,
     /// Where the pointer was; until it moves it does not select anything.
     pointer: Cell<POINT>,
     /// When the hotkey last arrived, and when it last moved the selection.
@@ -564,8 +637,33 @@ fn fit(count: usize, icon: f32, spacing: f32, room: f32) -> (f32, f32) {
 }
 
 impl Session {
+    fn panels(&self) -> impl Iterator<Item = &Panel> {
+        std::iter::once(&self.main).chain(self.others.get().into_iter().flatten())
+    }
+
+    fn panel(&self, hwnd: HWND) -> Option<&Panel> {
+        self.panels().find(|p| p.hwnd == hwnd)
+    }
+
     fn invalidate(&self) {
-        let _ = unsafe { InvalidateRect(Some(self.hwnd), None, false) };
+        self.panels().for_each(Panel::invalidate);
+    }
+
+    fn arrange(&self) {
+        self.panels().for_each(|p| p.arrange(self));
+    }
+
+    /// Uncovers the panels, first the one where the user is.
+    fn show(&self) -> Result<()> {
+        self.main.show(self)?;
+        let open = |m: &Monitor| Panel::beside(*m).inspect_err(|e| log!("switcher on another monitor: {e}")).ok();
+        let _ = self.others.set(self.beside.iter().filter_map(open).collect());
+        for panel in self.others.get().into_iter().flatten() {
+            if let Err(e) = panel.show(self) {
+                log!("switcher on another monitor: {e}");
+            }
+        }
+        Ok(())
     }
 
     /// Windows to bring forward, the one to focus first.
@@ -637,6 +735,68 @@ impl Session {
         }
     }
 
+    /// Asks the selected application to close, which lets it save first.
+    fn quit(&self) {
+        let entries = self.entries.borrow();
+        let windows = &entries[self.selected.get()].windows;
+        let chosen = self.window.get().map_or(&windows[..], |i| &windows[i..=i]);
+        for hwnd in chosen {
+            let _ = unsafe { PostMessageW(Some(*hwnd), WM_SYSCOMMAND, WPARAM(SC_CLOSE as usize), LPARAM(0)) };
+        }
+    }
+
+    fn hide(&self) {
+        for hwnd in &self.entries.borrow()[self.selected.get()].windows {
+            let _ = unsafe { ShowWindowAsync(*hwnd, SW_MINIMIZE) };
+        }
+    }
+
+    fn on_key(&self, key: VIRTUAL_KEY) {
+        match key {
+            VK_RIGHT => self.walk(true),
+            VK_LEFT => self.walk(false),
+            VK_DOWN => self.show_windows(true),
+            VK_UP => self.show_windows(false),
+            VK_HOME | VK_END => {
+                let last = key == VK_END;
+                let entries = self.entries.borrow();
+                let end = |count: usize| if last { count - 1 } else { 0 };
+                match self.window.get() {
+                    Some(_) => self.window.set(Some(end(entries[self.selected.get()].windows.len()))),
+                    None => self.selected.set(end(entries.len())),
+                }
+                self.invalidate();
+            }
+            VK_RETURN | VK_SPACE => app::app().alt_tab.finish(End::Accept),
+            VK_ESCAPE => app::app().alt_tab.finish(End::Cancel),
+            VK_Q | VK_DELETE => self.quit(),
+            VK_H => self.hide(),
+            _ => {}
+        }
+    }
+}
+
+impl Panel {
+    fn new(hwnd: HWND, monitor: Monitor) -> Self {
+        Self { hwnd, monitor, view: OnceCell::new(), layout: RefCell::default(), thumbnails: RefCell::default() }
+    }
+
+    /// One for a monitor where the keyboard is not. A click on it does not take the keyboard from the main one, which would
+    /// put an end to the choice.
+    fn beside(monitor: Monitor) -> Result<Self> {
+        let m = monitor.rect;
+        let area = RECT { right: m.left + 1, bottom: m.top + 1, ..m };
+        let ex = WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | WS_EX_NOREDIRECTIONBITMAP;
+        let hwnd = create_window(CLASS, "Velora", ex, WS_POPUP, area, None)?;
+        cloak(hwnd, true);
+        let _ = unsafe { ShowWindow(hwnd, SW_SHOWNOACTIVATE) };
+        Ok(Self::new(hwnd, monitor))
+    }
+
+    fn invalidate(&self) {
+        let _ = unsafe { InvalidateRect(Some(self.hwnd), None, false) };
+    }
+
     fn hit(&self, p: POINT) -> Option<Spot> {
         let layout = self.layout.borrow();
         let (x, y) = (p.x as f32, p.y as f32);
@@ -645,12 +805,12 @@ impl Session {
     }
 
     /// Creates what is needed to paint, and uncovers the window.
-    fn show(&self) -> Result<()> {
-        let (theme, s) = (&self.scene.theme, self.monitor.scale);
+    fn show(&self, session: &Session) -> Result<()> {
+        let (theme, s) = (&session.scene.theme, self.monitor.scale);
         let look = &theme.switcher;
         let material = Material::new(self.hwnd);
         let applied = material.apply(theme, &look.material, Shape::Floating(look.radius), s);
-        let gfx = &self.scene.gfx;
+        let gfx = &session.scene.gfx;
         let view = View {
             surface: Surface::new(gfx, self.hwnd, 1, 1, true)?,
             material,
@@ -659,21 +819,21 @@ impl Session {
             small: gfx.font(&theme.fonts.text, (look.font_size - 2.0).max(8.0) * s, gfx::REGULAR)?,
         };
         let _ = self.view.set(view);
-        self.arrange();
-        self.paint()?;
+        self.arrange(session);
+        self.paint(session)?;
         cloak(self.hwnd, false);
         Ok(())
     }
 
     /// Lays out the panel and gives the window its size, centred on the monitor.
-    fn arrange(&self) {
+    fn arrange(&self, session: &Session) {
         let Some(view) = self.view.get() else { return };
-        let (look, s) = (&self.scene.theme.switcher, self.monitor.scale);
+        let (look, s) = (&session.scene.theme.switcher, self.monitor.scale);
         let (wide, tall) = (width(&self.monitor.rect) as f32, height(&self.monitor.rect) as f32);
         let padding = (look.padding * s).round();
         let room = wide * 0.92 - 2.0 * padding;
-        let entries = self.entries.borrow();
-        let entry = &entries[self.selected.get()];
+        let entries = session.entries.borrow();
+        let entry = &entries[session.selected.get()];
         let (cell, icon) = fit(entries.len(), look.icon_size * s, look.spacing * s, room);
 
         let mut thumbnails = self.thumbnails.borrow_mut();
@@ -681,7 +841,7 @@ impl Session {
         let (mut tiles, mut below) = (Vec::new(), (0.0, 0.0));
         let title = (26.0 * s).round();
         let edge = (8.0 * s).round();
-        if self.window.get().is_some() {
+        if session.window.get().is_some() {
             thumbnails.extend(entry.windows.iter().map(|h| Thumbnail::new(self.hwnd, *h)));
             let shapes: Vec<f32> = thumbnails.iter().map(|t| t.as_ref().and_then(Thumbnail::aspect).unwrap_or(1.6)).collect();
             let gap = 2.0 * edge + (6.0 * s).round();
@@ -731,16 +891,16 @@ impl Session {
         self.invalidate();
     }
 
-    fn paint(&self) -> Result<()> {
+    fn paint(&self, session: &Session) -> Result<()> {
         let Some(view) = self.view.get() else { return Ok(()) };
-        view.surface.draw(|c| self.draw(c, view))
+        view.surface.draw(|c| self.draw(c, view, session))
     }
 
-    fn draw(&self, c: &Canvas, view: &View) -> Result<()> {
-        let (t, s) = (&self.scene.theme, self.monitor.scale);
-        let (look, gfx) = (&t.switcher, &self.scene.gfx);
+    fn draw(&self, c: &Canvas, view: &View, session: &Session) -> Result<()> {
+        let (t, s) = (&session.scene.theme, self.monitor.scale);
+        let (look, gfx) = (&t.switcher, &session.scene.gfx);
         let layout = self.layout.borrow();
-        let entries = self.entries.borrow();
+        let entries = session.entries.borrow();
         view.applied.draw(c, layout.size.0, layout.size.1);
         let inner = (look.radius * 0.75).max(2.0) * s;
         let mark = |r: RectF, framed: bool| {
@@ -753,10 +913,10 @@ impl Session {
         let app = &app::app().alt_tab;
         let icons = app.icons.borrow();
         for (i, (entry, cell)) in entries.iter().zip(&layout.cells).enumerate() {
-            if i == self.selected.get() {
+            if i == session.selected.get() {
                 let i = (3.0 * s).round();
                 let r = RectF { left: cell.left + i, top: cell.top + i, right: cell.right - i, bottom: cell.bottom - i };
-                mark(r, self.window.get().is_none());
+                mark(r, session.window.get().is_none());
             }
             if let Some(icon) = icons.get(&entry.icon) {
                 let edge = ((cell.right - cell.left - layout.icon) / 2.0).round();
@@ -764,7 +924,7 @@ impl Session {
             }
         }
 
-        let (Some(entry), Some(cell)) = (entries.get(self.selected.get()), layout.cells.get(self.selected.get())) else {
+        let (Some(entry), Some(cell)) = (entries.get(session.selected.get()), layout.cells.get(session.selected.get())) else {
             return Ok(());
         };
         let padding = (look.padding * s).round();
@@ -776,7 +936,7 @@ impl Session {
         c.text(&name, x.round(), layout.label, t.colors.text);
 
         for (i, ((cell, picture), hwnd)) in layout.windows.iter().zip(&entry.windows).enumerate() {
-            if self.window.get() == Some(i) {
+            if session.window.get() == Some(i) {
                 mark(*cell, true);
             }
             let title = window_text(*hwnd);
@@ -793,46 +953,6 @@ impl Session {
         }
         Ok(())
     }
-
-    /// Asks the selected application to close, which lets it save first.
-    fn quit(&self) {
-        let entries = self.entries.borrow();
-        let windows = &entries[self.selected.get()].windows;
-        let chosen = self.window.get().map_or(&windows[..], |i| &windows[i..=i]);
-        for hwnd in chosen {
-            let _ = unsafe { PostMessageW(Some(*hwnd), WM_SYSCOMMAND, WPARAM(SC_CLOSE as usize), LPARAM(0)) };
-        }
-    }
-
-    fn hide(&self) {
-        for hwnd in &self.entries.borrow()[self.selected.get()].windows {
-            let _ = unsafe { ShowWindowAsync(*hwnd, SW_MINIMIZE) };
-        }
-    }
-
-    fn on_key(&self, key: VIRTUAL_KEY) {
-        match key {
-            VK_RIGHT => self.walk(true),
-            VK_LEFT => self.walk(false),
-            VK_DOWN => self.show_windows(true),
-            VK_UP => self.show_windows(false),
-            VK_HOME | VK_END => {
-                let last = key == VK_END;
-                let entries = self.entries.borrow();
-                let end = |count: usize| if last { count - 1 } else { 0 };
-                match self.window.get() {
-                    Some(_) => self.window.set(Some(end(entries[self.selected.get()].windows.len()))),
-                    None => self.selected.set(end(entries.len())),
-                }
-                self.invalidate();
-            }
-            VK_RETURN | VK_SPACE => app::app().alt_tab.finish(End::Accept),
-            VK_ESCAPE => app::app().alt_tab.finish(End::Cancel),
-            VK_Q | VK_DELETE => self.quit(),
-            VK_H => self.hide(),
-            _ => {}
-        }
-    }
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -845,17 +965,17 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) ->
     let app = app::app();
     let switcher = &app.alt_tab;
     if msg == WM_NCDESTROY {
-        let gone = switcher.leaving.borrow().as_ref().is_some_and(|s| s.hwnd == hwnd);
-        let _gone = gone.then(|| switcher.leaving.take());
+        switcher.forget(hwnd);
     }
-    let Some(session) = switcher.session().filter(|s| s.hwnd == hwnd) else {
+    let session = switcher.session();
+    let Some((session, panel)) = session.as_ref().and_then(|s| Some((s, s.panel(hwnd)?))) else {
         return unsafe { DefWindowProcW(hwnd, msg, w, l) };
     };
     unsafe {
         match msg {
             WM_PAINT => {
                 let _ = ValidateRect(Some(hwnd), None);
-                if let Err(e) = session.paint() {
+                if let Err(e) = panel.paint(session) {
                     log!("switcher: {e}");
                     app.device_lost();
                 }
@@ -868,10 +988,11 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) ->
                     switcher.finish(End::Yield);
                 }
             }
+            // The keyboard stays in the main one. Its style is not enough for that between windows of the same program.
+            WM_MOUSEACTIVATE if hwnd != session.main.hwnd => return LRESULT(MA_NOACTIVATE as isize),
             WM_KEYDOWN | WM_SYSKEYDOWN => session.on_key(VIRTUAL_KEY(w.0 as u16)),
             WM_KEYUP | WM_SYSKEYUP => {
-                let key = VIRTUAL_KEY(w.0 as u16);
-                if if switcher.windows_key.get() { key == VK_LWIN || key == VK_RWIN } else { key == VK_MENU } {
+                if switcher.was_holding(VIRTUAL_KEY(w.0 as u16)) {
                     switcher.finish(End::Accept);
                 }
             }
@@ -880,13 +1001,13 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) ->
             WM_MOUSEMOVE => {
                 let p = cursor();
                 if session.pointer.replace(p) != p
-                    && let Some(spot) = session.hit(point_from(l))
+                    && let Some(spot) = panel.hit(point_from(l))
                 {
                     session.select(spot);
                 }
             }
             WM_LBUTTONUP => {
-                if let Some(spot) = session.hit(point_from(l)) {
+                if let Some(spot) = panel.hit(point_from(l)) {
                     session.select(spot);
                     switcher.finish(End::Accept);
                 }
@@ -902,7 +1023,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) ->
                 if !switcher.is_held() {
                     switcher.finish(End::Accept);
                 } else if session.ticks.replace(session.ticks.get() + 1) % 10 == 9 {
-                    switcher.prune(&session);
+                    switcher.prune(session);
                 }
             }
             _ => return DefWindowProcW(hwnd, msg, w, l),
@@ -943,6 +1064,23 @@ mod tests {
         // From the desktop, the last application used is one step away.
         assert_eq!(first(5, false, true), 0);
         assert_eq!(first(1, true, true), 0);
+    }
+
+    #[test]
+    fn it_is_on_every_monitor_or_where_the_pointer_is() {
+        let monitor = |left: i32, primary: bool| Monitor { rect: RECT { left, top: 0, right: left + 1920, bottom: 1080 }, scale: 1.0, primary };
+        let all = [monitor(0, true), monitor(-1920, false), monitor(1920, false)];
+        let lefts = |x: i32, on_all: bool| {
+            let (main, others) = places(&all, POINT { x, y: 500 }, on_all);
+            (main.rect.left, others.iter().map(|m| m.rect.left).collect::<Vec<_>>())
+        };
+        assert_eq!(lefts(2000, true), (1920, vec![0, -1920]));
+        assert_eq!(lefts(2000, false), (1920, vec![]));
+        assert_eq!(lefts(-1, false), (-1920, vec![]));
+        // In a corner that no monitor covers, the main one.
+        assert_eq!(lefts(9000, false), (0, vec![]));
+        // With only one there is nothing else to show.
+        assert_eq!(places(&all[..1], POINT::default(), true), (all[0], vec![]));
     }
 
     #[test]

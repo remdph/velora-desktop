@@ -311,6 +311,7 @@ pub const DESKTOPS: &[Block] = &[
         items: &[
             size("switcher-size", ("Size", "Tamaño"), NOTHING, &[SWITCHER], 0.5, 2.0),
             clear("switcher-clear", ("Transparency", "Transparencia"), &["switcher.material"]),
+            same("system.alt_tab_all_monitors"),
         ],
     },
 ];

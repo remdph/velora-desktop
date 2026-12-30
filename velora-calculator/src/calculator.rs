@@ -11,6 +11,7 @@ use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::time::Instant;
 use velora_core::anim::Glide;
+use velora_core::shortcuts::now;
 use velora_core::dates::{self, Day};
 use velora_core::field::{Change, Field, Look};
 use velora_core::flyout::Flyout;
@@ -1987,7 +1988,7 @@ impl App for Calculator {
             return;
         }
         let mut menu = Flyout::new();
-        menu.item(COPY, '\u{E8C8}', tr("Copy", "Copiar")).hint("Ctrl+C").item(PASTE, '\u{E77F}', tr("Paste", "Pegar")).hint("Ctrl+V");
+        menu.item(COPY, '\u{E8C8}', tr("Copy", "Copiar")).hint(&now("calculator", "Ctrl+C")).item(PASTE, '\u{E77F}', tr("Paste", "Pegar")).hint(&now("calculator", "Ctrl+V"));
         match w.show_menu(&menu, w.pointer.get()) {
             Some(COPY) => self.copy(w),
             Some(PASTE) => self.paste(w),

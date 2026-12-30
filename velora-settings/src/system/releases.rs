@@ -7,7 +7,7 @@ use velora_core::config::{self, Config};
 use velora_core::i18n::tr;
 use velora_core::ipc;
 use velora_core::process;
-use velora_core::releases::{self, REPOSITORY, Release, VERSION, is_newer};
+use velora_core::releases::{self, REPOSITORY, Release, is_newer};
 
 #[derive(Clone, Debug, Default, PartialEq)]
 enum Phase {
@@ -70,7 +70,7 @@ fn update(release: Release) {
     }
     std::thread::spawn(move || {
         let done = releases::download(&release, |at| STATE.lock().unwrap().phase = Phase::Downloading(at))
-            .and_then(|file| releases::install(&file, &release.version));
+            .and_then(|()| releases::install(&release));
         let mut state = STATE.lock().unwrap();
         state.phase = Phase::Idle;
         // When it goes well, the installer closes this program.
@@ -96,9 +96,9 @@ pub fn groups() -> Option<Group> {
             state.found = Some(None);
         }
     }
-    if REPOSITORY.is_empty() {
-        let row = Row::new("velora", format!("Velora {VERSION}"), Control::None).glyph('\u{E8A7}');
-        let why = tr("This version does not know yet where new ones are published.", "Esta versión todavía no sabe dónde se publican las nuevas.");
+    if REPOSITORY.is_empty() || !releases::is_released() {
+        let row = Row::new("velora", "Velora", Control::None).glyph('\u{E8A7}');
+        let why = tr("It was made from its source, so it does not look for new versions.", "Se hizo a partir de su código, así que no busca versiones nuevas.");
         return Some(Group::new("Velora", vec![row.detail(why)]));
     }
     if STATE.lock().unwrap().found.is_none() && STATE.lock().unwrap().trouble.is_empty() {
@@ -111,7 +111,7 @@ pub fn groups() -> Option<Group> {
             .detail(tr("Velora closes and opens again on its own at the end.", "Al final, Velora se cierra y se abre solo.")),
         (Phase::Idle, Some(new)) => {
             let title = format!("{} {}", tr("Velora", "Velora"), new.version);
-            let size = new.installer.as_ref().map(|i| text::size(i.bytes as f64));
+            let size = (new.bytes > 0).then(|| text::size(new.bytes as f64));
             let facts: Vec<String> = size.into_iter().chain([summary(&new.notes)]).filter(|t| !t.is_empty()).collect();
             Row::new("velora-new", title, primary(tr("Update", "Actualizar"))).detail(facts.join(" · "))
         }

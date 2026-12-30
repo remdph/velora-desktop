@@ -86,7 +86,7 @@ fn read() -> Shown {
     let folder = Row::new("panel", tr("Control Panel", "Panel de control"), buttons([tr("Open the folder", "Abrir la carpeta")]))
         .detail(tr("Everything it has, as a folder.", "Todo lo que tiene, como una carpeta.")).glyph('\u{E838}');
     let note = tr("These windows are of Windows, and look like it.", "Estas ventanas son de Windows, y se nota.");
-    let needs = tr("They only open with the Windows desktop. Velora offers to change to it, and comes back with Ctrl+Alt+Shift+V.", "Solo se abren con el escritorio de Windows. Velora ofrece cambiar a él, y se vuelve con Ctrl+Alt+Mayús+V.");
+    let needs = velora_core::shortcuts::way_back(tr("They only open with the Windows desktop. Velora offers to change to it, and comes back with Ctrl+Alt+Shift+V.", "Solo se abren con el escritorio de Windows. Velora ofrece cambiar a él, y se vuelve con Ctrl+Alt+Mayús+V."));
     vec![
         Group::new("", vec![folder]).note(note),
         Group::new(tr("The computer", "El equipo"), rows("computer", COMPUTER)),

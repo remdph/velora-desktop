@@ -22,4 +22,8 @@ foreach ($file in Get-ChildItem 'target\release\velora-*.exe' -ErrorAction Silen
 }
 $ErrorActionPreference = 'Continue'
 cargo build --release
-exit $LASTEXITCODE
+if ($LASTEXITCODE) { exit $LASTEXITCODE }
+# Los programas no llevan la versión dentro: la dice un archivo que está a su lado.
+$version = [regex]::Match((Get-Content Cargo.toml -Raw), '(?m)^release = "(.+?)"').Groups[1].Value
+$mark = Start-Process target\release\velora-setup.exe "--mark target\release $version" -Wait -PassThru -NoNewWindow
+exit $mark.ExitCode

@@ -21,6 +21,7 @@ use windows::Win32::System::Com::{COINIT_APARTMENTTHREADED, CoInitializeEx};
 
 fn main() {
     log::init("capture");
+    velora_core::shortcuts::serve("editor");
     let first = std::env::args().nth(1).unwrap_or_default();
     if first == "--quit" {
         ipc::send(CAPTURE_CLASS, Command::Quit);

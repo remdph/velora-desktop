@@ -1005,7 +1005,7 @@ impl Window {
             }
             let glyph = rect(row.left + 6.0 * s, row.top, 28.0 * s, row.bottom - row.top);
             self.centred(c, view, &entry.glyph.to_string(), &view.glyphs, glyph, text.faded(0.7))?;
-            let keys = view.gfx.layout(entry.keys, &view.small, 160.0 * s, row.bottom - row.top)?;
+            let keys = view.gfx.layout(&entry.keys, &view.small, 160.0 * s, row.bottom - row.top)?;
             let wide = gfx::measure(&keys).0;
             c.text(&keys, (row.right - wide - 12.0 * s).round(), row.top, text.faded(0.45));
             let label = view.gfx.layout(&entry.label, &view.text, row.right - row.left - wide - 70.0 * s, row.bottom - row.top)?;

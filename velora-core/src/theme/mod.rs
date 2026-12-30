@@ -781,6 +781,7 @@ mod tests {
                         }
                         Kind::Font => "name of a font".into(),
                         Kind::Keyboards => "`{\"046d:c548\": {\"type\", \"modifiers\", \"layout\", \"iso\"}}`".into(),
+                        Kind::Keys => "keys".into(),
                         Kind::Text | Kind::Theme | Kind::Model(_) | Kind::Wallpaper => "text".into(),
                     };
                     let (d, l) = (config::at(&dark, item.path), config::at(&light, item.path));

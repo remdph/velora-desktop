@@ -122,6 +122,13 @@ fn rest_mods(p: u8) -> u8 {
 }
 
 
+/// Los modificadores físicos como los escribe el usuario: Cmd es la tecla Windows, y `options` son las que valen de Option.
+fn own_mods(p: u8, options: u8) -> u8 {
+    use velora_core::shortcuts as keys;
+    let all = [(P_CTRL, keys::CTRL), (P_SHIFT, keys::SHIFT), (options, keys::ALT), (P_CMD, keys::WIN)];
+    all.into_iter().filter(|(bits, _)| p & bits != 0).fold(0, |mods, (_, bit)| mods | bit)
+}
+
 /// Qué modificadores de salida pueden seguir pulsados mientras se mantengan
 /// estos modificadores físicos (p. ej. el Alt de Cmd+Tab sigue mientras Cmd).
 fn allowed(p: u8) -> u8 {
@@ -184,6 +191,36 @@ pub enum Action {
     NextLanguage,
     TogglePause,
     ToggleFkeys,
+    /// Los escritorios, contados desde 0, cuando sus teclas no son las de Windows.
+    PreviousDesktop,
+    NextDesktop,
+    Desktop(u8),
+}
+
+/// Lo que hace un atajo de macOS.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Does {
+    Action(Action),
+    /// Otras teclas: modificadores de salida y tecla.
+    Keys(u8, Vk),
+}
+
+/// De qué grupo es, para poder quitarlo entero.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Part {
+    Always,
+    Windows,
+    Captures,
+    Desktops,
+}
+
+/// Un atajo de macOS que el usuario puede cambiar. Los modificadores van como en `velora_core::shortcuts`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct MacKey {
+    pub mods: u8,
+    pub key: Vk,
+    pub does: Does,
+    pub part: Part,
 }
 
 /// Qué programa hay delante. En algunos, un atajo de macOS no es el mismo de Windows cambiando Cmd por Ctrl.
@@ -238,6 +275,21 @@ pub struct Options {
     /// Los teclados ISO de Apple mandan cambiadas la tecla sobre Tab y la de la izquierda de la Z.
     pub iso_swap: bool,
     pub caps: Caps,
+    /// Los atajos de macOS que se pueden cambiar.
+    pub keys: &'static [MacKey],
+}
+
+impl Options {
+    /// Lo que hacen unas teclas, si son uno de esos atajos.
+    fn own(&self, mods: u8, key: Vk) -> Option<Does> {
+        let is_on = |part: Part| match part {
+            Part::Always => true,
+            Part::Windows => self.window_keys,
+            Part::Captures => self.capture_keys,
+            Part::Desktops => self.desktop_keys,
+        };
+        self.keys.iter().find(|k| k.mods == mods && k.key == key && is_on(k.part)).map(|k| k.does)
+    }
 }
 
 impl Default for Options {
@@ -256,6 +308,7 @@ impl Default for Options {
             symbols: false,
             iso_swap: false,
             caps: Caps::Same,
+            keys: crate::mac::keys(),
         }
     }
 }
@@ -575,20 +628,13 @@ impl Engine {
         }
 
         // Atajos de control, funcionan incluso en pausa:
-        //   Ctrl+Option+Cmd+P = pausar, Ctrl+Option+Cmd+F = modo de la fila F.
+        //   Ctrl+Option+Cmd+P = pausar, Ctrl+Option+Cmd+F = modo de la fila F, si el usuario no los cambió.
         if down
             && self.route[v as usize] == Route::None
-            && self.raw & P_CTRL != 0
-            && self.raw & (P_LOPT | P_ROPT) != 0
-            && self.raw & P_CMD != 0
-            && (v == b'P' as Vk || v == b'F' as Vk)
+            && let Some(Does::Action(action @ (Action::TogglePause | Action::ToggleFkeys))) = self.options.own(own_mods(self.raw, P_LOPT | P_ROPT), v)
         {
             self.route[v as usize] = Route::Engine(Held::Consumed);
-            out.push(Out::Action(if v == b'P' as Vk {
-                Action::TogglePause
-            } else {
-                Action::ToggleFkeys
-            }));
+            out.push(Out::Action(action));
             return true;
         }
 
@@ -855,10 +901,17 @@ impl Engine {
             _ => {}
         }
 
-        // ---- Fila superior ----
-        if o.mac && cmd && v == vk::F3 {
-            return Res::Action(Action::ShowDesktop, false);
+        // ---- Los que el usuario puede cambiar ----
+        if o.mac && !ropt
+            && let Some(does) = o.own(own_mods(p, P_LOPT), v)
+        {
+            return match does {
+                Does::Keys(mods, key) => Res::Chord(mods, key),
+                Does::Action(action) => Res::Action(action, matches!(action, Action::PreviousDesktop | Action::NextDesktop)),
+            };
         }
+
+        // ---- Fila superior ----
         if (vk::F1..=vk::F12).contains(&v) {
             // Option derecho invierte el modo (hace de "Fn").
             if o.fkeys_media == ropt {
@@ -898,21 +951,11 @@ impl Engine {
             if scan == 0x29 {
                 return Res::Chord(ALT | sh, if o.iso_swap { self.iso_keys.0 } else { v });
             }
-            // Los escritorios, antes que lo que cada programa haga con estas teclas.
-            if o.desktop_keys {
-                match v {
-                    vk::LEFT | vk::RIGHT if shift => return Res::Chord(WIN | CTRL, v),
-                    0x31..=0x36 if !shift => return Res::Chord(WIN | CTRL, v),
-                    _ => {}
-                }
-            }
             if let Some(res) = self.cmd_here(v, scan, shift) {
                 return res;
             }
             match v {
                 vk::LEFT | vk::RIGHT | vk::UP | vk::DOWN | vk::BACK if !o.text_keys => {}
-                0x51 | 0x4D | 0x48 if !o.window_keys => {}
-                0x33..=0x35 if !o.capture_keys => {}
                 vk::LEFT => return Res::Chord(sh, vk::HOME),
                 vk::RIGHT => return Res::Chord(sh, vk::END),
                 vk::UP => return Res::Chord(CTRL | sh, vk::HOME),
@@ -921,14 +964,7 @@ impl Engine {
                     return Res::Seq(&[(SHIFT, vk::HOME), (0, vk::BACK)])
                 }
                 vk::TAB => return Res::Chord(ALT | sh, vk::TAB),
-                0x51 /* Q */ => return Res::Action(if shift { Action::LogOut } else { Action::Quit }, false),
-                vk::SPACE if !shift => return Res::Action(Action::Search, false),
-                0x4D /* M */ if !shift => return Res::Action(Action::Minimize, false),
-                0x48 /* H */ if !shift => return Res::Action(Action::Hide, false),
                 0x5A /* Z */ if shift => return Res::Chord(CTRL, b'Y' as Vk),
-                0x33 /* 3 */ if shift => return Res::Action(Action::CaptureScreen, false),
-                0x34 /* 4 */ if shift => return Res::Action(Action::CaptureArea, false),
-                0x35 /* 5 */ if shift => return Res::Action(Action::CaptureVideo, false),
                 _ if shift && scan == 0x35 => return Res::Chord(0, vk::F1), // Cmd+? = ayuda
                 _ => {}
             }
@@ -937,17 +973,11 @@ impl Engine {
         // ---- Cmd + Option ----
         if o.mac && cmd && lopt && !ctrl {
             match v {
-                vk::ESCAPE => return Res::Action(Action::Monitor, false), // Forzar salida
                 // Herramientas de desarrollo (Cmd+Option+I/J/C). Evita Ctrl+Alt = AltGr.
                 0x49 | 0x4A | 0x43 => return Res::Chord(CTRL | SHIFT, v),
                 0x55 /* U */ => return Res::Chord(CTRL, v), // Código fuente
                 0x46 /* F */ => return Res::Chord(CTRL, b'H' as Vk), // Reemplazar
                 0x56 /* V */ => return Res::Chord(CTRL | SHIFT, v), // Pegar sin formato
-                0x48 /* H */ if o.window_keys => return Res::Action(Action::HideOthers, false),
-                0x4D /* M */ if o.window_keys => return Res::Action(Action::Hide, false),
-                0x57 /* W */ if o.window_keys => return Res::Action(Action::Quit, false),
-                0x44 /* D */ => return Res::Action(Action::ToggleDock, false),
-                vk::SPACE => return Res::Action(Action::FindFiles, false),
                 // La pestaña anterior y la siguiente.
                 vk::LEFT if self.place == Place::Files => return Res::Chord(CTRL | SHIFT, vk::TAB),
                 vk::RIGHT if self.place == Place::Files => return Res::Chord(CTRL, vk::TAB),
@@ -960,13 +990,8 @@ impl Engine {
         // ---- Cmd + Ctrl ----
         if o.mac && cmd && ctrl && !lopt {
             match v {
-                0x51 /* Q */ => return Res::Action(Action::Lock, false),
                 0x46 /* F */ => return Res::Seq(&[(0, vk::F11)]),
                 vk::SPACE => return Res::Seq(&[(WIN, vk::OEM_PERIOD)]), // Emojis
-                0x33 if shift && o.capture_keys => return Res::Action(Action::CopyScreen, false),
-                0x34 if shift && o.capture_keys => return Res::Action(Action::CopyArea, false),
-                0x35 if shift && o.capture_keys => return Res::Action(Action::CaptureVideo, false),
-                vk::ESCAPE if o.capture_keys => return Res::Action(Action::StopCapture, false),
                 _ => {}
             }
         }
@@ -1001,9 +1026,6 @@ impl Engine {
         }
 
         // ---- Ctrl con letras: moverse por el texto ----
-        if o.mac && ctrl && lopt && !cmd && v == vk::SPACE {
-            return Res::Action(Action::NextLanguage, false);
-        }
         if o.mac && ctrl && !cmd && !lopt && !ropt && o.control_keys && self.place != Place::Terminal {
             match v as u8 {
                 b'A' => return Res::Chord(sh, vk::HOME),
@@ -1015,15 +1037,6 @@ impl Engine {
                 b'D' if !shift => return Res::Chord(0, vk::DELETE),
                 b'H' if !shift => return Res::Chord(0, vk::BACK),
                 b'K' if !shift => return Res::Seq(&[(SHIFT, vk::END), (0, vk::DELETE)]),
-                _ => {}
-            }
-        }
-
-        // ---- Ctrl + flechas: escritorios virtuales ----
-        if o.mac && ctrl && !cmd && !lopt && !shift && o.desktop_keys {
-            match v {
-                vk::LEFT | vk::RIGHT => return Res::Chord(WIN | CTRL, v),
-                vk::UP => return Res::Action(Action::Overview, false),
                 _ => {}
             }
         }

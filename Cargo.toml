@@ -10,6 +10,7 @@ members = [
     "velora-files",
     "velora-intelligence",
     "velora-keyboard",
+    "velora-launcher",
     "velora-monitor",
     "velora-notes",
     "velora-preview",
@@ -21,8 +22,12 @@ members = [
     "velora-terminal",
 ]
 
+# The version of Velora. It is not inside the programs, so that those that do not change are the same file in the next one.
+[workspace.metadata]
+release = "0.5.0"
+
 [workspace.package]
-version = "0.4.0"
+version = "0.0.0"
 edition = "2024"
 publish = false
 license = "GPL-3.0-or-later"

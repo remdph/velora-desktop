@@ -29,6 +29,7 @@ use std::path::PathBuf;
 
 fn main() {
     velora_core::log::init("preview");
+    velora_core::shortcuts::serve("preview");
     if velora_keyboard::layer::is_helper() {
         return;
     }

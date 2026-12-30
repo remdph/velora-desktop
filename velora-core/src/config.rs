@@ -104,7 +104,8 @@ pub struct DockOptions {
     pub align: String,
     pub auto_hide: bool,
     pub tooltips: bool,
-    /// Pictures of the windows of an application: `always`, `several` when it has more than one, or `never`.
+    /// Pictures of the windows of an application. `click`: when clicking it, if it has more than one. When the mouse
+    /// rests on it: `always`, or `several` when it has more than one. Or `never`.
     pub previews: String,
     pub click_minimizes: bool,
     pub recycle_bin: bool,
@@ -387,6 +388,8 @@ pub struct SystemOptions {
     pub windows_key: String,
     /// Whether choosing an application brings all its windows, or only the last one used.
     pub alt_tab_all_windows: bool,
+    /// Whether Alt+Tab is shown on every monitor, or only on the one where the pointer is.
+    pub alt_tab_all_monitors: bool,
     /// That of a controller offers to change to Explorer and open Xbox.
     pub xbox_button: bool,
 }
@@ -416,6 +419,8 @@ pub struct Config {
     pub reports: ReportOptions,
     pub updates: UpdateOptions,
     pub system: SystemOptions,
+    /// How the keys of each thing are written. See `crate::shortcuts`.
+    pub shortcuts: BTreeMap<String, String>,
 }
 
 impl AiOptions {
@@ -471,6 +476,7 @@ impl Config {
             Self::default()
         });
         crate::i18n::set(&config.system.language);
+        crate::shortcuts::keep(&config.shortcuts);
         config
     }
 }

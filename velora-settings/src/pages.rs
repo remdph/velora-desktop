@@ -4,6 +4,7 @@
 use crate::pc;
 use crate::picker::{self, Picker};
 use velora_core::ui::{Align, Ui, height, id, inset, on, width};
+use velora_core::shortcuts;
 use serde_json::{Value, json};
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -67,6 +68,11 @@ pub enum Action {
     AnswerReports,
     OpenReports,
     DeleteReports,
+    /// Waits for the new keys of a shortcut.
+    Record { path: String, more: bool },
+    Group(&'static str),
+    /// Every shortcut goes back to its first keys.
+    ResetKeys,
     /// Opens a text box over the control.
     Edit { scope: Scope, path: String, text: String, at: RectF },
     /// Shows or hides the colour picker of an option.
@@ -309,6 +315,21 @@ pub struct Local {
     pub shown: Option<(String, Instant)>,
     /// What to say about what is under the mouse.
     pub hint: Option<(&'static str, RectF)>,
+    /// The group of shortcuts that is seen.
+    pub group: Option<&'static str>,
+    pub recording: Option<Recording>,
+    /// Why some keys were not good, and for what.
+    pub refused: Option<(String, &'static str)>,
+}
+
+/// A shortcut whose new keys are about to be pressed.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Recording {
+    pub path: String,
+    /// Besides those it has, and not instead of them.
+    pub more: bool,
+    /// What is held by now.
+    pub held: u8,
 }
 
 fn same(a: &Value, b: &Value) -> bool {
@@ -367,6 +388,7 @@ impl Builder<'_, '_> {
         match page.name {
             "themes" => self.themes(),
             "about" => self.about(),
+            "shortcuts" => self.shortcuts(page.config, top),
             _ => {
                 if page.name == "ai" { self.accounts() }
                 for (i, section) in page.config.iter().enumerate() {
@@ -597,7 +619,8 @@ impl Builder<'_, '_> {
         let r = self.card(if place.is_some() { 60.0 } else { 50.0 });
         self.mark(|| target_of(scope, item.path), r);
         let middle = (r.top + r.bottom) / 2.0;
-        let text = RectF { left: r.left + 18.0 * s, right: r.right - 330.0 * s, ..r };
+        let room = if item.kind == Kind::Keys { 366.0 } else { 330.0 };
+        let text = RectF { left: r.left + 18.0 * s, right: r.right - room * s, ..r };
         match place {
             Some(place) => {
                 let first = RectF { top: r.top + 9.0 * s, bottom: r.top + 31.0 * s, ..text };
@@ -703,6 +726,10 @@ impl Builder<'_, '_> {
                 }
             }
             Kind::Keyboards | Kind::Wallpaper => control = 0.0,
+            Kind::Keys => {
+                control = 304.0;
+                self.keys(item.path, value.as_str().unwrap_or_default(), right, middle);
+            }
             Kind::Text => {
                 control = 230.0;
                 let text = value.as_str().unwrap_or_default().to_owned();
@@ -715,8 +742,98 @@ impl Builder<'_, '_> {
         if changed && self.ui.icon_button(key("undo"), '\u{E7A7}', undo(control)) {
             self.actions.push(Action::Reset { scope, path: path.clone() });
         }
+        if let Some((_, why)) = self.local.refused.clone().filter(|(path, _)| path == item.path) {
+            self.note(why);
+        }
         if item.kind == Kind::Color && self.local.expanded.as_deref() == Some(item.path) {
             self.picker(scope, item.path, value.as_str().unwrap_or_default());
+        }
+    }
+
+    /// The keys of a shortcut, which are changed by pressing others.
+    fn keys(&mut self, path: &'static str, now: &str, right: f32, middle: f32) {
+        let s = self.s();
+        let mac = shortcuts::is_mac(shortcuts::group(path));
+        let recording = self.local.recording.clone().filter(|r| r.path == path);
+        let field = rect(right - 304.0 * s, middle - 16.0 * s, 240.0 * s, 32.0 * s);
+        let label = match &recording {
+            Some(r) if r.held == 0 => tr("Press the keys…", "Pulsa las teclas…").to_owned(),
+            Some(r) => format!("{}…", shortcuts::shown_mods(r.held, mac)),
+            None if now.is_empty() => tr("None", "Ninguna").to_owned(),
+            None => shortcuts::shown(now, mac),
+        };
+        let clicked = self.ui.field(id((path, "keys")), &label, field, Align::Center);
+        if recording.is_some() {
+            self.ui.stroke(field, self.ui.t.shape.radius, self.ui.t.colors.accent);
+        }
+        if clicked {
+            self.actions.push(Action::Record { path: path.into(), more: false });
+        }
+        if now.is_empty() {
+            return;
+        }
+        let small = |from_right: f32| rect(right - from_right * s, middle - 14.0 * s, 28.0 * s, 28.0 * s);
+        if self.ui.icon_button(id((path, "more")), '\u{E710}', small(60.0)) {
+            self.actions.push(Action::Record { path: path.into(), more: true });
+        }
+        if shortcuts::can_be_empty(path) && self.ui.icon_button(id((path, "none")), '\u{E711}', small(28.0)) {
+            self.actions.push(Action::Set { scope: Scope::Config, path: path.into(), value: json!("") });
+        }
+    }
+
+    /// Every shortcut, one group at a time.
+    fn shortcuts(&mut self, sections: &'static [Section], top: f32) {
+        let s = self.s();
+        let of = |section: &Section| shortcuts::group(section.items[0].path);
+        // Somebody may have come looking for one.
+        if let Some(wanted) = &self.local.wanted {
+            let looked_for = sections.iter().find(|sec| {
+                *wanted == format!("{SECTION}{}", sec.title.0) || sec.items.iter().any(|i| *wanted == target_of(Scope::Config, i.path))
+            });
+            if let Some(section) = looked_for {
+                self.local.group = Some(of(section));
+            }
+        }
+        if shortcuts::items().any(|i| { let (now, first) = self.data.value(Scope::Config, i.path); now != first }) {
+            let label = tr("Put them all back", "Restablecer todos");
+            let w = self.ui.button_width(label);
+            if self.ui.button(id("reset keys"), label, rect(self.x + self.w - w, top + 12.0 * s, w, 32.0 * s), false) {
+                self.actions.push(Action::ResetKeys);
+            }
+        }
+        self.note(tr(
+            "Click on some keys and press the new ones. The plus adds others for the same thing, and Esc leaves it as it was.",
+            "Haz clic en unas teclas y pulsa las nuevas. El más añade otras para lo mismo, y Esc lo deja como estaba.",
+        ));
+        self.y += 6.0 * s;
+        let shown = self.local.group.unwrap_or(of(&sections[0]));
+        let (mut x, tall) = (self.x, 32.0 * s);
+        for section in sections {
+            let (group, label) = (of(section), localized(section.title));
+            let w = self.ui.button_width(label);
+            if x > self.x && x + w > self.x + self.w {
+                (x, self.y) = (self.x, self.y + tall + 8.0 * s);
+            }
+            if self.ui.button(id(("group", group)), label, rect(x, self.y, w, tall), group == shown) {
+                self.actions.push(Action::Group(group));
+            }
+            x += w + 8.0 * s;
+        }
+        self.y += tall + 14.0 * s;
+        let Some(section) = sections.iter().find(|sec| of(sec) == shown) else { return };
+        let off = |path: &str| *self.data.value(Scope::Config, path).0 == false;
+        let about = match shown {
+            "general" if off("terminal.hotkey") => tr("That of the terminal is off, in its own page.", "El de la terminal está apagado, en su propia página."),
+            "general" => tr("What the Windows key does on its own is in System.", "Lo que hace la tecla Windows sola se elige en Sistema."),
+            "windows" if off("tiling.keys") => tr("Those that move windows are off, in Desktops and windows.", "Los que mueven ventanas están apagados, en Escritorios y ventanas."),
+            "capture" if off("capture.print_screen") => tr("The Print Screen key on its own is off, in Captures and videos.", "La tecla Imprimir pantalla sola está apagada, en Capturas y vídeos."),
+            "mac" if self.data.config["keyboard"]["shortcuts"] == "windows" => tr("They are off: Keyboard has the shortcuts of Windows on.", "Están apagados: en Teclado están elegidos los de Windows."),
+            "mac" => tr("On the keyboards that work like those of a Mac. Cmd is the key next to the space bar.", "En los teclados que funcionan como los de Mac. Cmd es la tecla que está junto al espacio."),
+            _ => "",
+        };
+        self.section(Scope::Config, section);
+        if !about.is_empty() {
+            self.note(about);
         }
     }
 
@@ -897,7 +1014,7 @@ impl Builder<'_, '_> {
         }
         self.y += 10.0 * s;
         self.subheading("Velora Desktop");
-        self.fact(tr("Version", "Versión"), env!("CARGO_PKG_VERSION"));
+        self.fact(tr("Version", "Versión"), velora_core::releases::version());
         self.fact(tr("Licence", "Licencia"), tr("GNU GPL 3.0 or later, without any warranty", "GNU GPL 3.0 o posterior, sin ninguna garantía"));
         self.y += 8.0 * s;
         self.buttons(&[
@@ -1256,10 +1373,10 @@ impl Builder<'_, '_> {
     fn windows_links(&mut self) {
         let s = self.s();
         self.subheading("Windows");
-        self.note(tr(
+        self.note(&shortcuts::way_back(tr(
             "Ctrl+Alt+Shift+V switches between Velora and the Windows desktop at any time.",
             "Ctrl+Alt+Mayús+V cambia entre Velora y el escritorio de Windows en cualquier momento.",
-        ));
+        )));
         self.y += 4.0 * s;
         self.buttons(&[
             (tr("Switch to the Windows desktop", "Cambiar al escritorio de Windows"), Action::UseExplorer),

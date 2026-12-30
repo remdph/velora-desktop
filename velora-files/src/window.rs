@@ -12,6 +12,7 @@ use std::collections::HashSet;
 use std::rc::{Rc, Weak};
 use std::time::Instant;
 use velora_core::anim::{Clock, Glide};
+use velora_core::shortcuts;
 use velora_core::gfx::{self, Bitmap, Font, Gfx, RectF, Surface, contains, rect};
 use velora_core::i18n::tr;
 use velora_core::menu::{self, Menu};
@@ -822,7 +823,7 @@ impl Files {
 
     fn new_menu(&self) {
         let menu = Menu::new();
-        menu.item(1, tr("Folder\tCtrl+Shift+N", "Carpeta\tCtrl+Mayús+N"))
+        menu.item(1, &shortcuts::label("files", tr("Folder", "Carpeta"), "Ctrl+Shift+N"))
             .glyph('\u{E8B7}')
             .item(2, tr("Text document", "Documento de texto"))
             .glyph('\u{E8A5}');
@@ -957,9 +958,9 @@ impl Files {
     fn more_menu(&self) {
         let on_disk = self.with_tab(|t| t.location.folder().is_some_and(|p| p.path().is_some()));
         let menu = Menu::new();
-        menu.item(ID_SELECT_ALL, tr("Select all\tCtrl+A", "Seleccionar todo\tCtrl+E"))
+        menu.item(ID_SELECT_ALL, &shortcuts::label("files", tr("Select all", "Seleccionar todo"), "Ctrl+A"))
             .glyph('\u{E8B3}')
-            .item(ID_COPY_PATH, tr("Copy path\tCtrl+Shift+C", "Copiar ruta\tCtrl+Mayús+C"))
+            .item(ID_COPY_PATH, &shortcuts::label("files", tr("Copy path", "Copiar ruta"), "Ctrl+Shift+C"))
             .glyph('\u{E8E4}')
             .item_if(on_disk, ID_TERMINAL, tr("Open in Terminal", "Abrir en Terminal"))
             .glyph('\u{E756}')
@@ -967,7 +968,7 @@ impl Files {
             .item(ID_EXPLORER, tr("Open in Windows File Explorer", "Abrir en el Explorador de Windows"))
             .glyph('\u{EC50}')
             .separator()
-            .item(ID_PROPERTIES, tr("Properties\tAlt+Enter", "Propiedades\tAlt+Entrar"))
+            .item(ID_PROPERTIES, &shortcuts::label("files", tr("Properties", "Propiedades"), "Alt+Enter"))
             .glyph('\u{E90F}');
         self.own_command(self.popup(&menu, Command::More));
     }

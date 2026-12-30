@@ -25,6 +25,7 @@ fn asked(arguments: &[String]) -> Option<Page> {
 
 fn main() {
     velora_core::log::init("store");
+    velora_core::shortcuts::serve("store");
     let arguments: Vec<String> = std::env::args().skip(1).collect();
     window::run(asked(&arguments));
     velora_core::win::end();

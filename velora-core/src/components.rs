@@ -95,7 +95,7 @@ mod tests {
     fn every_program_of_the_workspace_is_here() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
         // The desktop itself, what is always on it, and what puts it there.
-        const PARTS: [&str; 4] = ["velora-desktop", "velora-dock", "velora-keyboard", "velora-setup"];
+        const PARTS: [&str; 5] = ["velora-desktop", "velora-dock", "velora-keyboard", "velora-launcher", "velora-setup"];
         for folder in std::fs::read_dir(root).unwrap().flatten() {
             let name = folder.file_name().to_string_lossy().into_owned();
             let runs = name.starts_with("velora-") && folder.path().join("src/main.rs").exists();

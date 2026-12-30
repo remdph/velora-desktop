@@ -5,6 +5,7 @@
 mod easy;
 mod intro;
 mod pages;
+mod recorder;
 mod pc;
 mod picker;
 mod reports;
@@ -21,6 +22,7 @@ use windows::Win32::UI::WindowsAndMessaging::{SMTO_ABORTIFHUNG, SW_RESTORE, Send
 
 fn main() {
     log::init("settings");
+    velora_core::shortcuts::serve("settings");
     if std::env::args().nth(1).as_deref() == Some(system::helper::FLAG) {
         return system::helper::serve(std::env::args().skip(2));
     }

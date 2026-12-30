@@ -18,6 +18,7 @@ thread_local! {
 /// `[standard|scientific|programmer|graph|dates|money|length|…]`
 fn main() {
     velora_core::log::init("calculator");
+    velora_core::shortcuts::serve("calculator");
     calculator::run();
     velora_core::win::end();
 }

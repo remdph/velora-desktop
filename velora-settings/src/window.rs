@@ -1,7 +1,8 @@
 //! The Settings window: navigation, scrolling and carrying out what the pages ask for.
 
 use crate::easy;
-use crate::pages::{Action, Builder, Data, KeyboardFacts, Local, MARKED, OTHER, PAGES, Repeat, Scope};
+use crate::pages::{Action, Builder, Data, KeyboardFacts, Local, MARKED, OTHER, PAGES, Recording, Repeat, Scope};
+use crate::recorder::{self, Heard};
 use crate::system::{Change, Control, Panel, Report, Undo, Worker};
 use velora_core::ui::{Align, Event, Fonts, Ui, height, id};
 use serde_json::{Value, json};
@@ -13,6 +14,7 @@ use velora_core::anim::{Clock, Glide};
 use velora_core::gfx::{self, Canvas, Gfx, Pixels, RectF, Surface, contains, rect};
 use velora_core::i18n::tr;
 use velora_core::menu::{self, Menu};
+use velora_core::shortcuts::{self, Chord};
 use velora_core::theme::schema::{self, Kind, localized};
 use velora_core::theme::simple;
 use velora_core::theme::{self, Theme};
@@ -44,6 +46,8 @@ const MSG_ACCOUNTS: u32 = WM_APP + 3;
 const MSG_PICTURE: u32 = WM_APP + 4;
 /// `lParam`: a `Box<Report>` from the thread that talks to Windows.
 const MSG_SYSTEM: u32 = WM_APP + 5;
+/// The keys that are being pressed for a shortcut: see [`Heard`].
+const MSG_KEYS: u32 = WM_APP + 6;
 const TIMER_SAVE: usize = 1;
 const TIMER_REBUILD: usize = 2;
 const TIMER_KEYBOARD: usize = 3;
@@ -54,6 +58,8 @@ const TIMER_SPIN: usize = 5;
 const TIMER_UNSURE: usize = 6;
 /// Stops looking for what somebody asked to see.
 const TIMER_WANTED: usize = 7;
+/// Nobody presses the keys of a shortcut.
+const TIMER_KEYS: usize = 8;
 /// `dwData` of the message with the page to show and what to show of it, with a zero between them.
 pub const SHOW: usize = 0x5653_5453;
 
@@ -372,6 +378,7 @@ impl Window {
 
     pub fn show_page(&self, page: usize) {
         self.end_edit();
+        recorder::stop();
         self.page.set(page.min(PAGES.len() - 1));
         self.local.replace(Local::default());
         self.scroll.set(0.0);
@@ -705,6 +712,93 @@ impl Window {
         self.invalidate();
     }
 
+    // Shortcuts.
+
+    fn record(&self, path: String, more: bool) {
+        recorder::start(self.hwnd, MSG_KEYS, shortcuts::is_mac(shortcuts::group(&path)));
+        let mut local = self.local.borrow_mut();
+        local.refused = None;
+        local.recording = Some(Recording { path, more, held: 0 });
+        self.give_up_later();
+    }
+
+    /// Nobody can type anywhere meanwhile, so it does not wait for ever.
+    fn give_up_later(&self) {
+        unsafe { SetTimer(Some(self.hwnd), TIMER_KEYS, 20_000, None) };
+    }
+
+    fn stop_recording(&self) {
+        if self.local.borrow_mut().recording.take().is_some() {
+            recorder::stop();
+            self.invalidate();
+        }
+    }
+
+    fn heard(&self, heard: Heard) {
+        match heard {
+            Heard::Held(held) => {
+                recorder::look_again();
+                self.give_up_later();
+                if let Some(recording) = &mut self.local.borrow_mut().recording {
+                    recording.held = held;
+                }
+            }
+            Heard::Chord(chord) => {
+                unsafe { SetTimer(Some(self.hwnd), TIMER_KEYS, 3_000, None) };
+                let recording = self.local.borrow_mut().recording.take();
+                if let Some(recording) = recording {
+                    self.take(&recording, chord);
+                }
+            }
+            Heard::Nothing => self.local.borrow_mut().recording = None,
+            // Unless another one has begun meanwhile.
+            Heard::Over if self.local.borrow().recording.is_none() => recorder::stop(),
+            Heard::Over => {}
+        }
+        self.invalidate();
+    }
+
+    /// Gives some keys to a shortcut, taking them away from another one if the user agrees.
+    fn take(&self, recording: &Recording, chord: Chord) {
+        let path = &recording.path;
+        let refuse = |why| self.local.borrow_mut().refused = Some((path.clone(), why));
+        if let Some(why) = shortcuts::refusal(path, chord) {
+            return refuse(why);
+        }
+        let read = |path: &str| shortcuts::read(config::at(&self.data.borrow().config, path).as_str().unwrap_or_default()).unwrap_or_default();
+        let write = |path: &str, all: &[Chord]| {
+            let text = shortcuts::write(all, shortcuts::is_mac(shortcuts::group(path)));
+            (Scope::Config, path.to_owned(), Some(json!(text)))
+        };
+        let other = shortcuts::owner(path, chord, |path| config::at(&self.data.borrow().config, path).as_str().map(|t| t.to_owned()));
+        let mut changes = Vec::new();
+        if let Some(other) = other {
+            let same = |c: &Chord| c.mods == chord.mods && shortcuts::here(c.key) == shortcuts::here(chord.key);
+            let left: Vec<Chord> = read(other.path).into_iter().filter(|c| !same(c)).collect();
+            if left.is_empty() && !shortcuts::can_be_empty(other.path) {
+                return refuse(tr("Those keys bring Velora back. Choose others for that first.", "Esas teclas sirven para volver a Velora. Elige antes otras para eso."));
+            }
+            let place = shortcuts::sections().iter().find(|s| s.items.iter().any(|i| i.path == other.path)).map_or("", |s| localized(s.title));
+            let keys = chord.shown(shortcuts::is_mac(shortcuts::group(path)));
+            let name = localized(other.label);
+            let question = if velora_core::i18n::spanish() {
+                format!("{keys} ya es de «{name}» ({place}).\n\n¿Usarla aquí y quitarla de allí?")
+            } else {
+                format!("{keys} already belongs to “{name}” ({place}).\n\nUse it here and take it away from there?")
+            };
+            if !self.sure(&question) {
+                return;
+            }
+            changes.push(write(other.path, &left));
+        }
+        let mut mine = if recording.more { read(path) } else { Vec::new() };
+        if !mine.contains(&chord) {
+            mine.push(chord);
+        }
+        changes.push(write(path, &mine));
+        self.save_all(&changes);
+    }
+
     fn save_pending(&self) {
         let _ = unsafe { KillTimer(Some(self.hwnd), TIMER_SAVE) };
         let pending = self.pending.take();
@@ -818,6 +912,17 @@ impl Window {
                 }
             }
             Action::ChooseFont { paths, at } => self.choose_font(&paths, at),
+            Action::Group(group) => {
+                let mut local = self.local.borrow_mut();
+                (local.group, local.refused) = (Some(group), None);
+            }
+            Action::Record { path, more } => self.record(path, more),
+            Action::ResetKeys => {
+                if self.sure(tr("Put every shortcut back to its first keys?", "¿Devolver todos los atajos a sus teclas de fábrica?")) {
+                    let all: Vec<simple::Change> = shortcuts::items().map(|i| (Scope::Config, i.path.to_owned(), None)).collect();
+                    self.save_all(&all);
+                }
+            }
             Action::Edit { scope, path, text, at } => {
                 let centered = !matches!(kind(scope, &path), Some(Kind::Text | Kind::Model(_)));
                 self.open_edit(Editing::Option { scope, path }, at, &text, centered);
@@ -1313,7 +1418,16 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) ->
                 window.rebuild_in(10);
             }
             WM_SETTINGCHANGE => window.reload(),
+            MSG_KEYS => window.heard(Heard::read(w, l)),
+            WM_ACTIVATE => {
+                const INACTIVE: usize = 0;
+                if w.0 & 0xFFFF == INACTIVE {
+                    window.stop_recording();
+                }
+                return DefWindowProcW(hwnd, msg, w, l);
+            }
             WM_LBUTTONDOWN | WM_LBUTTONDBLCLK => {
+                window.stop_recording();
                 let _ = SetFocus(Some(hwnd));
                 window.pointer.set(point());
                 SetCapture(hwnd);
@@ -1367,7 +1481,8 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) ->
             }
             WM_KEYDOWN => match VIRTUAL_KEY(w.0 as u16) {
                 VK_ESCAPE => {
-                    window.local.replace(Local::default());
+                    let group = window.local.borrow().group;
+                    window.local.replace(Local { group, ..Local::default() });
                     window.invalidate();
                 }
                 VK_F if key_down(VK_CONTROL.0) => window.edit_search(),
@@ -1409,6 +1524,12 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) ->
                 match w.0 {
                     TIMER_SAVE => window.save_pending(),
                     TIMER_WANTED => window.local.borrow_mut().wanted = None,
+                    TIMER_KEYS => {
+                        let _ = KillTimer(Some(hwnd), TIMER_KEYS);
+                        window.stop_recording();
+                        // Also if the end of the last press was missed.
+                        recorder::stop();
+                    }
                     TIMER_KEYBOARD => window.look_outside(),
                     TIMER_AGAIN => {
                         if let Some(panel) = PAGES[window.page.get()].panel {

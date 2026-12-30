@@ -133,8 +133,9 @@ pub fn cursor() -> POINT {
     p
 }
 
+/// Whether a key is held, or stands for one that is: see `crate::shortcuts`.
 pub fn key_down(vk: u16) -> bool {
-    unsafe { GetKeyState(vk as i32) < 0 }
+    crate::shortcuts::is_held(vk).unwrap_or_else(|| unsafe { GetKeyState(vk as i32) < 0 })
 }
 
 pub fn width(r: &RECT) -> i32 {
@@ -356,12 +357,23 @@ pub fn is_for_an_installer(msg: u32, l: LPARAM) -> bool {
 ///
 /// Windows only delivers timers when there is nothing to paint, and an animation always has something to
 /// paint. They are served after every frame, or anything on a timer would wait for the animation to end.
+///
+/// The keys of the user get to the windows as those that the application knows.
 pub fn run_message_loop() {
     let mut msg = MSG::default();
     unsafe {
         while GetMessageW(&mut msg, None, 0, 0).as_bool() {
-            let _ = TranslateMessage(&msg);
-            DispatchMessageW(&msg);
+            if msg.message == crate::ipc::config_message() {
+                crate::shortcuts::follow();
+            }
+            let delivery = crate::shortcuts::deliver(&msg);
+            if delivery.writes {
+                let _ = TranslateMessage(&msg);
+            }
+            if let Some(msg) = delivery.message {
+                DispatchMessageW(&msg);
+                crate::shortcuts::delivered();
+            }
             if msg.message == WM_PAINT {
                 let mut timer = MSG::default();
                 while PeekMessageW(&mut timer, None, WM_TIMER, WM_TIMER, PM_REMOVE).as_bool() {

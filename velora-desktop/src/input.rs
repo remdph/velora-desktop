@@ -142,6 +142,17 @@ impl Input {
             Action::Overview if app::app().is_shell() && process::ask_spaces(SpacesOrder::Overview) => {}
             // The one of Windows.
             Action::Overview => velora_keyboard::press(&[vk::LWIN, vk::TAB]),
+            Action::PreviousDesktop | Action::NextDesktop | Action::Desktop(_) => {
+                let order = match action {
+                    Action::PreviousDesktop => Some(SpacesOrder::Previous),
+                    Action::Desktop(n) => SpacesOrder::to(n as usize),
+                    _ => Some(SpacesOrder::Next),
+                };
+                let done = app::app().is_shell() && order.is_some_and(process::ask_spaces);
+                if let Some((_, key)) = velora_keyboard::mac::of_windows(action).filter(|_| !done) {
+                    velora_keyboard::press(&[vk::LWIN, vk::LCONTROL, key.0]);
+                }
+            }
             Action::ToggleDock => {
                 let hides = app::app().scene().config.dock.auto_hide;
                 config::set("dock.auto_hide", (!hides).into());

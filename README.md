@@ -9,7 +9,7 @@
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-2d8cf0.svg)](LICENSE)
 [![Platform: Windows 10 & 11](https://img.shields.io/badge/Windows-10%20%26%2011-0078d6.svg)](#install)
 [![Built with Rust](https://img.shields.io/badge/Built%20with-Rust%20100%25-dea584.svg)](#build-from-source)
-[![Version 0.4.0](https://img.shields.io/badge/version-0.4.0-22a56b.svg)](https://github.com/remdph/velora-desktop/releases)
+[![Version 0.5.0](https://img.shields.io/badge/version-0.5.0-22a56b.svg)](https://github.com/remdph/velora-desktop/releases)
 
 ![Velora desktop in dark mode — Files, Monitor and Terminal over the Northern Tide theme](docs/images/hero-dark.webp)
 
@@ -21,7 +21,7 @@ Velora is a complete graphical shell for Windows. It shuts down the Windows desk
 
 Nothing here is a web view or an Electron wrapper. Every pixel is drawn in Rust with Direct2D, and on Windows 11 every window uses the real acrylic material. Everything that stays running — desktop, Dock, spaces, search, keyboard and agents — takes about 150 MB of private memory in total (measured on one Windows 11 PC with a 4K screen). You keep Windows' colours, fonts and translucency; you gain the Dock, the spaces, the keyboard model and the polish of a Mac.
 
-> **Status: 0.4.0, an early public release.** See the [changelog](CHANGELOG.md). It runs as a daily desktop on Windows 11 and Windows 10 22H2. See [Install](#install) for what SmartScreen and antivirus may say.
+> **Status: 0.5.0, an early public release.** See the [changelog](CHANGELOG.md). It runs as a daily desktop on Windows 11 and Windows 10 22H2. See [Install](#install) for what SmartScreen and antivirus may say.
 
 <div align="center">
 
@@ -54,17 +54,19 @@ Nothing here is a web view or an Electron wrapper. Every pixel is drawn in Rust 
 
 ## Install
 
-1. Download **`Velora-0.4.0-setup.exe`** from the [latest release](https://github.com/remdph/velora-desktop/releases).
+1. Download **[`VeloraSetup.exe`](https://github.com/remdph/velora-desktop/releases/latest/download/VeloraSetup.exe)**. It is about a megabyte, and always brings the latest version.
 2. Run it. A small progress bar appears; when it finishes, Velora is already your desktop. **No administrator is required.**
+
+To install without a connection, take `Velora-<version>-setup.exe` from the [releases](https://github.com/remdph/velora-desktop/releases): it has everything inside.
 
 Velora installs into your own user folder (`%LOCALAPPDATA%\Programs\Velora`). It needs **Windows 11**, or **Windows 10 version 2004 or newer** (tested on 22H2).
 
 > [!IMPORTANT]
 > **Windows does not know Velora yet.** Two things follow from that:
-> - **SmartScreen** may show *"Windows protected your PC"* when you run the installer. Click **More info → Run anyway**. This is expected for a new program and goes away as the project builds reputation.
+> - **SmartScreen** may show *"Windows protected your PC"* when you run the installer. Click **More info → Run anyway**. This is expected for a new program. `VeloraSetup.exe` is the same file in every version, so the warning should go away as more people use it.
 > - **Windows Security (Defender)** can mistake a new program that becomes your shell for a threat. The installer does not touch any security setting. If something gets quarantined, you can review it and restore it in *Windows Security → Virus & threat protection → Protection history*.
 >
-> The SHA-256 of every installer is published next to it. You can also [build it yourself](#build-from-source) from this source.
+> GitHub shows the SHA-256 of every file next to it. You can also [build it yourself](#build-from-source) from this source.
 
 **The first time Velora starts**, a short welcome walks you through choosing a theme and learning the desktop:
 
@@ -74,7 +76,7 @@ Velora installs into your own user folder (`%LOCALAPPDATA%\Programs\Velora`). It
 
 </div>
 
-**Updating** — run a newer installer over the top, even while Velora is running. **Uninstalling** — Windows Settings → *Installed apps*, or Control Panel → *Programs and Features*. Your configuration and themes are kept.
+**Updating** — Velora [does it on its own](#automatic-updates). You can also run `VeloraSetup.exe` again, even while Velora is running: it downloads only what changed, and repairs what is missing. **Uninstalling** — Windows Settings → *Installed apps*, or Control Panel → *Programs and Features*. Your configuration and themes are kept.
 
 ## The applications
 
@@ -100,7 +102,7 @@ Each component is a standalone executable in its own folder. They all live in th
 | [**Control**](velora-control/) | `velora-control.exe` | Control centre | 🔜 Planned |
 | [**Flow**](velora-flow/) | `velora-flow.exe` | Desktop automation | 🔜 Planned |
 
-[`velora-keyboard`](velora-keyboard/) holds the keyboard shortcuts and layouts (it listens in its own process, `velora-keys.exe`). [`velora-setup`](velora-setup/) is the installer. [`velora-core`](velora-core/) is the shared library every component is built on — themes, config, Direct2D rendering, the acrylic material, menus and inter-process messaging.
+[`velora-keyboard`](velora-keyboard/) holds the keyboard shortcuts and layouts (it listens in its own process, `velora-keys.exe`). [`velora-launcher`](velora-launcher/) is the small program that people download, and [`velora-setup`](velora-setup/) the installer that it opens. [`velora-core`](velora-core/) is the shared library every component is built on — themes, config, Direct2D rendering, the acrylic material, menus and inter-process messaging.
 
 ### Everyday shortcuts
 
@@ -115,6 +117,10 @@ Each component is a standalone executable in its own folder. They all live in th
 | Capture a region / the whole screen | `Win+Shift+S` or `PrintScreen` / `Win+PrintScreen` |
 | Record the screen / stop | `Win+Shift+R` / again, or its bar indicator |
 | Switch apps / windows of one app | `Alt+Tab` / `Alt` + the key above `Tab` |
+
+**Every one of these can be changed**, and so can those of each application: *Settings → Keyboard shortcuts*. Click on one and press the new keys.
+
+With several monitors, `Alt+Tab` is seen on all of them, or only on the one where the pointer is: *Settings → System*.
 
 The system menu mirrors the macOS Apple menu: *About This PC, System Settings, Store, Recent Items, Force Quit, Sleep, Restart, Shut Down, Lock Screen, Log Out*.
 
@@ -163,7 +169,7 @@ A dot beside each command shows whether it succeeded. With macOS shortcuts, `Cmd
 
 ## Spaces & windows
 
-Velora brings its own **virtual desktops and Mission Control** — Windows' own belong to Explorer. Open the overview, create and remove spaces, and **drag a window onto a small desktop**: it shrinks and glides into place, exactly like macOS. The whole desktop — wallpaper, icons and windows — slides as one when you switch.
+Velora brings its own **virtual desktops and Mission Control** — Windows' own belong to Explorer. Open the overview on all your monitors at once, create and remove spaces, and **drag a window onto a small desktop**: it shrinks and glides into place, exactly like macOS. The whole desktop — wallpaper, icons and windows — slides as one when you switch.
 
 <div align="center">
 
@@ -179,11 +185,11 @@ Velora brings its own **virtual desktops and Mission Control** — Windows' own 
 | Send the window to the next space | `Ctrl+Win+Alt+←/→`, or hold it at the edge | hold it at the edge |
 | Tile to half / quarter / fill | `Ctrl+Alt+←→` / `+↑↓` / `+Enter` | `Ctrl+Option+…` |
 
-Drag a window to a side (half), a corner (quarter), the bottom (a third) or the very top (full screen); near the top centre, seven layouts appear to choose from. **Resting the mouse on a Dock icon shows thumbnails of all that app's windows.**
+Drag a window to a side (half), a corner (quarter), the bottom (a third) or the very top (full screen); near the top centre, seven layouts appear to choose from. **Clicking a Dock icon brings its window to the front, or shows a thumbnail of each one if the app has several.**
 
 <div align="center">
 
-![Resting the mouse on a Dock icon shows a thumbnail of each window](docs/images/dock-peek.webp)
+![The thumbnails of the windows of an app, over its Dock icon](docs/images/dock-peek.webp)
 
 </div>
 
@@ -195,6 +201,8 @@ The language chip in the bar switches input language and layout. **Settings → 
 
 - **System shortcuts** — Windows, macOS, or follow the keyboard. Applies to every keyboard.
 - **Each connected keyboard** — Velora detects Apple vs. Windows (you can correct it), lets you choose what the keys next to the space bar do, and sets its physical layout automatically. On a **Windows keyboard with macOS shortcuts**, the keys take a Mac's positions: `Alt` becomes `Cmd` on both sides of the space bar, and `Windows` becomes `Option` (which types what `AltGr` used to).
+
+These are the ones it comes with. You can choose others in *Settings → Keyboard shortcuts*.
 
 | With macOS shortcuts | |
 | --- | --- |
@@ -348,9 +356,9 @@ To run without installing:
 
 ## Automatic updates
 
-Velora checks its public GitHub Releases when it starts and every two hours. By default it installs a new version when nobody is using the computer; in Settings → Updates you can ask it to only notify, or not check at all. **Only releases published on this GitHub repository are accepted** — before installing, Velora downloads the release, verifies the installer's SHA-256 against the digest GitHub reports for the asset, and runs it.
+Velora checks its public GitHub Releases when it starts and every two hours. By default it installs a new version when nobody is using the computer; in Settings → Updates you can ask it to only notify, or not check at all. It downloads only the programs that change. **Only releases published on this GitHub repository are accepted**, and every file has to match the SHA-256 in the list of its release before it is used.
 
-Publishing a release: bump the version in `Cargo.toml`, write `docs/releases/<version>.md`, build with `.\installer.ps1 -Public`, and create a GitHub release tagged `v<version>` with the installer and its `.sha256` attached. Its notes become the "What's new" text.
+Publishing a release: change `release` in `Cargo.toml`, write `docs/releases/<version>.md`, build with `.\installer.ps1 -Public`, and create a GitHub release tagged `v<version>` with the four files it leaves in `dist\public\<version>`. Its notes become the "What's new" text. A program that has not changed since another release is published again exactly as it was ([how](velora-setup/#preparing-a-version)).
 
 ## Data & privacy
 
@@ -362,7 +370,7 @@ If a program of Velora closes because of an error or stops answering, it writes 
 
 This is everything that uses the network:
 
-- **Updates of Velora** — asks GitHub for the latest release and downloads it. You can turn it off in Settings → Updates.
+- **Updates of Velora** — asks GitHub for the latest release and downloads what changed. You can turn it off in Settings → Updates.
 - **Store** — while it is open, it asks the Microsoft Store through Microsoft's own tool, and brings logos and screenshots from Microsoft's servers.
 - **Currencies** — the Calculator brings the exchange rates of the day when you open that page, from a [public list](https://github.com/fawazahmed0/exchange-api). It sends nothing about you or what you convert.
 - **Windows Update** — when you use its page in Settings, through Windows' own service.

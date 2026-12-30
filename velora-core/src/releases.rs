@@ -1,43 +1,51 @@
 //! New versions of Velora, from the releases of its public repository on GitHub.
 //!
-//! It takes an installer that is, byte by byte, the one GitHub says it has. When it is signed itself, it also takes those
-//! with its own signature.
+//! Each one has a list with its files and their hashes. Only those that are missing or different are brought, and none is
+//! used before being, byte by byte, the one in the list.
 
 use crate::i18n::tr;
-use crate::net::{Failure, get};
+use crate::net::{self, Failure};
+use crate::pack::{self, LIST, List};
+use crate::reg::{self, HKCU};
 use crate::{log, process, win};
 use serde_json::Value;
-use std::io::Write;
+use std::ops::Range;
 use std::path::{Path, PathBuf};
-use std::sync::{LazyLock, Mutex};
-use windows::Win32::Foundation::{HWND, INVALID_HANDLE_VALUE};
-use windows::Win32::Security::Cryptography::{BCRYPT_SHA256_ALG_HANDLE, BCryptHash, CERT_NAME_SIMPLE_DISPLAY_TYPE, CertGetNameStringW};
-use windows::Win32::Security::WinTrust::*;
-use windows::core::{HSTRING, PCWSTR};
+use std::sync::LazyLock;
 
 /// Owner and name of the repository on GitHub. While it is empty, nobody looks for new versions.
 pub const REPOSITORY: &str = "remdph/velora-desktop";
+/// The program of each version that puts the files in their place.
+pub const SETUP: &str = "velora-setup.exe";
+/// The word before the folder where they are.
+pub const FROM: &str = "--from";
+/// The word before how much was already done, from 0 to 1.
+pub const AT: &str = "--at";
+/// Debug builds have their own name, so that trying the installer leaves a real one alone.
+pub const TITLE: &str = if cfg!(debug_assertions) { "Velora Dev" } else { "Velora" };
 
-/// The version that is running.
-pub const VERSION: &str = env!("CARGO_PKG_VERSION");
-
-/// The hash of the last installer that was downloaded, as GitHub gave it.
-static EXPECTED: Mutex<Option<String>> = Mutex::new(None);
-
-/// Who signed the program that is running.
-static OWN: LazyLock<Option<String>> = LazyLock::new(|| signer(&std::env::current_exe().ok()?));
-
-/// Whether an installer has the signature of this program, if this one has any.
-fn is_ours(own: Option<&str>, other: Option<&str>) -> bool {
-    own.is_some() && other == own
+/// The version that is running, as it was when it started.
+pub fn version() -> &'static str {
+    static OWN: LazyLock<String> = LazyLock::new(on_disk);
+    &OWN
 }
 
-#[derive(Clone, Debug, PartialEq)]
-pub struct Installer {
-    pub address: String,
-    pub bytes: u64,
-    /// SHA-256 in hexadecimal, when GitHub says it.
-    pub digest: Option<String>,
+/// The version that is installed, which is not that of this program when it has been open since before an update.
+pub fn installed() -> String {
+    let disk = on_disk();
+    if is_newer(&disk, version()) { disk } else { version().to_owned() }
+}
+
+/// The list next to the programs says it. One that is on its own only knows in which version it last changed.
+fn on_disk() -> String {
+    let own = std::env::current_exe().unwrap_or_default();
+    let list = own.parent().and_then(List::of).map(|l| l.version);
+    list.or_else(|| win::file_version(&own)).filter(|v| numbers(v).is_some()).unwrap_or_else(|| "0.0.0".into())
+}
+
+/// Whether this comes from a release. One made from the source has nothing to be compared with.
+pub fn is_released() -> bool {
+    version() != "0.0.0"
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -46,7 +54,11 @@ pub struct Release {
     pub notes: String,
     /// Where a person reads about it.
     pub page: String,
-    pub installer: Option<Installer>,
+    /// Where its list is, and the hash that GitHub says it has.
+    list_at: Option<(String, Option<String>)>,
+    pub list: Option<List>,
+    /// How much there is to download.
+    pub bytes: u64,
 }
 
 fn numbers(version: &str) -> Option<[u32; 3]> {
@@ -61,138 +73,201 @@ pub fn is_newer(version: &str, than: &str) -> bool {
     matches!((numbers(version), numbers(than)), (Some(a), Some(b)) if a > b)
 }
 
-/// The version that is installed, which is not that of this program when it has been open since before an update.
-pub fn installed() -> String {
-    let on_disk = std::env::current_exe().ok().and_then(|p| crate::win::file_version(&p));
-    on_disk.filter(|v| is_newer(v, VERSION)).unwrap_or_else(|| VERSION.to_owned())
-}
-
 fn read_release(text: &str) -> Option<Release> {
     let json: Value = serde_json::from_str(text).ok()?;
     let word = |v: &Value, name: &str| v[name].as_str().unwrap_or_default().to_owned();
     let version = word(&json, "tag_name").trim_start_matches(['v', 'V']).to_owned();
     numbers(&version)?;
-    let installer = json["assets"].as_array()?.iter().find(|a| {
-        let name = word(a, "name").to_lowercase();
-        name.starts_with("velora") && name.ends_with("-setup.exe") && !name.contains("-dev")
-    });
+    let list = json["assets"].as_array()?.iter().find(|a| a["name"] == LIST);
     Some(Release {
         version,
         notes: word(&json, "body"),
         page: word(&json, "html_url"),
-        installer: installer.map(|a| Installer {
-            address: word(a, "browser_download_url"),
-            bytes: a["size"].as_u64().unwrap_or(0),
-            digest: a["digest"].as_str().and_then(|d| d.strip_prefix("sha256:")).map(str::to_lowercase),
-        }),
+        list_at: list.map(|a| (word(a, "browser_download_url"), a["digest"].as_str().and_then(|d| d.strip_prefix("sha256:")).map(str::to_lowercase))),
+        list: None,
+        bytes: 0,
     })
 }
 
+fn unexpected() -> String {
+    tr("GitHub answered something unexpected.", "GitHub contestó algo inesperado.").into()
+}
+
+fn damaged() -> String {
+    tr("The download was damaged. Try again.", "La descarga llegó dañada. Inténtalo de nuevo.").into()
+}
+
+/// Where the files of a version are.
+fn of_version(version: &str, name: &str) -> String {
+    format!("https://github.com/{REPOSITORY}/releases/download/v{version}/{name}")
+}
+
+/// A folder that stands for GitHub, to try all this without publishing anything.
+fn instead() -> Option<PathBuf> {
+    let file = log::data_dir().join("releases.txt");
+    let folder = cfg!(debug_assertions).then(|| std::fs::read_to_string(file).ok()).flatten()?;
+    Some(PathBuf::from(folder.trim()))
+}
+
+fn bring(address: &str, most: usize) -> Result<Vec<u8>, Failure> {
+    match instead() {
+        Some(folder) => std::fs::read(folder.join(address.rsplit('/').next().unwrap_or_default())).map_err(|_| Failure::Status(404)),
+        None => net::get(address, most, |_| {}),
+    }
+}
+
+fn bring_part(address: &str, part: Range<u64>, heard: impl FnMut(usize)) -> Result<Vec<u8>, Failure> {
+    match instead() {
+        Some(_) => Ok(bring(address, 0)?.get(part.start as usize..part.end as usize).ok_or(Failure::TooLong)?.to_vec()),
+        None => net::get_part(address, part, heard),
+    }
+}
+
+const LONGEST_LIST: usize = 1 << 20;
+
+/// The list of the last version. It does not ask the part of GitHub that only answers so many times an hour.
+pub fn latest_list() -> Result<List, String> {
+    let data = bring(&format!("https://github.com/{REPOSITORY}/releases/latest/download/{LIST}"), LONGEST_LIST).map_err(|e| explain(&e))?;
+    List::read(&data).ok_or_else(|| tr("This installer is too old for the last version. Download it again.", "Este instalador es demasiado antiguo para la última versión. Descárgalo de nuevo.").into())
+}
+
 /// The last version published, if it is newer than the one that is installed.
-pub fn newer() -> std::result::Result<Option<Release>, String> {
-    if REPOSITORY.is_empty() {
+pub fn newer() -> Result<Option<Release>, String> {
+    if REPOSITORY.is_empty() || !is_released() {
         return Ok(None);
     }
-    let answer = get(&format!("https://api.github.com/repos/{REPOSITORY}/releases/latest"), 4 << 20, |_| {});
-    let body = match answer {
+    let body = match bring(&format!("https://api.github.com/repos/{REPOSITORY}/releases/latest"), 4 << 20) {
         Ok(body) => body,
         // There is none yet.
         Err(Failure::Status(404)) => return Ok(None),
         Err(e) => return Err(explain(&e)),
     };
-    let release = read_release(&String::from_utf8_lossy(&body)).ok_or_else(|| tr("GitHub answered something unexpected.", "GitHub contestó algo inesperado.").to_owned())?;
-    Ok(is_newer(&release.version, &installed()).then_some(release))
+    let mut release = read_release(&String::from_utf8_lossy(&body)).ok_or_else(unexpected)?;
+    if !is_newer(&release.version, &installed()) {
+        return Ok(None);
+    }
+    if let Some((address, digest)) = &release.list_at
+        && address.starts_with(&format!("https://github.com/{REPOSITORY}/"))
+    {
+        let data = bring(address, LONGEST_LIST).map_err(|e| explain(&e))?;
+        if digest.as_ref().is_some_and(|d| *d != pack::hash(&data)) {
+            return Err(damaged());
+        }
+        // One that this version does not understand is for the installer, which the page of the release has.
+        release.list = List::read(&data).filter(|l| numbers(&l.version) == numbers(&release.version));
+        if let Some(list) = &release.list {
+            release.bytes = list.parts_for(&list.missing(&folder())).unwrap_or_default().iter().map(|p| p.size).sum();
+        }
+    }
+    Ok(Some(release))
 }
 
-/// Downloads the installer and checks it. `heard` gets how much there is, from 0 to 1.
-pub fn download(release: &Release, mut heard: impl FnMut(f32)) -> std::result::Result<PathBuf, String> {
-    let missing = || tr("This version has no installer.", "Esta versión no tiene instalador.").to_owned();
-    let installer = release.installer.as_ref().ok_or_else(missing)?;
-    if !installer.address.starts_with(&format!("https://github.com/{REPOSITORY}/")) {
-        return Err(missing());
-    }
-    const MOST: usize = 300 << 20;
-    let total = installer.bytes.max(1) as f32;
-    let data = get(&installer.address, MOST, |n| heard((n as f32 / total).min(1.0))).map_err(|e| explain(&e))?;
-    if installer.digest.as_ref().is_some_and(|d| *d != hash(&data)) {
-        return Err(tr("The download was damaged. Try again.", "La descarga llegó dañada. Inténtalo de nuevo.").into());
-    }
-    EXPECTED.lock().unwrap().clone_from(&installer.digest);
-    let folder = log::data_dir().join("updates");
-    let file = folder.join(format!("Velora-{}-setup.exe", release.version));
-    let write = || -> std::io::Result<()> {
-        // Those of before are not needed any more.
-        let _ = std::fs::remove_dir_all(&folder);
-        std::fs::create_dir_all(&folder)?;
-        std::fs::File::create(&file)?.write_all(&data)
+/// Where Velora is installed, or would be.
+pub fn folder() -> PathBuf {
+    let known = reg::string(HKCU, &entry(), "InstallLocation").map(PathBuf::from).filter(|f| f.is_absolute() && f.is_dir());
+    known.unwrap_or_else(default_folder)
+}
+
+pub fn default_folder() -> PathBuf {
+    let base = std::env::var_os("LOCALAPPDATA").map(PathBuf::from).unwrap_or_else(std::env::temp_dir);
+    base.join("Programs").join(TITLE)
+}
+
+/// Where Windows lists what is installed.
+pub fn entry() -> String {
+    format!(r"Software\Microsoft\Windows\CurrentVersion\Uninstall\{TITLE}")
+}
+
+/// Where the files of a new version wait until they are put in their place.
+pub fn waiting() -> PathBuf {
+    log::data_dir().join("updates")
+}
+
+/// Brings to `into` the files of a version that `folder` does not have, with their list. `heard` gets how much there is,
+/// from 0 to 1.
+pub fn fetch(list: &List, folder: &Path, into: &Path, mut heard: impl FnMut(f32)) -> Result<(), String> {
+    let trouble = |e: std::io::Error| {
+        log!("{}: {e}", into.display());
+        // Without the number the system adds at the end.
+        let reason = e.to_string().split(" (os error").next().unwrap_or_default().to_owned();
+        format!("{} {reason}", tr("The download could not be kept.", "No se pudo guardar la descarga."))
     };
-    write().map_err(|e| e.to_string())?;
-    check(&file, &release.version).inspect_err(|_| drop(std::fs::remove_file(&file)))?;
-    Ok(file)
-}
-
-/// Whether a file is the installer of that version, made by who makes Velora.
-pub fn check(file: &Path, version: &str) -> std::result::Result<(), String> {
-    let signer = signer(file);
-    // Whether it is the very file GitHub has.
-    let same = || EXPECTED.lock().unwrap().as_ref().is_some_and(|d| std::fs::read(file).is_ok_and(|data| hash(&data) == *d));
-    if !is_ours(OWN.as_deref(), signer.as_deref()) && !same() {
-        log!("{}: signed by {signer:?}", file.display());
-        return Err(tr("The installer is not the one the makers of Velora published, so it was discarded.", "El instalador no es el que publicaron los autores de Velora, así que se descartó.").into());
+    let wrong = |e: String| {
+        log!("version {}: {e}", list.version);
+        damaged()
+    };
+    // Those that came the last time, if it was cut short, are still good.
+    let wanted: Vec<String> = list.missing(folder).into_iter().filter(|n| list.file(n).is_some_and(|f| !f.is_in(into))).collect();
+    std::fs::create_dir_all(into).map_err(trouble)?;
+    for old in std::fs::read_dir(into).map_err(trouble)?.flatten() {
+        if !list.file(&old.file_name().to_string_lossy()).is_some_and(|f| f.is_in(into)) {
+            let _ = std::fs::remove_file(old.path());
+        }
     }
-    // An old one is well signed too, and somebody could offer it as new.
-    let inside = win::file_version(file);
-    if inside.as_deref().and_then(numbers) != numbers(version) {
-        log!("{}: version {inside:?}", file.display());
-        return Err(tr("The installer is of another version, so it was discarded.", "El instalador es de otra versión, así que se descartó.").into());
-    }
-    Ok(())
-}
-
-/// Opens the installer, which takes the place of this version and opens the new one.
-pub fn install(file: &Path, version: &str) -> std::result::Result<(), String> {
-    // It has been on the disk for a while.
-    check(file, version)?;
-    process::spawn(file, "").map(drop).map_err(|e| e.message())
-}
-
-fn hash(data: &[u8]) -> String {
-    let mut out = [0u8; 32];
-    let _ = unsafe { BCryptHash(BCRYPT_SHA256_ALG_HANDLE, None, data, &mut out) };
-    out.iter().map(|b| format!("{b:02x}")).collect()
-}
-
-/// The name in the signature of a program, when Windows trusts it.
-fn signer(file: &Path) -> Option<String> {
-    let path = HSTRING::from(file);
-    unsafe {
-        let mut subject = WINTRUST_FILE_INFO { cbStruct: size_of::<WINTRUST_FILE_INFO>() as u32, pcwszFilePath: PCWSTR(path.as_ptr()), ..Default::default() };
-        let mut data = WINTRUST_DATA {
-            cbStruct: size_of::<WINTRUST_DATA>() as u32,
-            dwUIChoice: WTD_UI_NONE,
-            fdwRevocationChecks: WTD_REVOKE_WHOLECHAIN,
-            dwUnionChoice: WTD_CHOICE_FILE,
-            Anonymous: WINTRUST_DATA_0 { pFile: &mut subject },
-            dwStateAction: WTD_STATEACTION_VERIFY,
-            ..Default::default()
-        };
-        let mut action = WINTRUST_ACTION_GENERIC_VERIFY_V2;
-        let nobody = HWND(INVALID_HANDLE_VALUE.0);
-        let trusted = WinVerifyTrust(nobody, &mut action, (&raw mut data).cast()) == 0;
-        let name = trusted.then(|| {
-            let provider = WTHelperProvDataFromStateData(data.hWVTStateData);
-            let signer = if provider.is_null() { std::ptr::null_mut() } else { WTHelperGetProvSignerFromChain(provider, 0, false, 0) };
-            let certificate = if signer.is_null() { std::ptr::null_mut() } else { WTHelperGetProvCertFromChain(signer, 0) };
-            if certificate.is_null() {
-                return None;
+    let parts = list.parts_for(&wanted).map_err(wrong)?;
+    let total = parts.iter().map(|p| p.size).sum::<u64>().max(1) as f32;
+    log!("version {}: {} files to bring, {total} bytes", list.version, wanted.len());
+    let address = of_version(&list.version, &list.pack);
+    let mut before = 0;
+    for stretch in pack::stretches(&parts) {
+        let data = bring_part(&address, stretch.clone(), |n| heard((before + n) as f32 / total)).map_err(|e| explain(&e))?;
+        before += data.len();
+        for part in parts.iter().filter(|p| stretch.contains(&p.at)) {
+            let at = (part.at - stretch.start) as usize;
+            for program in list.open(part, &data[at..at + part.size as usize]).map_err(wrong)? {
+                if wanted.contains(&program.name) {
+                    std::fs::write(into.join(&program.name), &program.data).map_err(trouble)?;
+                }
             }
-            let mut buffer = [0u16; 256];
-            CertGetNameStringW((*certificate).pCert, CERT_NAME_SIMPLE_DISPLAY_TYPE, 0, None, Some(&mut buffer));
-            Some(win::from_wide(&buffer)).filter(|n| !n.is_empty())
-        });
-        data.dwStateAction = WTD_STATEACTION_CLOSE;
-        WinVerifyTrust(nobody, &mut action, (&raw mut data).cast());
-        name.flatten()
+        }
+    }
+    heard(1.0);
+    // The last one: without it, what is there is not complete.
+    std::fs::write(into.join(LIST), list.to_json()).map_err(trouble)
+}
+
+/// Whether everything in a list is either waiting or already in its place, and is what it should be.
+pub fn is_complete(list: &List, folder: &Path, waiting: &Path) -> bool {
+    list.files.iter().all(|f| f.is_in(waiting) || f.is_in(folder))
+}
+
+/// Downloads what changes in a version. `heard` gets how much there is, from 0 to 1.
+pub fn download(release: &Release, heard: impl FnMut(f32)) -> Result<(), String> {
+    let list = release.list.as_ref().ok_or_else(|| tr("This version has to be downloaded from its page.", "Esta versión hay que descargarla desde su página.").to_owned())?;
+    fetch(list, &folder(), &waiting(), heard)
+}
+
+/// Puts in place what was downloaded, which closes this version and opens the new one.
+pub fn install(release: &Release) -> Result<(), String> {
+    // It has been on the disk for a while.
+    let (folder, waiting) = (folder(), waiting());
+    if !release.list.as_ref().is_some_and(|l| is_complete(l, &folder, &waiting)) {
+        return Err(damaged());
+    }
+    begin(&folder, &waiting, &[]).map(drop)
+}
+
+/// A word as Windows expects it. A bar before the last mark would take its meaning away.
+fn quoted(word: &str) -> String {
+    let bars = word.len() - word.trim_end_matches('\\').len();
+    format!("\"{word}{}\"", "\\".repeat(bars))
+}
+
+/// Opens the installer of a version, the new one or that of before when it is still the same. Returns its process.
+pub fn begin(folder: &Path, waiting: &Path, more: &[String]) -> Result<u32, String> {
+    let setup = Some(waiting.join(SETUP)).filter(|p| p.exists()).unwrap_or_else(|| folder.join(SETUP));
+    let words: Vec<String> = [FROM.to_owned(), waiting.to_string_lossy().into_owned()].iter().chain(more).map(|w| quoted(w)).collect();
+    process::spawn(&setup, &words.join(" ")).map_err(|e| {
+        log!("{}: {e}", setup.display());
+        e.message()
+    })
+}
+
+/// Takes away what an update left waiting, once it is not needed.
+pub fn tidy() {
+    let waiting = waiting();
+    if waiting.exists() && !List::of(&waiting).is_some_and(|l| is_newer(&l.version, &installed())) {
+        let _ = std::fs::remove_dir_all(waiting);
     }
 }
 
@@ -206,18 +281,18 @@ fn explain(failure: &Failure) -> String {
         Failure::Windows(_) => tr("GitHub could not be reached. Check the connection.", "No se pudo llegar a GitHub. Revisa la conexión.").into(),
         Failure::Status(403 | 429) => tr("GitHub asks to wait a while before trying again.", "GitHub pide esperar un rato antes de intentarlo otra vez.").into(),
         Failure::Status(code) => format!("{} {code}.", tr("GitHub answered with the error", "GitHub contestó con el error")),
-        Failure::TooLong => tr("GitHub answered something unexpected.", "GitHub contestó algo inesperado.").into(),
+        Failure::TooLong => unexpected(),
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::pack::Program;
 
     #[test]
     fn versions_are_compared_by_their_numbers() {
         assert!(is_newer("v0.10.0", "0.9.9") && is_newer("1.0", "0.9.9") && is_newer("0.1.1", "0.1.0"));
-        assert!(installed() == VERSION);
         assert!(!is_newer("0.1.0", "0.1.0") && !is_newer("0.0.9", "0.1.0"));
         for odd in ["", "nightly", "1.0-beta", "1.2.3.4", "1..2"] {
             assert!(!is_newer(odd, "0.0.1"), "{odd}");
@@ -225,49 +300,55 @@ mod tests {
     }
 
     #[test]
-    fn the_installer_is_found_among_what_a_release_has() {
+    fn a_folder_that_ends_in_a_bar_is_still_one_word() {
+        assert_eq!(quoted(r"C:\My apps"), r#""C:\My apps""#);
+        assert_eq!(quoted(r"D:\"), r#""D:\\""#);
+    }
+
+    #[test]
+    fn one_made_from_the_source_does_not_look_for_others() {
+        assert!(!is_released() && installed() == "0.0.0");
+        assert_eq!(newer(), Ok(None));
+    }
+
+    #[test]
+    fn the_list_is_found_among_what_a_release_has() {
         let text = r#"{"tag_name":"v0.2.0","body":"Notes","html_url":"https://github.com/a/b/releases/tag/v0.2.0","assets":[
-            {"name":"Velora-0.2.0-dev-setup.exe","size":1,"browser_download_url":"https://github.com/a/b/dev"},
-            {"name":"source.zip","size":2,"browser_download_url":"https://github.com/a/b/zip"},
-            {"name":"Velora-0.2.0-setup.exe","size":3,"browser_download_url":"https://github.com/a/b/x","digest":"sha256:ABCD"}]}"#;
+            {"name":"Velora-0.2.0-setup.exe","size":1,"browser_download_url":"https://github.com/a/b/x"},
+            {"name":"velora.json","size":3,"browser_download_url":"https://github.com/a/b/list","digest":"sha256:ABCD"}]}"#;
         let release = read_release(text).unwrap();
         assert_eq!((release.version.as_str(), release.notes.as_str()), ("0.2.0", "Notes"));
-        assert_eq!(release.installer, Some(Installer { address: "https://github.com/a/b/x".into(), bytes: 3, digest: Some("abcd".into()) }));
-        assert_eq!(read_release(r#"{"tag_name":"v0.2.0","assets":[]}"#).unwrap().installer, None);
+        assert_eq!(release.list_at, Some(("https://github.com/a/b/list".into(), Some("abcd".into()))));
+        assert_eq!(read_release(r#"{"tag_name":"v0.2.0","assets":[]}"#).unwrap().list_at, None);
         assert_eq!(read_release(r#"{"message":"Not Found"}"#), None);
     }
 
     #[test]
-    fn a_hash_is_the_usual_one() {
-        assert_eq!(hash(b"abc"), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
-    }
-
-    #[test]
-    fn the_same_signature_is_enough_and_any_other_is_not() {
-        let (velora, other) = (Some("Velora"), Some("Somebody Else"));
-        assert!(is_ours(velora, velora));
-        assert!(!is_ours(velora, other) && !is_ours(velora, None));
-        // Two files without a signature have nothing in common.
-        assert!(!is_ours(None, None) && !is_ours(None, velora));
-    }
-
-    #[test]
-    fn only_the_signature_of_velora_counts() {
-        // Signed by Microsoft, inside or in a catalogue, and not signed by anyone.
-        let explorer = process::windows_explorer();
-        assert!(signer(&explorer).is_none_or(|s| s.contains("Microsoft")));
-        assert!(check(&explorer, "10.0.0").is_err());
-        let own = std::env::current_exe().unwrap();
-        assert_eq!(signer(&own), None);
-        assert!(check(&own, VERSION).is_err());
+    fn what_waits_is_complete_only_when_every_file_is_right() {
+        let base = std::env::temp_dir().join(format!("velora-releases-{}", std::process::id()));
+        let (folder, waiting) = (base.join("in"), base.join("out"));
+        std::fs::create_dir_all(&folder).unwrap();
+        std::fs::create_dir_all(&waiting).unwrap();
+        let program = |name: &str, data: &[u8]| Program { name: name.into(), data: data.into() };
+        let programs = [program("velora-a.exe", b"same"), program("velora-b.exe", b"new")];
+        let (list, _) = pack::write("1.0.0", "x.pack", &programs, &[]).unwrap();
+        std::fs::write(folder.join("velora-a.exe"), b"same").unwrap();
+        std::fs::write(folder.join("velora-b.exe"), b"old").unwrap();
+        assert_eq!(list.missing(&folder), ["velora-b.exe"]);
+        assert!(!is_complete(&list, &folder, &waiting));
+        std::fs::write(waiting.join("velora-b.exe"), b"new").unwrap();
+        assert!(is_complete(&list, &folder, &waiting));
+        std::fs::write(waiting.join("velora-b.exe"), b"bad").unwrap();
+        assert!(!is_complete(&list, &folder, &waiting));
+        std::fs::remove_dir_all(base).unwrap();
     }
 
     /// Goes to the Internet.
     #[test]
     #[ignore]
     fn github_answers() {
-        let body = get("https://api.github.com/repos/rust-lang/rustup/releases/latest", 4 << 20, |_| {});
+        let body = net::get("https://api.github.com/repos/rust-lang/rustup/releases/latest", 4 << 20, |_| {});
         assert!(matches!(body, Ok(_) | Err(Failure::Status(404))), "{body:?}");
-        assert!(matches!(get("https://api.github.com/repos/rust-lang/there-is-no-such-thing/releases/latest", 1 << 20, |_| {}), Err(Failure::Status(404))));
+        assert!(matches!(net::get("https://api.github.com/repos/rust-lang/there-is-no-such-thing/releases/latest", 1 << 20, |_| {}), Err(Failure::Status(404))));
     }
 }

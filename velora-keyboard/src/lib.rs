@@ -6,6 +6,7 @@
 mod brightness;
 pub mod devices;
 pub mod engine;
+pub mod mac;
 pub mod everywhere;
 pub mod languages;
 pub mod layer;

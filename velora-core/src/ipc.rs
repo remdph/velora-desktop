@@ -66,6 +66,11 @@ impl SpacesOrder {
         all.into_iter().find(|o| *o as usize == w.0)
     }
 
+    /// The one that leads to a space, counted from 0, if there is.
+    pub fn to(space: usize) -> Option<Self> {
+        Self::from_wparam(WPARAM(Self::To1 as usize + space)).filter(|o| o.space() == Some(space))
+    }
+
     /// The space it leads to, counted from 0, if it is one of those.
     pub fn space(self) -> Option<usize> {
         (self as usize).checked_sub(Self::To1 as usize)
@@ -87,6 +92,12 @@ pub fn spaces_message() -> u32 {
 pub fn spaces_state_message() -> u32 {
     static ID: OnceLock<u32> = OnceLock::new();
     *ID.get_or_init(|| unsafe { RegisterWindowMessageW(w!("Velora.Spaces.State")) })
+}
+
+/// To the dock, from Velora Spaces, when the overview comes or goes. `wParam`: the window it is seen in, or zero.
+pub fn overview_message() -> u32 {
+    static ID: OnceLock<u32> = OnceLock::new();
+    *ID.get_or_init(|| unsafe { RegisterWindowMessageW(w!("Velora.Spaces.Overview")) })
 }
 
 /// Hidden window that receives orders for Velora Capture, while it has something on screen.
@@ -230,11 +241,15 @@ pub enum KeysOrder {
     TogglePause = 2,
     /// Let go of every key and close.
     Stop = 3,
+    /// Leave the keys as they come for a while, because somebody is going to read them all. Answers how the keyboard being
+    /// used works.
+    Rest = 4,
+    Wake = 5,
 }
 
 impl KeysOrder {
     pub fn from_wparam(w: WPARAM) -> Option<Self> {
-        [Self::Reload, Self::TogglePause, Self::Stop].into_iter().find(|o| *o as usize == w.0)
+        [Self::Reload, Self::TogglePause, Self::Stop, Self::Rest, Self::Wake].into_iter().find(|o| *o as usize == w.0)
     }
 }
 

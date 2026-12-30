@@ -1,23 +1,23 @@
-//! The only thing the installer shows: the logo and a bar.
+//! The only thing that who installs Velora sees: the logo and a bar.
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::Arc;
-use velora_core::anim::{Clock, approach};
-use velora_core::backdrop::{Monitor, monitors};
-use velora_core::dialog::{self, Question};
-use velora_core::gfx::{Canvas, Gfx, Surface, rect};
-use velora_core::i18n::tr;
-use velora_core::log;
-use velora_core::material::{self, Applied, Material, Shape};
-use velora_core::theme::{self, Theme};
-use velora_core::win::{create_window, register_class, run_message_loop};
+use crate::anim::{Clock, approach};
+use crate::backdrop::{Monitor, monitors};
+use crate::dialog::{self, Question};
+use crate::gfx::{Canvas, Gfx, Surface, rect};
+use crate::i18n::tr;
+use crate::log;
+use crate::material::{self, Applied, Material, Shape};
+use crate::theme::{self, Theme};
+use crate::win::{create_window, register_class, run_message_loop, window_pid};
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM};
 use windows::Win32::Graphics::Gdi::{InvalidateRect, ValidateRect};
+use windows::Win32::UI::Input::KeyboardAndMouse::VK_ESCAPE;
 use windows::Win32::UI::WindowsAndMessaging::*;
 use windows::core::{HSTRING, PCWSTR, Result, w};
 
-const CLASS: PCWSTR = w!("Velora.Setup");
 /// `wParam`: the bits of how much is done, from 0 to 1.
 const MSG_PROGRESS: u32 = WM_APP + 1;
 const MSG_DONE: u32 = WM_APP + 2;
@@ -27,11 +27,29 @@ const TIMER_CLOSE: usize = 1;
 
 type Work = Arc<dyn Fn(&dyn Fn(f32)) -> std::result::Result<(), String> + Send + Sync>;
 
+/// What the bar is about.
+#[derive(Clone, Copy)]
+pub struct Bar {
+    pub class: PCWSTR,
+    /// The title of the message when it goes wrong.
+    pub failed: &'static str,
+    /// Removing: the bar empties.
+    pub backwards: bool,
+    /// Where it begins, when another program did what goes before.
+    pub from: f32,
+    /// Whether it can be closed before the end.
+    pub can_stop: bool,
+    /// With the look that Velora brings, whatever the user has chosen.
+    pub plain: bool,
+}
+
+/// The bar of the installer, and that of who downloads it. They look the same, so that one can follow the other.
+pub const SETUP: PCWSTR = w!("Velora.Setup");
+pub const LAUNCHER: PCWSTR = w!("Velora.Launcher");
+
 struct State {
     hwnd: HWND,
-    failed: &'static str,
-    /// Removing: the bar empties.
-    backwards: bool,
+    bar: Bar,
     work: Work,
     gfx: Rc<Gfx>,
     theme: Theme,
@@ -57,9 +75,9 @@ pub fn tell(title: &str, text: &str) {
 }
 
 /// Does `work` on another thread while the bar follows it. Returns when it is over.
-pub fn run(failed: &'static str, backwards: bool, work: impl Fn(&dyn Fn(f32)) -> std::result::Result<(), String> + Send + Sync + 'static) {
+pub fn run(bar: Bar, work: impl Fn(&dyn Fn(f32)) -> std::result::Result<(), String> + Send + Sync + 'static) {
     let work: Work = Arc::new(work);
-    match open(failed, backwards, work.clone()) {
+    match open(bar, work.clone()) {
         Ok(state) => {
             state.begin();
             run_message_loop();
@@ -71,29 +89,46 @@ pub fn run(failed: &'static str, backwards: bool, work: impl Fn(&dyn Fn(f32)) ->
         Err(e) => {
             log!("window: {e}");
             if let Err(reason) = work(&|_| {}) {
-                tell(failed, &reason);
+                tell(bar.failed, &reason);
             }
         }
     }
 }
 
-fn open(failed: &'static str, backwards: bool, work: Work) -> Result<Rc<State>> {
-    let theme = Theme::load(theme::Surface::System);
+/// Whether another program already shows its own.
+pub fn is_shown(class: PCWSTR, pid: u32) -> bool {
+    let mut hwnd = HWND::default();
+    while let Ok(next) = unsafe { FindWindowExW(None, Some(hwnd), class, None) } {
+        if window_pid(next) == pid && unsafe { IsWindowVisible(next) }.as_bool() {
+            return true;
+        }
+        hwnd = next;
+    }
+    false
+}
+
+fn open(bar: Bar, work: Work) -> Result<Rc<State>> {
+    let theme = if bar.plain {
+        Theme::prepare(if theme::windows_is_dark(theme::Surface::System) { "dark" } else { "light" }, false)
+    } else {
+        Theme::load(theme::Surface::System)
+    };
     let gfx = Rc::new(Gfx::new()?);
     let monitor = monitors().first().copied().ok_or_else(windows::core::Error::empty)?;
     let (s, m) = (monitor.scale, monitor.rect);
     let (w, h) = ((264.0 * s).round(), (148.0 * s).round());
     let (left, top) = ((m.left + m.right - w as i32) / 2, (m.top + m.bottom - h as i32) / 2);
-    register_class(CLASS, WNDCLASS_STYLES(0), Some(wndproc));
+    register_class(bar.class, WNDCLASS_STYLES(0), Some(wndproc));
     let ex = WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOREDIRECTIONBITMAP;
-    let hwnd = create_window(CLASS, "Velora", ex, WS_POPUP, RECT { left, top, right: left + w as i32, bottom: top + h as i32 }, None)?;
+    let hwnd = create_window(bar.class, "Velora", ex, WS_POPUP, RECT { left, top, right: left + w as i32, bottom: top + h as i32 }, None)?;
     let material = Material::new(hwnd);
     let applied = material.apply(&theme, &theme.menu.material, Shape::Floating(theme.menu.radius), s);
     material.resize(w, h);
     let surface = Surface::new(&gfx, hwnd, w as u32, h as u32, true)?;
-    let (clock, shown, goal, done) = Default::default();
+    let (clock, done) = Default::default();
+    let (shown, goal) = (Cell::new(bar.from), Cell::new(bar.from));
     let state = Rc::new(State {
-        hwnd, failed, backwards, work, gfx, theme, monitor, size: (w, h), surface, applied, _material: material, clock, shown, goal, done,
+        hwnd, bar, work, gfx, theme, monitor, size: (w, h), surface, applied, _material: material, clock, shown, goal, done,
     });
     STATE.set(Some(state.clone()));
     state.paint();
@@ -155,17 +190,17 @@ impl State {
         let (length, thick) = ((168.0 * s).round(), (4.0 * s).round());
         let (x, y) = (((w - length) / 2.0).round(), h - (34.0 * s).round());
         c.fill_round(rect(x, y, length, thick), thick / 2.0, t.colors.text.faded(0.14));
-        let part = if self.backwards { 1.0 - self.shown.get() } else { self.shown.get() };
+        let part = if self.bar.backwards { 1.0 - self.shown.get() } else { self.shown.get() };
         if part > 0.0 {
             c.fill_round(rect(x, y, (length * part).max(thick), thick), thick / 2.0, t.colors.accent);
         }
     }
 
     fn fail(&self, reason: &str) {
-        log!("{}: {reason}", self.failed);
+        log!("{}: {reason}", self.bar.failed);
         let question = Question {
             glyph: '\u{E7BA}',
-            title: self.failed,
+            title: self.bar.failed,
             text: reason,
             accept: tr("Try again", "Reintentar"),
             danger: false,
@@ -175,9 +210,9 @@ impl State {
         };
         show(SW_HIDE);
         if dialog::ask(&question, &self.gfx, &self.theme, &self.monitor) {
-            self.shown.set(0.0);
+            self.shown.set(self.bar.from);
             show(SW_SHOW);
-            self.move_to(0.0);
+            self.move_to(self.bar.from);
             self.begin();
         } else {
             unsafe { PostQuitMessage(0) };
@@ -195,6 +230,8 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) ->
             }
             WM_ERASEBKGND => return LRESULT(1),
             WM_NCACTIVATE => return material::stay_active(hwnd, l),
+            WM_KEYDOWN if w.0 == VK_ESCAPE.0 as usize && state.bar.can_stop => PostQuitMessage(0),
+            WM_CLOSE if state.bar.can_stop => PostQuitMessage(0),
             // Halfway is the one place not to stop.
             WM_CLOSE => {}
             MSG_PROGRESS => state.move_to(f32::from_bits(w.0 as u32)),

@@ -48,7 +48,7 @@ pub fn on_event(hwnd: HWND, event: u32) {
         WM_LBUTTONUP => crate::app::request(Command::UseVelora),
         WM_RBUTTONUP => {
             let menu = Menu::new();
-            menu.item(BACK, tr("Switch to Velora\tCtrl+Alt+Shift+V", "Cambiar a Velora\tCtrl+Alt+Mayús+V"))
+            menu.item(BACK, &velora_core::shortcuts::way_back(tr("Switch to Velora\tCtrl+Alt+Shift+V", "Cambiar a Velora\tCtrl+Alt+Mayús+V")))
                 .separator()
                 .item(QUIT, tr("Quit Velora", "Salir de Velora"));
             let at = cursor();

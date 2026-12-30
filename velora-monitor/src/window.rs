@@ -584,7 +584,7 @@ impl Window {
         menu.item(CLOSE, '\u{E711}', tr("Close", "Cerrar"))
             .when(windows && !line.critical)
             .item(FORCE, '\u{E7BA}', tr("Force to close", "Forzar cierre"))
-            .hint(tr("Del", "Supr"))
+            .hint(&velora_core::shortcuts::now("monitor", "Del"))
             .when(!line.critical)
             .item(TREE, '\u{E8A9}', tr("Force it and all it started", "Forzar el cierre de todo lo que abrió"))
             .when(!line.critical && line.pids.len() == 1)

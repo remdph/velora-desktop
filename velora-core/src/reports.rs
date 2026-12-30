@@ -104,7 +104,7 @@ impl Report {
             when: format!("{:04}-{:02}-{:02}T{:02}:{:02}:{:02}Z", t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond),
             kind,
             component: component.to_owned(),
-            version: env!("CARGO_PKG_VERSION").into(),
+            version: crate::releases::version().into(),
             what: String::new(),
             place: String::new(),
             stack: Vec::new(),
@@ -365,6 +365,8 @@ pub fn watch_this() {
     }
     let _ = SELF.set(component_name());
     let _ = STARTED.set(Instant::now());
+    // The one of now, before another takes its place.
+    let _ = crate::releases::version();
     std::panic::set_hook(Box::new(on_panic));
     if let Some(helper) = helper() {
         let mut line: Vec<u16> = format!("\"{}\" {FAULT} {} ", helper.display(), std::process::id()).encode_utf16().collect();

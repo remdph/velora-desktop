@@ -4,7 +4,7 @@
 use crate::devices::{self, Profile, handles};
 use crate::engine::{Action, Engine, Options, Out, Place};
 use crate::output;
-use crate::router::{Dev, Router};
+use crate::router::{Dev, Habits, Router};
 use crate::windows_of;
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
@@ -48,6 +48,9 @@ const MSG_TEST: u32 = WM_APP + 5;
 const MSG_LOOK: u32 = WM_APP + 6;
 const TIMER_STALE: usize = 1;
 const TIMER_RETRY: usize = 2;
+/// Quien pidió que las teclas se quedaran como vienen no ha vuelto a decir nada.
+const TIMER_REST: usize = 3;
+const REST: u32 = 30_000;
 
 /// Esta capa solo atiende a las ventanas de administrador, porque la del escritorio no puede.
 static ADMINISTRATOR: AtomicBool = AtomicBool::new(false);
@@ -60,6 +63,8 @@ static KEYS: AtomicIsize = AtomicIsize::new(0);
 static MOUSE: AtomicIsize = AtomicIsize::new(0);
 static EVENTS: [AtomicIsize; 2] = [AtomicIsize::new(0), AtomicIsize::new(0)];
 static PAUSED: AtomicBool = AtomicBool::new(false);
+/// El gancho está quitado un momento, porque alguien lee todas las teclas.
+static RESTING: AtomicBool = AtomicBool::new(false);
 /// Última vez que el gancho recibió algo, y que hubo que ponerlo otra vez.
 static HEARD: AtomicU32 = AtomicU32::new(0);
 static MENDED: AtomicU32 = AtomicU32::new(0);
@@ -71,12 +76,14 @@ thread_local! {
     static DEVICES: RefCell<HashMap<isize, Rc<Profile>>> = RefCell::default();
     /// Distribución del último teclado en el que se escribió.
     static LAYOUT: RefCell<String> = const { RefCell::new(String::new()) };
+    /// Cómo es ese teclado.
+    static TYPING: Cell<Habits> = Cell::default();
     /// Lo que impide que haya dos capas a la vez.
     static MINE: RefCell<Option<Vec<Handle>>> = const { RefCell::new(None) };
 }
 
 /// Las acciones, en el orden en que viajan en `wParam`.
-pub(crate) const ACTIONS: [Action; 24] = [
+pub(crate) const ACTIONS: [Action; 32] = [
     Action::Monitor,
     Action::HideOthers,
     Action::Quit,
@@ -101,6 +108,14 @@ pub(crate) const ACTIONS: [Action; 24] = [
     Action::Overview,
     Action::CaptureVideo,
     Action::StopCapture,
+    Action::PreviousDesktop,
+    Action::NextDesktop,
+    Action::Desktop(0),
+    Action::Desktop(1),
+    Action::Desktop(2),
+    Action::Desktop(3),
+    Action::Desktop(4),
+    Action::Desktop(5),
 ];
 
 const HELPER: &str = "--administrator-keys";
@@ -240,7 +255,8 @@ unsafe fn refresh() {
             router.cur = Dev::Mac;
             router.adapt(first.options, first.swap);
         });
-        if KEYS.load(Relaxed) != 0 {
+        TYPING.set(habits(first));
+        if KEYS.load(Relaxed) != 0 || RESTING.load(Relaxed) {
             return;
         }
         if !alone() {
@@ -268,8 +284,37 @@ unsafe fn refresh() {
     }
 }
 
+fn habits(profile: &Profile) -> Habits {
+    Habits { swap: profile.swap, mac: profile.options.mac, served: profile.dev == Dev::Mac }
+}
+
+/// Quita el gancho para que otro programa lea las teclas como vienen, y dice cómo es el teclado en el que se escribe. Si no
+/// se fuera primero, al notar que no le llega nada lo pondría otra vez, y delante.
+unsafe fn rest(hwnd: HWND) -> Habits {
+    unsafe {
+        let hook = KEYS.swap(0, Relaxed);
+        if hook != 0 {
+            with(|router, outs| router.reset(outs));
+            let _ = UnhookWindowsHookEx(HHOOK(hook as *mut _));
+            RESTING.store(true, Relaxed);
+        }
+        if RESTING.load(Relaxed) {
+            SetTimer(Some(hwnd), TIMER_REST, REST, None);
+        }
+        TYPING.get()
+    }
+}
+
+unsafe fn wake(hwnd: HWND) {
+    let _ = unsafe { KillTimer(Some(hwnd), TIMER_REST) };
+    if RESTING.swap(false, Relaxed) {
+        unsafe { hook() };
+    }
+}
+
 unsafe fn turn_off() {
     unsafe {
+        RESTING.store(false, Relaxed);
         let hwnd = HWND(WINDOW.load(Relaxed) as *mut _);
         let _ = KillTimer(Some(hwnd), TIMER_STALE);
         let _ = KillTimer(Some(hwnd), TIMER_RETRY);
@@ -614,6 +659,7 @@ unsafe fn on_raw(l: LPARAM) {
 
 /// Una tecla de un teclado, ya que se sabe de cuál.
 unsafe fn typed(profile: &Profile, code: u16, extended: bool, down: bool) {
+    TYPING.set(habits(profile));
     with(|router, outs| {
         if profile.dev == Dev::Mac {
             router.adapt(profile.options, profile.swap);
@@ -648,6 +694,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) ->
                 refresh();
                 report();
             }
+            WM_TIMER if w.0 == TIMER_REST => wake(hwnd),
             WM_TIMER => {
                 let after = stale_after();
                 learn_layout();
@@ -691,12 +738,12 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) ->
             }
             m if m == ipc::keys_order_message() => match KeysOrder::from_wparam(w) {
                 Some(KeysOrder::Reload) => {
-                    let now = velora_core::config::Config::load().keyboard;
-                    if SETTINGS.with_borrow(|s| *s != now) {
-                        apply(now);
-                    }
+                    // Los atajos que se pueden cambiar van en cada perfil, y se hacen de nuevo.
+                    apply(velora_core::config::Config::load().keyboard);
                 }
                 Some(KeysOrder::TogglePause) => toggle_pause(),
+                Some(KeysOrder::Rest) => return LRESULT(rest(hwnd).pack()),
+                Some(KeysOrder::Wake) => wake(hwnd),
                 Some(KeysOrder::Stop) => {
                     with(|router, outs| router.reset(outs));
                     turn_off();

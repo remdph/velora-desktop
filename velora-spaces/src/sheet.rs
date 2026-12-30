@@ -171,6 +171,7 @@ pub struct Sheet {
     backs: Vec<(IDCompositionVisual2, Option<Back>)>,
     layers: Vec<IDCompositionVisual2>,
     ring: Ring,
+    /// The pictures of the spaces: all those of a monitor, and then all those of the next one.
     tiles: Vec<IDCompositionVisual2>,
     /// For what the user holds.
     top: IDCompositionVisual2,
@@ -187,7 +188,8 @@ fn on_top(parent: &IDCompositionVisual2, child: &IDCompositionVisual2) -> Result
 }
 
 impl Sheet {
-    /// `drawn` goes between the desktop and the windows. `monitors` in coordinates of the glass.
+    /// `drawn` goes between the desktop and the windows. `monitors` in coordinates of the glass, each one with the
+    /// pictures of `spaces`.
     pub fn new(gfx: &Gfx, glass: HWND, drawn: &Surface, monitors: &[RectF], spaces: usize) -> Result<Self> {
         const CREATE_PICTURE: usize = 147;
         unsafe {
@@ -204,7 +206,7 @@ impl Sheet {
             };
             let backs = monitors.iter().map(|m| Ok((framed(m)?, None))).collect::<Result<Vec<_>>>()?;
             let layers = monitors.iter().map(framed).collect::<Result<Vec<_>>>()?;
-            let tiles = (0..spaces).map(|_| device.CreateVisual()).collect::<Result<Vec<_>>>()?;
+            let tiles = (0..monitors.len() * spaces).map(|_| device.CreateVisual()).collect::<Result<Vec<_>>>()?;
             let (middle, top) = (device.CreateVisual()?, device.CreateVisual()?);
             middle.SetContent(drawn.content())?;
             let four = || -> Result<[IDCompositionVisual2; 4]> {
@@ -314,8 +316,8 @@ impl Sheet {
     }
 
     /// The same with a small one, on the picture of a space.
-    pub fn put_back_small(&self, small: &Small, space: usize) {
-        if let Some(tile) = self.tiles.get(space) {
+    pub fn put_back_small(&self, small: &Small, tile: usize) {
+        if let Some(tile) = self.tiles.get(tile) {
             let _ = on_top(tile, &small.holder);
         }
     }
@@ -367,8 +369,8 @@ impl Sheet {
     }
 
     /// `r` is its place, from the corner of the picture of its space.
-    pub fn add_small(&self, source: HWND, part: Option<RECT>, space: usize, r: RectF) -> Result<Small> {
-        let tile = self.tiles.get(space).ok_or_else(Error::empty)?;
+    pub fn add_small(&self, source: HWND, part: Option<RECT>, tile: usize, r: RectF) -> Result<Small> {
+        let tile = self.tiles.get(tile).ok_or_else(Error::empty)?;
         let size = (((r.right - r.left).round() as i32).max(1), ((r.bottom - r.top).round() as i32).max(1));
         let picture = self.picture(source, part, Some(size))?;
         let holder = unsafe { self.device.CreateVisual()? };
@@ -382,8 +384,8 @@ impl Sheet {
     }
 
     /// Where the picture of a space is, or nowhere, and the corner its windows are counted from.
-    pub fn place_tile(&self, space: usize, place: Option<(RectF, (f32, f32))>) {
-        let Some(tile) = self.tiles.get(space) else { return };
+    pub fn place_tile(&self, tile: usize, place: Option<(RectF, (f32, f32))>) {
+        let Some(tile) = self.tiles.get(tile) else { return };
         unsafe {
             if let Some((r, (x, y))) = place {
                 let _ = tile.SetClip2(&RectF { left: r.left - x, top: r.top - y, right: r.right - x, bottom: r.bottom - y });

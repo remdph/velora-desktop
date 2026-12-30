@@ -9,6 +9,7 @@ mod picture;
 
 fn main() {
     velora_core::log::init("camera");
+    velora_core::shortcuts::serve("camera");
     camera::run();
     velora_core::win::end();
 }

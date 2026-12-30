@@ -626,16 +626,17 @@ impl Bar {
             .item(ZOOM, glyph, zoom)
             .when(style.contains(WS_MAXIMIZEBOX));
         if velora_core::ipc::find(velora_core::ipc::SPACES_CLASS).is_some() && style.contains(WS_THICKFRAME) {
+            let now = |at_first| velora_core::shortcuts::now("windows", at_first);
             let mut places = Flyout::new();
             places
                 .item(TILE, '\u{E90C}', tr("Left half", "Mitad izquierda"))
-                .hint("Ctrl+Alt+←")
+                .hint(&now("Ctrl+Alt+←"))
                 .item(TILE + 1, '\u{E90D}', tr("Right half", "Mitad derecha"))
-                .hint("Ctrl+Alt+→")
+                .hint(&now("Ctrl+Alt+→"))
                 .item(TILE + 2, '\u{E740}', tr("Fill the screen", "Llenar la pantalla"))
-                .hint("Ctrl+Alt+↵")
+                .hint(&now("Ctrl+Alt+↵"))
                 .item(TILE + 3, '\u{E7A7}', tr("As it was", "Como estaba"))
-                .hint("Ctrl+Alt+⌫");
+                .hint(&now("Ctrl+Alt+⌫"));
             menu.submenu('\u{E80A}', tr("Move and resize", "Mover y cambiar de tamaño"), places);
         }
         menu.separator()

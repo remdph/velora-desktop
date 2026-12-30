@@ -120,6 +120,7 @@ pub fn profile(settings: &KeyboardOptions, key: &str) -> Profile {
         symbols: settings.symbols,
         iso_swap: own.iso,
         caps,
+        keys: crate::mac::keys(),
     };
     let served = mac || apple || own.iso || print != Print::Same || caps != Caps::Same;
     Profile { dev: if served { Dev::Mac } else { Dev::Other }, apple, options, swap, layout: own.layout.clone() }
@@ -131,6 +132,14 @@ pub const APPLE: &str = "+apple";
 /// Pide a Windows que diga a una ventana, mientras está delante, en qué teclado se escribe.
 pub fn listen(hwnd: HWND) {
     let keyboards = RAWINPUTDEVICE { usUsagePage: 1, usUsage: 6, dwFlags: Default::default(), hwndTarget: hwnd };
+    if let Err(e) = unsafe { RegisterRawInputDevices(&[keyboards], size_of::<RAWINPUTDEVICE>() as u32) } {
+        velora_core::log!("raw input: {e}");
+    }
+}
+
+/// Deja de pedirlo. Un gancho no recibe las teclas de las ventanas de su propio programa mientras este lo tenga pedido.
+pub fn ignore() {
+    let keyboards = RAWINPUTDEVICE { usUsagePage: 1, usUsage: 6, dwFlags: RIDEV_REMOVE, hwndTarget: HWND::default() };
     if let Err(e) = unsafe { RegisterRawInputDevices(&[keyboards], size_of::<RAWINPUTDEVICE>() as u32) } {
         velora_core::log!("raw input: {e}");
     }

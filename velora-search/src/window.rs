@@ -13,6 +13,7 @@ use std::path::PathBuf;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 use velora_core::agents::{self, Agent, Order, State, Task};
+use velora_core::shortcuts::now;
 use velora_core::anim::{Clock, Glide};
 use velora_core::fade;
 use velora_core::backdrop::{self, Monitor};
@@ -768,7 +769,7 @@ impl Window {
         let question = Question {
             glyph: '\u{E7F4}',
             title: &title,
-            text: tr("You can switch now and come back with Ctrl+Alt+Shift+V.", "Puedes cambiar ahora y volver con Ctrl+Alt+Mayús+V."),
+            text: &velora_core::shortcuts::way_back(tr("You can switch now and come back with Ctrl+Alt+Shift+V.", "Puedes cambiar ahora y volver con Ctrl+Alt+Mayús+V.")),
             accept: tr("Switch", "Cambiar"),
             danger: false,
         };
@@ -842,10 +843,10 @@ impl Window {
             }
             Act::File(_) => {
                 menu.item(REVEAL, '\u{E8B7}', tr("Show in Files", "Mostrar en Files"))
-                    .hint(tr("Ctrl+Enter", "Ctrl+Intro"))
+                    .hint(&now("search", "Ctrl+Enter"))
                     .separator()
                     .item(COPY, '\u{E8C8}', tr("Copy path", "Copiar ruta"))
-                    .hint("Ctrl+C");
+                    .hint(&now("search", "Ctrl+C"));
             }
             Act::Task(task) => {
                 menu.separator();
@@ -856,7 +857,7 @@ impl Window {
                 }
             }
             Act::Answer(_) => {
-                menu.item(COPY, '\u{E8C8}', tr("Copy", "Copiar")).hint("Ctrl+C");
+                menu.item(COPY, '\u{E8C8}', tr("Copy", "Copiar")).hint(&now("search", "Ctrl+C"));
             }
             _ => {}
         }
@@ -1867,6 +1868,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) ->
             }
             m if m == ipc::config_message() => {
                 window.redress(false);
+                keys::renew();
                 // Made ready with the options of before.
                 if window.open.get() && window.mode.get() == SearchMode::Ai && window.talk.borrow().is_none() {
                     window.prepare();

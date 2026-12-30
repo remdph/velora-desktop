@@ -9,6 +9,7 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::time::Instant;
 use velora_core::anim::Glide;
+use velora_core::shortcuts;
 use velora_core::config::{self, Config, NotesOptions};
 use velora_core::dialog::Question;
 use velora_core::field::{Change, Field, Look};
@@ -577,7 +578,7 @@ impl Notes {
         };
         for (i, (kind, en, es, hint)) in STYLES.iter().enumerate() {
             let same = std::mem::discriminant(kind) == std::mem::discriminant(&style);
-            menu.item(STYLE_FIRST + i as u32, if same { '\u{E73E}' } else { ' ' }, tr(en, es)).hint(hint);
+            menu.item(STYLE_FIRST + i as u32, if same { '\u{E73E}' } else { ' ' }, tr(en, es)).hint(&shortcuts::now("notes", hint));
             if i == 4 || i == 8 {
                 menu.separator();
             }
@@ -592,7 +593,7 @@ impl Notes {
         .into_iter()
         .enumerate()
         {
-            menu.item(LOOKS + i as u32, if on { '\u{E73E}' } else { glyph }, tr(en, es)).hint(hint);
+            menu.item(LOOKS + i as u32, if on { '\u{E73E}' } else { glyph }, tr(en, es)).hint(&shortcuts::now("notes", hint));
         }
         let mut marks = Flyout::new();
         let names = [("Yellow", "Amarillo"), ("Pink", "Rosa"), ("Orange", "Naranja"), ("Mint", "Menta"), ("Blue", "Azul")];
@@ -854,7 +855,7 @@ impl Notes {
             for (i, name) in ["PDF", "Markdown", tr("Web page", "Página web"), tr("Text", "Texto")].into_iter().enumerate() {
                 out.item(EXPORT + i as u32, ' ', name);
             }
-            menu.submenu('\u{EDE1}', tr("Export as", "Exportar como"), out).separator().item(DELETE, '\u{E74D}', tr("Delete", "Eliminar")).hint(tr("Del", "Supr"));
+            menu.submenu('\u{EDE1}', tr("Export as", "Exportar como"), out).separator().item(DELETE, '\u{E74D}', tr("Delete", "Eliminar")).hint(&shortcuts::now("notes", "Del"));
         }
         let Some(chosen) = w.show_menu(&menu, at) else { return };
         match chosen {
@@ -1285,15 +1286,15 @@ impl Notes {
             menu.separator();
         }
         menu.item(CUT, '\u{E8C6}', tr("Cut", "Cortar"))
-            .hint("Ctrl+X")
+            .hint(&shortcuts::now("notes", "Ctrl+X"))
             .when(chosen)
             .item(COPY, '\u{E8C8}', tr("Copy", "Copiar"))
-            .hint("Ctrl+C")
+            .hint(&shortcuts::now("notes", "Ctrl+C"))
             .when(chosen)
             .item(PASTE, '\u{E77F}', tr("Paste", "Pegar"))
-            .hint("Ctrl+V")
+            .hint(&shortcuts::now("notes", "Ctrl+V"))
             .item(PLAIN, ' ', tr("Paste without format", "Pegar sin formato"))
-            .hint("Ctrl+Shift+V")
+            .hint(&shortcuts::now("notes", "Ctrl+Shift+V"))
             .separator();
         if table {
             let mut cells = Flyout::new();
@@ -1315,12 +1316,12 @@ impl Notes {
             let mut formats = Flyout::new();
             self.format_menu(&mut formats);
             menu.submenu('\u{E8D2}', tr("Format", "Formato"), formats);
-            menu.item(LINK, '\u{E71B}', tr("Link…", "Enlace…")).hint("Ctrl+K");
+            menu.item(LINK, '\u{E71B}', tr("Link…", "Enlace…")).hint(&shortcuts::now("notes", "Ctrl+K"));
         }
         if checks {
             menu.item(SORT, '\u{E8CB}', tr("Move those done to the end", "Mover las hechas al final"));
         }
-        menu.separator().item(ALL, '\u{E8B3}', tr("Select all", "Seleccionar todo")).hint("Ctrl+A");
+        menu.separator().item(ALL, '\u{E8B3}', tr("Select all", "Seleccionar todo")).hint(&shortcuts::now("notes", "Ctrl+A"));
         let Some(done) = w.show_menu(&menu, at) else { return };
         match done {
             CUT => {
