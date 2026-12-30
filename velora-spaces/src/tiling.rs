@@ -443,7 +443,7 @@ fn give_size(hwnd: HWND, p: POINT, w: i32, h: i32) {
     let _ = unsafe { SetWindowPos(hwnd, None, left, r.top, w, h, flags) };
 }
 
-fn can_change_size(hwnd: HWND) -> bool {
+pub fn can_change_size(hwnd: HWND) -> bool {
     WINDOW_STYLE(unsafe { GetWindowLongPtrW(hwnd, GWL_STYLE) } as u32).contains(WS_THICKFRAME)
 }
 

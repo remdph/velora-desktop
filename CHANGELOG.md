@@ -2,6 +2,14 @@
 
 What changes in each version of Velora Desktop. The newest one is first.
 
+## 0.6.2 — 2026-12-30
+
+### Changed
+
+- **Stage mode leaves the whole screen to a maximized window:** the applications that wait at the side hide, and the window takes their place. With the mouse at the left edge they come back and the window shrinks to make room for them; when the mouse leaves, they go and it stretches again. The same goes for any window that reaches the side. It can be turned off in Settings › Desktops and windows, and then windows always leave them room, as before.
+- **The icons of the desktop** go out by their side of the screen when a window comes to the middle in stage mode, and come back from there, instead of fading. It is the right or the left, wherever they are aligned.
+- **Taking a window to the side** also works while the applications that wait there are hidden: they come out when it gets near.
+
 ## 0.6.1 — 2026-12-30
 
 ### Fixed

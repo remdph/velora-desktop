@@ -111,6 +111,8 @@ struct Item {
     /// Where the window goes on screen, and where it was the last time it was looked at.
     place: RECT,
     seen: RECT,
+    /// It takes another size while everything moves.
+    resizes: bool,
     /// The user is holding it, so it is wherever the mouse takes it.
     held: bool,
     /// Place of the picture on the glass when the window is at home.
@@ -438,6 +440,7 @@ impl Stage {
                 monitor,
                 place,
                 seen: now,
+                resizes: false,
                 held: is_held,
                 home,
                 shown: home,
@@ -571,8 +574,9 @@ impl Stage {
     }
 
     /// In stage mode, sets change places: each window goes from its pose in `from`, or from its place if it has none, to
-    /// that in `to`. `front` are those that will be over the others, the first one over all. `involved` are those that move, and those that are seen in the middle.
-    pub fn swap(&self, model: &Model, from: &Poses, to: &Poses, front: &[Id], involved: impl Fn(Id) -> bool) -> Result<()> {
+    /// that in `to`. `front` are those that will be over the others, the first one over all, and `places` those that get
+    /// another place. `involved` are those that move, and those that are seen in the middle.
+    pub fn swap(&self, model: &Model, from: &Poses, to: &Poses, front: &[Id], places: &[(Id, RECT)], involved: impl Fn(Id) -> bool) -> Result<()> {
         let begins = self.mode.get() == Mode::Hidden;
         if !begins && self.mode.get() != Mode::Shifting {
             return Ok(()); // Whatever is on screen ends with every window in its place.
@@ -587,6 +591,12 @@ impl Stage {
         self.goal.set(model.current as f32);
         self.open.set(0.0);
         self.rest(from, true);
+        for item in self.items.borrow_mut().iter_mut().filter(|i| i.part == window(i.owner)) {
+            if let Some((_, place)) = places.iter().find(|(id, _)| *id == item.owner) {
+                item.place = *place;
+                item.home = self.local(&pictured(item.part, place, &item.seen, item.size, true).0);
+            }
+        }
         self.rest(to, false);
         for item in self.items.borrow_mut().iter_mut() {
             if let Some((_, shown, sides, pose)) = kept.iter().find(|k| k.0 == item.part) {
@@ -848,12 +858,13 @@ impl Stage {
         let sheet = view.as_ref().and_then(|v| v.sheet.as_ref());
         for item in self.items.borrow_mut().iter_mut() {
             let (now, zoomed) = (rect_of(item.part), unsafe { IsZoomed(item.part) }.as_bool());
+            item.resizes |= self.mode.get() == Mode::Shifting && (width(&now), height(&now)) != (width(&item.seen), height(&item.seen));
             // Windows 11 cuts the others always in the same way.
-            if is_windows_11() && !item.held && !zoomed {
+            if is_windows_11() && !item.held && !zoomed && !item.resizes {
                 continue;
             }
-            // What Windows says of a maximized one may come later than its place.
-            if now == item.seen && !zoomed {
+            // What Windows says of a maximized one, or of one that takes another size, may come later than its place.
+            if now == item.seen && !zoomed && !item.resizes {
                 continue;
             }
             item.seen = now;
@@ -1565,9 +1576,10 @@ impl Item {
         (r.right - r.left) / (self.home.right - self.home.left).max(1.0)
     }
 
-    /// From 0, in its true size, to 1, when it is clearly a miniature.
+    /// From 0, in its true size, to 1, when it is clearly a miniature. One that is only narrower is not.
     fn smallness(&self, r: &RectF) -> f32 {
-        ((1.0 - self.zoom(r)) / 0.2).clamp(0.0, 1.0)
+        let down = (r.bottom - r.top) / (self.home.bottom - self.home.top).max(1.0);
+        ((1.0 - self.zoom(r).max(down)) / 0.2).clamp(0.0, 1.0)
     }
 }
 

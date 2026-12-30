@@ -113,10 +113,12 @@ pub fn stage_state_message() -> u32 {
 }
 /// It is on.
 pub const STAGE_ON: usize = 1;
-/// The sets that wait are at the side, and windows leave them room.
+/// The sets that wait are at the side, and what is on the desktop leaves them room.
 pub const STAGE_SIDE: usize = 2;
 /// Some monitor shows its desktop, with nothing in the middle.
 pub const STAGE_DESKTOP: usize = 4;
+/// Windows may take the whole screen all the same: the sets hide meanwhile.
+pub const STAGE_WHOLE: usize = 8;
 
 /// The width of the side where windows wait in stage mode, for a monitor of that width. In device-independent pixels.
 pub fn stage_column(monitor: f32) -> f32 {

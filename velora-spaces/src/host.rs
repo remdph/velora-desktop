@@ -21,6 +21,7 @@ use windows::Win32::UI::Input::KeyboardAndMouse::*;
 use windows::Win32::UI::WindowsAndMessaging::*;
 use windows::core::Result;
 
+mod room;
 mod turns;
 
 const TIMER_DRAG: usize = 1;
@@ -258,19 +259,36 @@ impl Host {
                     bring_group(&parts, *owner, &unpack(&home));
                 }
             } else if placed.home.is_none() && !tasks::is_minimized(main) && is_movable(main) {
-                placed.home = Some(pack(&rect_of(main)));
-                if slides && unsafe { IsZoomed(main) }.as_bool() {
+                // One that has given room to the side gets it back on its way.
+                let full = self.turns.room.full(*owner);
+                placed.home = Some(pack(&full.unwrap_or_else(|| rect_of(main))));
+                let shifts = self.stage.mode.get() == Mode::Shifting;
+                if slides && (unsafe { IsZoomed(main) }.as_bool() || full.is_some() && !shifts) {
                     self.late.borrow_mut().push(*owner);
+                    if shifts {
+                        self.give_back(*owner, false);
+                    }
                     continue;
                 }
-                for (part, _) in parts.iter().filter(|(_, o)| o == owner) {
+                self.send_out(&parts, *owner, away);
+            }
+        }
+        drop(model);
+        self.save();
+    }
+
+    /// Takes a window out of the screen with everything that goes with it.
+    fn send_out(&self, parts: &[(HWND, Id)], owner: Id, away: i32) {
+        let full = self.turns.room.forget(owner);
+        for (part, _) in parts.iter().filter(|(_, o)| *o == owner) {
+            match full.filter(|_| *part == hwnd(owner)) {
+                Some(r) => resize_to(*part, &RECT { top: r.top + away, bottom: r.bottom + away, ..r }, false),
+                None => {
                     let r = rect_of(*part);
                     move_to(*part, r.left, r.top + away);
                 }
             }
         }
-        drop(model);
-        self.save();
     }
 
     /// The ones that waited go out. Nobody sees it: the stage is still in front.
@@ -285,10 +303,7 @@ impl Host {
         let here = |h: &HWND| unsafe { IsWindow(Some(*h)) }.as_bool() && !tasks::is_minimized(*h) && overlap(&rect_of(*h), &screen);
         let gone: Vec<HWND> = gone.into_iter().filter(here).collect();
         for main in &gone {
-            for (part, _) in parts.iter().filter(|(_, o)| *o == id(*main)) {
-                let r = rect_of(*part);
-                move_to(*part, r.left, r.top + height(&screen) + 600);
-            }
+            self.send_out(&parts, id(*main), height(&screen) + 600);
         }
         let deadline = Instant::now() + Duration::from_millis(250);
         while gone.iter().any(here) && Instant::now() < deadline {
@@ -430,7 +445,8 @@ impl Host {
         }
         self.notice();
         let current = self.model.borrow().current;
-        let poses = self.reseat(current);
+        self.reseat(current);
+        let poses = self.turns.poses();
         let opened = self.stage.overview(&self.model.borrow(), &poses);
         if let Err(e) = opened {
             log!("overview: {e}");
@@ -625,6 +641,7 @@ impl Host {
             return;
         }
         let options = self.config.borrow().tiling.clone();
+        self.give_back(id(front), true);
         match order {
             SpacesOrder::TileLeft => self.tiling.arrow(front, Arrow::Left, &options),
             SpacesOrder::TileRight => self.tiling.arrow(front, Arrow::Right, &options),

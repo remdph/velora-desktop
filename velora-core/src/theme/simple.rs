@@ -333,7 +333,22 @@ pub const SPACES: &[Block] = &[
             ]),
         ],
     },
-    Block { title: ("Stage mode", "Modo escena"), items: &[same("stage.on"), same("stage.recent"), same("stage.windows"), same("stage.icons"), same("stage.click")] },
+    Block {
+        title: ("Stage mode", "Modo escena"),
+        items: &[
+            same("stage.on"),
+            same("stage.recent"),
+            simple(
+                "stage.stretch",
+                NOTHING,
+                ("They come back with the mouse at the left edge.", "Vuelven al llevar el ratón al borde izquierdo."),
+                Way::Same(C, "stage.stretch"),
+            ),
+            same("stage.windows"),
+            same("stage.icons"),
+            same("stage.click"),
+        ],
+    },
     Block { title: ("Desktops", "Escritorios"), items: &[same("spaces.animation"), same("spaces.carry"), same("spaces.follow")] },
 ];
 

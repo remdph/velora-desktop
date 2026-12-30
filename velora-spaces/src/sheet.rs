@@ -88,8 +88,9 @@ impl Card {
         const STRAIGHT: f32 = 0.02;
         let (r, turn) = (&pose.r, if pose.turn < STRAIGHT { 0.0 } else { pose.turn });
         let size = ((r.right - r.left).max(1.0), (r.bottom - r.top).max(1.0));
-        let zoom = size.0 / self.miniature.full().0;
-        // In its true size it has to be like the window.
+        let full = self.miniature.full();
+        // In its true size it has to be like the window, and also while it only gets narrower or wider.
+        let zoom = (size.0 / full.0).max(size.1 / full.1);
         let trim = ((1.0 - zoom) / 0.2).clamp(0.0, 1.0);
         self.miniature.shape(Shape { size, round: pose.round, trim, turned: turn > 0.0 });
         let casts = self.casts.get();

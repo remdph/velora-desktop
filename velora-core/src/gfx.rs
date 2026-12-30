@@ -2,6 +2,7 @@
 //!
 //! Everything is laid out in physical pixels; callers scale by the monitor DPI themselves.
 
+use crate::anim::{Course, Spring};
 use crate::theme::Color;
 use crate::wallpapers::Picture;
 use std::cell::Cell;
@@ -650,7 +651,12 @@ pub struct Still {
     size: (i32, i32),
     alpha: D2D1_ALPHA_MODE,
     begun: Cell<bool>,
-    _shown: (IDCompositionTarget, IDCompositionVisual),
+    _target: IDCompositionTarget,
+    /// What it is seen through, and what is seen, which can be moved.
+    frame: IDCompositionVisual,
+    content: IDCompositionVisual,
+    /// Its movement, and when it began in the time of Windows.
+    course: Cell<Option<(Course, i64)>>,
 }
 
 impl Still {
@@ -662,9 +668,10 @@ impl Still {
             let mode = if transparent { DXGI_ALPHA_MODE_PREMULTIPLIED } else { DXGI_ALPHA_MODE_IGNORE };
             let surface = gfx.dcomp.CreateSurface(width, height, DXGI_FORMAT_B8G8R8A8_UNORM, mode)?;
             let target = gfx.dcomp.CreateTargetForHwnd(hwnd, transparent)?;
-            let visual = gfx.dcomp.CreateVisual()?;
-            visual.SetContent(&surface)?;
-            target.SetRoot(&visual)?;
+            let (frame, content) = (gfx.dcomp.CreateVisual()?, gfx.dcomp.CreateVisual()?);
+            content.SetContent(&surface)?;
+            frame.AddVisual(&content, false, None)?;
+            target.SetRoot(&frame)?;
             let dc = gfx.d2d.CreateDeviceContext(D2D1_DEVICE_CONTEXT_OPTIONS_NONE)?;
             Ok(Self {
                 brush: dc.CreateSolidColorBrush(&Color::rgba(0, 0, 0, 0).into(), None)?,
@@ -674,9 +681,63 @@ impl Still {
                 size: (width as i32, height as i32),
                 alpha: if transparent { D2D1_ALPHA_MODE_PREMULTIPLIED } else { D2D1_ALPHA_MODE_IGNORE },
                 begun: Cell::new(false),
-                _shown: (target, visual),
+                _target: target,
+                frame,
+                content,
+                course: Cell::default(),
             })
         }
+    }
+
+    /// Moves all that is in it that far to the right, without drawing it again: Windows does it on its own. It leaves
+    /// from where it is at that moment, or from `from`, and ends when it is that near of its goal. Only what is inside
+    /// `within` is seen from now on. Returns the seconds it takes.
+    pub fn slide(&self, from: Option<f32>, goal: f32, near: f32, pull: f32, within: &RECT) -> Result<f32> {
+        unsafe {
+            let time = self.dcomp.GetFrameStatistics()?;
+            let begins = time.nextEstimatedFrameTime.max(time.currentTime);
+            let now = match (from, self.course.get()) {
+                (Some(x), _) => Spring::at(x),
+                (None, Some((course, begun))) => course.after((begins - begun) as f32 / time.timeFrequency as f32),
+                (None, None) => Spring::default(),
+            };
+            let course = Course::new(now, goal, pull);
+            let lasts = course.lasts(near.max(0.5));
+            if lasts == 0.0 {
+                self.put(goal, Some(within))?;
+                return Ok(0.0);
+            }
+            let motion = self.dcomp.CreateAnimation()?;
+            motion.SetAbsoluteBeginTime(begins)?;
+            for piece in course.pieces(lasts) {
+                let [a, b, c, d] = piece.cubic;
+                motion.AddCubic(piece.since as f64, a, b, c, d)?;
+            }
+            motion.End(lasts as f64, goal)?;
+            self.see_through(Some(within))?;
+            self.content.SetOffsetX(&motion)?;
+            self.course.set(Some((course, begins)));
+            self.dcomp.Commit()?;
+            Ok(lasts)
+        }
+    }
+
+    /// Leaves all that is in it that far to the right, at once.
+    pub fn put(&self, x: f32, within: Option<&RECT>) -> Result<()> {
+        self.course.set(Some((Course::new(Spring::at(x), x, 1.0), 0)));
+        unsafe {
+            self.see_through(within)?;
+            self.content.SetOffsetX2(x)?;
+            self.dcomp.Commit()
+        }
+    }
+
+    unsafe fn see_through(&self, within: Option<&RECT>) -> Result<()> {
+        let r = match within {
+            Some(r) => RectF { left: r.left as f32, top: r.top as f32, right: r.right as f32, bottom: r.bottom as f32 },
+            None => rect(0.0, 0.0, self.size.0 as f32, self.size.1 as f32),
+        };
+        unsafe { self.frame.SetClip2(&r) }
     }
 
     /// Draws again what is in `area`, and everything the first time. Whoever draws may draw it all: the rest is left as

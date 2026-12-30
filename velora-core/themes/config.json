@@ -42,6 +42,7 @@
   "stage": {
     "on": false,
     "recent": true,
+    "stretch": true,
     "windows": "all",
     "icons": false,
     "click": true

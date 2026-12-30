@@ -914,19 +914,32 @@ impl App {
 
     // Work area.
 
-    /// The part of a monitor left for windows and icons.
+    /// The part of a monitor left for windows.
     pub fn work_area(&self, monitor: &Monitor) -> RECT {
         let mut area = monitor.rect;
         // While taking over, the desktop is laid out before the mode changes.
         if self.mode.get() == Mode::Velora || self.busy.get() {
             area.top += self.scene.borrow().as_ref().map_or(0, |s| bar::height_px(&s.theme, monitor.scale));
             area.bottom -= self.reserved.get().1.on(monitor.scale, monitor.primary);
-            if self.stage.get() & ipc::STAGE_SIDE != 0 {
-                // The sets that wait in stage mode.
-                area.left += (ipc::stage_column((monitor.rect.right - monitor.rect.left) as f32 / monitor.scale) * monitor.scale).round() as i32;
+            if self.stage.get() & (ipc::STAGE_SIDE | ipc::STAGE_WHOLE) == ipc::STAGE_SIDE {
+                area.left += Self::side_of(monitor);
             }
         }
         area
+    }
+
+    /// The part of a monitor left for the icons of the desktop, which never go under the sets of stage mode.
+    pub fn icon_area(&self, monitor: &Monitor) -> RECT {
+        let mut area = self.work_area(monitor);
+        if self.stage.get() & ipc::STAGE_SIDE != 0 {
+            area.left = monitor.rect.left + Self::side_of(monitor);
+        }
+        area
+    }
+
+    /// What the sets that wait in stage mode take of a monitor.
+    fn side_of(monitor: &Monitor) -> i32 {
+        (ipc::stage_column((monitor.rect.right - monitor.rect.left) as f32 / monitor.scale) * monitor.scale).round() as i32
     }
 
     fn apply_work_area(&self) {
@@ -966,7 +979,7 @@ impl App {
     /// Stage mode is not as it was: windows have another room, and the icons go or come back.
     fn stage_changed(&self, state: usize) {
         let before = self.stage.replace(state);
-        if (before ^ state) & ipc::STAGE_SIDE != 0 {
+        if (before ^ state) & (ipc::STAGE_SIDE | ipc::STAGE_WHOLE) != 0 {
             self.apply_work_area();
         }
         if let Some(desktop) = self.desktop.borrow().clone() {

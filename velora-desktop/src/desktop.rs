@@ -39,6 +39,12 @@ const TIMER_RELOAD: usize = 1;
 const TIMER_VEIL: usize = 2;
 pub const RENAME_DONE: u32 = WM_APP + 1;
 
+/// How fast the icons go to their side, and come back. They aim past the edge, so that they do not slow down before
+/// they are out.
+const LEAVES: f32 = 6.0;
+const COMES: f32 = 10.0;
+const PAST: f32 = 1.7;
+
 const ID_LARGE: u32 = OWN_IDS + 1;
 const ID_MEDIUM: u32 = OWN_IDS + 2;
 const ID_SMALL: u32 = OWN_IDS + 3;
@@ -75,6 +81,12 @@ impl Grid {
         let along = if self.from_right { self.x - x } else { x - self.x };
         ((along / self.width).floor() as i32, ((y - self.y) / self.height).floor() as i32)
     }
+    /// How far to the right they have to go for none of them to be seen in the monitor, by the edge they start from.
+    fn way_out(&self, cells: impl Iterator<Item = (i32, i32)>, monitor: &RECT) -> f32 {
+        let Some(last) = cells.map(|c| c.0).max() else { return 0.0 };
+        let r = self.cell((last, 0));
+        if self.from_right { monitor.right as f32 - r.left } else { monitor.left as f32 - r.right }
+    }
 }
 
 enum Press {
@@ -102,9 +114,9 @@ pub struct Desktop {
     press: RefCell<Press>,
     drag_from: Cell<Option<POINT>>,
     rename: Cell<Option<(HWND, usize)>>,
-    /// The icons are not seen, because of stage mode, and how much of them there is now.
+    /// The icons are not seen, because of stage mode, and whether they are on their way.
     veiled: Cell<bool>,
-    seen: Cell<u8>,
+    sliding: Cell<bool>,
 }
 
 impl Desktop {
@@ -130,7 +142,7 @@ impl Desktop {
             drag_from: Cell::default(),
             rename: Cell::default(),
             veiled: Cell::default(),
-            seen: Cell::new(255),
+            sliding: Cell::default(),
         });
         unsafe {
             SetWindowLongPtrW(hwnd, GWLP_USERDATA, Rc::into_raw(desktop.clone()) as isize);
@@ -181,6 +193,7 @@ impl Desktop {
         };
         self.view.replace(Some(view));
         self.update_grid(scene);
+        self.settle();
         self.arrange();
         self.request_icons();
         self.invalidate();
@@ -208,7 +221,7 @@ impl Desktop {
         let Some(primary) = scene.monitors.first() else { return };
         let all = bounds(&scene.monitors);
         let s = primary.scale;
-        let area = app::app().work_area(primary);
+        let area = app::app().icon_area(primary);
         let look = &scene.theme.desktop;
         let icon = look.icon_size;
         // Small icons still need room for their names.
@@ -402,23 +415,51 @@ impl Desktop {
         RectF { left: r.left + i, top: r.top + i, right: r.right - i, bottom: r.bottom - i }
     }
 
-    /// Takes the icons out of sight, or brings them back.
+    /// The icons go out of the screen by the side they start from, or come back from there.
     pub fn veil(&self, hides: bool) {
-        if self.veiled.replace(hides) != hides {
-            self.select_only(None);
-            unsafe { SetTimer(Some(self.hwnd), TIMER_VEIL, 15, None) };
+        if self.veiled.replace(hides) == hides {
+            return;
+        }
+        self.select_only(None);
+        let Some(within) = self.own_monitor() else { return };
+        let out = self.grid.get().way_out(self.items.borrow().iter().map(|i| i.cell), &within);
+        let moved = match &*self.view.borrow() {
+            // Those that were out come from right behind the edge.
+            Some(v) if !hides => v.surface.slide((!self.sliding.get()).then_some(out), 0.0, 0.5, COMES, &within),
+            Some(v) => v.surface.slide(None, out * PAST, (out * (PAST - 1.0)).abs(), LEAVES, &within),
+            None => return,
+        };
+        match moved {
+            Ok(seconds) => {
+                self.sliding.set(true);
+                unsafe { SetTimer(Some(self.hwnd), TIMER_VEIL, (seconds * 1000.0) as u32 + 30, None) };
+            }
+            Err(e) => {
+                log!("move the icons: {e}");
+                self.settle();
+            }
         }
     }
 
-    fn step_veil(&self) {
-        // With nothing at all, the mouse would go through.
-        let goal: u8 = if self.veiled.get() { 1 } else { 255 };
-        let next = if goal < self.seen.get() { self.seen.get().saturating_sub(32).max(goal) } else { self.seen.get().saturating_add(32) };
-        self.seen.set(next);
-        let _ = unsafe { SetLayeredWindowAttributes(self.hwnd, Default::default(), next, LWA_ALPHA) };
-        if next == goal {
-            let _ = unsafe { KillTimer(Some(self.hwnd), TIMER_VEIL) };
+    /// Leaves the icons where they have to be: in their place, or so far that not even new ones are seen.
+    fn settle(&self) {
+        let _ = unsafe { KillTimer(Some(self.hwnd), TIMER_VEIL) };
+        self.sliding.set(false);
+        let mut r = RECT::default();
+        let _ = unsafe { GetClientRect(self.hwnd, &mut r) };
+        let aside = if self.veiled.get() { width(&r) as f32 } else { 0.0 };
+        if let Some(view) = &*self.view.borrow()
+            && let Err(e) = view.surface.put(aside, None)
+        {
+            log!("place the icons: {e}");
         }
+    }
+
+    /// The monitor with the icons, in this window.
+    fn own_monitor(&self) -> Option<RECT> {
+        let scene = app::app().scene();
+        let (all, r) = (bounds(&scene.monitors), scene.monitors.first()?.rect);
+        Some(RECT { left: r.left - all.left, top: r.top - all.top, right: r.right - all.left, bottom: r.bottom - all.top })
     }
 
     fn hit(&self, p: POINT) -> Option<usize> {
@@ -984,7 +1025,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) ->
             WM_KEYDOWN => desktop.on_key(VIRTUAL_KEY(w.0 as u16)),
             WM_CHAR => desktop.on_char(char::from_u32(w.0 as u32).unwrap_or('\0')),
             WM_SETFOCUS | WM_KILLFOCUS => desktop.invalidate_item(desktop.focus.get()),
-            WM_TIMER if w.0 == TIMER_VEIL => desktop.step_veil(),
+            WM_TIMER if w.0 == TIMER_VEIL => desktop.settle(),
             WM_TIMER if w.0 == TIMER_RELOAD => {
                 let _ = KillTimer(Some(hwnd), TIMER_RELOAD);
                 // Reloading would invalidate the item being dragged or renamed.
@@ -1035,5 +1076,20 @@ mod tests {
         assert_eq!(grid(true).cell((0, 0)).right, 1900.0);
         assert_eq!(grid(false).cell((0, 0)).left, 20.0);
         assert!(grid(true).cell((1, 0)).right < grid(true).cell((0, 0)).right);
+    }
+
+    #[test]
+    fn the_icons_leave_by_the_edge_they_start_from() {
+        let monitor = RECT { left: 0, top: 0, right: 1920, bottom: 1080 };
+        for side in [false, true] {
+            let g = grid(side);
+            let out = g.way_out([(0, 4), (2, 1), (1, 0)].into_iter(), &monitor);
+            assert_eq!(out > 0.0, side);
+            for column in 0..3 {
+                let r = g.cell((column, 0));
+                assert!(r.left + out >= 1920.0 || r.right + out <= 0.0, "{side} {column}");
+            }
+            assert_eq!(g.way_out(std::iter::empty(), &monitor), 0.0);
+        }
     }
 }

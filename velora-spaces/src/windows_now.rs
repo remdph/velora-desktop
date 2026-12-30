@@ -4,7 +4,7 @@ use crate::model::{Id, Rect4};
 use velora_core::backdrop::{bounds, monitors};
 use velora_core::ipc;
 use velora_core::tasks::{app_windows, is_minimized};
-use velora_core::win::{HIGH_INTEGRITY, class_name, integrity, is_out_of_reach, overlap, window_pid};
+use velora_core::win::{HIGH_INTEGRITY, class_name, integrity, is_out_of_reach, overlap, visible_frame, window_pid};
 use windows::Win32::Foundation::{HWND, LPARAM, RECT, WPARAM};
 use windows::Win32::Graphics::Dwm::{DWMWA_CLOAKED, DwmGetWindowAttribute};
 use windows::Win32::UI::WindowsAndMessaging::*;
@@ -128,6 +128,23 @@ pub fn move_to(hwnd: HWND, x: i32, y: i32) {
     }
     let flags = SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOOWNERZORDER | SWP_ASYNCWINDOWPOS;
     let _ = unsafe { SetWindowPos(hwnd, None, x, y, 0, 0, flags) };
+}
+
+/// Gives a window another place and size. If it does not `wait`, its program takes them when it can.
+pub fn resize_to(hwnd: HWND, r: &RECT, wait: bool) {
+    let flags = SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOOWNERZORDER | if wait { SET_WINDOW_POS_FLAGS(0) } else { SWP_ASYNCWINDOWPOS };
+    let _ = unsafe { SetWindowPos(hwnd, None, r.left, r.top, r.right - r.left, r.bottom - r.top, flags) };
+}
+
+/// What is seen of a window when it is at `place`, wherever it is now.
+pub fn seen_at(hwnd: HWND, place: &RECT) -> RECT {
+    let (now, frame) = (rect_of(hwnd), visible_frame(hwnd).unwrap_or(*place));
+    RECT {
+        left: place.left + frame.left - now.left,
+        top: place.top + frame.top - now.top,
+        right: place.right + frame.right - now.right,
+        bottom: place.bottom + frame.bottom - now.bottom,
+    }
 }
 
 /// Puts a window back where it goes, whether it is seen or minimized.

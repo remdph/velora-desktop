@@ -11,6 +11,8 @@ Multiple desktops, an overview of everything that is open and places to arrange 
 | `stage.rs` | What you see while windows move, and the overview |
 | `sheet.rs` | The screen as a single sheet: desktop, shadows and windows, composited by the graphics card |
 | `tiling.rs` | Dragging to the edges, the preview and the layouts |
+| `scene.rs`, `side.rs` | Stage mode: which windows are used together, and the sets that wait at the side |
+| `host/turns.rs`, `host/room.rs` | Stage mode: who goes to the middle, when the sides come and go, and the windows that give them room meanwhile |
 | `host.rs` | Ties it all together: keys, commands from other components and what windows do |
 
 ## How it works

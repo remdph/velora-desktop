@@ -40,6 +40,59 @@ impl Spring {
     }
 }
 
+/// The movement of a spring from beginning to end, for who can follow it without help: Windows moves on its own what is
+/// told beforehand, however busy the program is.
+#[derive(Clone, Copy, Debug)]
+pub struct Course {
+    from: Spring,
+    goal: f32,
+    pull: f32,
+}
+
+/// A part of a [`Course`]: what the value is, since that moment, as a cubic of the seconds that have passed.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Piece {
+    pub since: f32,
+    pub cubic: [f32; 4],
+}
+
+impl Course {
+    pub fn new(from: Spring, goal: f32, pull: f32) -> Self {
+        Self { from, goal, pull }
+    }
+
+    /// How it goes after those seconds.
+    pub fn after(&self, seconds: f32) -> Spring {
+        let mut spring = self.from;
+        spring.go(self.goal, seconds.max(0.0), self.pull, 0.0);
+        spring
+    }
+
+    /// The seconds until it is that near of its goal, not to leave again.
+    pub fn lasts(&self, near: f32) -> f32 {
+        const LONGEST: usize = 100;
+        let left = |seconds: f32| (self.after(seconds).value - self.goal).abs();
+        // The last moment that is still far: a spring that was going the other way gets far before it comes.
+        (0..LONGEST).rev().map(|i| i as f32 * PIECE).find(|t| left(*t) >= near).map_or(0.0, |t| t + PIECE)
+    }
+
+    pub fn pieces(&self, lasts: f32) -> Vec<Piece> {
+        (0..(lasts / PIECE).round() as usize)
+            .map(|i| {
+                let since = i as f32 * PIECE;
+                let (a, b) = (self.after(since), self.after(since + PIECE));
+                let slope = (b.value - a.value) / PIECE;
+                let square = (3.0 * slope - 2.0 * a.speed - b.speed) / PIECE;
+                let cube = (a.speed + b.speed - 2.0 * slope) / (PIECE * PIECE);
+                Piece { since, cubic: [a.value, a.speed, square, cube] }
+            })
+            .collect()
+    }
+}
+
+/// How long each part of a [`Course`] is, in seconds.
+const PIECE: f32 = 0.03;
+
 /// The movement of a value that others also read and set: it goes on from its speed, unless someone has put the value
 /// somewhere else.
 #[derive(Default)]
@@ -148,6 +201,28 @@ mod tests {
         let there = s.value;
         s.go(0.0, 0.004, 14.0, 0.0005);
         assert!(s.value > there);
+    }
+
+    #[test]
+    fn a_course_is_the_same_movement_told_beforehand() {
+        let mut half = Spring::at(0.0);
+        half.go(200.0, 0.1, 9.0, 0.0);
+        // From rest, and turning back halfway.
+        for (from, goal) in [(Spring::at(0.0), 200.0), (half, 0.0)] {
+            let course = Course::new(from, goal, 9.0);
+            let lasts = course.lasts(0.5);
+            assert!(lasts > 0.3 && lasts < 1.5, "{lasts}");
+            assert!((course.after(lasts).value - goal).abs() < 0.5);
+            let pieces = course.pieces(lasts);
+            for i in 0..(lasts / 0.007) as usize {
+                let t = i as f32 * 0.007;
+                let piece = pieces.iter().rfind(|p| p.since <= t).unwrap();
+                let (u, [a, b, c, d]) = (t - piece.since, piece.cubic);
+                let told = a + u * (b + u * (c + u * d));
+                assert!((told - course.after(t).value).abs() < 0.05, "{t}: {told}");
+            }
+        }
+        assert_eq!(Course::new(Spring::at(3.0), 3.0, 9.0).lasts(0.5), 0.0);
     }
 
     #[test]

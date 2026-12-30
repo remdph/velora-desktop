@@ -87,8 +87,11 @@ pub struct SpacesOptions {
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 pub struct StageOptions {
     pub on: bool,
-    /// Whether the sets that wait are always at the side, or only when the mouse goes there.
+    /// Whether the sets that wait are at the side while no window covers them, or only when the mouse goes there.
     pub recent: bool,
+    /// Whether windows may take the whole screen. The sets hide then, and when the mouse calls them windows are narrower
+    /// until they go. Otherwise they always leave them room.
+    pub stretch: bool,
     /// `all` the windows of an application at once, or `one` at a time.
     pub windows: String,
     /// Whether the icons of the desktop stay behind the windows.
