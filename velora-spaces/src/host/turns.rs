@@ -35,8 +35,13 @@ pub(super) struct Call {
 pub(super) struct Grab {
     pub(super) id: Id,
     /// Where it was, and where it goes when it comes back from the side.
-    before: RECT,
+    pub(super) before: RECT,
     pub(super) home: RECT,
+    /// What point of it the mouse has, from its corner. Its program goes a little behind, so it is only known for sure
+    /// when both are still, and as long as the window keeps its size.
+    pub(super) point: Option<POINT>,
+    size: (i32, i32),
+    mouse: (POINT, u32),
     /// The monitor where the mouse is, how far from its left it has been, and since when it goes to the side.
     pub(super) monitor: usize,
     pub(super) far: f32,
@@ -106,6 +111,24 @@ fn away(monitor: &Monitor) -> f32 {
     -(column(monitor) * 1.15).round()
 }
 
+impl Grab {
+    /// The mouse is there now.
+    pub(super) fn look(&mut self, p: POINT) {
+        /// How many times in a row it has to be in the same place for the window to have got there too.
+        const STILL: u32 = 6;
+        let (last, times) = self.mouse;
+        self.mouse = (p, if last == p { times + 1 } else { 0 });
+        let now = rect_of(hwnd(self.id));
+        let size = |r: &RECT| (width(r), height(r));
+        if self.mouse.1 >= STILL {
+            self.point = Some(POINT { x: p.x - now.left, y: p.y - now.top });
+            self.size = size(&now);
+        } else if size(&now) != self.size {
+            self.point = None;
+        }
+    }
+}
+
 impl Turns {
     pub fn is_on(&self) -> bool {
         self.scenes.borrow().is_some()
@@ -132,6 +155,11 @@ impl Turns {
         if let Some(scenes) = self.scenes.borrow_mut().as_mut() {
             scenes.bring(id);
         }
+    }
+
+    /// The user has taken a window to another space, by its name. Whether stage mode is on.
+    pub fn send(&self, id: Id, space: u32) -> bool {
+        self.scenes.borrow_mut().as_mut().map(|s| s.send(id, space)).is_some()
     }
 
     /// Whether it was at the side.
@@ -399,7 +427,7 @@ impl Host {
         self.place_sides();
         let note = |new: NewPlace| {
             match new.gives {
-                Some(full) => self.turns.room.ask(new.id, full, new.place),
+                Some(full) => self.turns.room.ask(new.id, full, new.place, unsafe { IsZoomed(hwnd(new.id)) }.as_bool()),
                 None => drop(self.turns.room.forget(new.id)),
             }
             (new.id, new.place)
@@ -447,7 +475,7 @@ impl Host {
         let room = &self.turns.room;
         room.check(|id| {
             let exists = unsafe { IsWindow(Some(hwnd(id))) }.as_bool();
-            (!exists || !tasks::is_minimized(hwnd(id))).then(|| rect_of(hwnd(id)))
+            (!exists || !tasks::is_minimized(hwnd(id))).then(|| (rect_of(hwnd(id)), unsafe { IsZoomed(hwnd(id)) }.as_bool()))
         });
         // Nothing changes under the hand of the user.
         if self.turns.is_carrying() {
@@ -652,9 +680,9 @@ impl Host {
         let before = rect_of(main);
         // One that fills the screen takes its own size as soon as it is dragged.
         let home = self.turns.room.full(owner).unwrap_or(if unsafe { IsZoomed(main) }.as_bool() { before_zoom(main) } else { before });
-        let monitor = self.pointed_monitor();
-        let far = monitors().get(monitor).map_or(0.0, |m| (cursor().x - m.rect.left) as f32);
-        self.turns.grabbed.set(self.turns.is_on().then_some(Grab { id: owner, before, home, monitor, far, since: None }));
+        let (monitor, p) = (self.pointed_monitor(), cursor());
+        let far = monitors().get(monitor).map_or(0.0, |m| (p.x - m.rect.left) as f32);
+        self.turns.grabbed.set(self.turns.is_on().then_some(Grab { id: owner, before, home, point: Some(POINT { x: p.x - before.left, y: p.y - before.top }), size: (width(&before), height(&before)), mouse: (p, 0), monitor, far, since: None }));
     }
 
     /// The user is taking a window over the side, where it can be left.

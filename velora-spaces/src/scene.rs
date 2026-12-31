@@ -228,6 +228,21 @@ impl Scenes {
         self.rows.entry((before.0, monitor)).or_default().center.insert(0, id);
     }
 
+    /// The user has taken a window to another space, where it is the one in the middle. The one that was there waits at
+    /// the side.
+    pub fn send(&mut self, id: Id, space: u32) {
+        let Some(old) = self.seen.get(&id).copied().filter(|s| s.space != space) else { return };
+        let new = Seen { space, ..old };
+        self.seen.insert(id, new);
+        if let Some(row) = self.rows.get_mut(&(old.space, old.monitor)) {
+            row.remove(id);
+        }
+        self.add(&new, false, true);
+        if !new.minimized {
+            self.bring(id);
+        }
+    }
+
     /// Takes a window out of the middle, to a set of its own before that of `next`, or after all of them.
     pub fn part_at(&mut self, id: Id, next: Option<Id>) -> bool {
         self.leave_middle(id, |side| {
@@ -445,6 +460,30 @@ mod tests {
         let mut s = Scenes::new(true);
         s.sync(&[Seen { minimized: true, ..seen(1, 1) }], 0);
         assert!(s.center(1, 0).is_empty() && side(&s).is_empty());
+    }
+
+    #[test]
+    fn a_window_sent_to_another_space_is_in_the_middle_there() {
+        let (mut s, mut all) = open(true);
+        // To an empty one, from the side and from the middle. Nobody of the space it leaves takes its place.
+        s.send(20, 2);
+        assert_eq!((s.center(2, 0), s.slots(2, 0).len()), (&[20][..], 0));
+        assert_eq!((s.center(1, 0), side(&s)), (&[30][..], vec![vec![10, 11]]));
+        s.send(30, 2);
+        assert_eq!((s.center(2, 0), s.slots(2, 0)[0].windows.clone(), s.center(1, 0).len()), (&[30][..], vec![20], 0));
+        // The next look at the windows finds them there, whoever is in front.
+        all.iter_mut().filter(|w| [20, 30].contains(&w.id)).for_each(|w| w.space = 2);
+        s.sync(&all, 999);
+        assert_eq!((s.center(2, 0), s.slots(2, 0)[0].windows.clone()), (&[30][..], vec![20]));
+        // Those of an application come together, wherever the first one was.
+        s.send(10, 2);
+        s.send(20, 1);
+        s.send(20, 2);
+        s.send(11, 2);
+        assert_eq!((s.center(2, 0), s.slots(2, 0).len()), (&[11, 10][..], 2));
+        // It is already there: nothing changes.
+        s.send(30, 2);
+        assert_eq!(s.center(2, 0), [11, 10]);
     }
 
     #[test]

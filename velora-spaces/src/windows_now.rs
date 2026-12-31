@@ -5,7 +5,8 @@ use velora_core::backdrop::{bounds, monitors};
 use velora_core::ipc;
 use velora_core::tasks::{app_windows, is_minimized};
 use velora_core::win::{HIGH_INTEGRITY, class_name, integrity, is_out_of_reach, overlap, visible_frame, window_pid};
-use windows::Win32::Foundation::{HWND, LPARAM, RECT, WPARAM};
+use std::time::{Duration, Instant};
+use windows::Win32::Foundation::{HWND, LPARAM, POINT, RECT, WPARAM};
 use windows::Win32::Graphics::Dwm::{DWMWA_CLOAKED, DwmGetWindowAttribute};
 use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON};
 use windows::Win32::UI::WindowsAndMessaging::*;
@@ -35,6 +36,33 @@ pub fn pack(r: &RECT) -> Rect4 {
 
 pub fn unpack(r: &Rect4) -> RECT {
     RECT { left: r[0], top: r[1], right: r[2], bottom: r[3] }
+}
+
+/// Whether a program is moving a window because the user drags it.
+fn is_dragged(hwnd: HWND) -> bool {
+    let mut info = GUITHREADINFO { cbSize: size_of::<GUITHREADINFO>() as u32, ..Default::default() };
+    let thread = unsafe { GetWindowThreadProcessId(hwnd, None) };
+    unsafe { GetGUIThreadInfo(thread, &mut info) }.is_ok() && info.flags.contains(GUI_INMOVESIZE) && info.hwndMoveSize == hwnd
+}
+
+/// Makes the program of a window stop moving it, as if the user had let it go with the mouse at `p`. If it was only
+/// cancelled, Windows would undo everything, and one that was maximized would be so again.
+pub fn stop_dragging(hwnd: HWND, p: POINT) {
+    if !is_dragged(hwnd) {
+        return;
+    }
+    // While Windows moves a window it takes where the mouse is on the screen, and not in the window.
+    let at = (p.y as i16 as u16 as isize) << 16 | p.x as i16 as u16 as isize;
+    let _ = unsafe { PostMessageW(Some(hwnd), WM_LBUTTONUP, WPARAM(0), LPARAM(at)) };
+    let deadline = Instant::now() + Duration::from_millis(120);
+    while is_dragged(hwnd) {
+        if Instant::now() > deadline {
+            let mut answer = 0;
+            unsafe { SendMessageTimeoutW(hwnd, WM_CANCELMODE, WPARAM(0), LPARAM(0), SMTO_ABORTIFHUNG, 150, Some(&mut answer)) };
+            return;
+        }
+        std::thread::sleep(Duration::from_millis(1));
+    }
 }
 
 /// Whether the button of the mouse is down, whoever listens to it.
@@ -137,9 +165,25 @@ pub fn move_to(hwnd: HWND, x: i32, y: i32) {
 }
 
 /// Gives a window another place and size. If it does not `wait`, its program takes them when it can.
+///
+/// Chrome, Edge and all those made with the same engine do not let a maximized window have any size but that of the whole
+/// screen: they put it back when Windows tells them that it is about to change. So they are only told once it has.
 pub fn resize_to(hwnd: HWND, r: &RECT, wait: bool) {
-    let flags = SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOOWNERZORDER | if wait { SET_WINDOW_POS_FLAGS(0) } else { SWP_ASYNCWINDOWPOS };
+    let mut flags = SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOOWNERZORDER;
+    if !wait {
+        flags |= SWP_ASYNCWINDOWPOS;
+    }
+    if unsafe { IsZoomed(hwnd) }.as_bool() {
+        flags |= SWP_NOSENDCHANGING;
+    }
     let _ = unsafe { SetWindowPos(hwnd, None, r.left, r.top, r.right - r.left, r.bottom - r.top, flags) };
+}
+
+/// Puts a window over the others without giving it the keyboard. One that does not answer stays where it is.
+pub fn raise(hwnd: HWND) {
+    if !unsafe { IsHungAppWindow(hwnd) }.as_bool() {
+        let _ = unsafe { SetWindowPos(hwnd, Some(HWND_TOP), 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE) };
+    }
 }
 
 /// What is seen of a window when it is at `place`, wherever it is now.

@@ -38,6 +38,9 @@ pub struct Kind {
     /// The first time, and as small as it can be, in device-independent pixels.
     pub size: (f32, f32),
     pub least: (f32, f32),
+    /// What it paints reaches the corner of the caption buttons, and would hide those of Windows. It has its own, as tall
+    /// as the title.
+    pub own_buttons: bool,
 }
 
 pub struct View {
@@ -239,7 +242,7 @@ impl Window {
     fn dress(&self, gfx: Rc<Gfx>, surface: Surface) -> Result<()> {
         let theme = Theme::load(theme::Surface::App);
         let scale = self.scale();
-        let translucent = material::window(self.hwnd, &theme);
+        let translucent = if self.kind.own_buttons { material::window_without_buttons(self.hwnd, &theme) } else { material::window(self.hwnd, &theme) };
         let fonts = Fonts::new(&gfx, &theme, scale)?;
         let view = View { gfx, surface, theme, fonts, translucent, scale };
         self.app().dress(self, &view)?;
@@ -359,7 +362,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) ->
             return LRESULT(0);
         }
         let caption = |p: POINT| !window.bare.get() && (p.y as f32) < TITLE * window.scale() && app.is_caption(&window, (p.x as f32, p.y as f32));
-        if let Some(result) = frame::handle(hwnd, msg, w, l, caption) {
+        if let Some(result) = window.buttons.handle(hwnd, msg, w, l, caption) {
             return result;
         }
         let point = || {
@@ -510,12 +513,13 @@ fn open(kind: Kind, make: impl FnOnce(&Rc<Window>) -> Rc<dyn App>, words: &str) 
     register_class(kind.class, CS_DBLCLKS, Some(wndproc));
     let area = RECT { left: 100, top: 100, right: 1000, bottom: 700 };
     let hwnd = create_window(kind.class, kind.title, WS_EX_NOREDIRECTIONBITMAP, WS_OVERLAPPEDWINDOW, area, None)?;
+    let buttons = if kind.own_buttons { frame::Buttons::as_tall_as(TITLE) } else { frame::Buttons::default() };
     let window = Rc::new(Window {
         hwnd,
         kind,
         app: OnceCell::new(),
         view: RefCell::default(),
-        buttons: frame::Buttons::default(),
+        buttons,
         clock: Clock::default(),
         pointer: Cell::new((-1.0, -1.0)),
         active: Cell::default(),

@@ -15,7 +15,7 @@ use velora_core::log;
 use velora_core::shortcuts::{self, Chord};
 use velora_core::tasks;
 use velora_core::win::{class_name, create_window, height, overlap, register_class};
-use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM};
+use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
 use windows::Win32::UI::Accessibility::{HWINEVENTHOOK, SetWinEventHook, UnhookWinEvent};
 use windows::Win32::UI::Input::KeyboardAndMouse::*;
 use windows::Win32::UI::WindowsAndMessaging::*;
@@ -508,12 +508,18 @@ impl Host {
                 self.changed();
             }
             Choice::Send(id, i) => {
-                {
+                self.notice();
+                let sent = {
                     let mut model = self.model.borrow_mut();
                     let to = if i >= model.spaces.len() { model.add() } else { Some(i) };
-                    if let Some(to) = to {
+                    to.filter(|to| model.index_of(id) != Some(*to)).map(|to| {
                         model.send(id, to);
-                    }
+                        model.spaces[to]
+                    })
+                };
+                // In stage mode it is the one in the middle there, so it has to be over the one that was.
+                if sent.is_some_and(|space| self.turns.send(id, space)) {
+                    raise(hwnd(id));
                 }
                 self.commit(current);
                 self.changed();

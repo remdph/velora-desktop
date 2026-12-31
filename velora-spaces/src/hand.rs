@@ -129,9 +129,10 @@ impl Hand {
         Ok(Rc::new(Self { glass, whole, gfx: gfx.clone(), sheet, surface, held: RefCell::default(), clock: Clock::default(), pointer: Cell::default() }))
     }
 
-    /// Shows a window right where it is, over the real one. `small` is the size it would have at the side, and `round` the
+    /// Shows a window right where it is, over the real one, taken by a `point` of it from its corner. Without it, by where
+    /// the mouse is now. `small` is the size it would have at the side, and `round` the
     /// curve of its corners there.
-    pub fn take(&self, source: HWND, p: POINT, scale: f32, small: (f32, f32), round: f32) -> Result<()> {
+    pub fn take(&self, source: HWND, p: POINT, point: Option<POINT>, scale: f32, small: (f32, f32), round: f32) -> Result<()> {
         self.sheet.clear();
         let now = rect_of(source);
         let size = Thumbnail::new(self.glass, source).and_then(|t| t.size()).ok_or_else(Error::empty)?;
@@ -145,7 +146,8 @@ impl Hand {
         self.sheet.cast(&self.gfx, &card, full, soft.as_ref())?;
         let more = framed.then(|| shadow::more_in_use(full, scale, has_dark_title(source))).flatten();
         self.sheet.cast_more(&self.gfx, &card, more.as_ref())?;
-        let at = ((p.x - seen.left) as f32 / full.0.max(1.0), (p.y - seen.top) as f32 / full.1.max(1.0));
+        let point = point.unwrap_or(POINT { x: p.x - now.left, y: p.y - now.top });
+        let at = ((point.x + now.left - seen.left) as f32 / full.0.max(1.0), (point.y + now.top - seen.top) as f32 / full.1.max(1.0));
         let corner = if framed && is_windows_11() && !unsafe { IsZoomed(source) }.as_bool() { 8.0 * scale } else { 0.0 };
         let grip = Grip { full, small, at, round: (corner, round) };
         self.held.replace(Some(Held { card, grip, near: Spring::default(), goal: 0.0, small: [Spring::at(small.0), Spring::at(small.1)], icon: None, lands: None }));

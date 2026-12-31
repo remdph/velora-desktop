@@ -37,6 +37,7 @@ pub const KIND: Kind = Kind {
     title: "Notes",
     size: (1140.0, 760.0),
     least: (640.0, 420.0),
+    own_buttons: true,
 };
 
 const MSG_NEWS: u32 = WM_APP + 1;

@@ -18,6 +18,8 @@ struct Narrow {
     asked: RECT,
     /// What it took, which is not always the same: some programs only have certain sizes.
     took: Option<RECT>,
+    /// Whether it was maximized then. If that changes, its user has given it another size.
+    zoomed: bool,
     since: Instant,
 }
 
@@ -38,8 +40,8 @@ impl Room {
         self.0.borrow().iter().map(|(id, n)| (*id, n.full)).collect()
     }
 
-    pub fn ask(&self, id: Id, full: RECT, asked: RECT) {
-        self.0.borrow_mut().insert(id, Narrow { full, asked, took: None, since: Instant::now() });
+    pub fn ask(&self, id: Id, full: RECT, asked: RECT, zoomed: bool) {
+        self.0.borrow_mut().insert(id, Narrow { full, asked, took: None, zoomed, since: Instant::now() });
     }
 
     /// It is not narrow any more. Returns where it goes back to.
@@ -48,10 +50,13 @@ impl Room {
     }
 
     /// Leaves out those that somebody has put elsewhere since: they already have the size that their user wants. `now` is
-    /// where a window is, or nothing if it cannot be known yet.
-    pub fn check(&self, now: impl Fn(Id) -> Option<RECT>) {
+    /// where a window is and whether it is maximized, or nothing if it cannot be known yet.
+    pub fn check(&self, now: impl Fn(Id) -> Option<(RECT, bool)>) {
         self.0.borrow_mut().retain(|id, narrow| {
-            let Some(now) = now(*id) else { return true };
+            let Some((now, zoomed)) = now(*id) else { return true };
+            if zoomed != narrow.zoomed {
+                return false;
+            }
             if narrow.took.is_none() && narrow.since.elapsed() > SETTLES {
                 narrow.took = Some(now);
             }
@@ -93,28 +98,42 @@ mod tests {
     fn whoever_moves_a_narrow_window_keeps_it_there() {
         let room = Room::default();
         let (full, asked) = (r(0, 3840), r(324, 3840));
-        room.ask(1, full, asked);
+        room.ask(1, full, asked, true);
         // Its program has not answered yet.
-        room.check(|_| Some(full));
+        room.check(|_| Some((full, true)));
         assert_eq!(room.full(1), Some(full));
-        room.check(|_| Some(asked));
+        room.check(|_| Some((asked, true)));
         room.check(|_| None);
         assert!(room.has(1));
         // Later it has another size, that only its user can have given it.
         room.0.borrow_mut().get_mut(&1).unwrap().since -= SETTLES * 2;
-        room.check(|_| Some(asked));
-        room.check(|_| Some(r(500, 1500)));
+        room.check(|_| Some((asked, true)));
+        room.check(|_| Some((r(500, 1500), true)));
         assert!(!room.has(1) && room.forget(1).is_none());
+    }
+
+    #[test]
+    fn whoever_maximizes_a_narrow_window_has_it_maximized() {
+        let room = Room::default();
+        room.ask(1, r(100, 1500), r(324, 1500), false);
+        // Nobody had looked at it since, and it is not taken for the size that its program likes.
+        room.0.borrow_mut().get_mut(&1).unwrap().since -= SETTLES * 2;
+        room.check(|_| Some((r(-12, 3852), true)));
+        assert!(!room.has(1));
+        // The other way round, too.
+        room.ask(1, r(-12, 3852), r(312, 3852), true);
+        room.check(|_| Some((r(100, 1500), false)));
+        assert!(!room.has(1));
     }
 
     #[test]
     fn a_program_that_takes_another_size_still_gets_its_own_back() {
         let room = Room::default();
-        room.ask(1, r(0, 3840), r(324, 3840));
+        room.ask(1, r(0, 3840), r(324, 3840), false);
         room.0.borrow_mut().get_mut(&1).unwrap().since -= SETTLES * 2;
         // It only has whole columns of text.
-        room.check(|_| Some(r(330, 3840)));
-        room.check(|_| Some(r(330, 3840)));
+        room.check(|_| Some((r(330, 3840), false)));
+        room.check(|_| Some((r(330, 3840), false)));
         assert_eq!(room.forget(1), Some(r(0, 3840)));
     }
 }

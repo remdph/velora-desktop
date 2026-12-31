@@ -36,6 +36,7 @@ const KIND: Kind = Kind {
     title: "Camera",
     size: (980.0, 640.0),
     least: (520.0, 420.0),
+    own_buttons: false,
 };
 
 /// There is a new frame, or something happened to the camera.

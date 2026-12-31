@@ -34,6 +34,7 @@ pub const KIND: Kind = Kind {
     title: "Calculator",
     size: (340.0, 560.0),
     least: (320.0, 500.0),
+    own_buttons: false,
 };
 
 const MSG_RATES: u32 = WM_APP + 1;

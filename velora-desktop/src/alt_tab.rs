@@ -15,6 +15,7 @@ use std::sync::mpsc::{Sender, channel};
 use std::time::{Duration, Instant};
 use velora_core::tiles::tile;
 use velora_core::backdrop::Monitor;
+use velora_core::i18n::tr;
 use velora_core::gfx::{self, Bitmap, Canvas, Font, Gfx, Pixels, RectF, contains, measure, rect};
 use velora_core::ipc::SpacesOrder;
 use velora_core::process;
@@ -28,7 +29,7 @@ use velora_core::tasks::{Identifier, Identity, app_windows, bring_forward, focus
 use velora_core::win::*;
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
 use windows::Win32::Graphics::Dwm::*;
-use windows::Win32::Graphics::Gdi::{InvalidateRect, ValidateRect};
+use windows::Win32::Graphics::Gdi::{InvalidateRect, MONITOR_DEFAULTTONULL, MonitorFromWindow, ValidateRect};
 use windows::Win32::System::Com::{COINIT_APARTMENTTHREADED, CoInitializeEx};
 use windows::Win32::UI::Input::KeyboardAndMouse::*;
 use windows::Win32::UI::WindowsAndMessaging::*;
@@ -331,6 +332,15 @@ impl AltTab {
         entries
     }
 
+    /// In stage mode, what is in the middle with the window in front, as if all of it was of one application.
+    fn set(&self, front: HWND, entries: &[Entry]) -> Option<Entry> {
+        let own = entries.iter().find(|e| e.windows.contains(&front))?;
+        let windows = together(front, &by_use(&app_windows(), &self.recent.borrow()));
+        let alike = windows.iter().all(|h| own.windows.contains(h));
+        let name = if alike { own.name.clone() } else { tr("This set", "Este grupo").to_owned() };
+        Some(Entry { name, windows, ..own.clone() })
+    }
+
     /// Handles a hotkey. Returns whether it was one of ours.
     pub fn on_hotkey(&self, id: i32, scene: &Rc<app::Scene>) -> bool {
         let with_windows = (NEXT + WITH_WINDOWS..=PREVIOUS_WINDOW + WITH_WINDOWS).contains(&id);
@@ -399,14 +409,16 @@ impl AltTab {
         }
     }
 
-    /// Goes straight to another window of the application in front.
+    /// Goes straight to another window of the application in front, or of its set in stage mode.
     fn next_window(&self, forward: bool) {
         let front = unsafe { GetAncestor(GetForegroundWindow(), GA_ROOTOWNER) };
         let open = app_windows();
         if !open.contains(&front) {
             return;
         }
-        let mine: Vec<HWND> = {
+        let mine: Vec<HWND> = if app::app().is_stage_on() {
+            together(front, &open)
+        } else {
             let mut names = self.names.borrow_mut();
             let own = names.identify(front);
             open.iter().copied().filter(|h| own.owns(&names.identify(*h))).collect()
@@ -433,7 +445,7 @@ impl AltTab {
         }
     }
 
-    /// `held`: shows the windows of the application in front, beginning with that one.
+    /// `held`: shows the windows of the application in front, or of its set in stage mode, beginning with that one.
     fn open(&self, scene: &Rc<app::Scene>, forward: bool, held: bool) -> Result<()> {
         let before = unsafe { GetForegroundWindow() };
         register_class(CLASS, WNDCLASS_STYLES(0), Some(wndproc));
@@ -447,14 +459,17 @@ impl AltTab {
         let _ = unsafe { ShowWindow(hwnd, SW_SHOW) };
         take_foreground(hwnd);
 
-        let entries = self.entries(scene);
+        let mut entries = self.entries(scene);
+        let root = unsafe { GetAncestor(before, GA_ROOTOWNER) };
+        if held && app::app().is_stage_on() && let Some(set) = self.set(root, &entries) {
+            entries = vec![set];
+        }
         if entries.is_empty() {
             unsafe {
                 let _ = SetForegroundWindow(before);
                 return DestroyWindow(hwnd);
             }
         }
-        let root = unsafe { GetAncestor(before, GA_ROOTOWNER) };
         // With the desktop in front, the first application is already somewhere to go.
         let inside = entries[0].windows.iter().any(|h| *h == root || *h == before);
         let (monitor, beside) = places(&scene.monitors, cursor(), scene.config.system.alt_tab_all_monitors);
@@ -539,6 +554,14 @@ impl AltTab {
         drop(entries);
         session.arrange();
     }
+}
+
+/// In stage mode, the windows that are in the middle of a monitor with another one, whatever they are of. The sets that wait
+/// at the side and the other spaces are out of every screen, so they are those that are seen.
+fn together(front: HWND, open: &[HWND]) -> Vec<HWND> {
+    let on = |h: HWND| unsafe { MonitorFromWindow(h, MONITOR_DEFAULTTONULL) };
+    let here = on(front);
+    open.iter().copied().filter(|h| *h == front || !here.is_invalid() && on(*h) == here && !is_minimized(*h)).collect()
 }
 
 /// Orders the open windows by use; the ones never seen in use keep their order, after the rest.
@@ -1056,6 +1079,24 @@ mod tests {
         assert_eq!(seen, [30, 40, 10, 20]);
         assert_eq!(after(&ring, 10, false), Some(40));
         assert_eq!((after(&[10], 10, true), after(&ring, 99, true)), (None, None));
+    }
+
+    #[test]
+    fn in_stage_mode_only_those_in_the_middle_go_together() {
+        // Real windows, although nobody sees them.
+        let make = |x: i32, y: i32, style: WINDOW_STYLE| {
+            let area = RECT { left: x, top: y, right: x + 300, bottom: y + 200 };
+            create_window(w!("STATIC"), "", WS_EX_TOOLWINDOW, WS_POPUP | style, area, None).unwrap()
+        };
+        let none = WINDOW_STYLE(0);
+        // At the side and in other spaces they are far below every screen.
+        let (front, other, side, small) = (make(100, 100, none), make(300, 200, none), make(100, 30_000, none), make(200, 200, WS_MINIMIZE));
+        let open = [front, side, other, small];
+        assert_eq!(together(front, &open), [front, other]);
+        assert_eq!(together(other, &open), [front, other]);
+        // One that is alone has nowhere to go.
+        assert_eq!(together(side, &open), [side]);
+        open.into_iter().for_each(|h| drop(unsafe { DestroyWindow(h) }));
     }
 
     #[test]

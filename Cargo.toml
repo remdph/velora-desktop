@@ -24,7 +24,7 @@ members = [
 
 # The version of Velora. It is not inside the programs, so that those that do not change are the same file in the next one.
 [workspace.metadata]
-release = "0.6.3"
+release = "0.6.4"
 
 [workspace.package]
 version = "0.0.0"

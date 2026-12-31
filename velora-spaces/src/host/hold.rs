@@ -1,7 +1,7 @@
 //! In stage mode the user takes a window to the side: on its way it leaves their hand as a window and goes on as a
 //! picture, and where they let it go it stays, by itself, with others, or again in the middle.
 
-use super::turns::{Call, NEIGHBOUR, has_neighbour, monitor_of};
+use super::turns::{Call, Grab, NEIGHBOUR, has_neighbour, monitor_of};
 use super::*;
 use crate::hand::{Hand, Target, aim, nearness};
 use crate::sheet::Poses;
@@ -9,7 +9,7 @@ use crate::scene::{Scenes, Slot};
 use crate::side::{Seat, column, seats};
 use crate::stage::{pump, set_the_pace};
 use crate::tiling::work_area;
-use crate::windows_now::{is_pressed, seen_at};
+use crate::windows_now::{is_pressed, seen_at, stop_dragging};
 use velora_core::backdrop::Monitor;
 use velora_core::gfx::RectF;
 use velora_core::miniature::ROUND;
@@ -69,6 +69,7 @@ impl Host {
         }
         let (p, list, i) = (cursor(), monitors(), self.pointed_monitor());
         let Some(monitor) = list.get(i) else { return };
+        grab.look(p);
         let x = (p.x - monitor.rect.left) as f32;
         grab.far = if grab.monitor == i { grab.far.max(x) } else { x };
         grab.monitor = i;
@@ -79,11 +80,12 @@ impl Host {
         let passes = has_neighbour(&list, &monitor.rect, p.y);
         let ripe = grab.since.is_some_and(|since| !passes || since.elapsed() >= NEIGHBOUR);
         if ripe && !is_filled(&monitor.rect) && !is_out_of_reach(hwnd(grab.id)) && self.turns.is_in_the_middle(grab.id) {
-            self.hold(grab.id, grab.home, i, grab.far);
+            self.hold(&grab);
         }
     }
 
-    fn hold(&self, owner: Id, home: RECT, monitor: usize, far: f32) {
+    fn hold(&self, grab: &Grab) {
+        let Grab { id: owner, home, monitor, far, .. } = *grab;
         let Some(hand) = self.turns.hand.borrow().clone() else { return };
         self.sync();
         self.notice();
@@ -92,7 +94,7 @@ impl Host {
         let (small, round) = self.alone(owner, monitor);
         let list = monitors();
         let scale = list.get(monitor_of(&list, &rect_of(hwnd(owner)))).map_or(1.0, |m| m.scale);
-        let taken = hand.take(hwnd(owner), cursor(), scale, small, round);
+        let taken = hand.take(hwnd(owner), cursor(), grab.point, scale, small, round);
         // Whatever happens, it is not tried again until the user takes a window again.
         self.turns.grabbed.set(None);
         if let Err(e) = taken {
@@ -107,8 +109,12 @@ impl Host {
         self.turns.room.forget(owner);
         self.turns.hold.replace(Some(Hold { id: owner, home, base, monitor, far, target: None, phase: Phase::Held }));
         // Its program stops moving it, and it goes out of the screen.
-        let mut answer = 0;
-        unsafe { SendMessageTimeoutW(hwnd(owner), WM_CANCELMODE, WPARAM(0), LPARAM(0), SMTO_ABORTIFHUNG, 150, Some(&mut answer)) };
+        stop_dragging(hwnd(owner), cursor());
+        // It may insist on being maximized.
+        let home = if unsafe { IsZoomed(hwnd(owner)) }.as_bool() { grab.before } else { home };
+        if let Some(hold) = self.turns.hold.borrow_mut().as_mut() {
+            hold.home = home;
+        }
         self.commit(current);
         self.keep_home(owner, &home);
         self.play_hand(&hand);

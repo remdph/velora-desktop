@@ -2,6 +2,21 @@
 
 What changes in each version of Velora Desktop. The newest one is first.
 
+## 0.6.4 — 2026-12-30
+
+### Changed
+
+- **Stage mode, a window taken to another space in the overview** is the one in the middle there, whether the space is new or not. The one that was there goes to the side. Until now it was the one that arrived that waited at the side.
+- **Stage mode, `Alt` or `Cmd` and the key above `Tab`** go through the windows of the set in the middle, whatever application each one is of. Holding the key shows those. Without stage mode it is as before: the windows of the application in use.
+
+### Fixed
+
+- **Notes, the buttons to minimize, maximize and close** are seen again with the dark and the light themes. The sheet of the note covered them. They are now as tall as the bar, like those of Files and Terminal.
+- **Stage mode, maximized Chromium programs:** Chrome, Edge, VS Code and others made with the same engine now stay narrow while the applications at the side are on screen. They used to fill the screen again as soon as the movement ended, with the miniatures over them.
+- **Taking a maximized window to the side** no longer brings it back with a wrong size.
+- **Maximizing a window that is giving room to the side** leaves it maximized when the side goes. It could get back its size of before.
+- **A window dragged to the side and back** is left closer to where the mouse has it.
+
 ## 0.6.3 — 2026-12-30
 
 ### Added

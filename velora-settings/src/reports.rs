@@ -54,7 +54,7 @@ pub fn run() {
     // What failed is usually starting again.
     std::thread::sleep(Duration::from_millis(1200));
     let title = tr("Something failed", "Algo ha fallado");
-    let kind = Kind { class: CLASS, title, size: (620.0, 500.0), least: (520.0, 420.0) };
+    let kind = Kind { class: CLASS, title, size: (620.0, 500.0), least: (520.0, 420.0), own_buttons: false };
     window::run(kind, |_| {
         let asking = Rc::new(Asking {
             waiting: RefCell::new(reports::waiting()),
