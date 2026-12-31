@@ -12,6 +12,9 @@
 [![Platform: Windows 10 & 11](https://img.shields.io/badge/Windows-10%20%26%2011-0078d6.svg)](#install)
 [![Built with Rust](https://img.shields.io/badge/Built%20with-Rust%20100%25-dea584.svg)](#build-from-source)
 [![Version 0.7.0](https://img.shields.io/badge/version-0.7.0-22a56b.svg)](https://github.com/remdph/velora-desktop/releases)
+[![11 languages](https://img.shields.io/badge/languages-11-8a63d2.svg)](#languages)
+
+**🌐 [velora-desktop.dev](https://velora-desktop.dev)**
 
 ![Stage mode: turning it on, going from one app to another, and putting two together](docs/images/stage.webp)
 
@@ -44,6 +47,7 @@ Nothing here is a web view or an Electron wrapper. Every pixel is drawn in Rust 
 - [Install](#install)
 - [The applications](#the-applications)
 - [Search & AI](#search--ai) · [Terminal](#terminal) · [Spaces & windows](#spaces--windows) · [Stage mode](#stage-mode) · [Keyboard](#keyboard) · [Capture](#capture) · [Monitor](#monitor) · [Preview](#preview) · [Notes](#notes) · [Calculator & Camera](#calculator--camera) · [Store](#store) · [Panels](#status-bar-panels) · [Settings](#settings)
+- [Languages](#languages)
 - [Themes](#themes)
 - [Build from source](#build-from-source)
 - [How the shell switch works](#how-the-shell-switch-works)
@@ -60,6 +64,7 @@ Nothing here is a web view or an Electron wrapper. Every pixel is drawn in Rust 
 | 🍎 **macOS where it matters.** A top menu bar, a floating Dock with window previews, Mission-Control spaces, **stage mode**, `Cmd`-key shortcuts, Spotlight-style search and Quick Look. | 🔌 **Drop-in, reversible.** One installer, no admin required. Switch back to the Windows desktop any time with `Ctrl+Alt+Shift+V`. Uninstall restores Explorer and keeps your settings. |
 | ⌨️ **A keyboard that travels.** Turn a Windows keyboard into a Mac layout (`Alt`→`Cmd`), or plug in a real Apple keyboard and pick its layout. Per-device, with the full macOS shortcut set. | 🤖 **AI built in.** Press `Tab` in search to hand a task to Claude Code, Codex, Gemini or Antigravity. It runs in the background; click it to keep chatting. |
 | 🎨 **12 themes, fully editable.** Six dark, six light — each a JSON file with more than 150 options for colours, sizes, spacing, fonts and translucency. | 🛡️ **Built to survive.** A watchdog restarts the desktop if it crashes and falls back to Explorer. Installers can't kill it. If all else fails, one Task Manager command brings Explorer back. |
+| 🌍 **Eleven languages.** Velora starts in the language of your Windows, and one option changes it in every application. [See them all](#languages). | 🧩 **Its own applications.** Files, Terminal, Monitor, Capture, Preview, Notes, Calculator, Camera and a Store, all with the same look. |
 
 ## Install
 
@@ -299,8 +304,6 @@ What a program opens from its tray icon goes right below it, even if the program
 
 Velora's options **and** a full Windows settings, rebuilt by Velora on the Win32 APIs because the real Settings app needs Explorer: Windows Update, display, sound, network, Bluetooth, power, storage, date & region, apps, accounts, privacy & security, accessibility, and an *Advanced* page that opens the classic Windows dialogs. Anything that needs an administrator runs in a small separate helper.
 
-**Velora speaks eleven languages** — English, Spanish, French, Italian, German, Portuguese, Japanese, Chinese (simplified and traditional), Korean and Russian. It takes the one of Windows, and *Settings → System* changes it for every application. The translations [can be corrected](docs/languages.md) by anyone.
-
 The pages about how Velora looks open in **Simple** mode: *Size of the Dock*, *Transparency*, *Corners* or *Size of everything* are one slider each, and move every option behind them. **Advanced** has all of the options, one by one. Both change the same things, so you can go from one to the other at any time.
 
 <div align="center">
@@ -308,6 +311,12 @@ The pages about how Velora looks open in **Simple** mode: *Size of the Dock*, *T
 ![The themes page in Velora Settings](docs/images/settings-themes.webp)
 
 </div>
+
+## Languages
+
+**English · Español · Français · Italiano · Deutsch · Português · 日本語 · 简体中文 · 繁體中文 · 한국어 · Русский**
+
+Velora takes the language of Windows, and *Settings → System* changes it for every application. Most of the translations have not been read by a native speaker yet: each language is one text file, and [anyone can correct it](docs/languages.md).
 
 ## Themes
 
@@ -415,6 +424,6 @@ Velora is an independent project. It is not affiliated with, endorsed by or spon
 
 Made with Rust and a lot of Direct2D. **[Download the latest release →](https://github.com/remdph/velora-desktop/releases)** · **[velora-desktop.dev](https://velora-desktop.dev)**
 
-Made with ❤️ by a Mac user forced to use Windows for work.
+Made with ❤️ by a Mac user who works on Windows.
 
 </div>
