@@ -194,7 +194,7 @@ impl Ui<'_> {
     }
 
     pub fn measure(&self, text: &str, font: &Font) -> f32 {
-        self.gfx.layout(text, font, 2000.0 * self.s, 40.0 * self.s).map_or(0.0, |l| gfx::measure(&l).0)
+        self.gfx.kept(text, font, 2000.0 * self.s, 40.0 * self.s).map_or(0.0, |l| gfx::measure(&l).0)
     }
 
     pub fn text(&self, text: &str, font: &Font, r: RectF, color: Color, align: Align) {
@@ -202,7 +202,7 @@ impl Ui<'_> {
         if text.is_empty() || width(&r) <= 0.0 || !self.visible(&r) {
             return;
         }
-        let Ok(layout) = self.gfx.layout(text, font, width(&r), height(&r)) else { return };
+        let Ok(layout) = self.gfx.kept(text, font, width(&r), height(&r)) else { return };
         let used = gfx::measure(&layout).0.min(width(&r));
         let x = match align {
             Align::Left => r.left,

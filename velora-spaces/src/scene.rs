@@ -215,12 +215,39 @@ impl Scenes {
 
     /// Takes a window out of the middle, to a set of its own.
     pub fn part(&mut self, id: Id) -> bool {
-        let Some(row) = self.place(id).and_then(|p| self.rows.get_mut(&p)) else { return false };
-        if !row.center.contains(&id) {
-            return false;
+        self.leave_middle(id, |side| side.insert(0, vec![id]))
+    }
+
+    /// The user has taken a window to another monitor, where it goes with what is in the middle.
+    pub fn carry(&mut self, id: Id, monitor: usize) {
+        let Some(seen) = self.seen.get_mut(&id).filter(|s| s.monitor != monitor) else { return };
+        let before = (seen.space, std::mem::replace(&mut seen.monitor, monitor));
+        if let Some(row) = self.rows.get_mut(&before) {
+            row.remove(id);
         }
+        self.rows.entry((before.0, monitor)).or_default().center.insert(0, id);
+    }
+
+    /// Takes a window out of the middle, to a set of its own before that of `next`, or after all of them.
+    pub fn part_at(&mut self, id: Id, next: Option<Id>) -> bool {
+        self.leave_middle(id, |side| {
+            let at = next.and_then(|next| side.iter().position(|set| set.contains(&next))).unwrap_or(side.len());
+            side.insert(at, vec![id]);
+        })
+    }
+
+    /// Takes a window out of the middle, to the set of another one, where it is the first.
+    pub fn join(&mut self, id: Id, other: Id) -> bool {
+        self.leave_middle(id, |side| match side.iter_mut().find(|set| set.contains(&other)) {
+            Some(set) => set.insert(0, id),
+            None => side.insert(0, vec![id]),
+        })
+    }
+
+    fn leave_middle(&mut self, id: Id, go: impl FnOnce(&mut Vec<Set>)) -> bool {
+        let Some(row) = self.place(id).and_then(|p| self.rows.get_mut(&p)).filter(|row| row.center.contains(&id)) else { return false };
         row.center.retain(|w| *w != id);
-        row.side.insert(0, vec![id]);
+        go(&mut row.side);
         true
     }
 
@@ -337,6 +364,28 @@ mod tests {
         all.retain(|w| w.id != 20);
         s.sync(&all, 0);
         assert_eq!(side(&s), [vec![30], vec![10, 11]]);
+    }
+
+    #[test]
+    fn a_window_is_left_where_the_user_wants() {
+        let (mut s, all) = open(true);
+        // Between two sets, after all of them, and in one of them.
+        let mut other = s.clone();
+        assert!(other.part_at(30, Some(20)) && !other.part_at(30, None));
+        assert_eq!((other.center(1, 0).len(), side(&other)), (0, vec![vec![10, 11], vec![30], vec![20]]));
+        let mut other = s.clone();
+        assert!(other.part_at(30, None));
+        assert_eq!(side(&other), [vec![10, 11], vec![20], vec![30]]);
+        assert!(s.join(30, 11) && !s.join(30, 20));
+        assert_eq!(side(&s), [vec![30, 10, 11], vec![20]]);
+        s.sync(&all, 0);
+        // They come together from then on.
+        s.bring(30);
+        assert_eq!(s.center(1, 0), [30, 10, 11]);
+        // On another monitor: with what is there, and then at its side.
+        s.carry(30, 1);
+        assert_eq!((s.center(1, 0), s.center(1, 1)), (&[10, 11][..], &[30][..]));
+        assert!(s.part_at(30, None) && s.slots(1, 1).len() == 1);
     }
 
     #[test]

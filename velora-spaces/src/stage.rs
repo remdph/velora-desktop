@@ -5,6 +5,7 @@
 use crate::arrange::arrange;
 use crate::model::{Id, MOST, Model};
 use crate::sheet::{Card, Look, Pose, Poses, Sheet, Small};
+use crate::side::shadow_of;
 use crate::windows_now::{hwnd as window, id, loose, parts_of, rect_of, unpack};
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -124,6 +125,8 @@ struct Item {
     /// How much it is turned and how much of it is seen, which only changes in stage mode, and where both go.
     pose: [Spring; 2],
     pose_goal: [f32; 2],
+    /// How much it is the window in use, whose shadow is another.
+    used: Spring,
     /// Of the picture as Windows gives it, and the part of it that is shown when it is not all.
     size: (i32, i32),
     cut: Option<RECT>,
@@ -168,6 +171,9 @@ struct Drag {
     full: f32,
 }
 
+/// How a window is seen at the side at this moment, if it is there or on its way.
+type AskSeat = Box<dyn Fn(Id) -> Option<Pose>>;
+
 pub struct Stage {
     back: HWND,
     glass: HWND,
@@ -211,6 +217,7 @@ pub struct Stage {
     /// The free side, in `Mode::Beside`.
     free: Cell<RectF>,
     listener: Box<dyn Fn(Choice)>,
+    seats: RefCell<Option<AskSeat>>,
 }
 
 impl Stage {
@@ -250,6 +257,7 @@ impl Stage {
             opening: Cell::default(),
             free: Cell::default(),
             listener,
+            seats: RefCell::default(),
         });
         unsafe { SetWindowLongPtrW(glass, GWLP_USERDATA, Rc::as_ptr(&stage) as isize) };
         Ok(stage)
@@ -394,6 +402,7 @@ impl Stage {
         // Whether each one still needs its shadow.
         let mut bare: Vec<bool> = Vec::new();
         let parts = parts_of(&known);
+        let front = unsafe { GetForegroundWindow() };
         // Those of no space only matter while everything else moves, and only Windows 10 changes to the real windows at
         // once. Here they come little by little with the rest.
         let still = if minis || is_windows_11() { Vec::new() } else { loose(&parts) };
@@ -448,6 +457,7 @@ impl Stage {
                 sides: Default::default(),
                 pose: [Spring::at(0.0), Spring::at(1.0)],
                 pose_goal: [0.0, 1.0],
+                used: Spring::at(if part == front { 1.0 } else { 0.0 }),
                 size,
                 cut,
                 picture,
@@ -582,11 +592,11 @@ impl Stage {
             return Ok(()); // Whatever is on screen ends with every window in its place.
         }
         let before = self.items.take();
-        let kept: Vec<(HWND, RectF, [Spring; 4], [Spring; 2])> = before.iter().map(|i| (i.part, i.shown, i.sides, i.pose)).collect();
+        let kept: Vec<Moving> = before.iter().map(Item::moving).collect();
         if begins {
             self.prepare()?;
         }
-        self.collect(model, false, None, before, |id| involved(id) || kept.iter().any(|k| k.0 == window(id)));
+        self.collect(model, false, None, before, |id| involved(id) || kept.iter().any(|k| k.part == window(id)));
         self.at.set(Spring::at(model.current as f32));
         self.goal.set(model.current as f32);
         self.open.set(0.0);
@@ -599,8 +609,8 @@ impl Stage {
         }
         self.rest(to, false);
         for item in self.items.borrow_mut().iter_mut() {
-            if let Some((_, shown, sides, pose)) = kept.iter().find(|k| k.0 == item.part) {
-                (item.shown, item.sides, item.pose) = (*shown, *sides, *pose);
+            if let Some(k) = kept.iter().find(|k| k.part == item.part) {
+                (item.shown, item.sides, item.pose, item.used) = (k.shown, k.sides, k.pose, k.used);
             }
         }
         front.iter().rev().for_each(|id| self.crown(model.current, Some(*id)));
@@ -616,24 +626,23 @@ impl Stage {
     /// seen from now on if `at_once`, and where they go if not.
     fn rest(&self, poses: &Poses, at_once: bool) {
         let view = self.view.borrow();
-        let sheet = view.as_ref().and_then(|v| v.sheet.as_ref());
+        let sheet = view.as_ref().and_then(|v| Some((&v.gfx, v.sheet.as_ref()?)));
         let mut items = self.items.borrow_mut();
         let homes: Vec<(Id, RectF)> = items.iter().filter(|i| i.part == window(i.owner)).map(|i| (i.owner, i.home)).collect();
         for item in items.iter_mut().filter(|i| !i.held) {
             let main = homes.iter().find(|(id, _)| *id == item.owner).map_or(item.home, |(_, home)| *home);
             let (r, turn, seen) = match poses.get(&item.owner) {
-                Some(pose) => {
-                    let r = self.local_f(&pose.r);
-                    let size = (r.right - r.left) / (main.right - main.left).max(1.0);
-                    (if item.part == window(item.owner) { r } else { laid(&item.home, &main, (r.left, r.top), size) }, pose.turn, pose.opacity)
-                }
+                Some(pose) => (self.seated(item, &main, pose), pose.turn, pose.opacity),
                 None => (item.home, 0.0, 1.0),
             };
-            if let (Some(pose), Picture::Card(card), Some(sheet)) = (poses.get(&item.owner), &mut item.picture, sheet)
+            if let (Some(pose), Picture::Card(card), Some((gfx, sheet))) = (poses.get(&item.owner), &mut item.picture, sheet)
                 && item.part == window(item.owner)
-                && let Err(e) = sheet.refine(card, item.part, item.cut, (pose.r.right - pose.r.left, pose.r.bottom - pose.r.top))
             {
-                log!("small picture: {e}");
+                let (size, scale) = ((pose.r.right - pose.r.left, pose.r.bottom - pose.r.top), self.scale_of(item.monitor));
+                let made = sheet.refine(card, item.part, item.cut, size).and_then(|()| sheet.cast_at_side(gfx, card, size, || shadow_of(item.part, size, scale)));
+                if let Err(e) = made {
+                    log!("small picture: {e}");
+                }
             }
             if at_once {
                 item.shown = r;
@@ -643,6 +652,58 @@ impl Stage {
                 item.pose_goal = [turn, seen];
             }
         }
+    }
+
+    /// Who knows how a window that goes to the side is seen there at each moment.
+    pub fn follow_seats(&self, ask: AskSeat) {
+        self.seats.replace(Some(ask));
+    }
+
+    /// The sides have just begun to show those that were on their way to them. Right after it, for both to be in the same
+    /// frame of the screen.
+    pub fn give_way(&self) {
+        let view = self.view.borrow();
+        let Some(sheet) = view.as_ref().and_then(|v| v.sheet.as_ref()) else { return };
+        for item in self.items.borrow().iter().filter(|i| i.pose_goal[0] > 0.0) {
+            if let Picture::Card(card) = &item.picture {
+                card.give_way();
+            }
+        }
+        sheet.commit();
+    }
+
+    /// How a window is seen now on screen, while sets change places.
+    pub fn pose_of(&self, id: Id) -> Option<Pose> {
+        if self.mode.get() != Mode::Shifting {
+            return None;
+        }
+        let items = self.items.borrow();
+        let item = items.iter().find(|i| i.owner == id && i.part == window(id))?;
+        let (x, y, r) = (self.whole.get().left as f32, self.whole.get().top as f32, &item.shown);
+        let [turn, opacity] = item.pose.map(|s| s.value);
+        Some(Pose { r: RectF { left: r.left + x, top: r.top + y, right: r.right + x, bottom: r.bottom + y }, turn, opacity, round: 0.0 })
+    }
+
+    /// Those that go to the side go to where their place is now, and as it is: the others may be making room, or the mouse
+    /// may be over it. So nothing changes when the side begins to show them itself.
+    fn aim_at_seats(&self) {
+        let seats = self.seats.borrow();
+        let Some(ask) = seats.as_ref().filter(|_| matches!(self.mode.get(), Mode::Shifting | Mode::Leaving)) else { return };
+        let mut items = self.items.borrow_mut();
+        let homes: Vec<(Id, RectF)> = items.iter().filter(|i| i.part == window(i.owner)).map(|i| (i.owner, i.home)).collect();
+        for item in items.iter_mut().filter(|i| i.pose_goal[0] > 0.0 && !i.held) {
+            let Some(pose) = ask(item.owner) else { continue };
+            let main = homes.iter().find(|(id, _)| *id == item.owner).map_or(item.home, |(_, home)| *home);
+            item.goal = self.seated(item, &main, &pose);
+            item.pose_goal = [pose.turn, pose.opacity];
+        }
+    }
+
+    /// Where a part of a window is when the window, which is at `main` in its place, is seen like that at the side.
+    fn seated(&self, item: &Item, main: &RectF, pose: &Pose) -> RectF {
+        let r = self.local_f(&pose.r);
+        let size = (r.right - r.left) / (main.right - main.left).max(1.0);
+        if item.part == window(item.owner) { r } else { laid(&item.home, main, (r.left, r.top), size) }
     }
 
     fn local_f(&self, r: &RectF) -> RectF {
@@ -893,6 +954,7 @@ impl Stage {
     }
 
     fn step(&self) -> bool {
+        self.aim_at_seats();
         let elapsed = self.clock.frame();
         let mut at = self.at.get();
         at.go(self.goal.get(), elapsed, 14.0, 0.0005);
@@ -919,7 +981,12 @@ impl Stage {
             self.drag.set(Some(drag));
             self.hold(&drag);
         }
+        // Whoever takes the keyboard meanwhile gets its shadow on the way, and is already like the real one at the end.
+        let front = unsafe { GetForegroundWindow() };
         for item in self.items.borrow_mut().iter_mut() {
+            let used = if item.part == front { 1.0 } else { 0.0 };
+            item.used.go(used, elapsed, SOFT, 0.004);
+            moving |= item.used != Spring::at(used);
             if drag.is_some_and(|d| d.window == item.owner) {
                 continue;
             }
@@ -1092,6 +1159,7 @@ impl Stage {
         let beside = self.mode.get() == Mode::Beside;
         let (whole, open) = (self.local(&self.whole.get()), self.open.get());
         self.place_desktop();
+        self.shade_those_in_use();
         for item in self.items.borrow().iter() {
             let Some(monitor) = list.get(item.monitor).map(|m| self.local(&m.rect)) else { continue };
             let held = drag.is_some_and(|d| d.window == item.owner);
@@ -1112,7 +1180,7 @@ impl Stage {
                 Picture::Card(card) => {
                     let turn = item.pose[0].value;
                     let (straight, turned) = (bend(item, &r), ROUND * self.scale_of(item.monitor));
-                    card.shade(if item.flat { item.smallness(&r) } else { 1.0 });
+                    card.shade(if item.flat { item.smallness(&r) } else { 1.0 }, item.used.value);
                     card.pose(&Pose { r, turn, opacity: opacity * item.pose[1].value, round: straight + (turned - straight) * turn.clamp(0.0, 1.0) });
                 }
                 Picture::Plain(picture) => picture.show_within(r, if held { whole } else { monitor }, item.size, opacity),
@@ -1146,6 +1214,20 @@ impl Stage {
                 }
             }
             sheet.commit();
+        }
+    }
+
+    /// Makes the shadow of the window in use for those that begin to need it.
+    fn shade_those_in_use(&self) {
+        let view = self.view.borrow();
+        let Some((view, sheet)) = view.as_ref().and_then(|v| Some((v, v.sheet.as_ref()?))) else { return };
+        for item in self.items.borrow().iter().filter(|i| i.used.value > 0.0) {
+            if let (Picture::Card(card), Some((scale, dark))) = (&item.picture, item.shadow)
+                && !card.has_more()
+                && let Err(e) = sheet.cast_more(&view.gfx, card, shadow::more_in_use(item.size_at_home(), scale, dark).as_ref())
+            {
+                log!("shadow of the window in use: {e}");
+            }
         }
     }
 
@@ -1352,7 +1434,11 @@ impl Stage {
             // The real windows are already behind, in the same place. What little is different, such as a shadow that
             // Windows draws in its own way, comes little by little.
             const STEPS: i32 = 6;
-            let _ = unsafe { ShowWindow(self.back, SW_HIDE) };
+            unsafe {
+                let _ = ShowWindow(self.back, SW_HIDE);
+                // Until it has really gone: it is black, and the whole screen would be darker for a moment.
+                let _ = DwmFlush();
+            }
             for step in 1..=STEPS {
                 sheet.fade(1.0 - step as f32 / STEPS as f32);
                 sheet.commit();
@@ -1563,7 +1649,20 @@ const SOFT: f32 = 17.0;
 /// Thickness of the line around the window that is chosen, in device-independent pixels.
 const LINE: f32 = 2.5;
 
+/// Where a window was on its way, for it to go on from there.
+struct Moving {
+    part: HWND,
+    shown: RectF,
+    sides: [Spring; 4],
+    pose: [Spring; 2],
+    used: Spring,
+}
+
 impl Item {
+    fn moving(&self) -> Moving {
+        Moving { part: self.part, shown: self.shown, sides: self.sides, pose: self.pose, used: self.used }
+    }
+
     fn size_at_home(&self) -> (f32, f32) {
         (self.home.right - self.home.left, self.home.bottom - self.home.top)
     }
@@ -1625,27 +1724,38 @@ fn laid(part: &RectF, home: &RectF, (left, top): (f32, f32), size: f32) -> RectF
     rect(left + (part.left - home.left) * size, top + (part.top - home.top) * size, (part.right - part.left) * size, (part.bottom - part.top) * size)
 }
 
-/// What the picture of a window that goes to `place` covers there. `now` is where it is, and `size` that of the picture,
-/// which leaves out the invisible border.
+/// How much of a window its picture leaves out at the beginning and at the end, in one direction. It is as long as `all`,
+/// with a border of `first` and `last` that is not always seen, and its picture as `picture`.
 ///
-/// A maximized window is larger than its place, with its border out of it. Windows cuts it while it is on screen, but
-/// not when it is away, and then the picture has to be cut here if `cuts`: that is the second result.
+/// Most windows go without both. A maximized one that draws its own frame keeps the first one where it has something in
+/// it: at the top, and at the left once it does not touch the edge of the screen.
+fn left_out(all: i32, picture: i32, first: i32, last: i32) -> (i32, i32) {
+    match all - picture {
+        0 => (0, 0),
+        less if less == last && first != 0 => (0, last),
+        _ => (first, last),
+    }
+}
+
+/// What the picture of a window that goes to `place` covers there. `now` is where it is, and `size` that of the picture.
+///
+/// A maximized window is larger than its place, with its border out of it. Windows cuts some of it while it is on
+/// screen, and nothing when it is away, so the picture has to be cut here if `cuts`: that is the second result.
 pub fn pictured(part: HWND, place: &RECT, now: &RECT, size: (i32, i32), cuts: bool) -> (RECT, Option<RECT>) {
-    let whole = match visible_frame(part) {
-        Some(frame) if size != (width(now), height(now)) => RECT {
-            left: place.left + frame.left - now.left,
-            top: place.top + frame.top - now.top,
-            right: place.right + frame.right - now.right,
-            bottom: place.bottom + frame.bottom - now.bottom,
-        },
-        _ => *place,
-    };
+    let frame = visible_frame(part).unwrap_or(*now);
+    let (left, right) = left_out(width(now), size.0, frame.left - now.left, now.right - frame.right);
+    let (top, bottom) = left_out(height(now), size.1, frame.top - now.top, now.bottom - frame.bottom);
+    let whole = RECT { left: place.left + left, top: place.top + top, right: place.right - right, bottom: place.bottom - bottom };
     if !cuts || !unsafe { IsZoomed(part) }.as_bool() {
         return (whole, None);
     }
-    let here = |m: &&Monitor| overlap(&m.rect, place);
-    let area = monitors().iter().filter(here).map(crate::tiling::work_area).max_by_key(|a| shared(a, &whole).map_or(0, |s| width(&s) * height(&s)));
-    area.map_or((whole, None), |area| cut_to(&whole, size, &area))
+    let list = monitors();
+    let most = list.iter().max_by_key(|m| shared(&m.rect, &whole).map_or(0, |s| width(&s) as i64 * height(&s) as i64));
+    // Some fill the monitor, and not only its part for windows.
+    let areas = most.map(|m| [crate::tiling::work_area(m), m.rect]).into_iter().flatten();
+    let (seen, cut) = areas.map(|area| cut_to(&whole, size, &area)).find(|(_, cut)| cut.is_some()).unwrap_or((whole, None));
+    // Windows counts it from the corner of the window, and not from that of what it shows.
+    (seen, cut.map(|c| RECT { left: c.left + left, top: c.top + top, right: c.right + left, bottom: c.bottom + top }))
 }
 
 fn shared(a: &RECT, b: &RECT) -> Option<RECT> {
@@ -1666,7 +1776,7 @@ fn cut_to(whole: &RECT, size: (i32, i32), area: &RECT) -> (RECT, Option<RECT>) {
 }
 
 /// Windows with a frame have a shadow, unless they fill the screen.
-fn has_frame(hwnd: HWND) -> bool {
+pub fn has_frame(hwnd: HWND) -> bool {
     let style = WINDOW_STYLE(unsafe { GetWindowLongPtrW(hwnd, GWL_STYLE) } as u32);
     style.contains(WS_THICKFRAME) || style.contains(WS_CAPTION)
 }
@@ -1677,7 +1787,7 @@ fn remove_button(tile: &RectF, s: f32) -> RectF {
 }
 
 thread_local! {
-    /// The stage is moving, and sets the pace of whatever moves with it.
+    /// The stage is moving, or the user has a window in the hand, and that sets the pace of whatever moves with it.
     static MOVING: Cell<bool> = const { Cell::new(false) };
 }
 
@@ -1685,11 +1795,15 @@ pub fn sets_the_pace() -> bool {
     MOVING.get()
 }
 
+pub fn set_the_pace(on: bool) {
+    MOVING.set(on);
+}
+
 /// Attends what is waiting. Returns false when the program has to end.
 ///
 /// Windows that are moving ask to be painted again as soon as they have been, so after one of them the stage goes on:
 /// otherwise it would be still until the other stopped.
-fn pump() -> bool {
+pub fn pump() -> bool {
     let mut msg = MSG::default();
     unsafe {
         while PeekMessageW(&mut msg, None, 0, 0, PM_REMOVE).as_bool() {
@@ -1769,6 +1883,28 @@ unsafe extern "system" fn glass_proc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM)
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// As Windows 11 gives them at 150 %.
+    #[test]
+    fn a_picture_leaves_out_what_is_not_seen_of_its_window() {
+        // Any window: its border at the sides and below. One with a frame of Windows, maximized: nothing.
+        assert_eq!((left_out(1622, 1600, 11, 11), left_out(1011, 1000, 0, 11)), ((11, 11), (0, 11)));
+        assert_eq!((left_out(3864, 3864, 12, 12), left_out(2136, 2136, 12, 12)), ((0, 0), (0, 0)));
+        // One that draws its own, maximized, and then narrower at the left.
+        assert_eq!((left_out(3862, 3840, 11, 11), left_out(2182, 2171, 11, 11)), ((11, 11), (0, 11)));
+        assert_eq!(left_out(3538, 3527, 11, 11), (0, 11));
+        // A picture that is still of another size.
+        assert_eq!(left_out(3538, 3840, 11, 11), (11, 11));
+    }
+
+    #[test]
+    fn a_maximized_window_is_cut_and_not_squeezed() {
+        let screen = RECT { left: 0, top: 0, right: 3840, bottom: 2160 };
+        // What covers the picture of a maximized one, and of one that has given room at its left.
+        let (whole, narrow) = (RECT { left: 0, top: -11, right: 3840, bottom: 2160 }, RECT { left: 313, top: -11, right: 3840, bottom: 2160 });
+        assert_eq!(cut_to(&whole, (3840, 2171), &screen), (screen, Some(RECT { left: 0, top: 11, right: 3840, bottom: 2171 })));
+        assert_eq!(cut_to(&narrow, (3527, 2171), &screen), (RECT { left: 313, ..screen }, Some(RECT { left: 0, top: 11, right: 3527, bottom: 2171 })));
+    }
 
     #[test]
     fn a_new_space_comes_from_the_button_and_the_others_make_room() {

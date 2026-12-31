@@ -46,7 +46,7 @@ impl Painter<'_> {
         if text.is_empty() || width(&r) <= 0.0 {
             return Ok(0.0);
         }
-        let layout = self.view.gfx.layout(text, font, width(&r), height(&r))?;
+        let layout = self.view.gfx.kept(text, font, width(&r), height(&r))?;
         let used = gfx::measure(&layout).0.min(width(&r));
         let x = match align {
             Align::Left => r.left,
@@ -273,7 +273,7 @@ impl Painter<'_> {
             x = more.right;
         }
         let measure = |name: &str| -> Result<f32> {
-            Ok(gfx::measure(&self.view.gfx.layout(name, &self.view.text, 2000.0 * s, height(&r))?).0.ceil())
+            Ok(gfx::measure(&self.view.gfx.kept(name, &self.view.text, 2000.0 * s, height(&r))?).0.ceil())
         };
         let arrow = 18.0 * s;
         let widths = crumbs.iter().map(|(name, _)| measure(name)).collect::<Result<Vec<f32>>>()?;
@@ -520,7 +520,7 @@ impl Painter<'_> {
                 self.entry_icon(e, rect(left, at.top + 6.0 * s, icon, icon), size < 40.0, opacity);
                 if !renaming {
                     let label = RectF { left: at.left + 6.0 * s, right: at.right - 6.0 * s, top: at.top + 10.0 * s + icon, bottom: at.bottom - 2.0 * s };
-                    let layout = self.view.gfx.layout(&e.name, &self.view.label, width(&label), height(&label))?;
+                    let layout = self.view.gfx.kept(&e.name, &self.view.label, width(&label), height(&label))?;
                     self.c.text(&layout, label.left, label.top, color(self.t.colors.text));
                 }
             }

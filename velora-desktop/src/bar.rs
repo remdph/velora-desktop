@@ -4,6 +4,7 @@ use crate::calendar;
 use crate::app::{self, Scene};
 use crate::panel;
 use crate::sysmenu;
+use crate::popup::Spot;
 use crate::tray::Click;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -91,6 +92,8 @@ pub struct Bar {
     unfolded: Cell<f32>,
     folding: Glide,
     clock: Clock,
+    /// Whether it is behind everything, for a window that fills the monitor.
+    aside: Cell<bool>,
 }
 
 /// Is there while the icons of the other programs are hidden, so that they stay so the next time.
@@ -121,6 +124,7 @@ impl Bar {
             unfolded: Cell::new(if folded { 0.0 } else { 1.0 }),
             folding: Glide::default(),
             clock: Clock::default(),
+            aside: Cell::new(false),
             monitor,
             material: Material::new(hwnd),
             view: RefCell::default(),
@@ -197,7 +201,13 @@ impl Bar {
 
     /// Steps aside while a full-screen window covers this monitor.
     pub fn yield_to_fullscreen(&self, filled: &[RECT]) {
-        let order = if filled.contains(&self.monitor.rect) { HWND_BOTTOM } else { HWND_TOPMOST };
+        let aside = filled.contains(&self.monitor.rect);
+        let over = WINDOW_EX_STYLE(unsafe { GetWindowLongPtrW(self.hwnd, GWL_EXSTYLE) } as u32).contains(WS_EX_TOPMOST);
+        // Coming to the front once more, it would cover the menu that a program has just opened.
+        if self.aside.replace(aside) == aside && over != aside {
+            return;
+        }
+        let order = if aside { HWND_BOTTOM } else { HWND_TOPMOST };
         let flags = SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE;
         let _ = unsafe { SetWindowPos(self.hwnd, Some(order), 0, 0, 0, 0, flags) };
     }
@@ -392,6 +402,9 @@ impl Bar {
             // They go into the edge of the others as into a drawer.
             let edge = right;
             right = (right - shown.len() as f32 * cell * open).round();
+            let (x0, y0) = (self.monitor.rect.left, self.monitor.rect.top);
+            let bar = RECT { left: x0, top: y0, right: self.monitor.rect.right, bottom: y0 + h as i32 };
+            tray.stay_at(bar, RECT { left: x0 + right as i32, right: x0 + edge as i32, ..bar });
             let mut x = right;
             for (index, bitmap) in &shown {
                 let at = rect((x + (cell - size) / 2.0).round(), ((h - line - size) / 2.0).round(), size, size);
@@ -594,9 +607,13 @@ impl Bar {
     }
 
     fn tray_click(&self, index: usize, click: Click) {
-        if let Some(tray) = app::app().tray() {
-            tray.click(index, click, cursor());
-        }
+        let Some(tray) = app::app().tray() else { return };
+        let whole = self.monitor.rect;
+        let (top, bottom) = (whole.top, whole.top + self.height.get());
+        let zone = self.zones.borrow().iter().find(|(z, _)| *z == Zone::Tray(index)).map(|(_, r)| (r.left as i32, r.right as i32));
+        let (left, right) = zone.map_or((cursor().x, cursor().x), |(a, b)| (whole.left + a, whole.left + b));
+        let spot = Spot { icon: RECT { left, top, right, bottom }, area: RECT { top: bottom, ..whole }, scale: self.monitor.scale };
+        tray.click(index, click, spot);
     }
 
     fn on_wheel(&self, delta: i16) {

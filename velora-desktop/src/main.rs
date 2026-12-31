@@ -23,6 +23,7 @@ mod banners;
 mod notices;
 mod panel;
 mod place;
+mod popup;
 mod recent;
 mod startup;
 mod status;

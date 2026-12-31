@@ -3,6 +3,7 @@
 #![windows_subsystem = "windows"]
 
 mod arrange;
+mod hand;
 mod host;
 mod model;
 mod scene;

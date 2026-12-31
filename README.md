@@ -11,7 +11,7 @@
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-2d8cf0.svg)](LICENSE)
 [![Platform: Windows 10 & 11](https://img.shields.io/badge/Windows-10%20%26%2011-0078d6.svg)](#install)
 [![Built with Rust](https://img.shields.io/badge/Built%20with-Rust%20100%25-dea584.svg)](#build-from-source)
-[![Version 0.6.2](https://img.shields.io/badge/version-0.6.2-22a56b.svg)](https://github.com/remdph/velora-desktop/releases)
+[![Version 0.6.3](https://img.shields.io/badge/version-0.6.3-22a56b.svg)](https://github.com/remdph/velora-desktop/releases)
 
 ![Stage mode: turning it on, going from one app to another, and putting two together](docs/images/stage.webp)
 
@@ -29,7 +29,7 @@ Velora is a complete graphical shell for Windows. It shuts down the Windows desk
 
 Nothing here is a web view or an Electron wrapper. Every pixel is drawn in Rust with Direct2D, and on Windows 11 every window uses the real acrylic material. Everything that stays running — desktop, Dock, spaces, search, keyboard and agents — takes about 150 MB of private memory in total (measured on one Windows 11 PC with a 4K screen). You keep Windows' colours, fonts and translucency; you gain the Dock, the spaces, the keyboard model and the polish of a Mac.
 
-> **Status: 0.6.2, an early public release.** See the [changelog](CHANGELOG.md). It runs as a daily desktop on Windows 11 and Windows 10 22H2. See [Install](#install) for what SmartScreen and antivirus may say.
+> **Status: 0.6.3, an early public release.** See the [changelog](CHANGELOG.md). It runs as a daily desktop on Windows 11 and Windows 10 22H2. See [Install](#install) for what SmartScreen and antivirus may say.
 
 <div align="center">
 
@@ -202,7 +202,7 @@ A thin transparent strip in the corner of the screen hides every window to show 
 
 ### Stage mode
 
-One app in the middle, and the others at the left as small live windows, like the Stage Manager of macOS. **Click one to swap it in; drag it to the middle, or `Shift`+click it, to use both together**; from then on they come and go as one. Drag a window to the side to take it out, and click the wallpaper to see the desktop: its icons slide in from their side of the screen, and out again when a window comes back.
+One app in the middle, and the others at the left as small live windows, like the Stage Manager of macOS. **Click one to swap it in; drag it to the middle, or `Shift`+click it, to use both together**; from then on they come and go as one. **Drag a window to the side and it shrinks into one of them**: leave it between two, or on one to put both together. Click the wallpaper to see the desktop: its icons slide in from their side of the screen, and out again when a window comes back.
 
 A maximized window takes the whole screen, and the others hide. Move the mouse to the left edge to see them: the window shrinks to make room, and stretches again when the mouse leaves.
 
@@ -293,7 +293,7 @@ When there is a **new version of Velora**, a coloured arrow appears next to the 
 
 </div>
 
-The small arrow at the left of the tray icons collapses them, and remembers its state.
+What a program opens from its tray icon goes right below it, even if the program expects a taskbar at the bottom. The small arrow at the left of the icons collapses them, and remembers its state.
 
 ## Settings
 

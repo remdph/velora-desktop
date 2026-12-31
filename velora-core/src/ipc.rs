@@ -53,6 +53,8 @@ pub enum SpacesOrder {
     Desktop = 17,
     /// The same on every monitor, or bring it back.
     Aside = 18,
+    /// In stage mode, take a window to the side. `lParam` is the window.
+    PutAway = 19,
     /// Go straight to one of the first spaces.
     To1 = 21,
     To2 = 22,
@@ -67,7 +69,7 @@ impl SpacesOrder {
         let all = [
             Self::Overview, Self::Previous, Self::Next, Self::New, Self::Remove, Self::SendPrevious, Self::SendNext, Self::TileLeft,
             Self::TileRight, Self::TileUp, Self::TileDown, Self::Fill, Self::Restore, Self::To1, Self::To2, Self::To3, Self::To4, Self::To5,
-            Self::To6, Self::Stage, Self::Desktop, Self::Aside,
+            Self::To6, Self::Stage, Self::Desktop, Self::Aside, Self::PutAway,
         ];
         all.into_iter().find(|o| *o as usize == w.0)
     }

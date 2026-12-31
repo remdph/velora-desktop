@@ -7,6 +7,7 @@ use velora_core::tasks::{app_windows, is_minimized};
 use velora_core::win::{HIGH_INTEGRITY, class_name, integrity, is_out_of_reach, overlap, visible_frame, window_pid};
 use windows::Win32::Foundation::{HWND, LPARAM, RECT, WPARAM};
 use windows::Win32::Graphics::Dwm::{DWMWA_CLOAKED, DwmGetWindowAttribute};
+use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON};
 use windows::Win32::UI::WindowsAndMessaging::*;
 use windows::core::BOOL;
 
@@ -34,6 +35,11 @@ pub fn pack(r: &RECT) -> Rect4 {
 
 pub fn unpack(r: &Rect4) -> RECT {
     RECT { left: r[0], top: r[1], right: r[2], bottom: r[3] }
+}
+
+/// Whether the button of the mouse is down, whoever listens to it.
+pub fn is_pressed() -> bool {
+    unsafe { GetAsyncKeyState(VK_LBUTTON.0 as i32) < 0 }
 }
 
 /// Every application window, topmost first, with its process.

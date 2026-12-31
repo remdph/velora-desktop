@@ -292,6 +292,15 @@ impl Tiling {
         Some((hwnd, zone, monitor_at(cursor())))
     }
 
+    /// The window goes somewhere else, and not to an edge.
+    pub fn forget(&self) {
+        self.drag.replace(None);
+        if let Some(old) = self.picker.take() {
+            let _ = unsafe { DestroyWindow(old.hwnd) };
+        }
+        self.hide_preview();
+    }
+
     fn hide_preview(&self) {
         let hwnd = self.preview.take();
         self.glass.replace(None);
@@ -459,7 +468,7 @@ fn with_border(hwnd: HWND, r: &RECT) -> RECT {
 }
 
 /// Where a maximized window goes back to.
-fn before_zoom(hwnd: HWND) -> RECT {
+pub fn before_zoom(hwnd: HWND) -> RECT {
     let mut placement = WINDOWPLACEMENT { length: size_of::<WINDOWPLACEMENT>() as u32, ..Default::default() };
     let known = unsafe { GetWindowPlacement(hwnd, &mut placement) }.is_ok();
     if known { placement.rcNormalPosition } else { RECT::default() }

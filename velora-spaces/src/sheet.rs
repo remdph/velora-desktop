@@ -32,14 +32,37 @@ pub type Poses = HashMap<crate::model::Id, Pose>;
 /// A window on the sheet with its shadow.
 pub struct Card {
     holder: IDCompositionVisual2,
-    shadow: IDCompositionVisual2,
-    /// The size of the window that the shadow was made for.
-    casts: Cell<(f32, f32)>,
+    shadows: Box<Shadows>,
     miniature: Miniature,
     layer: IDCompositionVisual2,
     /// What turns it, and whether it was turned the last time.
     depth: (IDCompositionEffectGroup, IDCompositionMatrixTransform3D),
     turned: Cell<bool>,
+}
+
+struct Shadows {
+    /// The one of any window, and the size of the window that it was made for.
+    own: IDCompositionVisual2,
+    casts: Cell<(f32, f32)>,
+    /// What the window in use has over it, and whether it has been made.
+    more: IDCompositionVisual2,
+    has_more: Cell<bool>,
+    /// The one it has when it waits at the side, which is made for a window of that size.
+    small: IDCompositionVisual2,
+    small_casts: Cell<Option<(f32, f32)>>,
+    /// How much there is of the first two.
+    shade: Cell<(f32, f32)>,
+}
+
+/// How much of its shadow is that of those at the side, from 0 to 1, for a picture `stretch` times as large as there and
+/// turned by `turn`. It comes at the end of the way: made larger, it would be too much.
+pub fn share_of_side(stretch: f32, turn: f32) -> f32 {
+    let smooth = |t: f32| {
+        let t = t.clamp(0.0, 1.0);
+        t * t * (3.0 - 2.0 * t)
+    };
+    // With the mouse over them they are a little larger and less turned, and nothing changes in their shadow.
+    smooth((2.6 - stretch) / 1.5) * smooth(turn / 0.4)
 }
 
 /// From the pixels of a card of that size to a pose. The side that is nearer is seen larger.
@@ -78,9 +101,15 @@ impl Card {
         self.miniature.renew(sheet.maker.picture(source, part, None)?)
     }
 
-    /// How much of its shadow there is.
-    pub fn shade(&self, much: f32) {
-        let _ = unsafe { self.shadow.cast::<IDCompositionVisual3>().and_then(|v| v.SetOpacity2(much)) };
+    /// How much of its shadow there is, and how much of that of the window in use.
+    ///
+    /// It is seen with the next [`Card::pose`].
+    pub fn shade(&self, much: f32, used: f32) {
+        self.shadows.shade.set((much, used));
+    }
+
+    pub fn has_more(&self) -> bool {
+        self.shadows.has_more.get()
     }
 
     pub fn pose(&self, pose: &Pose) {
@@ -93,11 +122,18 @@ impl Card {
         let zoom = (size.0 / full.0).max(size.1 / full.1);
         let trim = ((1.0 - zoom) / 0.2).clamp(0.0, 1.0);
         self.miniature.shape(Shape { size, round: pose.round, trim, turned: turn > 0.0 });
-        let casts = self.casts.get();
+        let Shadows { own, more, small: aside, .. } = &*self.shadows;
+        let (casts, small) = (self.shadows.casts.get(), self.shadows.small_casts.get());
+        let share = small.map_or(0.0, |small| share_of_side(size.0 / small.0, turn));
+        let (much, used) = self.shadows.shade.get();
         let place = || -> Result<()> {
             let holder: IDCompositionVisual3 = self.holder.cast()?;
             unsafe {
-                self.shadow.SetTransform2(&placed(size.0 / casts.0, size.1 / casts.1, (0.0, 0.0)))?;
+                let left = much * (1.0 - share);
+                for (shadow, (w, h), much) in [(own, casts, left), (more, casts, left * used), (aside, small.unwrap_or(casts), share)] {
+                    shadow.SetTransform2(&placed(size.0 / w, size.1 / h, (0.0, 0.0)))?;
+                    shadow.cast::<IDCompositionVisual3>()?.SetOpacity2(much)?;
+                }
                 // The two ways to place a visual add up.
                 if turn <= 0.0 {
                     if self.turned.replace(false) {
@@ -120,6 +156,11 @@ impl Card {
         if let Err(e) = place() {
             velora_core::log!("card: {e}");
         }
+    }
+
+    /// Something else shows the window from now on, with its shadow. Two would be darker than one.
+    pub fn give_way(&self) {
+        let _ = unsafe { self.holder.cast::<IDCompositionVisual3>().and_then(|v| v.SetVisible(false)) };
     }
 
     pub fn take_off(&self) {
@@ -228,6 +269,7 @@ pub struct Sheet {
     tiles: Vec<IDCompositionVisual2>,
     /// For what the user holds.
     top: IDCompositionVisual2,
+    drawn: IDCompositionVisual2,
 }
 
 impl Sheet {
@@ -261,7 +303,7 @@ impl Sheet {
             for visual in backs.iter().map(|b| &b.0).chain(below).chain(&layers).chain([&ring.holder]).chain(&tiles).chain([&top]).chain(above) {
                 on_top(&root, visual)?;
             }
-            Ok(Self { _target: target, root, backs, layers, ring, tiles, top, maker })
+            Ok(Self { _target: target, root, backs, layers, ring, tiles, top, drawn: middle, maker })
         }
     }
 
@@ -314,13 +356,16 @@ impl Sheet {
         let miniature = self.maker.miniature(source, part, small)?;
         let device = self.maker.device();
         unsafe {
-            let (holder, shadow) = (device.CreateVisual()?, device.CreateVisual()?);
-            on_top(&holder, &shadow)?;
-            on_top(&holder, &miniature.frame)?;
+            let (holder, own, more, small) = (device.CreateVisual()?, device.CreateVisual()?, device.CreateVisual()?, device.CreateVisual()?);
+            for visual in [&own, &more, &small, &miniature.frame] {
+                on_top(&holder, visual)?;
+            }
             on_top(&layer, &holder)?;
             let depth = (device.CreateEffectGroup()?, device.CreateMatrixTransform3D()?);
             depth.0.SetTransform3D(&depth.1)?;
-            Ok(Card { holder, shadow, casts: Cell::new(miniature.full()), miniature, layer, depth, turned: Cell::new(false) })
+            let casts = Cell::new(miniature.full());
+            let shadows = Box::new(Shadows { own, casts, more, has_more: Cell::default(), small, small_casts: Cell::default(), shade: Cell::new((1.0, 0.0)) });
+            Ok(Card { holder, shadows, miniature, layer, depth, turned: Cell::new(false) })
         }
     }
 
@@ -343,9 +388,29 @@ impl Sheet {
 
     /// Gives a card its shadow, or another one, made for a window of that size.
     pub fn cast(&self, gfx: &Gfx, card: &Card, size: (f32, f32), shadow: Option<&Cast>) -> Result<()> {
-        unsafe { card.shadow.RemoveAllVisuals()? };
-        card.casts.set(size);
-        shadow.map_or(Ok(()), |shadow| self.maker.cast(gfx, &card.shadow, size, shadow))
+        unsafe {
+            card.shadows.own.RemoveAllVisuals()?;
+            card.shadows.more.RemoveAllVisuals()?;
+        }
+        card.shadows.has_more.set(false);
+        card.shadows.casts.set(size);
+        shadow.map_or(Ok(()), |shadow| self.maker.cast(gfx, &card.shadows.own, size, shadow))
+    }
+
+    /// Gives it the shadow it has at the side, where it is of that size, for it to arrive with it.
+    pub fn cast_at_side(&self, gfx: &Gfx, card: &Card, size: (f32, f32), shadow: impl FnOnce() -> Cast) -> Result<()> {
+        if card.shadows.small_casts.get().is_some() {
+            return Ok(());
+        }
+        card.shadows.small_casts.set(Some(size));
+        self.maker.cast(gfx, &card.shadows.small, size, &shadow())
+    }
+
+    /// Gives it what the window in use has over that shadow, or nothing where it is not known. It is not seen until
+    /// [`Card::shade`] says so.
+    pub fn cast_more(&self, gfx: &Gfx, card: &Card, more: Option<&Cast>) -> Result<()> {
+        card.shadows.has_more.set(true);
+        more.map_or(Ok(()), |more| self.maker.cast(gfx, &card.shadows.more, card.shadows.casts.get(), more))
     }
 
     /// Where the user holds it, above everything.
@@ -432,6 +497,18 @@ impl Sheet {
         }
     }
 
+    /// Where what is drawn goes, when it is not as large as all the rest, and how much of it is seen.
+    pub fn place_drawn(&self, (x, y): (f32, f32), opacity: f32) {
+        let place = || -> Result<()> {
+            unsafe {
+                self.drawn.SetOffsetX2(x)?;
+                self.drawn.SetOffsetY2(y)?;
+                self.drawn.cast::<IDCompositionVisual3>()?.SetOpacity2(opacity)
+            }
+        };
+        let _ = place();
+    }
+
     /// Everything as one, to a side.
     pub fn slide(&self, x: f32) {
         let _ = unsafe { self.root.SetOffsetX2(x) };
@@ -452,6 +529,17 @@ impl Sheet {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_shadow_of_the_side_comes_at_the_end_of_the_way() {
+        // Resting there, and with the mouse over it.
+        assert_eq!(share_of_side(1.0, 1.0), 1.0);
+        assert!(share_of_side(1.06, 0.5) > 0.999);
+        // In its place, and while it is still large.
+        assert_eq!((share_of_side(6.0, 0.0), share_of_side(3.0, 0.6), share_of_side(1.0, 0.0)), (0.0, 0.0, 0.0));
+        let way: Vec<f32> = (0..=20).map(|i| share_of_side(3.0 - i as f32 * 0.1, 0.6 + i as f32 * 0.02)).collect();
+        assert!(way.windows(2).all(|w| w[1] >= w[0] && w[1] - w[0] < 0.12), "{way:?}");
+    }
 
     #[test]
     fn a_turned_picture_is_larger_on_the_side_that_is_near() {

@@ -44,6 +44,8 @@ pub const RENAME_DONE: u32 = WM_APP + 1;
 const LEAVES: f32 = 6.0;
 const COMES: f32 = 10.0;
 const PAST: f32 = 1.7;
+/// The part of the way out where they are no longer seen.
+const GONE: f32 = 0.8;
 
 const ID_LARGE: u32 = OWN_IDS + 1;
 const ID_MEDIUM: u32 = OWN_IDS + 2;
@@ -415,7 +417,7 @@ impl Desktop {
         RectF { left: r.left + i, top: r.top + i, right: r.right - i, bottom: r.bottom - i }
     }
 
-    /// The icons go out of the screen by the side they start from, or come back from there.
+    /// The icons go out of the screen by the side they start from, fading on their way, or come back from there.
     pub fn veil(&self, hides: bool) {
         if self.veiled.replace(hides) == hides {
             return;
@@ -425,8 +427,8 @@ impl Desktop {
         let out = self.grid.get().way_out(self.items.borrow().iter().map(|i| i.cell), &within);
         let moved = match &*self.view.borrow() {
             // Those that were out come from right behind the edge.
-            Some(v) if !hides => v.surface.slide((!self.sliding.get()).then_some(out), 0.0, 0.5, COMES, &within),
-            Some(v) => v.surface.slide(None, out * PAST, (out * (PAST - 1.0)).abs(), LEAVES, &within),
+            Some(v) if !hides => v.surface.slide((!self.sliding.get()).then_some(out), 0.0, 0.5, COMES, out * GONE, &within),
+            Some(v) => v.surface.slide(None, out * PAST, (out * (PAST - 1.0)).abs(), LEAVES, out * GONE, &within),
             None => return,
         };
         match moved {

@@ -594,6 +594,7 @@ pub const CONFIG_SPACES: &[Section] = &[
             switch("stage.on", ("Stage mode: one application in the middle, the others at the side", "Modo escena: una aplicación en el centro y las demás a un lado")),
             switch("stage.recent", ("Show the recent applications at the side", "Mostrar las aplicaciones recientes a un lado")),
             switch("stage.stretch", ("Maximizing a window hides them, and it shrinks when they come back", "Al maximizar una ventana se esconden, y se encoge cuando vuelven")),
+            px("stage.near", ("Distance that calls them with a monitor at the left", "Distancia que las llama con un monitor a la izquierda"), 1.0, 80.0),
             choice(
                 "stage.windows",
                 ("Windows of an application", "Ventanas de una aplicación"),

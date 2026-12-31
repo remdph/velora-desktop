@@ -333,6 +333,12 @@ pub fn ask_spaces(order: ipc::SpacesOrder) -> bool {
     ipc::post(ipc::SPACES_CLASS, ipc::spaces_message(), WPARAM(order as usize), LPARAM(0))
 }
 
+/// In stage mode, asks Velora Spaces to take a window to the side with the others that wait there.
+pub fn put_away(window: HWND) -> bool {
+    let _ = unsafe { AllowSetForegroundWindow(ASFW_ANY) };
+    ipc::post(ipc::SPACES_CLASS, ipc::spaces_message(), WPARAM(ipc::SpacesOrder::PutAway as usize), LPARAM(window.0 as isize))
+}
+
 pub const CAPTURE: &str = "velora-capture.exe";
 
 /// Asks Velora Capture for something, opening it when it is not there.

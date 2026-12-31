@@ -155,6 +155,8 @@ pub struct Dock {
     pub hwnd: HWND,
     tooltip: HWND,
     attached: bool,
+    /// Stage mode is on.
+    staged: Cell<bool>,
     material: Material,
     /// The open folder panel.
     stack: RefCell<Option<Rc<Stack>>>,
@@ -221,6 +223,7 @@ impl Dock {
             hwnd,
             tooltip,
             attached,
+            staged: Cell::default(),
             material: Material::new(hwnd),
             stack: RefCell::default(),
             peek: RefCell::default(),
@@ -310,7 +313,9 @@ impl Dock {
     /// Follows the theme, the options and the screen, keeping the window and the GPU device. Some programs tell every
     /// window that something changed again and again, so what is in sight is only touched when it is about the dock.
     fn restyle(&self) {
-        let (theme, options) = (Theme::load(theme::Surface::System), Config::load().dock);
+        let config = Config::load();
+        self.staged.set(config.stage.on);
+        let (theme, options) = (Theme::load(theme::Surface::System), config.dock);
         // While Windows changes the screens there may be none.
         let all = monitors();
         let now = self.view.borrow().as_ref().map(|v| v.monitor);
@@ -338,7 +343,9 @@ impl Dock {
     fn dress(&self, gfx: Rc<Gfx>, surface: Surface, monitor: Monitor) {
         let theme = Theme::load(theme::Surface::System);
         menu::follow(&theme);
-        let options = Config::load().dock;
+        let config = Config::load();
+        self.staged.set(config.stage.on);
+        let options = config.dock;
         let shape = if options.full_width { Shape::Flat } else { Shape::Floating(theme.dock.radius) };
         let applied = self.material.apply(&theme, &theme.dock.material, shape, monitor.scale);
         let _ = unsafe { SetWindowTheme(self.tooltip, theme.tooltip_class(), None) };
@@ -1037,6 +1044,8 @@ impl Dock {
             match windows.iter().rev().find(|h| !is_minimized(**h) && **h != self.active.get()) {
                 Some(&next) => focus(next), // Cycles through the application's windows.
                 None if !self.option(|o| o.click_minimizes) => {}
+                // In stage mode it goes back to the side, with the others that wait.
+                None if self.staged.get() && process::put_away(top) => {}
                 None => {
                     let _ = unsafe { ShowWindowAsync(top, SW_MINIMIZE) };
                 }

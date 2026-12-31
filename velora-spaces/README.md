@@ -13,6 +13,7 @@ Multiple desktops, an overview of everything that is open and places to arrange 
 | `tiling.rs` | Dragging to the edges, the preview and the layouts |
 | `scene.rs`, `side.rs` | Stage mode: which windows are used together, and the sets that wait at the side |
 | `host/turns.rs`, `host/room.rs` | Stage mode: who goes to the middle, when the sides come and go, and the windows that give them room meanwhile |
+| `hand.rs`, `host/hold.rs` | Stage mode: a window on its way to the side, which gets smaller under the mouse, and where it is left |
 | `host.rs` | Ties it all together: keys, commands from other components and what windows do |
 
 ## How it works

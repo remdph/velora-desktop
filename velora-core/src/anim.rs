@@ -91,7 +91,7 @@ impl Course {
 }
 
 /// How long each part of a [`Course`] is, in seconds.
-const PIECE: f32 = 0.03;
+pub const PIECE: f32 = 0.03;
 
 /// The movement of a value that others also read and set: it goes on from its speed, unless someone has put the value
 /// somewhere else.

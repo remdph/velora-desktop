@@ -92,6 +92,9 @@ pub struct StageOptions {
     /// Whether windows may take the whole screen. The sets hide then, and when the mouse calls them windows are narrower
     /// until they go. Otherwise they always leave them room.
     pub stretch: bool,
+    /// How near the left edge the mouse calls them when there is another monitor beyond it, where the mouse does not
+    /// stop. In device-independent pixels.
+    pub near: f32,
     /// `all` the windows of an application at once, or `one` at a time.
     pub windows: String,
     /// Whether the icons of the desktop stay behind the windows.

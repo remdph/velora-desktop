@@ -43,6 +43,7 @@
     "on": false,
     "recent": true,
     "stretch": true,
+    "near": 20,
     "windows": "all",
     "icons": false,
     "click": true

@@ -2,6 +2,29 @@
 
 What changes in each version of Velora Desktop. The newest one is first.
 
+## 0.6.3 — 2026-12-30
+
+### Added
+
+- **Stage mode, taking a window to the side:** the window gets smaller as it goes, until it is one of the miniatures. Leave it between two of them, which open a gap for it, or on one of them, to put both together. If you take it back to the middle, it grows again; with `Esc` it goes back to where it was.
+
+### Changed
+
+- **Everything follows the mouse more closely:** scrolling, dragging and every other movement are seen 50 thousandths of a second earlier. Each frame now waits for the one before to be on screen, instead of being drawn long before. A slower computer keeps its smoothness: Velora notices, and draws one frame ahead.
+- **Stage mode with two monitors:** when there is another one at the left, the applications at the side come out as the mouse gets near the edge, since it does not stop there. How near can be chosen in Settings › Desktops and windows.
+- **Resizing a window** of Velora keeps up with the mouse.
+- **Files** draws long lists with a third of the work, because it keeps the names it has already laid out.
+- **The Dock in stage mode:** clicking the icon of the window in use takes it to the side with the others, instead of minimizing it.
+- **The icons of the desktop** also fade while they slide away in stage mode.
+
+### Fixed
+
+- **A window that goes to the side** arrives with the tilt, the size and the shadow that it will have there, also with the mouse over its place, and leaves from how it is seen. It used to be corrected at the end. The icon of its application comes with it, little by little.
+- **The whole screen** got darker for an instant at the end of each movement of windows.
+- **A maximized window that makes room for the applications at the side** no longer jumps at the end of its movement, nor when it stretches again. It happened with those that draw their own frame, such as Files, browsers and many editors.
+- **The shadow of the window in use** no longer gets lighter as soon as something moves. Each window keeps the one it has, and it changes little by little only when another one is the one in use. On Windows 11.
+- **Menus of the icons in the status bar:** those of some programs opened in the corner of the screen or stayed behind the bar. They now always open right below their icon, and programs that ask where the taskbar is get an answer.
+
 ## 0.6.2 — 2026-12-30
 
 ### Changed

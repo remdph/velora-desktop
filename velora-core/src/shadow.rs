@@ -30,16 +30,23 @@ const LAYERS: [Layer; 2] = [
     Layer { fall: 1.9, blur: 6.35, grow: 1.6, dark: 0.29, light: 0.10 },
 ];
 
-/// The one Windows itself gives to windows with a frame, measured in each system. That of the window in use is larger,
-/// but among moving windows it would stand out, so all have the same.
-/// Each layer: how far down it falls, how soft it is, how much it grows, and how dark it is.
-fn of_windows(dark: bool) -> [[f32; 4]; 2] {
+/// Each one: how far down it falls, how soft it is, how much it grows, and how dark it is.
+type Layers = [[f32; 4]; 2];
+
+/// The one Windows itself gives to windows with a frame, measured in each system.
+fn of_windows(dark: bool) -> Layers {
     match (is_windows_11(), dark) {
         (true, true) => [[36.4, 20.1, -2.3, 0.29], [1.9, 5.7, 3.1, 0.23]],
         (true, false) => [[36.6, 20.2, -2.2, 0.15], [2.0, 5.5, 3.7, 0.08]],
         // Windows 10 has a single one, whatever the colours.
         (false, _) => [[0.9, 3.7, 0.0, 0.25], [0.0, 1.0, 0.0, 0.0]],
     }
+}
+
+/// That of the window in use, which is darker. `None` in Windows 10, where it was not measured.
+fn of_the_one_in_use(dark: bool) -> Option<Layers> {
+    let layers = if dark { [[34.1, 20.5, -1.7, 0.46], [0.8, 10.3, 6.8, 0.28]] } else { [[35.6, 20.5, -2.6, 0.22], [1.5, 10.1, 8.3, 0.11]] };
+    is_windows_11().then_some(layers)
 }
 
 /// How much of the shadow there is at a height of a window. Windows 11 makes that of a small one and stretches it, so
@@ -77,31 +84,47 @@ pub struct Cast {
 
 /// `size` is that of the visible part of the window, in pixels.
 pub fn of_window(size: (f32, f32), scale: f32, dark: bool) -> Cast {
+    cast(size, scale, of_windows(dark), None)
+}
+
+/// What the window in use has over the shadow of the others: with both, it is the one that Windows gives it. So it can
+/// come or go little by little when another window is the one in use.
+pub fn more_in_use(size: (f32, f32), scale: f32, dark: bool) -> Option<Cast> {
+    of_the_one_in_use(dark).map(|layers| cast(size, scale, layers, Some(of_windows(dark))))
+}
+
+/// With another one `under` it, only what it lacks.
+fn cast(size: (f32, f32), scale: f32, layers: Layers, under: Option<Layers>) -> Cast {
     const ZOOM: f32 = 4.0;
-    let layers = of_windows(dark);
     let s = scale / ZOOM;
     let reach = |side: fn(&[f32; 4]) -> f32| (layers.iter().filter(|l| l[3] > 0.0).map(side).fold(4.0, f32::max) * s).ceil() as i32;
     let (side, up, down) = (reach(|l| 3.2 * l[1] + l[2]), reach(|l| 3.2 * l[1] + l[2] - l[0]), reach(|l| 3.2 * l[1] + l[2] + l[0]));
     let (w, h) = (size.0 / ZOOM, size.1 / ZOOM);
-    let parts = layers.map(|[fall, blur, grow, much]| {
-        let across = profile(w, side, side + 1, 0.0, blur * s, grow * s);
-        let along: Vec<f32> = profile(h, up, down + 1, fall * s, blur * s, grow * s).into_iter().map(|v| v * much).collect();
-        (across, along)
-    });
+    let profiles = |layers: Layers| {
+        layers.map(|[fall, blur, grow, much]| {
+            let across = profile(w, side, side + 1, 0.0, blur * s, grow * s);
+            let along: Vec<f32> = profile(h, up, down + 1, fall * s, blur * s, grow * s).into_iter().map(|v| v * much).collect();
+            (across, along)
+        })
+    };
+    let (parts, below) = (profiles(layers), under.map(profiles));
+    // How dark it has to be when what is under it is already that dark.
+    let lacks = |clear: f32, below: Option<f32>| (1.0 - clear / below.unwrap_or(1.0).max(0.01)).max(0.0);
     let bend = if is_windows_11() { (8.0 * scale).ceil() as u32 } else { 0 };
     let bends = [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)].map(|(right, down)| {
         let radius = 8.0 * scale;
         let mut out = Vec::with_capacity((bend * bend) as usize);
         for i in 0..bend * bend {
             let (x, y) = ((i % bend) as f32 + 0.5 + right * (size.0 - bend as f32), (i / bend) as f32 + 0.5 + down * (size.1 - bend as f32));
-            let mut clear = 1.0;
-            for [fall, blur, grow, much] in layers {
-                let within = |at: f32, length: f32| edge(at + grow * scale, blur * scale) - edge(at - length - grow * scale, blur * scale);
-                clear *= 1.0 - much * within(x, size.0) * within(y - fall * scale, size.1);
-            }
+            let clear = |layers: Layers| {
+                layers.iter().fold(1.0, |clear, [fall, blur, grow, much]| {
+                    let within = |at: f32, length: f32| edge(at + grow * scale, blur * scale) - edge(at - length - grow * scale, blur * scale);
+                    clear * (1.0 - much * within(x, size.0) * within(y - fall * scale, size.1))
+                })
+            };
             let (dx, dy) = (((x - size.0 / 2.0).abs() - size.0 / 2.0 + radius).max(0.0), ((y - size.1 / 2.0).abs() - size.1 / 2.0 + radius).max(0.0));
             let outside = (dx.hypot(dy) - radius + 0.5).clamp(0.0, 1.0);
-            out.push((((1.0 - clear) * outside * 255.0 + 0.5) as u32) << 24);
+            out.push(((lacks(clear(layers), under.map(clear)) * outside * 255.0 + 0.5) as u32) << 24);
         }
         out
     });
@@ -110,8 +133,8 @@ pub fn of_window(size: (f32, f32), scale: f32, dark: bool) -> Cast {
     for i in 0..rows {
         let much = stretch((i as i32 - up) as f32 / s, size.1 / scale);
         for j in 0..row {
-            let clear = (1.0 - much * parts[0].1[i] * parts[0].0[j]) * (1.0 - much * parts[1].1[i] * parts[1].0[j]);
-            pixels.push((((1.0 - clear) * 255.0 + 0.5) as u32) << 24);
+            let clear = |parts: &[(Vec<f32>, Vec<f32>); 2]| (1.0 - much * parts[0].1[i] * parts[0].0[j]) * (1.0 - much * parts[1].1[i] * parts[1].0[j]);
+            pixels.push(((lacks(clear(&parts), below.as_ref().map(clear)) * 255.0 + 0.5) as u32) << 24);
         }
     }
     Cast { pixels, size: (row as u32, rows as u32), zoom: ZOOM, corner: (-side as f32 * ZOOM, -up as f32 * ZOOM), bends, bend }
@@ -364,6 +387,32 @@ mod tests {
             let side = cast.bend as usize;
             assert!(cast.bends[0][0] >> 24 > 20 && cast.bends[0][side * side - 1] == 0);
             assert!(cast.bends[2][side * side - 1] >> 24 > cast.bends[0][0] >> 24);
+        }
+    }
+
+    /// What Windows 11 draws at 150 % around a window in use of 1480 by 991 pixels: opacity by distance, from where the line around it ends.
+    #[test]
+    fn both_together_are_that_of_the_window_in_use() {
+        if !is_windows_11() {
+            return;
+        }
+        let size = (1480.0, 991.0);
+        for (dark, left, below, above) in [
+            (true, [0.196, 0.082], [0.431, 0.263, 0.129], [0.137, 0.055]),
+            (false, [0.090, 0.039], [0.216, 0.133, 0.067], [0.059, 0.020]),
+        ] {
+            let (one, more) = (of_window(size, 1.5, dark), more_in_use(size, 1.5, dark).unwrap());
+            let at = |x: f32, y: f32| {
+                let clear = [&one, &more].map(|c| {
+                    let (i, j) = (((x - c.corner.0) / c.zoom) as usize, ((y - c.corner.1) / c.zoom) as usize);
+                    1.0 - (c.pixels[j * c.size.0 as usize + i] >> 24) as f32 / 255.0
+                });
+                1.0 - clear[0] * clear[1]
+            };
+            let near = |value: f32, expected: f32| assert!((value - expected).abs() < 0.03, "{value} instead of {expected}");
+            left.into_iter().enumerate().for_each(|(i, e)| near(at(-16.5 - 15.0 * i as f32, size.1 / 2.0), e));
+            below.into_iter().enumerate().for_each(|(i, e)| near(at(size.0 / 2.0, size.1 + 23.5 + 22.0 * i as f32), e));
+            above.into_iter().enumerate().for_each(|(i, e)| near(at(size.0 / 2.0, -13.5 - 12.0 * i as f32), e));
         }
     }
 

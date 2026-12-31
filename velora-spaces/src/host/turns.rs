@@ -1,11 +1,14 @@
 //! Stage mode: what windows do decides who is in the middle, and what the user asks for at the side.
 
 use super::*;
+use crate::hand::Hand;
+use crate::host::hold::Hold;
 use crate::host::room::{Room, narrowed};
 use crate::scene::{Scenes, Seen};
 use crate::sheet::{Pose, Poses};
 use crate::side::{Act, Face, Seat, Side, column, seats};
-use crate::tiling::{can_change_size, work_area};
+use crate::tiling::{before_zoom, can_change_size, work_area};
+use crate::windows_now::is_pressed;
 use velora_core::backdrop::Monitor;
 use velora_core::config;
 use velora_core::gfx::Gfx;
@@ -16,34 +19,54 @@ use velora_core::win::{cursor, is_out_of_reach, visible_frame, width};
 const WATCH: u32 = 120;
 /// How long the sides stay when stage mode begins, for the user to see where the windows have gone.
 const PEEK: Duration = Duration::from_millis(1700);
+/// How long a window has to be near a side that has another monitor beside it, for that to be where it goes.
+pub(super) const NEIGHBOUR: Duration = Duration::from_millis(180);
 
 /// The mouse has gone to the edge of a monitor to see its side.
 #[derive(Clone, Copy, Default)]
-struct Call {
-    on: bool,
+pub(super) struct Call {
+    pub(super) on: bool,
     /// How many times in a row it has been seen where it changes.
-    times: u32,
+    pub(super) times: u32,
+}
+
+/// A window that the user is dragging.
+#[derive(Clone, Copy)]
+pub(super) struct Grab {
+    pub(super) id: Id,
+    /// Where it was, and where it goes when it comes back from the side.
+    before: RECT,
+    pub(super) home: RECT,
+    /// The monitor where the mouse is, how far from its left it has been, and since when it goes to the side.
+    pub(super) monitor: usize,
+    pub(super) far: f32,
+    pub(super) since: Option<Instant>,
 }
 
 #[derive(Default)]
 pub struct Turns {
-    scenes: RefCell<Option<Scenes>>,
-    sides: RefCell<Vec<Rc<Side>>>,
-    calls: RefCell<Vec<Call>>,
+    pub(super) scenes: RefCell<Option<Scenes>>,
+    pub(super) sides: RefCell<Vec<Rc<Side>>>,
+    pub(super) calls: RefCell<Vec<Call>>,
     /// What was at each side the last time, and what was in the middle.
     seats: RefCell<Vec<Vec<Seat>>>,
-    centers: RefCell<Vec<Vec<Id>>>,
-    poses: RefCell<Poses>,
-    /// Those that the stage is taking to the side now.
-    flying: RefCell<Vec<Id>>,
+    pub(super) centers: RefCell<Vec<Vec<Id>>>,
+    pub(super) poses: RefCell<Poses>,
+    /// Those that the stage, or the user, is taking to the side now.
+    pub(super) flying: RefCell<Vec<Id>>,
     /// The windows in the middle that are narrower while the side is there.
     pub(super) room: Room,
     /// Until when the sides are there whatever happens.
     peek: Cell<Option<Instant>>,
     names: RefCell<Identifier>,
     apps: RefCell<Vec<(Identity, Face)>>,
-    /// A window that the user is dragging, and where it was.
-    grabbed: Cell<Option<(Id, RECT)>>,
+    pub(super) grabbed: Cell<Option<Grab>>,
+    /// The one that the user has in the hand as a picture, and who shows it.
+    pub(super) hold: RefCell<Option<Hold>>,
+    pub(super) hand: RefCell<Option<Rc<Hand>>>,
+    /// The monitor whose side it is near, and its size there.
+    pub(super) reached: Cell<Option<usize>>,
+    pub(super) small: Cell<Option<(f32, f32)>>,
     /// What Desktop was told.
     told: Cell<Option<usize>>,
     /// Finding out what each window is may attend messages, and one of them may ask for the same.
@@ -57,12 +80,17 @@ fn normal_rect(hwnd: HWND) -> RECT {
 }
 
 /// The monitor where there is more of a window.
-fn monitor_of(list: &[Monitor], r: &RECT) -> usize {
+pub(super) fn monitor_of(list: &[Monitor], r: &RECT) -> usize {
     let shared = |m: &Monitor| {
         let (w, h) = (r.right.min(m.rect.right) - r.left.max(m.rect.left), r.bottom.min(m.rect.bottom) - r.top.max(m.rect.top));
         w.max(0) as i64 * h.max(0) as i64
     };
     (0..list.len()).max_by_key(|i| (shared(&list[*i]), std::cmp::Reverse(*i))).unwrap_or(0)
+}
+
+/// Whether there is another monitor at the left of one, at that height.
+pub(super) fn has_neighbour(list: &[Monitor], monitor: &RECT, y: i32) -> bool {
+    list.iter().any(|m| m.rect.right == monitor.left && (m.rect.top..m.rect.bottom).contains(&y))
 }
 
 /// A window in the middle that has to go to another place.
@@ -83,8 +111,12 @@ impl Turns {
         self.scenes.borrow().is_some()
     }
 
-    /// Whether a window is not waiting at the side.
+    /// Whether a window is not waiting at the side, nor in the hand of the user.
     pub fn stays(&self, id: Id) -> bool {
+        self.hold.borrow().as_ref().is_none_or(|h| h.id != id) && self.is_in_the_middle(id)
+    }
+
+    pub fn is_in_the_middle(&self, id: Id) -> bool {
         self.scenes.borrow().as_ref().is_none_or(|s| s.shows(id))
     }
 
@@ -108,7 +140,7 @@ impl Turns {
     }
 
     /// The size that is seen of a window when nobody asks it for room.
-    fn size_of(&self, id: Id) -> (f32, f32) {
+    pub(super) fn size_of(&self, id: Id) -> (f32, f32) {
         let Some(r) = visible_frame(hwnd(id)) else { return (16.0, 10.0) };
         let more = self.room.full(id).map_or(0, |full| width(&full) - width(&rect_of(hwnd(id))));
         ((width(&r) + more).max(1) as f32, height(&r).max(1) as f32)
@@ -122,6 +154,7 @@ impl Turns {
         }
         self.scenes.replace(None);
         self.sides.replace(Vec::new());
+        self.hand.replace(None);
     }
 
     /// Where those at the side are seen. A side that is not `there` has them out of the screen.
@@ -141,12 +174,21 @@ impl Turns {
 
     /// Where they are seen now.
     pub fn poses(&self) -> Poses {
-        self.seen(self.poses.borrow().clone(), |_, side| !side.is_out())
+        let mut poses = self.seen(self.poses.borrow().clone(), |_, side| !side.is_out());
+        for (id, pose) in &mut poses {
+            *pose = self.pose_of(*id).unwrap_or(*pose);
+        }
+        poses
+    }
+
+    /// How a window that is at a side, or on its way there, is seen in it at this moment.
+    pub fn pose_of(&self, id: Id) -> Option<Pose> {
+        self.sides.borrow().iter().find_map(|side| side.pose_of(id))
     }
 
     /// The user is taking a window somewhere, and not changing its size.
-    fn is_carrying(&self) -> bool {
-        self.grabbed.get().is_some_and(|(id, before)| {
+    pub(super) fn is_carrying(&self) -> bool {
+        self.hold.borrow().is_some() || self.grabbed.get().is_some_and(|Grab { id, before, .. }| {
             let now = rect_of(hwnd(id));
             let alive = unsafe { IsWindow(Some(hwnd(id))) }.as_bool();
             alive && (now.left != before.left && now.right != before.right || now.top != before.top && now.bottom != before.bottom)
@@ -170,6 +212,12 @@ impl Turns {
         let face = Face { icon: identity.icon_source(&launch), name };
         apps.push((identity, face));
         apps.len() as u32 - 1
+    }
+
+    /// The application of a window, as it is shown at the side.
+    pub(super) fn face(&self, id: Id) -> Face {
+        let app = self.app(id);
+        self.apps.borrow()[app as usize].1.clone()
     }
 
     fn faces(&self, seat: &Seat) -> Vec<Face> {
@@ -232,6 +280,7 @@ impl Host {
         self.turns.scenes.replace(None);
         self.rearrange(None, Poses::new());
         self.turns.sides.replace(Vec::new());
+        self.turns.hand.replace(None);
         self.turns.seats.replace(Vec::new());
         self.turns.centers.replace(Vec::new());
         self.turns.poses.replace(Poses::new());
@@ -249,11 +298,14 @@ impl Host {
         let list = monitors();
         self.turns.calls.replace(vec![Call::default(); list.len()]);
         let made = Gfx::new().map(Rc::new).and_then(|gfx| {
+            // Without it, a window taken to the side does not change until it is there.
+            let hand = Hand::new(&gfx, bounds(&list)).inspect_err(|e| log!("hand: {e}")).ok();
+            self.turns.hand.replace(hand);
             let one = |m: &Monitor| {
                 let listener = Box::new(|act| {
                     with(|h| h.act(act));
                 });
-                Side::new(&gfx, *m, listener)
+                Side::new(&gfx, *m, listener, Box::new(|id| with(|h| h.stage.pose_of(id)).flatten()))
             };
             list.iter().map(one).collect::<Result<Vec<_>>>()
         });
@@ -288,9 +340,12 @@ impl Host {
     }
 
     /// What goes at each side in a space, and in the middle.
-    fn seated(&self, space: usize) -> (Vec<Vec<Seat>>, Vec<Vec<Id>>) {
-        let scenes = self.turns.scenes.borrow();
-        let Some((scenes, space)) = scenes.as_ref().zip(self.model.borrow().spaces.get(space).copied()) else {
+    pub(super) fn seated(&self, space: usize) -> (Vec<Vec<Seat>>, Vec<Vec<Id>>) {
+        self.seated_in(self.turns.scenes.borrow().as_ref(), space)
+    }
+
+    pub(super) fn seated_in(&self, scenes: Option<&Scenes>, space: usize) -> (Vec<Vec<Seat>>, Vec<Vec<Id>>) {
+        let Some((scenes, space)) = scenes.zip(self.model.borrow().spaces.get(space).copied()) else {
             // Nobody waits anywhere.
             let count = monitors().len();
             return (vec![Vec::new(); count], vec![Vec::new(); count]);
@@ -299,7 +354,7 @@ impl Host {
         monitors().iter().enumerate().map(one).unzip()
     }
 
-    fn poses_of(seats: &[Vec<Seat>]) -> Poses {
+    pub(super) fn poses_of(seats: &[Vec<Seat>]) -> Poses {
         seats.iter().flatten().flat_map(|seat| seat.cards.iter().copied()).collect()
     }
 
@@ -316,7 +371,7 @@ impl Host {
         self.turns.seen(poses, |i, side| self.is_side_wanted(i, side))
     }
 
-    fn show_seats(&self, seats: Vec<Vec<Seat>>) {
+    pub(super) fn show_seats(&self, seats: Vec<Vec<Seat>>) {
         let flying = self.turns.flying.borrow().clone();
         let before = self.turns.seats.replace(seats.clone());
         for (i, (side, seats)) in self.turns.sides.borrow().iter().zip(seats).enumerate() {
@@ -477,6 +532,7 @@ impl Host {
         if self.stage.is_shown() && self.stage.mode.get() != Mode::Shifting {
             return;
         }
+        self.drop_hand();
         self.sync();
         self.notice();
         let (id, from) = {
@@ -520,7 +576,7 @@ impl Host {
         if !self.turns.is_on() {
             return;
         }
-        if self.stage.is_shown() || unsafe { GetAsyncKeyState(VK_LBUTTON.0 as i32) } < 0 {
+        if self.stage.is_shown() || self.turns.hold.borrow().is_some() || is_pressed() {
             return self.look_soon();
         }
         self.sync();
@@ -564,14 +620,41 @@ impl Host {
         self.rearrange(front, Poses::new());
     }
 
+    /// The user is done with a window: it goes to the side with the others, instead of being minimized.
+    pub(super) fn put_away(&self, window: HWND) {
+        if self.stage.is_shown() && self.stage.mode.get() != Mode::Shifting {
+            return;
+        }
+        self.drop_hand();
+        self.sync();
+        self.notice();
+        let owner = id(root(window));
+        let parted = self.turns.scenes.borrow_mut().as_mut().is_some_and(|s| s.part(owner));
+        if !parted {
+            // It is none of those that take turns, or stage mode has just been turned off.
+            let _ = unsafe { ShowWindowAsync(window, SW_MINIMIZE) };
+            return;
+        }
+        // Before anything moves: what is written meanwhile is not for a window that has gone.
+        if !self.on_screen(id(root(unsafe { GetForegroundWindow() }))) {
+            self.focus(None);
+        }
+        self.rearrange(None, Poses::new());
+    }
+
     pub(super) fn pointed_monitor(&self) -> usize {
         let p = cursor();
         monitors().iter().position(|m| (m.rect.left..m.rect.right).contains(&p.x) && (m.rect.top..m.rect.bottom).contains(&p.y)).unwrap_or(0)
     }
 
     pub(super) fn grab(&self, window: HWND) {
-        let owner = id(root(window));
-        self.turns.grabbed.set(self.turns.is_on().then(|| (owner, rect_of(hwnd(owner)))));
+        let (owner, main) = (id(root(window)), root(window));
+        let before = rect_of(main);
+        // One that fills the screen takes its own size as soon as it is dragged.
+        let home = self.turns.room.full(owner).unwrap_or(if unsafe { IsZoomed(main) }.as_bool() { before_zoom(main) } else { before });
+        let monitor = self.pointed_monitor();
+        let far = monitors().get(monitor).map_or(0.0, |m| (cursor().x - m.rect.left) as f32);
+        self.turns.grabbed.set(self.turns.is_on().then_some(Grab { id: owner, before, home, monitor, far, since: None }));
     }
 
     /// The user is taking a window over the side, where it can be left.
@@ -581,7 +664,7 @@ impl Host {
 
     /// A window was left at the side. Returns whether it was.
     pub(super) fn leave_aside(&self) -> bool {
-        let Some((owner, before)) = self.turns.grabbed.take() else { return false };
+        let Some(Grab { id: owner, before, home, .. }) = self.turns.grabbed.take() else { return false };
         let now = rect_of(hwnd(owner));
         let moved = (now.left, now.top) != (before.left, before.top);
         if !moved || !self.is_over_side() {
@@ -595,7 +678,7 @@ impl Host {
             self.rearrange(None, Poses::new());
             // It comes back to where it was before the user took it, and not over the side.
             if let Some(placed) = self.model.borrow_mut().windows.get_mut(&owner).filter(|w| w.home.is_some()) {
-                placed.home = Some(pack(&before));
+                placed.home = Some(pack(&home));
             }
             self.save();
             if !self.on_screen(id(root(unsafe { GetForegroundWindow() }))) {
@@ -614,6 +697,9 @@ impl Host {
         if is_filled(&monitor.rect) {
             return false;
         }
+        if self.turns.reached.get() == Some(i) {
+            return true;
+        }
         let r = monitor.rect;
         let area = RECT { left: r.left, right: r.left + column(monitor) as i32 - (8.0 * monitor.scale) as i32, top: r.top + (40.0 * monitor.scale) as i32, bottom: r.bottom };
         // One that has given room would be over it if nobody had called the side.
@@ -626,23 +712,29 @@ impl Host {
     }
 
     /// Each side comes or goes, if it has to.
-    fn place_sides(&self) {
+    pub(super) fn place_sides(&self) {
         for (i, side) in self.turns.sides.borrow().iter().enumerate() {
             side.leave(!self.is_side_wanted(i, side));
         }
     }
 
     pub(super) fn watch_sides(&self) {
-        if self.stage.is_shown() && self.stage.mode.get() != Mode::Shifting {
+        if self.stage.is_shown() && self.stage.mode.get() != Mode::Shifting || self.turns.hold.borrow().is_some() {
             return;
         }
         let carrying = self.turns.is_carrying();
-        let (p, pressed) = (cursor(), unsafe { GetAsyncKeyState(VK_LBUTTON.0 as i32) } < 0);
+        let (p, pressed) = (cursor(), is_pressed());
+        let (list, near) = (monitors(), self.config.borrow().stage.near);
         for (i, side) in self.turns.sides.borrow().iter().enumerate() {
             let r = side.monitor().rect;
             if let Some(call) = self.turns.calls.borrow_mut().get_mut(i) {
-                // With a window in the hand it does not have to be at the very edge.
-                let reach = if carrying { (column(side.monitor()) * 0.4) as i32 } else { 1 };
+                // With a window in the hand it does not have to be at the very edge, nor where the mouse goes on to another
+                // monitor instead of stopping.
+                let reach = match carrying {
+                    true => (column(side.monitor()) * 0.4) as i32,
+                    false if has_neighbour(&list, &r, p.y) => ((near * side.monitor().scale) as i32).max(1),
+                    false => 1,
+                };
                 let at_edge = (r.left..=r.left + reach).contains(&p.x) && (r.top..r.bottom).contains(&p.y) && pressed == carrying;
                 let turns = if call.on { !side.is_in_column(p) && !side.is_held() } else { at_edge && side.is_out() };
                 call.times = if turns { call.times + 1 } else { 0 };

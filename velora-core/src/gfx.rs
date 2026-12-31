@@ -2,7 +2,9 @@
 //!
 //! Everything is laid out in physical pixels; callers scale by the monitor DPI themselves.
 
-use crate::anim::{Course, Spring};
+use crate::anim::{Course, PIECE, Spring};
+use crate::pace::Pace;
+use crate::texts::Texts;
 use crate::theme::Color;
 use crate::wallpapers::Picture;
 use std::cell::Cell;
@@ -249,6 +251,7 @@ pub struct Gfx {
     resources: ID2D1DeviceContext,
     pub dwrite: IDWriteFactory,
     pub wic: IWICImagingFactory,
+    texts: Texts,
 }
 
 impl Gfx {
@@ -264,6 +267,7 @@ impl Gfx {
                 dcomp: DCompositionCreateDevice(&dxgi_device)?,
                 dwrite: DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED)?,
                 wic: wic_factory()?,
+                texts: Texts::default(),
                 d2d,
                 dxgi_device,
             })
@@ -511,6 +515,12 @@ impl Gfx {
         Ok(font)
     }
 
+    /// The same as [`Gfx::layout`] for a text that is drawn in each frame. Others may have the same one, so it cannot be
+    /// changed afterwards.
+    pub fn kept(&self, text: &str, font: &Font, max_width: f32, max_height: f32) -> Result<TextLayout> {
+        self.texts.get(text, font, (max_width, max_height), || self.layout(text, font, max_width, max_height))
+    }
+
     pub fn layout(&self, text: &str, font: &Font, max_width: f32, max_height: f32) -> Result<TextLayout> {
         let mut wide: Vec<u16> = text.encode_utf16().collect();
         if wide == [SPARKLE] && !crate::win::is_windows_11() {
@@ -552,6 +562,7 @@ pub struct Surface {
     dc: ID2D1DeviceContext,
     brush: ID2D1SolidColorBrush,
     swap: IDXGISwapChain1,
+    pace: Pace,
     alpha: D2D1_ALPHA_MODE,
     _shown: Option<(IDCompositionTarget, IDCompositionVisual)>,
 }
@@ -589,6 +600,7 @@ impl Surface {
                 Scaling: DXGI_SCALING_STRETCH,
                 SwapEffect: DXGI_SWAP_EFFECT_FLIP_DISCARD,
                 AlphaMode: if transparent { DXGI_ALPHA_MODE_PREMULTIPLIED } else { DXGI_ALPHA_MODE_IGNORE },
+                Flags: DXGI_SWAP_CHAIN_FLAG_FRAME_LATENCY_WAITABLE_OBJECT.0 as u32,
                 ..Default::default()
             };
             let swap = gfx.dxgi.CreateSwapChainForComposition(&gfx.dxgi_device, &desc, None)?;
@@ -597,6 +609,7 @@ impl Surface {
                 brush: dc.CreateSolidColorBrush(&Color::rgba(0, 0, 0, 0).into(), None)?,
                 alpha: if transparent { D2D1_ALPHA_MODE_PREMULTIPLIED } else { D2D1_ALPHA_MODE_IGNORE },
                 dc,
+                pace: Pace::new(&swap)?,
                 swap,
                 _shown: None,
             };
@@ -619,24 +632,35 @@ impl Surface {
     pub fn resize(&self, width: u32, height: u32) -> Result<()> {
         unsafe {
             self.dc.SetTarget(None);
-            self.swap.ResizeBuffers(0, width.max(1), height.max(1), DXGI_FORMAT_UNKNOWN, DXGI_SWAP_CHAIN_FLAG(0))?;
+            self.pace.resize();
+            self.swap.ResizeBuffers(0, width.max(1), height.max(1), DXGI_FORMAT_UNKNOWN, DXGI_SWAP_CHAIN_FLAG_FRAME_LATENCY_WAITABLE_OBJECT)?;
             self.bind()
         }
     }
 
     pub fn draw(&self, draw: impl FnOnce(&Canvas) -> Result<()>) -> Result<()> {
+        self.pace.begin();
         unsafe {
             paint(&self.dc, &self.brush, draw)?;
-            self.swap.Present(1, DXGI_PRESENT(0)).ok()
+            self.swap.Present(1, DXGI_PRESENT(0)).ok()?;
         }
+        self.pace.end();
+        Ok(())
+    }
+
+    /// Whether this computer needs more than a frame to draw one, as far as it has been seen.
+    pub fn draws_ahead(&self) -> bool {
+        self.pace.is_ahead()
     }
 
     /// Without waiting for the screen, for who already keeps its pace in another way.
     pub fn draw_at_once(&self, draw: impl FnOnce(&Canvas) -> Result<()>) -> Result<()> {
         unsafe {
             paint(&self.dc, &self.brush, draw)?;
-            self.swap.Present(0, DXGI_PRESENT(0)).ok()
+            self.swap.Present(0, DXGI_PRESENT(0)).ok()?;
         }
+        self.pace.skip();
+        Ok(())
     }
 }
 
@@ -655,6 +679,8 @@ pub struct Still {
     /// What it is seen through, and what is seen, which can be moved.
     frame: IDCompositionVisual,
     content: IDCompositionVisual,
+    /// How much of it is seen while it moves.
+    fades: IDCompositionEffectGroup,
     /// Its movement, and when it began in the time of Windows.
     course: Cell<Option<(Course, i64)>>,
 }
@@ -684,15 +710,16 @@ impl Still {
                 _target: target,
                 frame,
                 content,
+                fades: gfx.dcomp.CreateEffectGroup()?,
                 course: Cell::default(),
             })
         }
     }
 
     /// Moves all that is in it that far to the right, without drawing it again: Windows does it on its own. It leaves
-    /// from where it is at that moment, or from `from`, and ends when it is that near of its goal. Only what is inside
-    /// `within` is seen from now on. Returns the seconds it takes.
-    pub fn slide(&self, from: Option<f32>, goal: f32, near: f32, pull: f32, within: &RECT) -> Result<f32> {
+    /// from where it is at that moment, or from `from`, and ends when it is that near of its goal. It fades on its way:
+    /// nothing is seen of it from `gone` on, nor out of `within`. Returns the seconds it takes.
+    pub fn slide(&self, from: Option<f32>, goal: f32, near: f32, pull: f32, gone: f32, within: &RECT) -> Result<f32> {
         unsafe {
             let time = self.dcomp.GetFrameStatistics()?;
             let begins = time.nextEstimatedFrameTime.max(time.currentTime);
@@ -707,15 +734,24 @@ impl Still {
                 self.put(goal, Some(within))?;
                 return Ok(0.0);
             }
-            let motion = self.dcomp.CreateAnimation()?;
-            motion.SetAbsoluteBeginTime(begins)?;
+            let (motion, fading) = (self.dcomp.CreateAnimation()?, self.dcomp.CreateAnimation()?);
+            let much = |x: f32| if gone == 0.0 { 1.0 } else { (1.0 - x / gone).clamp(0.0, 1.0) };
+            for animation in [&motion, &fading] {
+                animation.SetAbsoluteBeginTime(begins)?;
+            }
             for piece in course.pieces(lasts) {
                 let [a, b, c, d] = piece.cubic;
                 motion.AddCubic(piece.since as f64, a, b, c, d)?;
+                // Straight from one to the next: they are only two frames long.
+                let (from, to) = (much(a), much(course.after(piece.since + PIECE).value));
+                fading.AddCubic(piece.since as f64, from, (to - from) / PIECE, 0.0, 0.0)?;
             }
             motion.End(lasts as f64, goal)?;
+            fading.End(lasts as f64, much(goal))?;
             self.see_through(Some(within))?;
             self.content.SetOffsetX(&motion)?;
+            self.fades.SetOpacity(&fading)?;
+            self.content.SetEffect(&self.fades)?;
             self.course.set(Some((course, begins)));
             self.dcomp.Commit()?;
             Ok(lasts)
@@ -728,6 +764,7 @@ impl Still {
         unsafe {
             self.see_through(within)?;
             self.content.SetOffsetX2(x)?;
+            self.content.SetEffect(None)?;
             self.dcomp.Commit()
         }
     }
@@ -896,7 +933,7 @@ impl Canvas<'_> {
 
     /// A short text, or a symbol, in the middle of a place.
     pub fn text_centred(&self, gfx: &Gfx, text: &str, font: &Font, r: RectF, color: Color) {
-        if let Ok(layout) = gfx.layout(text, font, (r.right - r.left).max(1.0) + 40.0, r.bottom - r.top) {
+        if let Ok(layout) = gfx.kept(text, font, (r.right - r.left).max(1.0) + 40.0, r.bottom - r.top) {
             self.text(&layout, (r.left + (r.right - r.left - measure(&layout).0) / 2.0).round(), r.top.round(), color);
         }
     }

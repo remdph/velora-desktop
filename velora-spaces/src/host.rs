@@ -21,6 +21,7 @@ use windows::Win32::UI::Input::KeyboardAndMouse::*;
 use windows::Win32::UI::WindowsAndMessaging::*;
 use windows::core::Result;
 
+mod hold;
 mod room;
 mod turns;
 
@@ -170,6 +171,7 @@ impl Host {
             tries: Cell::default(),
         });
         HOST.with(|h| drop(h.set(host.clone())));
+        host.stage.follow_seats(Box::new(|id| with(|h| h.turns.pose_of(id)).flatten()));
         host.register();
         host.listen();
         let current = host.model.borrow().current;
@@ -376,6 +378,7 @@ impl Host {
             if mode == Mode::Leaving {
                 self.show_sides(true);
             }
+            self.stage.give_way();
             self.stage.hide();
             self.look_soon();
         }
@@ -571,13 +574,14 @@ impl Host {
     }
 
     fn order(&self, order: SpacesOrder) {
+        self.drop_hand();
         let current = self.model.borrow().current;
         match order {
             SpacesOrder::Overview => self.overview(),
             SpacesOrder::Stage => self.toggle_stage(),
             SpacesOrder::Desktop if self.turns.is_on() => self.see_desktop(Some(self.pointed_monitor()), false),
             SpacesOrder::Aside if self.turns.is_on() => self.see_desktop(None, true),
-            SpacesOrder::Desktop | SpacesOrder::Aside => {}
+            SpacesOrder::Desktop | SpacesOrder::Aside | SpacesOrder::PutAway => {}
             SpacesOrder::Previous | SpacesOrder::Next => {
                 let step = if order == SpacesOrder::Next { 1 } else { -1 };
                 let to = self.model.borrow().beside(step);
@@ -659,7 +663,7 @@ impl Host {
 
     fn on_front(&self, window: HWND) {
         let owner = id(root(window));
-        if self.stage.is_shown() || window.is_invalid() {
+        if self.stage.is_shown() || self.turns.hold.borrow().is_some() || window.is_invalid() {
             return;
         }
         let ours = class_name(window).starts_with("Velora.");
@@ -700,13 +704,18 @@ impl Host {
 
     fn on_drag(&self, window: HWND, begins: bool) {
         let options = self.config.borrow().tiling.clone();
+        if !begins && self.turns.hold.borrow().is_some() {
+            // It is not its program who takes it now.
+            return;
+        }
         if begins {
+            self.drop_hand();
             self.grab(window);
             let tiles = (options.edges || options.layouts) && self.tiling.begin(window, &options);
-            let with_mouse = unsafe { GetAsyncKeyState(VK_LBUTTON.0 as i32) } < 0;
+            let with_mouse = is_pressed();
             let travels = with_mouse && self.config.borrow().spaces.carry && !velora_core::win::is_out_of_reach(window);
             self.carry.set(travels.then(|| Carry { window, from: rect_of(window), moving: false, edge: None, wait: HOLD }));
-            if tiles || travels {
+            if tiles || travels || with_mouse && self.turns.is_on() {
                 unsafe { SetTimer(Some(self.hwnd), TIMER_DRAG, 8, None) };
             }
             return;
@@ -809,6 +818,7 @@ impl Host {
                     self.tiling.go_on(&options);
                 }
                 self.carry_on();
+                self.reach_side();
             }
             return;
         }
@@ -816,6 +826,9 @@ impl Host {
             return self.watch_sides();
         }
         let _ = unsafe { KillTimer(Some(self.hwnd), timer) };
+        if timer == TIMER_SCREEN {
+            self.drop_hand();
+        }
         match timer {
             TIMER_NOTICE => self.look_again(),
             TIMER_FOLLOW => self.follow(),
@@ -861,11 +874,13 @@ impl Host {
             self.register();
         }
         if old.stage != new.stage {
+            self.drop_hand();
             self.follow_stage();
         }
     }
 
     fn quit(&self) {
+        self.drop_hand();
         self.stage.hide();
         self.turns.clear();
         self.sync();
@@ -909,11 +924,11 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) ->
             WM_DISPLAYCHANGE => unsafe {
                 SetTimer(Some(hwnd), TIMER_SCREEN, 1200, None);
             },
-            m if m == ipc::spaces_message() => {
-                if let Some(order) = SpacesOrder::from_wparam(w) {
-                    h.order(order);
-                }
-            }
+            m if m == ipc::spaces_message() => match SpacesOrder::from_wparam(w) {
+                Some(SpacesOrder::PutAway) => h.put_away(HWND(l.0 as *mut _)),
+                Some(order) => h.order(order),
+                None => {}
+            },
             m if m == ipc::command_message() => {
                 if matches!(Command::from_wparam(w), Some(Command::Quit)) {
                     h.quit();

@@ -3,7 +3,7 @@
 
 use crate::model::Id;
 use crate::scene::Slot;
-use crate::sheet::{Card, Pose, Poses, Sheet};
+use crate::sheet::{Card, Pose, Poses, Sheet, share_of_side};
 use crate::stage::{pictured, sets_the_pace};
 use crate::windows_now::{hwnd as window, rect_of};
 use std::cell::{Cell, RefCell};
@@ -18,7 +18,8 @@ use velora_core::theme::{self, Color, Theme};
 use velora_core::thumbnail::Thumbnail;
 use velora_core::ui::{Fonts, inset};
 use velora_core::win::*;
-use velora_core::{ipc, log, shadow};
+use velora_core::shadow::{self, Cast};
+use velora_core::{ipc, log};
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
 use windows::Win32::Graphics::Dwm::DwmFlush;
 use windows::Win32::Graphics::Gdi::{CombineRgn, CreateRectRgn, DeleteObject, InvalidateRect, RGN_OR, SetWindowRgn, ValidateRect};
@@ -82,6 +83,11 @@ pub fn seats(monitor: &Monitor, work: &RECT, slots: &[Slot], size: impl Fn(Id) -
     slots.iter().enumerate().map(seat).collect()
 }
 
+/// The shadow of a picture of that size: as if it was a window, with corners like those of the picture.
+pub fn shadow_of(window: HWND, size: (f32, f32), scale: f32) -> Cast {
+    shadow::of_window(size, scale * ROUND / 8.0, has_dark_title(window))
+}
+
 /// What the user asks for with the mouse.
 pub enum Act {
     /// Put the set of a window in the middle.
@@ -102,18 +108,54 @@ enum Picture {
     Plain(Thumbnail),
 }
 
+/// A window of a set.
+struct Shown {
+    id: Id,
+    picture: Picture,
+    /// Its place from the corner of that of the set, which changes when others come to it.
+    sides: [Spring; 4],
+    seen: Spring,
+    /// How much of its shadow there is. One that comes from the middle already has it.
+    shade: Spring,
+    /// It is still on its way, and someone else shows it.
+    waits: bool,
+}
+
 struct Entry {
     seat: Seat,
     faces: Vec<Face>,
-    pictures: Vec<(Id, Picture)>,
+    pictures: Vec<Shown>,
     top: Spring,
     /// How much of it there is, and how much the mouse calls it.
     there: Spring,
     near: Spring,
-    /// How much of their shadow there is: the one they had on their way was another.
-    shade: Spring,
-    /// Its windows are still on their way, and someone else shows them.
-    waits: bool,
+    /// How much there is of its icons, which come once it is here.
+    icons: Spring,
+}
+
+impl Entry {
+    /// None of its windows is here yet.
+    fn waits(&self) -> bool {
+        self.pictures.iter().all(|p| p.waits)
+    }
+
+    fn pose_of(&self, id: Id) -> Option<&Pose> {
+        self.seat.cards.iter().find(|(c, _)| *c == id).map(|(_, pose)| pose)
+    }
+
+    /// Where a window has to be from the corner of the set.
+    fn goal_of(&self, id: Id) -> Option<[f32; 4]> {
+        let (x, y) = (self.seat.place.left, self.seat.place.top);
+        self.pose_of(id).map(|p| [p.r.left - x, p.r.top - y, p.r.right - x, p.r.bottom - y])
+    }
+}
+
+/// The icons of a set that has just gone to the middle. They go with it for a moment.
+struct Ghost {
+    id: Id,
+    faces: Vec<Face>,
+    icons: Spring,
+    r: RectF,
 }
 
 struct View {
@@ -146,11 +188,27 @@ pub struct Side {
     clock: Clock,
     pointer: Cell<(f32, f32)>,
     press: Cell<Option<Press>>,
+    /// The set of this window would get the one that the user has in the hand.
+    called: Cell<Option<Id>>,
+    ghosts: RefCell<Vec<Ghost>>,
     listener: Box<dyn Fn(Act)>,
+    flight: Flight,
+}
+
+/// How a window that is on its way to the side, or from it, is seen at this moment.
+pub type Flight = Box<dyn Fn(Id) -> Option<Pose>>;
+
+/// Where the icons of a set go, for its first window: the corner of the first of them.
+pub fn icons_at(r: &RectF, scale: f32) -> (f32, f32) {
+    ((r.left - 5.0 * scale).round(), (r.bottom - icon_size(scale) * 0.6).round())
+}
+
+pub fn icon_size(scale: f32) -> f32 {
+    (ICON * scale).round()
 }
 
 impl Side {
-    pub fn new(gfx: &Rc<Gfx>, monitor: Monitor, listener: Box<dyn Fn(Act)>) -> Result<Rc<Self>> {
+    pub fn new(gfx: &Rc<Gfx>, monitor: Monitor, listener: Box<dyn Fn(Act)>, flight: Flight) -> Result<Rc<Self>> {
         register_class(CLASS, WNDCLASS_STYLES(0), Some(wndproc));
         register_class(PAD, WNDCLASS_STYLES(0), Some(wndproc));
         let ex = WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | WS_EX_NOREDIRECTIONBITMAP;
@@ -183,7 +241,10 @@ impl Side {
             clock: Clock::default(),
             pointer: Cell::new((-1.0, -1.0)),
             press: Cell::default(),
+            called: Cell::default(),
+            ghosts: RefCell::default(),
             listener,
+            flight,
         });
         for hwnd in [hwnd, pad] {
             unsafe { SetWindowLongPtrW(hwnd, GWLP_USERDATA, Rc::as_ptr(&side) as isize) };
@@ -199,39 +260,47 @@ impl Side {
         for seat in seats {
             let old = before.iter().position(|e| e.seat.windows.iter().any(|w| seat.windows.contains(w))).map(|at| before.swap_remove(at));
             let waits = seat.windows.iter().any(|w| flying.contains(w));
-            let (mut pictures, top, there, near, shade) = match old {
-                Some(old) => (old.pictures, old.top, old.there, old.near, old.shade),
+            let (mut pictures, top, there, near, icons) = match old {
+                Some(old) => (old.pictures, old.top, old.there, old.near, old.icons),
                 None => (Vec::new(), Spring::at(seat.place.top), Spring::at(if waits { 1.0 } else { 0.0 }), Spring::default(), Spring::default()),
             };
-            pictures.retain(|(id, picture)| {
-                let stays = seat.windows.contains(id);
-                if let (false, Picture::Card(card)) = (stays, picture) {
+            pictures.retain(|p| {
+                let stays = seat.windows.contains(&p.id);
+                if let (false, Picture::Card(card)) = (stays, &p.picture) {
                     card.take_off();
                 }
                 stays
             });
-            for id in seat.windows.iter().filter(|id| !pictures.iter().any(|(p, _)| p == *id)).collect::<Vec<_>>() {
-                let size = seat.cards.iter().find(|(c, _)| c == id).map_or((16.0, 10.0), |(_, p)| (p.r.right - p.r.left, p.r.bottom - p.r.top));
-                pictures.extend(self.picture(&view, *id, size).map(|p| (*id, p)));
+            for shown in pictures.iter_mut().filter(|p| flying.contains(&p.id)) {
+                (shown.waits, shown.shade) = (true, Spring::at(1.0));
             }
             let faces = faces(&seat);
-            for face in &faces {
-                self.icons.borrow_mut().entry(face.icon.clone()).or_insert_with(|| {
-                    self.loader.request_name(&face.icon, (ICON * self.monitor.scale).round() as u32, true);
-                    None
-                });
+            let mut entry = Entry { seat, faces, pictures, top, there, near, icons };
+            for id in entry.seat.windows.iter().filter(|id| !entry.pictures.iter().any(|p| p.id == **id)).copied().collect::<Vec<_>>() {
+                let (size, seen) = entry.pose_of(id).map_or(((16.0, 10.0), 0.0), |p| ((p.r.right - p.r.left, p.r.bottom - p.r.top), p.opacity));
+                let sides = entry.goal_of(id).unwrap_or_default().map(Spring::at);
+                let waits = flying.contains(&id);
+                let shown = |picture| Shown { id, picture, sides, seen: Spring::at(seen), shade: Spring::at(if waits { 1.0 } else { 0.0 }), waits };
+                entry.pictures.extend(self.picture(&view, id, size).map(shown));
             }
-            entries.push(Entry { seat, faces, pictures, top, there, near, shade: if waits { Spring::default() } else { shade }, waits });
+            entry.faces.iter().for_each(|face| drop(self.icon_of(face)));
+            entries.push(entry);
         }
-        for (_, picture) in before.iter().flat_map(|e| &e.pictures) {
-            if let Picture::Card(card) = picture {
+        for shown in before.iter().flat_map(|e| &e.pictures) {
+            if let Picture::Card(card) = &shown.picture {
                 card.take_off();
             }
+        }
+        let held = self.press.get().is_some_and(|p| p.moved);
+        for old in before.into_iter().filter(|e| !held && e.icons.value > 0.05) {
+            let id = old.seat.windows[0];
+            self.ghosts.borrow_mut().retain(|g| g.id != id);
+            self.ghosts.borrow_mut().push(Ghost { id, r: self.local(&old.pose_of(id).map_or(old.seat.place, |p| p.r)), faces: old.faces, icons: old.icons });
         }
         // The first window of each set goes over the others.
         for entry in &mut entries {
             for id in entry.seat.windows.iter().rev() {
-                if let Some((_, Picture::Card(card))) = entry.pictures.iter_mut().find(|(p, _)| p == id) {
+                if let Some(Shown { picture: Picture::Card(card), .. }) = entry.pictures.iter_mut().find(|p| p.id == *id) {
                     card.raise(None);
                 }
             }
@@ -242,7 +311,8 @@ impl Side {
         self.shape();
         self.clock.wake();
         // At once: whoever takes them from here is already showing them, and they would be seen twice.
-        self.paint();
+        self.show();
+        self.wake();
     }
 
     /// `size` is that of the picture.
@@ -253,19 +323,30 @@ impl Side {
         let now = rect_of(hwnd);
         let (_, cut) = pictured(hwnd, &now, &now, thumbnail.size()?, true);
         let card = sheet.add(hwnd, cut, Some(0), Some(size)).inspect_err(|e| log!("side: picture: {e}")).ok()?;
-        // As if it was a window of that size, with corners like those of the picture.
-        let soft = shadow::of_window(size, self.monitor.scale * ROUND / 8.0, has_dark_title(hwnd));
+        let soft = shadow_of(hwnd, size, self.monitor.scale);
         if let Err(e) = sheet.cast(&view.gfx, &card, size, Some(&soft)) {
             log!("side: shadow: {e}");
         }
         Some(Picture::Card(card))
     }
 
-    /// The windows that were on their way are at the side, and it shows them itself.
+    /// The icon of an application, once it is loaded.
+    pub fn icon_of(&self, face: &Face) -> Option<Bitmap> {
+        let load = || {
+            self.loader.request_name(&face.icon, icon_size(self.monitor.scale) as u32, true);
+            None
+        };
+        self.icons.borrow_mut().entry(face.icon.clone()).or_insert_with(load).clone()
+    }
+
+    /// The windows that were on their way are at the side, and it shows them itself. Their icons came with them.
     pub fn land(&self) {
-        let waited = self.entries.borrow_mut().iter_mut().fold(false, |any, e| std::mem::take(&mut e.waits) | any);
+        for entry in self.entries.borrow_mut().iter_mut().filter(|e| e.waits()) {
+            entry.icons = Spring::at(1.0);
+        }
+        let waited = self.entries.borrow_mut().iter_mut().flat_map(|e| &mut e.pictures).fold(false, |any, p| std::mem::take(&mut p.waits) | any);
         if waited {
-            self.paint();
+            self.show();
             self.wake();
         }
     }
@@ -317,6 +398,32 @@ impl Side {
         (r.left..r.left + column(&self.monitor) as i32).contains(&p.x) && (r.top..r.bottom).contains(&p.y)
     }
 
+    /// How a window of a set is seen now on screen, or would be if it was already here: everything counts, such as the
+    /// mouse over it or the others making room. `None` if it is not of this side, or if the side is not shown.
+    pub fn pose_of(&self, id: Id) -> Option<Pose> {
+        if !unsafe { IsWindowVisible(self.hwnd) }.as_bool() {
+            return None;
+        }
+        let entries = self.entries.borrow();
+        let (i, entry, shown) = entries.iter().enumerate().find_map(|(i, e)| Some((i, e, e.pictures.iter().find(|p| p.id == id)?)))?;
+        let pose = self.pose_now(i, entry, shown);
+        let (x, y) = (self.monitor.rect.left as f32 + self.away(), self.monitor.rect.top as f32);
+        Some(Pose { r: RectF { left: pose.r.left + x, top: pose.r.top + y, right: pose.r.right + x, bottom: pose.r.bottom + y }, ..pose })
+    }
+
+    /// How far to the right of its place it is seen, which is less than nothing when it is out of the screen.
+    fn away(&self) -> f32 {
+        -(self.out.get().value * column(&self.monitor) * 1.15).round()
+    }
+
+    /// The set of a window stands out, as when the mouse is over it, or none does.
+    pub fn call(&self, set: Option<Id>) {
+        self.pointer.set((-1.0, -1.0));
+        if self.called.replace(set) != set {
+            self.wake();
+        }
+    }
+
     pub fn monitor(&self) -> &Monitor {
         &self.monitor
     }
@@ -341,6 +448,12 @@ impl Side {
         }
     }
 
+    /// Where something that is seen there on screen is in what is drawn, which goes with the side when it leaves.
+    fn drawn_at(&self, r: &RectF) -> RectF {
+        let (r, away) = (self.local(r), self.away());
+        RectF { left: r.left - away, right: r.right - away, ..r }
+    }
+
     fn local(&self, r: &RectF) -> RectF {
         let (x, y) = (self.monitor.rect.left as f32, self.monitor.rect.top as f32);
         RectF { left: r.left - x, top: r.top - y, right: r.right - x, bottom: r.bottom - y }
@@ -357,17 +470,52 @@ impl Side {
         let mut moving = out != Spring::at(goal);
         let over = self.hit(self.pointer.get());
         for (i, entry) in self.entries.borrow_mut().iter_mut().enumerate() {
-            let near = if over == Some(i) && self.press.get().is_none_or(|p| !p.moved) { 1.0 } else { 0.0 };
-            for (spring, goal, least) in [(&mut entry.top, entry.seat.place.top, 0.3), (&mut entry.there, if entry.seat.hidden { 0.0 } else { 1.0 }, 0.004), (&mut entry.near, near, 0.004), (&mut entry.shade, if entry.waits { 0.0 } else { 1.0 }, 0.004)] {
+            let called = self.called.get().is_some_and(|id| entry.seat.windows.contains(&id));
+            let near = if called || over == Some(i) && self.press.get().is_none_or(|p| !p.moved) { 1.0 } else { 0.0 };
+            let mut go = |spring: &mut Spring, goal: f32, least: f32| {
                 spring.go(goal, elapsed, PULL, least);
                 moving |= *spring != Spring::at(goal);
+            };
+            go(&mut entry.top, entry.seat.place.top, 0.3);
+            go(&mut entry.there, if entry.seat.hidden { 0.0 } else { 1.0 }, 0.004);
+            go(&mut entry.near, near, 0.004);
+            let mut flies = false;
+            match entry.waits() {
+                // As much of them as there is of its shadow.
+                true => {
+                    let pose = entry.seat.windows.first().and_then(|id| Some(((self.flight)(*id)?, entry.pose_of(*id)?)));
+                    let share = pose.map(|(now, there)| share_of_side((now.r.right - now.r.left) / (there.r.right - there.r.left).max(1.0), now.turn));
+                    entry.icons = Spring::at(share.unwrap_or(0.0));
+                    flies = share.is_some();
+                }
+                false => go(&mut entry.icons, 1.0, 0.004),
+            }
+            let mut pictures = std::mem::take(&mut entry.pictures);
+            for shown in &mut pictures {
+                for (side, goal) in shown.sides.iter_mut().zip(entry.goal_of(shown.id).unwrap_or_default()) {
+                    go(side, goal, 0.2);
+                }
+                go(&mut shown.seen, entry.pose_of(shown.id).map_or(0.0, |p| p.opacity), 0.004);
+                go(&mut shown.shade, 1.0, 0.004);
+            }
+            entry.pictures = pictures;
+            moving |= flies;
+        }
+        let mut ghosts = self.ghosts.borrow_mut();
+        for ghost in ghosts.iter_mut() {
+            // They are gone before the window is far.
+            ghost.icons.go(0.0, elapsed, 4.0 * PULL, 0.01);
+            if let Some(now) = (self.flight)(ghost.id) {
+                ghost.r = self.drawn_at(&now.r);
             }
         }
+        ghosts.retain(|g| g.icons != Spring::at(0.0));
+        moving |= !ghosts.is_empty();
         moving
     }
 
     /// Where a window of a set is seen now, from the corner of the monitor.
-    fn pose_now(&self, i: usize, entry: &Entry, pose: &Pose) -> Pose {
+    fn pose_now(&self, i: usize, entry: &Entry, shown: &Shown) -> Pose {
         let place = self.local(&entry.seat.place);
         let down = entry.top.value - entry.seat.place.top;
         let mut middle = ((place.left + place.right) / 2.0, (place.top + place.bottom) / 2.0 + down);
@@ -380,29 +528,31 @@ impl Side {
             (size, turn) = (1.0 + 1.1 * far, 1.0 - far);
             middle = (middle.0 + x - press.from.0, middle.1 + y - press.from.1);
         }
-        let r = self.local(&pose.r);
+        let (pose, [left, top, right, bottom]) = (entry.pose_of(shown.id), shown.sides.map(|s| s.value));
+        let r = RectF { left: place.left + left, top: place.top + top, right: place.left + right, bottom: place.top + bottom };
         let old = ((place.left + place.right) / 2.0, (place.top + place.bottom) / 2.0);
         let around = |v: f32, old: f32, new: f32| new + (v - old) * size;
         let r = RectF { left: around(r.left, old.0, middle.0), top: around(r.top, old.1, middle.1), right: around(r.right, old.0, middle.0), bottom: around(r.bottom, old.1, middle.1) };
-        Pose { r, turn: turn * pose.turn, opacity: pose.opacity * entry.there.value, round: pose.round * size }
+        Pose { r, turn: turn * pose.map_or(1.0, |p| p.turn), opacity: shown.seen.value * entry.there.value, round: pose.map_or(0.0, |p| p.round) * size }
     }
 
-    fn paint(&self) {
+    /// Shows everything as it is now, and returns whether there is more to come. It waits for nothing: whoever was showing
+    /// the same until now stops doing it right after.
+    fn show(&self) -> bool {
         let moving = self.step();
         self.clock.keep(moving);
-        let away = -(self.out.get().value * column(&self.monitor) * 1.15).round();
+        let away = self.away();
         let view = self.view.borrow();
         let entries = self.entries.borrow();
         for (i, entry) in entries.iter().enumerate() {
-            for (id, picture) in &entry.pictures {
-                let Some((_, pose)) = entry.seat.cards.iter().find(|(c, _)| c == id) else { continue };
-                let mut now = self.pose_now(i, entry, pose);
-                if entry.waits {
+            for shown in &entry.pictures {
+                let mut now = self.pose_now(i, entry, shown);
+                if shown.waits {
                     now.opacity = 0.0;
                 }
-                match picture {
+                match &shown.picture {
                     Picture::Card(card) => {
-                        card.shade(entry.shade.value);
+                        card.shade(shown.shade.value, 0.0);
                         card.pose(&now);
                     }
                     Picture::Plain(plain) if now.opacity > 0.0 => plain.show(RectF { left: now.r.left + away, right: now.r.right + away, ..now.r }, now.opacity),
@@ -412,8 +562,11 @@ impl Side {
         }
         let s = self.monitor.scale;
         let drawn = view.surface.draw_at_once(|c| {
-            for (i, entry) in entries.iter().enumerate().filter(|(_, e)| !e.waits) {
+            for (i, entry) in entries.iter().enumerate() {
                 self.draw_faces(c, &view, i, entry, if view.sheet.is_some() { 0.0 } else { away }, s);
+            }
+            for ghost in self.ghosts.borrow().iter().filter(|_| view.sheet.is_some()) {
+                self.draw_icons(c, &ghost.faces, icons_at(&ghost.r, s), ghost.icons.value);
             }
             Ok(())
         });
@@ -424,6 +577,11 @@ impl Side {
             sheet.slide(away);
             sheet.commit();
         }
+        moving
+    }
+
+    fn paint(&self) {
+        let moving = self.show();
         if self.leaves.get() && !moving {
             let _ = unsafe { ShowWindow(self.hwnd, SW_HIDE) };
         } else if moving {
@@ -436,21 +594,22 @@ impl Side {
 
     /// The icons of the applications, at the foot of the first window, and their names when the mouse is there.
     fn draw_faces(&self, c: &Canvas, view: &View, i: usize, entry: &Entry, dx: f32, s: f32) {
-        let Some((_, first)) = entry.seat.cards.first() else { return };
-        let now = self.pose_now(i, entry, first);
+        let Some(first) = entry.seat.windows.first().and_then(|id| entry.pictures.iter().find(|p| p.id == *id)) else { return };
+        let mut now = self.pose_now(i, entry, first);
+        if entry.waits() {
+            // Someone else shows the window, and its icons are drawn over it.
+            let Some(flight) = (self.flight)(first.id).filter(|_| view.sheet.is_some()) else { return };
+            now.r = self.drawn_at(&flight.r);
+        }
+        now.opacity *= entry.icons.value;
         let held = self.press.get().is_some_and(|p| p.moved && p.entry == i);
         if now.opacity <= 0.01 || held {
             return;
         }
-        let (size, lap) = ((ICON * s).round(), if view.sheet.is_some() { 0.6 } else { 0.0 });
-        let (mut x, y) = ((now.r.left + dx - 5.0 * s).round(), (now.r.bottom - size * lap).round());
-        let icons = self.icons.borrow();
-        for face in entry.faces.iter().take(DEEP) {
-            if let Some(Some(icon)) = icons.get(&face.icon) {
-                c.image(icon, rect(x, y, size, size), now.opacity);
-            }
-            x += size * 0.82;
-        }
+        let size = icon_size(s);
+        // A plain picture is over everything that is drawn.
+        let (x, y) = if view.sheet.is_some() { icons_at(&now.r, s) } else { ((now.r.left + dx - 5.0 * s).round(), now.r.bottom.round()) };
+        let x = self.draw_icons(c, &entry.faces, (x, y), now.opacity);
         let near = entry.near.value * now.opacity;
         let names: Vec<&str> = entry.faces.iter().map(|f| f.name.as_str()).collect();
         let right = column(&self.monitor) - 6.0 * s;
@@ -461,6 +620,18 @@ impl Side {
             c.fill_round(pill, 5.0 * s, Color::rgb(20, 22, 26).alpha(0.78 * near));
             c.text(&layout, (left + 7.0 * s).round(), pill.top, Color::rgb(255, 255, 255).faded(near));
         }
+    }
+
+    /// Returns where they end.
+    fn draw_icons(&self, c: &Canvas, faces: &[Face], (mut x, y): (f32, f32), opacity: f32) -> f32 {
+        let (size, icons) = (icon_size(self.monitor.scale), self.icons.borrow());
+        for face in faces.iter().take(DEEP) {
+            if let Some(Some(icon)) = icons.get(&face.icon) {
+                c.image(icon, rect(x, y, size, size), opacity);
+            }
+            x += size * 0.82;
+        }
+        x
     }
 
     // The mouse.
@@ -501,11 +672,11 @@ impl Side {
             let first = entry.seat.windows[0];
             let (x, y) = (self.monitor.rect.left as f32, self.monitor.rect.top as f32);
             let here = || -> Poses {
-                let seen = |(id, pose): &(Id, Pose)| {
-                    let now = self.pose_now(press.entry, entry, pose);
-                    (*id, Pose { r: RectF { left: now.r.left + x, top: now.r.top + y, right: now.r.right + x, bottom: now.r.bottom + y }, ..now })
+                let seen = |shown: &Shown| {
+                    let now = self.pose_now(press.entry, entry, shown);
+                    (shown.id, Pose { r: RectF { left: now.r.left + x, top: now.r.top + y, right: now.r.right + x, bottom: now.r.bottom + y }, ..now })
                 };
-                entry.seat.cards.iter().map(seen).collect()
+                entry.pictures.iter().map(seen).collect()
             };
             match press.moved {
                 true if at.0 > column(&self.monitor) => Some(Act::Gather(first, here())),
@@ -529,7 +700,7 @@ impl Side {
 
     #[cfg(debug_assertions)]
     pub fn describe(&self) -> String {
-        let seats: Vec<_> = self.entries.borrow().iter().map(|e| (e.seat.windows.clone(), e.faces.iter().map(|f| f.name.clone()).collect::<Vec<_>>(), e.waits)).collect();
+        let seats: Vec<_> = self.entries.borrow().iter().map(|e| (e.seat.windows.clone(), e.faces.iter().map(|f| f.name.clone()).collect::<Vec<_>>(), e.waits(), e.seat.place.top as i32)).collect();
         format!("{:?} out={:.2} {seats:?}", self.hwnd, self.out.get().value)
     }
 }

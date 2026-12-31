@@ -3,15 +3,17 @@
 //! `Shell_NotifyIcon` sends its requests to a window of class `Shell_TrayWnd`. While Explorer is gone
 //! Velora owns that window, so applications keep their status icons.
 
+use crate::popup::{Popups, Spot};
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use velora_core::gfx::{self, Bitmap, Gfx, Pixels};
 use velora_core::win::{create_window, file_description, from_wide, height, lparam_from, process_path, register_class, width, window_pid};
 use velora_core::theme::BarIcons;
 use velora_core::{log, notices, process, tint};
-use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
+use windows::Win32::Foundation::{HANDLE, HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
 use windows::Win32::System::DataExchange::COPYDATASTRUCT;
 use windows::Win32::UI::Shell::{
+    ABE_TOP, ABM_GETTASKBARPOS, SHLockShared, SHUnlockShared,
     NIF_ICON, NIF_INFO, NIF_MESSAGE, NIF_STATE, NIF_TIP, NIM_ADD, NIM_DELETE, NIM_MODIFY, NIM_SETVERSION, NIN_BALLOONUSERCLICK, NIN_SELECT,
     NIS_HIDDEN, NOTIFY_ICON_DATA_FLAGS, NOTIFY_ICON_MESSAGE,
 };
@@ -20,6 +22,7 @@ use windows::core::{GUID, Result, w};
 
 const SIGNATURE: u32 = 0x3475_3423;
 /// `COPYDATASTRUCT::dwData` values used by shell32.
+const REQUEST_BAR: usize = 0;
 const REQUEST_ICON: usize = 1;
 const REQUEST_ICON_RECT: usize = 3;
 
@@ -63,6 +66,31 @@ struct RectRequest {
     hwnd: u32,
     id: u32,
     guid: GUID,
+}
+
+/// `APPBARDATA` as shell32 marshals it.
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct BarData {
+    size: u32,
+    hwnd: u32,
+    callback: u32,
+    edge: u32,
+    rect: RECT,
+    extra: i64,
+}
+
+/// `SHAppBarMessage`: where the taskbar is, and what programs with a bar of their own ask for.
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct BarRequest {
+    data: BarData,
+    message: u32,
+    _padding: u32,
+    /// Where the answer goes, in memory of that process.
+    answer: u64,
+    process: u32,
+    _padding2: u32,
 }
 
 /// Something a program told through its icon, which Explorer would show in a balloon.
@@ -119,6 +147,10 @@ pub struct Tray {
     /// With the key of a balloon that has just arrived, if it is that.
     on_change: Box<dyn Fn(Option<u64>)>,
     closing: Cell<bool>,
+    /// The bar with the icons, as if it was the taskbar.
+    bar: Cell<RECT>,
+    notify: HWND,
+    pub popups: Popups,
 }
 
 impl Tray {
@@ -130,13 +162,16 @@ impl Tray {
         let ex = WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE;
         let hwnd = create_window(TRAY, "", ex, WS_POPUP, RECT::default(), None)?;
         // Some programs look for the child window before adding an icon.
-        create_window(NOTIFY, "", WINDOW_EX_STYLE(0), WS_CHILD, RECT::default(), Some(hwnd))?;
+        let notify = create_window(NOTIFY, "", WINDOW_EX_STYLE(0), WS_CHILD, RECT::default(), Some(hwnd))?;
         let tray = Rc::new(Self {
             hwnd,
             icons: RefCell::default(),
             balloons: RefCell::default(),
             on_change: Box::new(on_change),
             closing: Cell::new(false),
+            bar: Cell::default(),
+            notify,
+            popups: Popups::default(),
         });
         unsafe {
             SetWindowLongPtrW(hwnd, GWLP_USERDATA, Rc::as_ptr(&tray) as isize);
@@ -154,7 +189,19 @@ impl Tray {
         }
     }
 
+    /// Where the bar is, and its part with the icons. Programs look for the taskbar to know where to open something.
+    pub fn stay_at(&self, bar: RECT, icons: RECT) {
+        let flags = SWP_NOZORDER | SWP_NOACTIVATE;
+        unsafe {
+            if self.bar.replace(bar) != bar {
+                let _ = SetWindowPos(self.hwnd, None, bar.left, bar.top, width(&bar), height(&bar), flags);
+            }
+            let _ = SetWindowPos(self.notify, None, icons.left - bar.left, 0, width(&icons), height(&bar), flags);
+        }
+    }
+
     pub fn close(&self) {
+        self.popups.stop();
         self.closing.set(true);
         unsafe {
             SetWindowLongPtrW(self.hwnd, GWLP_USERDATA, 0);
@@ -300,8 +347,24 @@ impl Tray {
         }
     }
 
-    /// Forwards a click to the program that owns the icon.
-    pub fn click(&self, index: usize, click: Click, at: POINT) {
+    fn answer(&self, request: &BarRequest) -> LRESULT {
+        if request.message != ABM_GETTASKBARPOS || width(&self.bar.get()) == 0 {
+            return LRESULT(0);
+        }
+        unsafe {
+            let shared = SHLockShared(HANDLE(request.answer as usize as *mut _), request.process) as *mut BarData;
+            if shared.is_null() {
+                return LRESULT(0);
+            }
+            (*shared).edge = ABE_TOP;
+            (*shared).rect = self.bar.get();
+            let _ = SHUnlockShared(shared.cast());
+        }
+        LRESULT(1)
+    }
+
+    /// Forwards a click to the program that owns the icon. What it opens goes below that spot.
+    pub fn click(&self, index: usize, click: Click, spot: Spot) {
         let icons = self.icons.borrow();
         let Some(icon) = icons.get(index) else { return };
         if matches!(click, Click::Left | Click::LeftDouble)
@@ -315,6 +378,9 @@ impl Tray {
         }
         // Lets the program open a menu or window in front of the current one.
         let _ = unsafe { AllowSetForegroundWindow(window_pid(icon.hwnd)) };
+        self.popups.expect(icon.hwnd, spot);
+        // For those that open it where they are told.
+        let at = POINT { x: spot.icon.left, y: spot.area.top };
         let events: &[u32] = match click {
             Click::Left => &[WM_LBUTTONDOWN, WM_LBUTTONUP, NIN_SELECT],
             Click::LeftDouble => &[WM_LBUTTONDBLCLK, WM_LBUTTONUP],
@@ -365,6 +431,11 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) ->
         if msg == WM_COPYDATA && !tray.is_null() && !(*tray).closing.get() {
             let copy = &*(l.0 as *const COPYDATASTRUCT);
             match copy.dwData {
+                REQUEST_BAR => {
+                    if let Some(request) = read::<BarRequest>(copy).filter(|r| r.data.size as usize == size_of::<BarData>()) {
+                        return (*tray).answer(&request);
+                    }
+                }
                 REQUEST_ICON => {
                     let Some(request) = read::<IconRequest>(copy).filter(|r| r.signature == SIGNATURE) else {
                         log!("tray: unexpected request of {} bytes", copy.cbData);
