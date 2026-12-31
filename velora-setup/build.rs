@@ -8,7 +8,7 @@ fn main() {
 /// The installer runs before the files with the languages are there, so it has its own texts inside, and no others.
 fn languages() {
     let (core, out) = (std::path::Path::new("../velora-core"), std::env::var("OUT_DIR").unwrap());
-    let sources = ["src/install.rs", "src/main.rs", "../velora-core/src/releases.rs", "../velora-core/src/progress.rs"];
+    let sources = ["src/install.rs", "src/moves.rs", "src/main.rs", "../velora-core/src/releases.rs", "../velora-core/src/progress.rs"];
     let says: String = sources.iter().map(|s| std::fs::read_to_string(s).unwrap()).collect();
     println!("cargo:rerun-if-changed={}", core.join("languages").display());
     sources.iter().for_each(|s| println!("cargo:rerun-if-changed={s}"));

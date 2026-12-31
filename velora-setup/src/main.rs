@@ -1,8 +1,11 @@
 //! Velora installer. It shows a bar, and nothing else unless something goes wrong.
 
 #![windows_subsystem = "windows"]
+// This is the last version, and it only leads to the next one. What put Velora in place has nothing to do any more.
+#![allow(dead_code)]
 
 mod install;
+mod moves;
 mod payload;
 mod release;
 
@@ -27,6 +30,8 @@ fn main() {
     let prepared = match words[..] {
         ["--gather", folder, store, programs, version] => Some(release::gather(Path::new(folder), Path::new(store), Path::new(programs), version)),
         ["--publish", folder, store, programs, out, version] => Some(release::publish(Path::new(folder), Path::new(store), Path::new(programs), Path::new(out), version)),
+        ["--last", setup, out, version] => Some(release::last(Path::new(setup), Path::new(out), version)),
+        ["--lead", out, version] => Some(release::lead(Path::new(out), version)),
         ["--mark", folder, version] => Some(release::mark(Path::new(folder), version)),
         _ => None,
     };
@@ -74,7 +79,8 @@ fn main() {
         from: value(releases::FROM),
         start: !args.iter().any(|a| a == "--no-start"),
     };
+    let made = value("--made");
     let bar = Bar { class: progress::SETUP, failed, backwards: false, from: done, can_stop: false, plain: done > 0.0 };
-    progress::run(bar, move |progress| install::install(&options, &|at| progress(done + (1.0 - done) * at)));
+    progress::run(bar, move |progress| moves::to_rustwin(&options, made.clone(), &|at| progress(done + (1.0 - done) * at)));
     velora_core::win::end();
 }

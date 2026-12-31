@@ -2,6 +2,14 @@
 
 What changes in each version of Velora Desktop. The newest one is first.
 
+## 0.7.1 — 2026-12-31
+
+The last version of Velora Desktop. The project is called **RustWin** now, and it goes on in [its own repository](https://github.com/remdph/rustwin).
+
+### Changed
+
+- **Updating to this version installs RustWin,** with your settings, themes and notes, and takes the programs of Velora away. Nothing of Velora is touched until RustWin is in its place.
+
 ## 0.7.0 — 2026-12-31
 
 ### Added

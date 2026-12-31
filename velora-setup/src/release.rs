@@ -244,6 +244,24 @@ pub fn publish(folder: &Path, store: &Path, programs: &Path, out: &Path, version
     done
 }
 
+/// Writes the version in the only program of the last version.
+pub fn last(setup: &Path, out: &Path, version: &str) -> Result<(), String> {
+    let mut program = read(setup)?;
+    stamp(&mut program, version)?;
+    put(&out.join(SETUP), &program)
+}
+
+/// What is published of the last version: only the program that leads to the next one.
+pub fn lead(out: &Path, version: &str) -> Result<(), String> {
+    let program = Program { name: SETUP.into(), data: read(&out.join(SETUP))? };
+    let pack = format!("Velora-{version}.pack");
+    let (list, whole) = pack::write(version, &pack, std::slice::from_ref(&program), &[vec![SETUP.into()]])?;
+    put(&out.join(&pack), &whole)?;
+    put(&out.join(LIST), &list.to_json())?;
+    // For those who download it by hand, and for the first versions, which only know this one.
+    put(&out.join(format!("Velora-{version}-setup.exe")), &program.data)
+}
+
 /// Writes the list for programs that are used from where they were made.
 pub fn mark(folder: &Path, version: &str) -> Result<(), String> {
     put(&folder.join(LIST), &List { format: pack::FORMAT, version: version.to_owned(), ..Default::default() }.to_json())
