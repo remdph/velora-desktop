@@ -39,7 +39,7 @@ fn wireless() -> Option<Group> {
         let mut rows = vec![Row::new("wifi", "Wi-Fi", Control::Switch(on)).glyph('\u{E701}')];
         let failed = wifi.outcome.lock().unwrap().clone().and_then(|(name, why)| Some((name, why?)));
         if let Some((name, why)) = failed {
-            rows.push(Row::new("wifi-failed", format!("{} {name}", tr("Could not connect to", "No se pudo conectar a")), Control::None).detail(why).glyph('\u{E7BA}'));
+            rows.push(Row::new("wifi-failed", velora_core::i18n::fill(tr("Could not connect to {}", "No se pudo conectar a {}"), &[&name]), Control::None).detail(why).glyph('\u{E7BA}'));
         }
         if !on {
             return Group::new("Wi-Fi", rows);

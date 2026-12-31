@@ -3,11 +3,12 @@
 use crate::model::{Id, Rect4};
 use velora_core::backdrop::{bounds, monitors};
 use velora_core::ipc;
-use velora_core::tasks::{app_windows, is_minimized};
+use velora_core::tasks::{self, app_windows, is_minimized};
 use velora_core::win::{HIGH_INTEGRITY, class_name, integrity, is_out_of_reach, overlap, visible_frame, window_pid};
 use std::time::{Duration, Instant};
 use windows::Win32::Foundation::{HWND, LPARAM, POINT, RECT, WPARAM};
 use windows::Win32::Graphics::Dwm::{DWMWA_CLOAKED, DwmGetWindowAttribute};
+use windows::Win32::Graphics::Gdi::{BeginPaint, EndPaint, PAINTSTRUCT};
 use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON};
 use windows::Win32::UI::WindowsAndMessaging::*;
 use windows::core::BOOL;
@@ -65,9 +66,26 @@ pub fn stop_dragging(hwnd: HWND, p: POINT) {
     }
 }
 
+/// Answers `WM_PAINT` for a window that shows its content in another way. Saying that it is valid is not enough for one that
+/// is hidden and lets the mouse through: Windows asks again at once, for ever. That takes a whole processor, and timers
+/// only come when nothing is left to paint.
+pub fn has_painted(hwnd: HWND) {
+    let mut paint = PAINTSTRUCT::default();
+    unsafe {
+        BeginPaint(hwnd, &mut paint);
+        let _ = EndPaint(hwnd, &paint);
+    }
+}
+
 /// Whether the button of the mouse is down, whoever listens to it.
 pub fn is_pressed() -> bool {
     unsafe { GetAsyncKeyState(VK_LBUTTON.0 as i32) < 0 }
+}
+
+/// Whether a window is one of [`applications`] by now. Many are not at first: they have no title yet, or Windows keeps them
+/// hidden until their program has something to show.
+pub fn is_application(hwnd: HWND) -> bool {
+    tasks::is_app_window(hwnd)
 }
 
 /// Every application window, topmost first, with its process.

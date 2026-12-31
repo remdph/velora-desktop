@@ -1108,7 +1108,7 @@ impl Dock {
             menu.separator().item(EXPLORER, tr("Windows File Explorer", "Explorador de archivos de Windows")).glyph('\u{EC50}');
         }
         if !app.windows.is_empty() {
-            menu.separator().item(CLOSE, &format!("{} {name}", tr("Quit", "Salir de"))).glyph('\u{E711}');
+            menu.separator().item(CLOSE, &velora_core::i18n::fill(tr("Quit {}", "Salir de {}"), &[&name])).glyph('\u{E711}');
         }
         match self.popup(&menu, Target::App(id)) {
             NEW => self.launch(id),

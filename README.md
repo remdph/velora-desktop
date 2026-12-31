@@ -11,7 +11,7 @@
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-2d8cf0.svg)](LICENSE)
 [![Platform: Windows 10 & 11](https://img.shields.io/badge/Windows-10%20%26%2011-0078d6.svg)](#install)
 [![Built with Rust](https://img.shields.io/badge/Built%20with-Rust%20100%25-dea584.svg)](#build-from-source)
-[![Version 0.6.4](https://img.shields.io/badge/version-0.6.4-22a56b.svg)](https://github.com/remdph/velora-desktop/releases)
+[![Version 0.7.0](https://img.shields.io/badge/version-0.7.0-22a56b.svg)](https://github.com/remdph/velora-desktop/releases)
 
 ![Stage mode: turning it on, going from one app to another, and putting two together](docs/images/stage.webp)
 
@@ -29,7 +29,7 @@ Velora is a complete graphical shell for Windows. It shuts down the Windows desk
 
 Nothing here is a web view or an Electron wrapper. Every pixel is drawn in Rust with Direct2D, and on Windows 11 every window uses the real acrylic material. Everything that stays running — desktop, Dock, spaces, search, keyboard and agents — takes about 150 MB of private memory in total (measured on one Windows 11 PC with a 4K screen). You keep Windows' colours, fonts and translucency; you gain the Dock, the spaces, the keyboard model and the polish of a Mac.
 
-> **Status: 0.6.4, an early public release.** See the [changelog](CHANGELOG.md). It runs as a daily desktop on Windows 11 and Windows 10 22H2. See [Install](#install) for what SmartScreen and antivirus may say.
+> **Status: 0.7.0, an early public release.** See the [changelog](CHANGELOG.md). It runs as a daily desktop on Windows 11 and Windows 10 22H2. See [Install](#install) for what SmartScreen and antivirus may say.
 
 <div align="center">
 
@@ -77,7 +77,7 @@ Velora installs into your own user folder (`%LOCALAPPDATA%\Programs\Velora`). It
 >
 > GitHub shows the SHA-256 of every file next to it. You can also [build it yourself](#build-from-source) from this source.
 
-**The first time Velora starts**, a short welcome walks you through choosing a theme and learning the desktop:
+**The first time Velora starts**, it shows its [terms of use](TERMS.md): it comes as it is, without any warranty. Until you accept them nothing changes, and Windows keeps its own desktop. Then a short welcome walks you through choosing a theme and learning the desktop:
 
 <div align="center">
 
@@ -299,6 +299,8 @@ What a program opens from its tray icon goes right below it, even if the program
 
 Velora's options **and** a full Windows settings, rebuilt by Velora on the Win32 APIs because the real Settings app needs Explorer: Windows Update, display, sound, network, Bluetooth, power, storage, date & region, apps, accounts, privacy & security, accessibility, and an *Advanced* page that opens the classic Windows dialogs. Anything that needs an administrator runs in a small separate helper.
 
+**Velora speaks eleven languages** — English, Spanish, French, Italian, German, Portuguese, Japanese, Chinese (simplified and traditional), Korean and Russian. It takes the one of Windows, and *Settings → System* changes it for every application. The translations [can be corrected](docs/languages.md) by anyone.
+
 The pages about how Velora looks open in **Simple** mode: *Size of the Dock*, *Transparency*, *Corners* or *Size of everything* are one slider each, and move every option behind them. **Advanced** has all of the options, one by one. Both change the same things, so you can go from one to the other at any time.
 
 <div align="center">
@@ -377,12 +379,16 @@ Publishing a release: change `release` in `Cargo.toml`, write `docs/releases/<ve
 
 Configuration (`config.json`), themes, added wallpapers, icon positions, pinned apps and logs live in `%LOCALAPPDATA%\Velora`. Development builds use `%LOCALAPPDATA%\Velora Dev` so they never mix. 
 
-**Velora has no telemetry and no account.**
+**Velora has no account and does not follow what you do.** The only thing it can send to its authors is a report when something fails, and you decide how:
 
-If a program of Velora closes because of an error or stops answering, it writes a report in `%LOCALAPPDATA%\Velora\reports` and asks you whether to send it. You can read all of it first: what failed and where, the versions of Velora and Windows, the graphics card, the screens and the last lines of its log, without names of files, of people or of the computer. There is no server for them yet, so for now they stay on your computer. Turn it off in *Settings → System*.
+- **With the box about reports ticked**, next to the terms of use the first time it starts, a report is sent on its own when a program of Velora closes because of an error or stops answering.
+- **Without it**, nothing is sent. Velora asks after each failure, and you can read the whole report before you press *Send the report*.
+
+Change it at any time in *Settings → System*, where it can be turned off altogether. A report says what failed and where, the versions of Velora and Windows, the graphics card, the screens, the language and the last lines of its log, without names of files, of people or of the computer. It is used only to diagnose the failure, and deleted when it is no longer needed: within 90 days at most. There is a copy of each one in `%LOCALAPPDATA%\Velora\reports`. [More about them](https://velora-desktop.dev/privacy).
 
 This is everything that uses the network:
 
+- **Reports of failures** — go to `report.velora-desktop.dev`, only as said above.
 - **Updates of Velora** — asks GitHub for the latest release and downloads what changed. You can turn it off in Settings → Updates.
 - **Store** — while it is open, it asks the Microsoft Store through Microsoft's own tool, and brings logos and screenshots from Microsoft's servers.
 - **Currencies** — the Calculator brings the exchange rates of the day when you open that page, from a [public list](https://github.com/fawazahmed0/exchange-api). It sends nothing about you or what you convert.
@@ -393,7 +399,7 @@ This is everything that uses the network:
 
 ## License & third-party software
 
-Velora is free software under the [**GNU General Public License v3.0**](LICENSE) or later. What comes with it keeps its own license, and every text is installed next to the programs (*Settings → About → Licences*):
+Velora is free software under the [**GNU General Public License v3.0**](LICENSE) or later, and comes **without any warranty**: see the [terms of use](TERMS.md). What comes with it keeps its own license, and every text is installed next to the programs (*Settings → About → Licences*):
 
 - **FFmpeg** with x264 and x265 (recording) — GPL. A separate program, built without changes: [sources and license](velora-capture/ffmpeg/velora-ffmpeg-license.txt), [build script](velora-capture/ffmpeg/build.sh).
 - **PDFium** (PDF rendering) — [BSD-3-Clause and others](velora-preview/pdfium/velora-pdfium-license.txt).
@@ -407,7 +413,7 @@ Velora is an independent project. It is not affiliated with, endorsed by or spon
 
 <div align="center">
 
-Made with Rust and a lot of Direct2D. **[Download the latest release →](https://github.com/remdph/velora-desktop/releases)**
+Made with Rust and a lot of Direct2D. **[Download the latest release →](https://github.com/remdph/velora-desktop/releases)** · **[velora-desktop.dev](https://velora-desktop.dev)**
 
 Made with ❤️ by a Mac user forced to use Windows for work.
 

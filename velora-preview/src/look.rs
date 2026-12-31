@@ -21,7 +21,7 @@ use velora_core::backdrop::{Monitor, monitors};
 use velora_core::config::Config;
 use velora_core::fade;
 use velora_core::gfx::{self, Bitmap, Canvas, Pixels, RectF, TextLayout, contains, rect};
-use velora_core::i18n::tr;
+use velora_core::i18n::{fill, tr};
 use velora_core::openers;
 use velora_core::theme::Color;
 use velora_core::ui::{Align, Event, Ui, id};
@@ -691,7 +691,7 @@ impl Look {
 
     /// What the button that opens it says.
     fn opener(&self, file: &Path) -> String {
-        let with = |name: &str| format!("{} {name}", tr("Open with", "Abrir con"));
+        let with = |name: &str| fill(tr("Open with {}", "Abrir con {}"), &[name]);
         if preview::is_pdf(file) || preview::is_picture(file) {
             return with("Preview");
         }

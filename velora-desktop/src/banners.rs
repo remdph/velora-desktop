@@ -351,7 +351,7 @@ impl Banner {
         let app = app::app();
         let mut menu = Flyout::new();
         if !self.told.app.is_empty() {
-            menu.item(SILENCE, '\u{E7ED}', &format!("{} {}", tr("Do not show those of", "No mostrar los de"), self.told.app));
+            menu.item(SILENCE, '\u{E7ED}', &velora_core::i18n::fill(tr("Do not show those of {}", "No mostrar los de {}"), &[&self.told.app]));
         }
         menu.item(HOUR, '\u{E823}', tr("Do not disturb for an hour", "No molestar durante una hora"))
             .item(MUTE, '\u{E708}', tr("Do not disturb until I say so", "No molestar hasta que lo quite"))

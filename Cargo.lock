@@ -614,6 +614,7 @@ dependencies = [
 name = "velora-desktop"
 version = "0.0.0"
 dependencies = [
+ "serde_json",
  "velora-core",
  "velora-keyboard",
  "windows",

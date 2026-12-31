@@ -1,0 +1,2619 @@
+# Velora Desktop in Chinese (Traditional). Each line: English, Spanish and Chinese (Traditional), with a tab between them.
+About equal to	Es más o menos	約等於
+Add	Sumar	加
+Add or subtract days	Sumar o restar días	加上或減去天數
+Another function	Otra función	其他函數
+Arithmetic shift	Desplazamiento aritmético	算術位移
+Bit shift	Desplazar bits	位元移位
+Bitwise	Bit a bit	位元運算
+Bringing the rates of today…	Trayendo las tasas de hoy…	正在取得今天的匯率…
+Calculator	Calculadora	計算機
+Cannot divide by zero	No se puede dividir entre cero	不能除以零
+Converter	Convertidor	換算器
+Copy	Copiar	複製
+Currency	Moneda	貨幣
+Date	Fecha	日期
+Date calculation	Cálculo de fechas	日期計算
+Days	Días	天
+Difference	Diferencia	差
+Difference between dates	Diferencia entre fechas	日期之間的差
+From	Desde	從
+Functions	Funciones	函數
+Graphing	Gráficos	繪圖
+History	Historial	歷史記錄
+Hyperbolic	Hiperbólica	雙曲
+Invalid input	Entrada no válida	輸入無效
+Inverse	Inversa	反函數
+Logical shift	Desplazamiento lógico	邏輯位移
+Maximum	Máximo	最大值
+Memory	Memoria	記憶體
+Minimum	Mínimo	最小值
+Months	Meses	月
+Overflow	Desbordamiento	溢位
+Paste	Pegar	貼上
+Programmer	Programador	程式設計師
+Rates of {}	Tasas del {}	{} 的匯率
+Result is undefined	Resultado indefinido	結果未定義
+Rotate circular shift	Rotación circular	循環旋轉
+Rotate through carry	Rotación con acarreo	帶進位旋轉
+Same dates	Las mismas fechas	相同日期
+Scientific	Científica	科學型
+Standard	Estándar	標準
+Subtract	Restar	減
+The rates could not be brought.	No se pudieron traer las tasas.	無法取得匯率。
+There is nothing here yet.	Todavía no hay nada aquí.	這裡還沒有任何內容。
+There is nothing in the memory.	No hay nada en la memoria.	記憶體中沒有任何內容。
+To	Hasta	到
+Trigonometry	Trigonometría	三角函數
+Update the rates	Actualizar las tasas	更新匯率
+Y axis	Corte con Y	Y 軸交點
+Years	Años	年
+Zero	Corte con X	X 軸交點
+day	día	天
+days	días	天
+month	mes	月
+months	meses	個月
+week	semana	週
+weeks	semanas	週
+year	año	年
+years	años	年
+Argentina - Peso	Argentina - Peso	阿根廷 - 披索
+Australia - Dollar	Australia - Dólar	澳洲 - 澳幣
+Belize - Dollar	Belice - Dólar	貝里斯 - 貝里斯元
+Bolivia - Boliviano	Bolivia - Boliviano	玻利維亞 - 玻利維亞諾
+Brazil - Real	Brasil - Real	巴西 - 雷亞爾
+Bulgaria - Lev	Bulgaria - Lev	保加利亞 - 列弗
+Canada - Dollar	Canadá - Dólar	加拿大 - 加幣
+Chile - Peso	Chile - Peso	智利 - 智利披索
+China - Yuan	China - Yuan	中國 - 人民幣
+Colombia - Peso	Colombia - Peso	哥倫比亞 - 哥倫比亞披索
+Costa Rica - Colón	Costa Rica - Colón	哥斯大黎加 - 哥斯大黎加科朗
+Cuba - Peso	Cuba - Peso	古巴 - 古巴披索
+Czech Republic - Koruna	República Checa - Corona	捷克 - 捷克克朗
+Denmark - Krone	Dinamarca - Corona	丹麥 - 丹麥克朗
+Dominican Republic - Peso	República Dominicana - Peso	多明尼加 - 多明尼加披索
+Egypt - Pound	Egipto - Libra	埃及 - 埃及鎊
+Europe - Euro	Europa - Euro	歐洲 - 歐元
+Guatemala - Quetzal	Guatemala - Quetzal	瓜地馬拉 - 格查爾
+Haiti - Gourde	Haití - Gourde	海地 - 古德
+Honduras - Lempira	Honduras - Lempira	宏都拉斯 - 藍皮拉
+Hong Kong - Dollar	Hong Kong - Dólar	香港 - 港幣
+Hungary - Forint	Hungría - Forinto	匈牙利 - 福林
+Iceland - Króna	Islandia - Corona	冰島 - 冰島克朗
+India - Rupee	India - Rupia	印度 - 印度盧比
+Indonesia - Rupiah	Indonesia - Rupia	印尼 - 印尼盾
+Israel - Shekel	Israel - Séquel	以色列 - 新謝克爾
+Jamaica - Dollar	Jamaica - Dólar	牙買加 - 牙買加元
+Japan - Yen	Japón - Yen	日本 - 日圓
+Malaysia - Ringgit	Malasia - Ringgit	馬來西亞 - 令吉
+Mexico - Peso	México - Peso	墨西哥 - 墨西哥披索
+Morocco - Dirham	Marruecos - Dírham	摩洛哥 - 迪拉姆
+New Zealand - Dollar	Nueva Zelanda - Dólar	紐西蘭 - 紐西蘭元
+Nicaragua - Córdoba	Nicaragua - Córdoba	尼加拉瓜 - 科多巴
+Nigeria - Naira	Nigeria - Naira	奈及利亞 - 奈拉
+Norway - Krone	Noruega - Corona	挪威 - 挪威克朗
+Pakistan - Rupee	Pakistán - Rupia	巴基斯坦 - 盧比
+Panama - Balboa	Panamá - Balboa	巴拿馬 - 巴波亞
+Paraguay - Guaraní	Paraguay - Guaraní	巴拉圭 - 瓜拉尼
+Peru - Sol	Perú - Sol	秘魯 - 索爾
+Philippines - Peso	Filipinas - Peso	菲律賓 - 披索
+Poland - Złoty	Polonia - Esloti	波蘭 - 茲羅提
+Romania - Leu	Rumanía - Leu	羅馬尼亞 - 列伊
+Russia - Ruble	Rusia - Rublo	俄羅斯 - 盧布
+Saudi Arabia - Riyal	Arabia Saudí - Riyal	沙烏地阿拉伯 - 里亞爾
+Serbia - Dinar	Serbia - Dinar	塞爾維亞 - 第納爾
+Singapore - Dollar	Singapur - Dólar	新加坡 - 新加坡幣
+South Africa - Rand	Sudáfrica - Rand	南非 - 蘭特
+South Korea - Won	Corea del Sur - Won	南韓 - 韓圓
+Sweden - Krona	Suecia - Corona	瑞典 - 瑞典克朗
+Switzerland - Franc	Suiza - Franco	瑞士 - 瑞士法郎
+Taiwan - Dollar	Taiwán - Dólar	台灣 - 新台幣
+Thailand - Baht	Tailandia - Baht	泰國 - 泰銖
+Trinidad and Tobago - Dollar	Trinidad y Tobago - Dólar	千里達及托巴哥 - 千里達及托巴哥元
+Turkey - Lira	Turquía - Lira	土耳其 - 里拉
+Ukraine - Hryvnia	Ucrania - Grivna	烏克蘭 - 格里夫納
+United Arab Emirates - Dirham	Emiratos Árabes Unidos - Dírham	阿拉伯聯合大公國 - 迪拉姆
+United Kingdom - Pound	Reino Unido - Libra	英國 - 英鎊
+United States - Dollar	Estados Unidos - Dólar	美國 - 美元
+Uruguay - Peso	Uruguay - Peso	烏拉圭 - 烏拉圭披索
+Venezuela - Bolívar	Venezuela - Bolívar	委內瑞拉 - 玻利瓦
+Vietnam - Dong	Vietnam - Dong	越南 - 越南盾
+Acres	Acres	英畝
+Angle	Ángulo	角度
+Area	Área	面積
+Atmospheres	Atmósferas	大氣壓
+BTUs/minute	BTU por minuto	英熱單位/分
+Bars	Bares	巴
+Bits	Bits	位元
+British thermal units	Unidades térmicas británicas	英熱單位
+Bytes	Bytes	位元組
+CDs	CD	片 CD
+Carats	Quilates	克拉
+Celsius	Celsius	攝氏
+Centigrams	Centigramos	厘克
+Centimetres	Centímetros	公分
+Centimetres per second	Centímetros por segundo	公分/秒
+Cubic centimetres	Centímetros cúbicos	立方公分
+Cubic feet	Pies cúbicos	立方英尺
+Cubic inches	Pulgadas cúbicas	立方英吋
+Cubic metres	Metros cúbicos	立方公尺
+Cubic yards	Yardas cúbicas	立方碼
+Cups (US)	Tazas (EE. UU.)	美制杯
+DVDs	DVD	片 DVD
+Data	Datos	資料
+Decagrams	Decagramos	十克
+Decigrams	Decigramos	分克
+Degrees	Grados	度
+Electron volts	Electronvoltios	電子伏特
+Energy	Energía	能量
+Fahrenheit	Fahrenheit	華氏
+Feet	Pies	英尺
+Feet per second	Pies por segundo	英尺/秒
+Fluid ounces (UK)	Onzas líquidas (R. U.)	英制液量盎司
+Fluid ounces (US)	Onzas líquidas (EE. UU.)	美制液量盎司
+Food calories	Kilocalorías	大卡
+Foot-pounds	Pies-libra	英尺磅
+Foot-pounds/minute	Pies-libra por minuto	英尺磅/分
+Gallons (UK)	Galones (R. U.)	英制加侖
+Gallons (US)	Galones (EE. UU.)	美制加侖
+Gibibits	Gibibits	二進位十億位元
+Gibibytes	Gibibytes	二進位十億位元組
+Gigabits	Gigabits	十億位元
+Gigabytes	Gigabytes	十億位元組
+Gradians	Gradianes	百分度
+Grams	Gramos	公克
+Hectares	Hectáreas	公頃
+Hectograms	Hectogramos	百克
+Horsepower (US)	Caballos de fuerza (EE. UU.)	馬力（美制）
+Hours	Horas	小時
+Inches	Pulgadas	英吋
+Joules	Julios	焦耳
+Kelvin	Kelvin	克耳文
+Kibibits	Kibibits	二進位千位元
+Kibibytes	Kibibytes	二進位千位元組
+Kilobits	Kilobits	千位元
+Kilobytes	Kilobytes	千位元組
+Kilograms	Kilogramos	公斤
+Kilojoules	Kilojulios	千焦耳
+Kilometres	Kilómetros	公里
+Kilometres per hour	Kilómetros por hora	公里/時
+Kilopascals	Kilopascales	千帕
+Kilowatt hours	Kilovatios hora	千瓦時
+Kilowatts	Kilovatios	千瓦
+Knots	Nudos	節
+Length	Longitud	長度
+Litres	Litros	公升
+Long tons (UK)	Toneladas largas (R. U.)	英國長噸
+Mach	Mach	馬赫
+Manzanas (Central America)	Manzanas (Centroamérica)	曼薩納（中美洲）
+Mebibits	Mebibits	二進位百萬位元
+Mebibytes	Mebibytes	二進位百萬位元組
+Megabits	Megabits	百萬位元
+Megabytes	Megabytes	百萬位元組
+Metres	Metros	公尺
+Metres per second	Metros por segundo	公尺/秒
+Metric horsepower	Caballos de vapor	公制馬力
+Metric tonnes	Toneladas métricas	公噸
+Microns	Micras	微米
+Microseconds	Microsegundos	微秒
+Miles	Millas	英里
+Miles per hour	Millas por hora	英里/時
+Milligrams	Miligramos	毫克
+Millilitres	Mililitros	毫升
+Millimetres	Milímetros	公釐
+Millimetres of mercury	Milímetros de mercurio	毫米汞柱
+Milliseconds	Milisegundos	毫秒
+Minutes	Minutos	分鐘
+Nanometres	Nanómetros	奈米
+Nautical miles	Millas náuticas	海里
+Ounces	Onzas	盎司
+Pascals	Pascales	帕
+Pebibytes	Pebibytes	二進位拍位元組
+Petabytes	Petabytes	拍位元組
+Pints (UK)	Pintas (R. U.)	英制品脫
+Pints (US)	Pintas (EE. UU.)	美制品脫
+Pounds	Libras	磅
+Pounds per square inch	Libras por pulgada cuadrada	磅/平方英吋
+Power	Potencia	功率
+Pressure	Presión	壓力
+Quarts (UK)	Cuartos (R. U.)	英制夸脫
+Quarts (US)	Cuartos (EE. UU.)	美制夸脫
+Radians	Radianes	弧度
+Seconds	Segundos	秒
+Short tons (US)	Toneladas cortas (EE. UU.)	美國短噸
+Square centimetres	Centímetros cuadrados	平方公分
+Square feet	Pies cuadrados	平方英尺
+Square inches	Pulgadas cuadradas	平方英吋
+Square kilometres	Kilómetros cuadrados	平方公里
+Square metres	Metros cuadrados	平方公尺
+Square miles	Millas cuadradas	平方英里
+Square millimetres	Milímetros cuadrados	平方公釐
+Square yards	Yardas cuadradas	平方碼
+Stone	Stones	英石
+Tablespoons (UK)	Cucharadas (R. U.)	英制大匙
+Tablespoons (US)	Cucharadas (EE. UU.)	美制大匙
+Teaspoons (UK)	Cucharaditas (R. U.)	英制茶匙
+Teaspoons (US)	Cucharaditas (EE. UU.)	美制茶匙
+Tebibits	Tebibits	二進位兆位元
+Tebibytes	Tebibytes	二進位兆位元組
+Terabits	Terabits	兆位元
+Terabytes	Terabytes	兆位元組
+Thermal calories	Calorías	卡路里
+Time	Tiempo	時間
+Watts	Vatios	瓦特
+Weeks	Semanas	週
+Weight and mass	Peso y masa	重量與質量
+Yards	Yardas	碼
+bananas	plátanos	根香蕉
+bathtubs	bañeras	座浴缸
+batteries	pilas	顆電池
+castles	castillos	座城堡
+coffee cups	tazas de café	杯咖啡
+elephants	elefantes	頭大象
+floppy disks	disquetes	片軟碟
+hands	manos	隻手
+horses	caballos	匹馬
+jets	aviones	架噴射機
+jumbo jets	aviones jumbo	架大型客機
+light bulbs	bombillas	顆燈泡
+paperclips	clips	個迴紋針
+sheets of paper	hojas de papel	張紙
+slices of cake	porciones de tarta	塊蛋糕
+snowflakes	copos de nieve	片雪花
+soccer balls	balones de fútbol	顆足球
+soccer fields	campos de fútbol	座足球場
+swimming pools	piscinas	座游泳池
+train engines	locomotoras	台火車頭
+turtles	tortugas	隻烏龜
+whales	ballenas	頭鯨魚
+Another program is using the camera	Otro programa está usando la cámara	其他程式正在使用相機
+As in a mirror	Como en un espejo	如同鏡中
+As it was	Como estaba	維持原狀
+As others see you	Como te ven los demás	如他人所見
+Automatic	Automático	自動
+Camera	Cámara	相機
+Cameras	Cámaras	相機
+Change camera	Cambiar de cámara	切換相機
+Connect one and it will be here.	Conecta una y aparecerá aquí.	連接一個後會出現在這裡。
+Copied	Copiado	已複製
+Copy password	Copiar contraseña	複製密碼
+It can be allowed in its privacy settings.	Se puede permitir en su configuración de privacidad.	可以在其隱私權設定中允許。
+It could not be saved.	No se pudo guardar.	無法儲存。
+It will start here as soon as that one lets it go.	Empezará aquí en cuanto ese la suelte.	相機一釋出就會在這裡啟動。
+Lines: cross	Líneas: cruz	格線：十字
+Lines: golden ratio	Líneas: proporción áurea	格線：黃金比例
+Lines: none	Líneas: ninguna	格線：無
+Lines: square	Líneas: cuadrado	格線：方形
+Lines: thirds	Líneas: tercios	格線：三分法
+Looking for cameras…	Buscando cámaras…	正在尋找相機…
+Microphone: off	Micrófono: no	麥克風：關
+Microphone: on	Micrófono: sí	麥克風：開
+One moment…	Un momento…	請稍候…
+Open	Abrir	開啟
+Open privacy	Abrir privacidad	開啟隱私權
+Put the code in the middle	Pon el código en el centro	請將代碼放在中央
+Quality	Calidad	品質
+Quality:	Calidad:	品質：
+Read a code	Leer un código	掃描 QR Code
+Record a video	Grabar un vídeo	錄影
+Settings	Configuración	設定
+Starting the camera…	Iniciando la cámara…	正在啟動相機…
+Take a photo	Hacer una foto	拍照
+The camera does not start	La cámara no arranca	相機無法啟動
+The camera is not there any more	La cámara ya no está	相機已不在
+The last one	La última	上一個
+There is no camera	No hay ninguna cámara	沒有相機
+Timer:	Temporizador:	計時器：
+Timer: off	Temporizador: no	計時器：關
+Try again	Reintentar	重試
+Windows does not let programs use the camera	Windows no deja que los programas usen la cámara	Windows 不允許程式使用相機
+With a password	Con contraseña	有密碼
+Without a password	Sin contraseña	無密碼
+Zoom and adjustments	Zoom y ajustes	縮放與調整
+paused	en pausa	已暫停
+velora-ffmpeg.exe is missing: videos cannot be recorded	Falta velora-ffmpeg.exe: no se pueden grabar vídeos	缺少 velora-ffmpeg.exe：無法錄影
+Link	Enlace	連結
+Network	Red	網路
+Text	Texto	文字
+Brightness	Brillo	亮度
+Colour	Color	顏色
+Contrast	Contraste	對比
+Exposure	Exposición	曝光
+Focus	Enfoque	對焦
+White balance	Balance de blancos	白平衡
+Camera Roll	Álbum de cámara	相機膠卷
+The camera went off.	La cámara se apagó.	相機已關閉。
+Another colour	Otro color	其他顏色
+Blur	Desenfocar	模糊
+Bold	Negrita	粗體
+Choose what to record: drag, click a window, or Enter for the whole screen	Elige qué grabar: arrastra, clic en una ventana, o Enter para toda la pantalla	選擇要錄製的內容：拖曳、按一下視窗，或按 Enter 錄製整個螢幕
+Close	Cerrar	關閉
+Colour and thickness · Space	Color y grosor · Espacio	顏色與粗細 · 空白鍵
+Drag to choose an area · Click a window · Enter for the whole screen	Arrastra para elegir una zona · Clic en una ventana · Enter para toda la pantalla	拖曳選取區域 · 按一下視窗 · Enter 擷取整個螢幕
+Frames per second	Fotogramas por segundo	每秒影格數
+In 3 seconds, to catch an open menu	En 3 segundos, para capturar un menú abierto	3 秒後擷取，以便截到開啟的選單
+Italic	Cursiva	斜體
+Mark the clicks	Marcar los clics	標示點擊
+Microphone	Micrófono	麥克風
+On a background	Sobre un fondo	於背景上
+Open the folder	Abrir la carpeta	開啟資料夾
+Open with…	Abrir con…	以…開啟
+Picture	Imagen	圖片
+Pin over everything	Fijar encima de todo	固定在最上層
+Pixelate	Pixelar	像素化
+Pointer	Puntero	指標
+Quality of the MP4	Calidad del MP4	MP4 畫質
+Record	Grabar	錄製
+Record this area	Grabar esta zona	錄製此區域
+Record · Enter	Grabar · Enter	錄製 · Enter
+Redo	Rehacer	重做
+Save	Guardar	儲存
+Sound of the computer	Sonido del equipo	電腦音效
+Take a picture instead	Mejor una imagen	改擷取圖片
+Take it from the screen · G	Tomarlo de la pantalla · G	從螢幕取色 · G
+The whole screen	Toda la pantalla	整個螢幕
+Thickness · Wheel	Grosor · Rueda	粗細 · 滾輪
+Undo	Deshacer	復原
+Video	Vídeo	影片
+off	no	關
+on	sí	開
+Compressing	Comprimiendo	壓縮中
+Copied	Copiada	已複製
+Copied and saved	Copiada y guardada	已複製並儲存
+Discard	Descartar	捨棄
+Discard the recording?	¿Descartar la grabación?	要捨棄這次錄製嗎？
+It could not be compressed	No se pudo comprimir	無法壓縮
+It could not be opened	No se pudo abrir	無法開啟
+It will not be saved.	No se guardará.	不會儲存。
+No program opens pictures	Ningún programa abre imágenes	沒有程式可以開啟圖片
+Saved	Guardada	已儲存
+Smaller copy	Copia más ligera	較小的檔案
+The picture could not be copied	No se pudo copiar la imagen	無法複製圖片
+The picture could not be made	No se pudo crear la imagen	無法建立圖片
+The picture could not be pinned	No se pudo fijar la imagen	無法固定圖片
+The picture could not be saved	No se pudo guardar la imagen	無法儲存圖片
+The recording failed	Falló la grabación	錄製失敗
+Video saved	Vídeo guardado	已儲存影片
+Videos cannot be recorded	No se pueden grabar vídeos	無法錄製影片
+small	ligera	小
+velora-ffmpeg.exe is missing	Falta velora-ffmpeg.exe	缺少 velora-ffmpeg.exe
+Esc: cancel	Esc: cancelar	Esc：取消
+Recording	Grabando	錄製中
+Saving…	Guardando…	儲存中…
+Arrow	Flecha	箭頭
+Circle	Círculo	圓形
+Filled rectangle	Rectángulo relleno	填滿矩形
+Frame	Marco	框線
+Highlighter	Marcador	螢光筆
+Invert colours	Invertir colores	反轉顏色
+Line	Línea	直線
+Move	Mover	移動
+Numbers	Números	編號
+Pencil	Lápiz	鉛筆
+Pixelate or blur	Pixelar o desenfocar	像素化或模糊
+It is as small as it gets	Ya es lo más ligera posible	已經是最小了
+Make a smaller copy	Hacer una copia más ligera	製作較小的檔案
+Small	Ligera	小
+Smallest	Mínima	最小
+Opaque	Opaca	不透明
+Pinned picture	Imagen fijada	已固定的圖片
+Real size	Tamaño real	實際大小
+See-through	Traslúcida	半透明
+Turn	Girar	旋轉
+Recording %F %H%M%S	Grabación %F %H%M%S	錄製 %F %H%M%S
+Screen Recordings	Grabaciones de pantalla	螢幕錄製
+Screenshot %F %H%M%S	Captura %F %H%M%S	螢幕截圖 %F %H%M%S
+Connected	Conectado	已連線
+It did not answer, or did not accept. Put it in pairing mode and try again.	No contestó o no aceptó. Ponlo en modo de emparejamiento e inténtalo otra vez.	沒有回應，或未接受。請讓它進入配對模式後再試一次。
+Not connected	No conectado	未連線
+Capture	Capturas	擷取
+Control	Control	控制中心
+Files	Files	Files
+Flow	Flow	Flow
+Intelligence	Inteligencia	智慧助理
+Search	Buscador	搜尋
+Spaces	Escritorios	多個桌面
+Cancel	Cancelar	取消
+Capture	Captura	擷取
+GitHub answered something unexpected.	GitHub contestó algo inesperado.	GitHub 回應了非預期的內容。
+GitHub answered with the error	GitHub contestó con el error	GitHub 回應的錯誤
+GitHub asks to wait a while before trying again.	GitHub pide esperar un rato antes de intentarlo otra vez.	GitHub 要求稍候一段時間再試。
+GitHub could not be reached. Check the connection.	No se pudo llegar a GitHub. Revisa la conexión.	無法連上 GitHub。請檢查網路連線。
+The download could not be kept.	No se pudo guardar la descarga.	無法儲存下載的檔案。
+The download was damaged. Try again.	La descarga llegó dañada. Inténtalo de nuevo.	下載的檔案已損壞。請再試一次。
+This installer is too old for the last version. Download it again.	Este instalador es demasiado antiguo para la última versión. Descárgalo de nuevo.	這個安裝程式對最新版本來說太舊了。請重新下載。
+This version has to be downloaded from its page.	Esta versión hay que descargarla desde su página.	請從該版本的頁面下載。
+the Dock	el Dock	Dock
+the desktop	el escritorio	桌面
+the installer	el instalador	安裝程式
+the keyboard shortcuts	los atajos de teclado	鍵盤快速鍵
+About	Acerca de	關於
+Accessibility	Accesibilidad	協助工具
+Accounts	Cuentas	帳號
+Archives (.zip)	Archivos comprimidos (.zip)	壓縮檔（.zip）
+Bluetooth	Bluetooth	Bluetooth
+Bluetooth and devices	Bluetooth y dispositivos	Bluetooth 與裝置
+Captures and videos	Capturas y vídeos	擷取與影片
+Colours and fonts	Colores y fuentes	顏色與字型
+DNS	DNS	DNS
+Date and region	Fecha y región	日期與地區
+Desktops and windows	Escritorios y ventanas	多個桌面與視窗
+Display	Pantalla	顯示器
+Dock	Dock	Dock
+Files and windows	Archivos y ventanas	檔案與視窗
+HDR	HDR	HDR
+IPv4	IPv4	IPv4
+Keyboard shortcuts	Atajos de teclado	鍵盤快速鍵
+MAC	MAC	MAC
+Mail	Correo	郵件
+Music (.mp3)	Música (.mp3)	音樂（.mp3）
+Network and Internet	Red e Internet	網路和網際網路
+PDF	PDF	PDF
+Pictures (.jpg)	Imágenes (.jpg)	圖片（.jpg）
+Pictures (.png)	Imágenes (.png)	圖片（.png）
+Privacy and security	Privacidad y seguridad	隱私權與安全性
+Search and applications	Buscador y aplicaciones	搜尋與應用程式
+Status bar	Barra de estado	狀態列
+Storage	Almacenamiento	儲存空間
+Text (.txt)	Texto (.txt)	文字（.txt）
+Themes	Temas	佈景主題
+VPN	VPN	VPN
+Videos (.mp4)	Vídeos (.mp4)	影片（.mp4）
+Web pages	Páginas web	網頁
+Wi-Fi	Wi-Fi	Wi-Fi
+Open in Preview	Abrir en Preview	在預覽中開啟
+Open in Windows Terminal	Abrir en Windows Terminal	在 Windows Terminal 中開啟
+  or  	  o  	或
+Backspace	Retroceso	Backspace
+Del	Supr	Del
+End	Fin	End
+Enter	Intro	Enter
+Hold Cmd, Control or Option too.	Mantén también Cmd, Control u Option.	也請按住 Cmd、Control 或 Option。
+Home [key]	Inicio	Home
+It needs Alt, Ctrl or Windows, to hold it while choosing.	Necesita Alt, Ctrl o Windows, para mantenerla mientras eliges.	需要按住 Alt、Ctrl 或 Windows，並在選擇時按住它。
+It works everywhere, so it needs Ctrl, Alt or Windows.	Funciona en todas partes, así que necesita Ctrl, Alt o Windows.	這個功能在任何地方都有效，因此需要 Ctrl、Alt 或 Windows。
+Pause	Pausa	Pause
+PgDn	AvPág	PgDn
+PgUp	RePág	PgUp
+PrtSc	ImprPant	PrtSc
+Shift	Mayús	Shift
+Space	Espacio	空白鍵
+That key is for writing. Hold Ctrl or Alt too.	Esa tecla es para escribir. Mantén también Ctrl o Alt.	這個鍵是用來輸入文字的。也請按住 Ctrl 或 Alt。
+Those with the Windows key are only for what works everywhere.	Las de la tecla Windows son solo para lo que funciona en todas partes.	使用 Windows 鍵的快速鍵只適用於任何地方都有效的功能。
+Windows keeps those keys for itself.	Windows se reserva esas teclas.	Windows 會保留這些按鍵。
+10 seconds	10 segundos	10 秒
+12 hours	12 horas	12 小時制
+2 seconds	2 segundos	2 秒
+24 hours	24 horas	24 小時制
+3 seconds	3 segundos	3 秒
+5 seconds	5 segundos	5 秒
+A part of the screen	Una parte de la pantalla	螢幕的一部分
+A part, in three seconds	Una parte, dentro de tres segundos	螢幕的一部分，3 秒後擷取
+Across every monitor	A lo largo de todos los monitores	跨越所有螢幕
+Acrylic	Acrílico	壓克力
+Acrylic (blurred)	Acrílico (desenfocado)	壓克力（模糊）
+Active application	Aplicación activa	使用中的應用程式
+Active theme	Tema activo	使用中的佈景主題
+Add to the memory	Sumar a la memoria	加到記憶體
+Agent	Agente	代理
+All at once	Todas a la vez	全部一起
+All the applications	Todas las aplicaciones	所有應用程式
+Also read QR codes while taking pictures	Leer también códigos QR al hacer fotos	拍照時也讀取 QR Code
+Alt+Tab brings all the windows of the application	Alt+Tab trae todas las ventanas de la aplicación	Alt+Tab 會顯示該應用程式的所有視窗
+Alt+Tab on every monitor, and not only where the pointer is	Alt+Tab en todos los monitores, y no solo donde está el ratón	Alt+Tab 會切換所有螢幕，而不只是指標所在的螢幕
+Always the pages	Siempre las páginas	一律顯示頁面
+An API key	Una clave de API	API 金鑰
+Analog	Analógico	類比
+Another one	Otro	其他
+Antigravity	Antigravity	Antigravity
+Antigravity model	Modelo de Antigravity	Antigravity 模型
+Application name in bold	Nombre de la aplicación en negrita	應用程式名稱使用粗體
+Application switcher (Alt+Tab)	Selector de aplicaciones (Alt+Tab)	應用程式切換器（Alt+Tab）
+Arranging windows	Ordenar ventanas	排列視窗
+As in Linux: user@computer:~$	Como en Linux: usuario@equipo:~$	如 Linux：使用者@電腦:~$
+As in Windows	Como en Windows	與 Windows 相同
+As on screen	Como en pantalla	與螢幕相同
+As set in each agent	Como diga cada agente	依各代理的設定
+As small pages, instead of a list	Como páginas pequeñas, en vez de una lista	以小頁面顯示，而非清單
+As wide as the screen	Tan ancho como la pantalla	與螢幕一樣寬
+As wide as the window	El ancho de la ventana	與視窗同寬
+Ask an agent	Preguntar a un agente	詢問代理
+Ask before forcing something to close	Preguntar antes de forzar un cierre	強制關閉前先詢問
+Ask before pasting several lines, or closing something running	Preguntar antes de pegar varias líneas o cerrar algo en marcha	貼上多行或關閉執行中的項目前先詢問
+Ask me about a report	Preguntarme por el informe	詢問我報告內容
+Ask me every time	Preguntarme siempre	每次都詢問我
+Asking for attention	Pide atención	要求注意
+Back to where it was	Volver a donde estaba	恢復原位
+Background	Fondo	背景
+Balanced	Equilibrada	平衡
+Bar	Barra	直線
+Battery, if there is one	Batería, si la hay	電池，若有的話
+Behaviour	Comportamiento	行為
+Behind the window	Detrás de la ventana	視窗後方
+Binary	Binario	二進位
+Black	Negro	黑
+Block	Bloque	方塊
+Blue	Azul	藍
+Bluetooth, if there is any	Bluetooth, si lo hay	Bluetooth，若有的話
+Blurred	Desenfocado	模糊
+Bookmark	Marcador	書籤
+Border of the selected one	Borde del seleccionado	選取項目的框線
+Both	Los dos	兩者
+Brightness with every press	Brillo con cada pulsación	每按一次就調整亮度
+Brightness, volume, music…	Brillo, volumen, música…	亮度、音量、音樂…
+Button corner radius	Radio de las esquinas de los botones	按鈕圓角半徑
+By type	Por tipo	依類型
+CPU	CPU	CPU
+Caps Lock	Bloq Mayús	Caps Lock
+Capture a part of the screen	Capturar una parte de la pantalla	擷取螢幕的一部分
+Capture the whole screen	Capturar toda la pantalla	擷取整個螢幕
+Captures	Capturas	擷取
+Catppuccin Mocha	Catppuccin Mocha	Catppuccin Mocha
+Centre	Centrar	置中
+Change files without asking	Cambiar archivos sin preguntar	不經詢問即可變更檔案
+Change the sign	Cambiar el signo	變更正負號
+Changes the language	Cambia el idioma	切換語言
+Choose another part	Elegir otra parte	選擇其他區域
+Cities of the world clock	Ciudades de la hora mundial	世界時鐘的城市
+Claude Code	Claude Code	Claude Code
+Claude model	Modelo de Claude	Claude 模型
+Claude settings folder	Carpeta de configuración de Claude	Claude 設定資料夾
+Clear	Nítido	清晰
+Clear the memory	Borrar la memoria	清除記憶體
+Click the wallpaper to see the desktop	Clic en el fondo para ver el escritorio	按一下桌布即可看到桌面
+Clicking the active application minimizes it	Un clic en la aplicación activa la minimiza	按一下使用中的應用程式會將其最小化
+Close the application	Cerrar la aplicación	關閉應用程式
+Close the program	Cerrar el programa	關閉程式
+Closer	Acercar	放大
+Code background	Fondo del código	程式碼背景
+Code font	Fuente del código	程式碼字型
+Codex	Codex	Codex
+Codex model	Modelo de Codex	Codex 模型
+Codex settings folder	Carpeta de configuración de Codex	Codex 設定資料夾
+Colour of each resource	Color de cada recurso	每項資源的顏色
+Colour over the material	Color sobre el material	材質上的顏色
+Colours of programs	Colores de los programas	程式的顏色
+Columns	Columnas	欄數
+Command Prompt	Símbolo del sistema	命令提示字元
+Command and Option with arrows and delete	Cmd y Option con flechas y borrar	Command 與 Option 搭配方向鍵與刪除
+Command on its own opens the applications	Cmd por sí sola abre las aplicaciones	單獨按 Command 會開啟應用程式
+Command+1 to 6, Command+Shift+arrows and Control+arrows change desktop	Cmd+1 a 6, Cmd+Mayús+flechas y Control+flechas cambian de escritorio	Command+1 到 6、Command+Shift+方向鍵與 Control+方向鍵可切換桌面
+Command+Q, M and H	Cmd+Q, M y H	Command+Q、M 與 H
+Command+Shift+3, 4 and 5	Cmd+Mayús+3, 4 y 5	Command+Shift+3、4 與 5
+Command, or Windows	Cmd, o Windows	Command，或 Windows
+Compress with	Comprimir con	壓縮方式
+Compression	Compresión	壓縮
+Content background	Fondo del contenido	內容背景
+Control with A, E, K, D… moves through text	Control con A, E, K, D… se mueve por el texto	Control 搭配 A、E、K、D… 可在文字中移動
+Conversation	Conversación	對話
+Copy a part of the screen	Copiar una parte de la pantalla	複製螢幕的一部分
+Copy and save	Copian y guardan	複製並儲存
+Copy the path	Copiar la ruta	複製路徑
+Copy the whole screen	Copiar toda la pantalla	複製整個螢幕
+Corner radius	Radio de las esquinas	圓角半徑
+Corner that shows the desktop	Esquina que muestra el escritorio	顯示桌面的角落
+Count down before starting	Cuenta atrás antes de empezar	開始前倒數
+Cross	Cruz	十字
+Ctrl+Alt and the arrows	Ctrl+Alt y las flechas	Ctrl+Alt 與方向鍵
+Ctrl+Alt+T opens it from anywhere	Ctrl+Alt+T la abre desde cualquier sitio	Ctrl+Alt+T 可從任何地方開啟
+Cursor	Cursor	游標
+Cyan	Cian	青
+Darken what stays out	Oscurecer lo que queda fuera	將範圍外的部分變暗
+Date format	Formato de la fecha	日期格式
+Decide when to ask	Decidir cuándo preguntar	自行決定何時詢問
+Decimal	Decimal	十進位
+Default file explorer	Explorador de archivos predeterminado	預設檔案總管
+Depends on the keyboard	Según el teclado	依鍵盤而定
+Desktop 1	Escritorio 1	桌面 1
+Desktop 2	Escritorio 2	桌面 2
+Desktop 3	Escritorio 3	桌面 3
+Desktop 4	Escritorio 4	桌面 4
+Desktop 5	Escritorio 5	桌面 5
+Desktop 6	Escritorio 6	桌面 6
+Desktop font	Fuente del escritorio	桌面字型
+Desktop icons	Iconos del escritorio	桌面圖示
+Desktops	Escritorios	多個桌面
+Digital	Digital	數位
+Disabled text	Texto deshabilitado	停用的文字
+Distance that calls them with a monitor at the left	Distancia que las llama con un monitor a la izquierda	用來呼叫它們的距離（左側有螢幕時）
+Distance to the edge	Distancia al borde	與邊緣的距離
+Distance to the edges	Distancia a los bordes	與邊緣的距離
+Do it as soon as the area is chosen, without writing on it	Hacerlo en cuanto se elige la zona, sin escribir encima	選定區域後立即執行，不在其上書寫
+Do not disturb: nothing appears until you turn it off	No molestar: no aparece nada hasta que lo quites	勿擾：關閉前不會顯示任何內容
+Do not offer it	No ofrecerlo	不要提供
+Do nothing	No hacer nada	不做任何事
+Downloads	Descargas	下載
+Dracula	Dracula	Dracula
+Drag them to an edge or a corner	Arrastrarlas a un borde o una esquina	將視窗拖到邊緣或角落
+Each keyboard	Cada teclado	每個鍵盤
+Editing a capture	Al editar una captura	編輯擷取
+English	English	English
+Enter and double click	Enter y doble clic	Enter 與連按兩下
+Escape	Escape	Escape
+Español	Español	Español
+Even out sizes	Igualar tamaños	統一大小
+Evenness	Uniformidad	均勻度
+Every option	Todas las opciones	所有選項
+Everything but what needs an administrator	Todo, salvo lo de administrador	所有動作，但需要系統管理員的除外
+Everything it can do	Todo lo que puede hacer	其所有功能
+Everything, without asking	Todo, sin preguntar	所有動作，不經詢問
+Everywhere	En todas partes	所有位置
+F1 to F12	De F1 a F12	F1 到 F12
+F1 to F12, or brightness and music	De F1 a F12, o brillo y música	F1 到 F12，或亮度與音樂
+File lists	Listas de archivos	檔案清單
+Filter the list	Filtrar la lista	篩選清單
+Find the next one	Buscar el siguiente	尋找下一個
+Find the previous one	Buscar el anterior	尋找上一個
+Fit to the width	Ajustar al ancho	符合寬度
+Five seconds	Cinco segundos	5 秒
+Folder stacks	Carpetas del Dock	Dock 的資料夾堆疊
+Folder where they work	Carpeta donde trabajan	工作的資料夾
+Folder; empty for that of Velora. In OneDrive they reach your other computers	Carpeta; vacía para la de Velora. En OneDrive llegan a tus otros equipos	資料夾；留空則使用 Velora 的預設資料夾。放在 OneDrive 中即可同步到你的其他電腦
+Folder; empty for the camera roll of Windows	Carpeta; vacía para el álbum de cámara de Windows	資料夾；留空則使用 Windows 的相機膠卷
+Font	Fuente	字型
+Fonts and shape	Fuentes y forma	字型與外形
+Further	Alejar	縮小
+Further in	Más adentro	增加縮排
+Further out	Más afuera	減少縮排
+GPU	GPU	GPU
+Gemini	Gemini	Gemini
+Gemini model	Modelo de Gemini	Gemini 模型
+General	General	一般
+General colours	Colores generales	一般顏色
+Git Bash	Git Bash	Git Bash
+GitHub Dark	GitHub Dark	GitHub Dark
+GitHub Light	GitHub Light	GitHub Light
+Go back to the page where each document was left	Volver a la página donde se dejó cada documento	回到每個文件上次停留的頁面
+Go to the one of a window that comes to the front	Ir al de una ventana que pasa delante	前往會跳到最前面的視窗所在的桌面
+Golden ratio	Proporción áurea	黃金比例
+Greatest height	Altura máxima	最大高度
+Greatest: slower	Máximo: más lento	最高：較慢
+Green	Verde	綠
+Greyscale	Escala de grises	灰階
+Group them by application	Agruparlos por aplicación	依應用程式分組
+Gruvbox	Gruvbox	Gruvbox
+H.264: opens everywhere	H.264: se abre en todas partes	H.264：可在各處開啟
+H.265: smaller, for recent devices	H.265: pesa menos, para equipos recientes	H.265：檔案較小，適用於較新的裝置
+Half a second	Medio segundo	0.5 秒
+Have it ready, to answer sooner	Tenerlo preparado, para que conteste antes	先準備好，以便更快回應
+Height	Altura	高度
+Height of each option	Alto de cada opción	每個選項的高度
+Height of each result	Alto de cada resultado	每個結果的高度
+Height of the text box	Alto del cuadro de texto	文字方塊高度
+Height of the windows	Alto de las ventanas	視窗高度
+Hexadecimal	Hexadecimal	十六進位
+Hidden	Oculta	隱藏
+Hidden files	Archivos ocultos	隱藏檔案
+Hide	Ocultar	隱藏
+Hide the Dock, or leave it on screen	Ocultar el Dock, o dejarlo a la vista	隱藏 Dock，或讓它保持顯示
+Hide the application	Ocultar la aplicación	隱藏應用程式
+Hide the other applications	Ocultar las demás aplicaciones	隱藏其他應用程式
+High: hardly anything is lost	Alta: apenas se pierde nada	高：幾乎不會損失
+Horizontal spacing	Separación horizontal	水平間距
+How it fits	Cómo se ajusta	填滿方式
+Icon colour	Color de los iconos	圖示顏色
+Icon size	Tamaño de los iconos	圖示大小
+Icon size in lists	Tamaño de los iconos en listas	清單中的圖示大小
+Icon style	Estilo de los iconos	圖示樣式
+Icons	Iconos	圖示
+Icons of other programs	Iconos de otros programas	其他程式的圖示
+Icons of the desktop	Iconos del escritorio	桌面圖示
+Icons start from	Los iconos empiezan por	圖示從以下位置開始
+Icons, when it is that wide	Iconos, cuando es así de ancho	寬到這種程度時的圖示
+If something fails	Si algo falla	出錯時
+In dark mode	En modo oscuro	深色模式
+In groups: today, yesterday, this week…	En grupos: hoy, ayer, esta semana…	依群組：今天、昨天、本週…
+In light mode	En modo claro	淺色模式
+In the panel of the clock	En el panel del reloj	在時鐘面板中
+Include the pointer	Incluir el puntero	包括指標
+Indicators	Indicadores	指示器
+Information	Información	資訊
+Inner detail	Detalle interior	內部細節
+Instructions it always follows	Instrucciones que sigue siempre	一律遵循的指示
+Interaction	Interacción	互動
+Interface font	Fuente de la interfaz	介面字型
+Item under the pointer	Elemento bajo el puntero	指標下方的項目
+Its command line	Su línea de comandos	其命令列
+JPG: smaller	JPG: pesa menos	JPG：檔案較小
+Keep them under the calendar	Guardarlos bajo el calendario	收在行事曆下方
+Keyboards	Teclados	鍵盤
+Language of Velora	Idioma de Velora	Velora 語言
+Language of the keyboard	Idioma del teclado	鍵盤語言
+Last changed	Última modificación	最後修改
+Left	Izquierda	左
+Line at the bottom	Línea inferior	底部線條
+Line thickness	Grosor de las líneas	線條粗細
+Lines and borders	Líneas y bordes	線條與框線
+Lines over the picture	Líneas sobre la imagen	畫面上的格線
+Lines to remember	Líneas que recuerda	記住的行數
+Linux (WSL)	Linux (WSL)	Linux (WSL)
+Lock the screen	Bloquear la pantalla	鎖定螢幕
+Log out	Cerrar la sesión	登出
+Logo	Logotipo	標誌
+Logo colour	Color del logotipo	標誌顏色
+Logo size	Tamaño del logotipo	標誌大小
+Look	Aspecto	外觀
+Look at everything every	Mirarlo todo cada	每隔多久檢查一次
+Looking	Ver	檢視
+Low: faster	Bajo: más rápido	低：較快
+Magnifying glass while choosing	Lupa mientras se elige	選擇時顯示放大鏡
+Margin around the text	Margen alrededor del texto	文字周圍的邊界
+Mark how each command ended	Marcar cómo acabó cada comando	標示每個命令的結束狀態
+Mark the line as done	Marcar la línea como hecha	將此行標示為已完成
+Markup	Anotar	標記
+Material	Material	材質
+Maximizing a window hides them, and it shrinks when they come back	Al maximizar una ventana se esconden, y se encoge cuando vuelven	最大化視窗時會隱藏它們，並在它們回來時縮小
+Menus	Menús	功能表
+Mica	Mica	雲母
+Mica, stronger	Mica intensa	雲母（較強）
+Mine, from my profile	El mío, el de mi perfil	我的，來自我的設定檔
+Minimum width	Ancho mínimo	最小寬度
+Monday	Lunes	星期一
+Monokai	Monokai	Monokai
+More folders, separated by ;	Más carpetas, separadas por ;	更多資料夾，以分號分隔
+More than one account	Más de una cuenta	多個帳號
+Most recent first	Lo más reciente primero	最新的在前
+Move the line down	Bajar la línea	下移此行
+Move the line up	Subir la línea	上移此行
+My own	La que yo diga	自訂
+My own: from 10, the best, to 45	La mía: de 10, la mejor, a 45	自訂：從 10（最佳）到 45
+My subscription	Mi suscripción	我的訂閱
+Name of the open application	Nombre de la aplicación abierta	已開啟應用程式的名稱
+Name, such as Screen %Y-%m-%d %H%M%S	Nombre, como Pantalla %Y-%m-%d %H%M%S	名稱，例如 螢幕 %Y-%m-%d %H%M%S
+New desktop	Escritorio nuevo	新增桌面
+Next desktop	Escritorio siguiente	下一個桌面
+Next file	Archivo siguiente	下一個檔案
+Next filter	Filtro siguiente	下一個篩選器
+Next language of the keyboard	Idioma siguiente del teclado	切換到下一個鍵盤語言
+Next mode	Modo siguiente	下一個模式
+Next tab	Pestaña siguiente	下一個索引標籤
+Next window of the application, or of the set in stage mode	Ventana siguiente de la aplicación, o del grupo en el modo escena	應用程式的下一個視窗，場景模式下為群組內的視窗
+Nord	Nord	Nord
+Not while something fills the screen or is being recorded	No mientras algo ocupa toda la pantalla o se está grabando	在有內容佔滿螢幕或正在錄製時不顯示
+Nothing: opaque	Nada: opaco	無：不透明
+Octal	Octal	八進位
+Offer what to put on the free side	Ofrecer qué poner en el lado libre	提供要放在空白一側的內容
+On click, if there is more than one	Al hacer clic, si hay más de una	按一下，若有多個
+On every monitor	En todos los monitores	每個螢幕上
+On hover, if there is any	Al pasar el ratón, si hay alguna	滑過指標，若有任何一個
+On hover, if there is more than one	Al pasar el ratón, si hay más de una	滑過指標，若有多個
+One Dark	One Dark	One Dark
+One after the other	Una tras otra	依序
+One at a time	De una en una	一次一張
+One at a time	Una a una	一次一個
+One colour	Un solo color	單色
+One page	Una página	單頁
+Only applications	Solo aplicaciones	僅應用程式
+Only copy	Solo copian	只複製
+Only files	Solo archivos	僅檔案
+Only look and propose	Solo mirar y proponer	僅檢視與提議
+Only save	Solo guardan	只儲存
+Open Files	Abrir Files	開啟 Files
+Open PDFs and pictures in Preview	Abrir los PDF y las imágenes en Preview	在預覽中開啟 PDF 與圖片
+Open Settings	Abrir Configuración	開啟設定
+Open application	Aplicación abierta	已開啟的應用程式
+Open as administrator	Abrir como administrador	以系統管理員身分開啟
+Open in a new tab	Abrir en una pestaña nueva	在新索引標籤中開啟
+Open the monitor	Abrir el monitor	開啟監視器
+Open the terminal	Abrir la terminal	開啟終端機
+Opening	Abrir	開啟
+Opens in	Se abre en	開啟於
+Option types the symbols of macOS	Option escribe los símbolos de macOS	Option 輸入 macOS 的符號
+Option under the pointer	Opción bajo el puntero	指標下方的選項
+Order inside folders	Orden dentro de las carpetas	資料夾內的排序
+Order them by	Ordenarlas por	排序方式
+Original colours	Colores originales	原始顏色
+Overview	Centro de control	控制中心
+PNG: exact	PNG: exacto	PNG：精確
+Pages one after another	Páginas seguidas	連續頁面
+Paste only the text	Pegar solo el texto	僅貼上文字
+Pause the video	Pausar el vídeo	暫停影片
+Pay with	Usar	付費方式
+Permissions	Permisos	權限
+Picture files	Archivos de imagen	圖片檔案
+Pictures of the windows of an application	Miniaturas de las ventanas de una aplicación	應用程式視窗的縮圖
+Place	Lugar	位置
+PowerShell with the commands of Linux	PowerShell con los comandos de Linux	具有 Linux 指令的 PowerShell
+PowerShell, the newest there is	PowerShell, el más nuevo que haya	PowerShell，最新的版本
+Preferred agent	Agente preferido	偏好的代理
+Pressed	Pulsado	按下
+Previous desktop	Escritorio anterior	上一個桌面
+Previous file	Archivo anterior	上一個檔案
+Previous filter	Filtro anterior	上一個篩選器
+Previous mode	Modo anterior	上一個模式
+Previous tab	Pestaña anterior	上一個索引標籤
+Program	Programa	程式
+Program icon size	Tamaño de los iconos de programas	程式圖示大小
+Program icon spacing	Separación de los iconos de programas	程式圖示間距
+Programs that never appear, separated by commas	Programas que nunca aparecen, separados por comas	永不顯示的程式，以逗號分隔
+Prompt	Indicador	提示字元
+Purple	Morado	紫
+Quality of JPG	Calidad de JPG	JPG 品質
+Quality of the JPG files it saves	Calidad de los JPG que guarda	儲存的 JPG 檔品質
+Quality of videos	Calidad de los vídeos	影片品質
+Quick look	Vista rápida	快速檢視
+Read the text of pictures and scanned pages	Leer el texto de imágenes y páginas escaneadas	讀取圖片與掃描頁面的文字
+Recall the memory	Recuperar la memoria	叫出記憶體
+Record the screen, or stop	Grabar la pantalla, o parar	錄製螢幕，或停止
+Recording	Grabación	錄製
+Red	Rojo	紅
+Remove a background	Quitar un fondo	移除背景
+Remove the desktop	Quitar el escritorio	移除桌面
+Rename	Cambiar el nombre	重新命名
+Repeat	Repetir	重複
+Right	Derecha	右
+Right Option of Apple keyboards	Option derecha de los teclados de Apple	Apple 鍵盤的右側 Option
+Rotate to the left	Girar a la izquierda	向左旋轉
+Rotate to the right	Girar a la derecha	向右旋轉
+Row height	Alto de fila	列高
+Rows	Filas	列數
+Rule of thirds	Regla de los tercios	三分法
+Run…	Ejecutar…	執行…
+Same as the left one	Igual que la izquierda	與左側相同
+Saturday	Sábado	星期六
+Search box	Buscador	搜尋
+Search in every note	Buscar en todas las notas	在所有筆記中搜尋
+Search in the folder	Buscar en la carpeta	在資料夾中搜尋
+Search only files	Buscar solo archivos	只搜尋檔案
+Search the web with	Buscar en la web con	使用以下工具搜尋網路
+Second	Segundo	1 秒
+Secondary text	Texto secundario	次要文字
+See yourself as in a mirror	Verte como en un espejo	像照鏡子一樣看到自己
+Selected	Seleccionado	已選取
+Selected, under the pointer	Seleccionado, bajo el puntero	已選取，位於指標下方
+Selecting copies	Seleccionar copia	選取時複製
+Selection	Selección	選取範圍
+Send a report	Enviar un informe	傳送報告
+Separator width	Ancho del separador	分隔線寬度
+Settings of the terminal	Configuración de la terminal	終端機設定
+Settings shows	Configuración muestra	設定顯示
+Shell	Intérprete	殼層
+Short: ~ ❯	Corto: ~ ❯	簡短：~ ❯
+Shortcuts of macOS	Atajos de macOS	macOS 快速鍵
+Show	Mostrar	顯示
+Show icons	Mostrar iconos	顯示圖示
+Show it over the windows for a moment	Mostrarlo un momento sobre las ventanas	在視窗上方短暫顯示
+Show it whole	Mostrarlo entero	完整顯示
+Show layouts when dragging to the top	Mostrar distribuciones al arrastrar arriba	拖曳至頂部時顯示版面配置
+Show names	Mostrar los nombres	顯示名稱
+Show or hide the options	Mostrar u ocultar las opciones	顯示或隱藏選項
+Show seconds	Mostrar los segundos	顯示秒數
+Show the date	Mostrar la fecha	顯示日期
+Show the desktop	Mostrar el escritorio	顯示桌面
+Show the logo	Mostrar el logotipo	顯示標誌
+Show the processes of everybody, not only mine	Mostrar los procesos de todos, no solo los míos	顯示所有使用者的程序，而非只顯示我的
+Show the recent applications at the side	Mostrar las aplicaciones recientes a un lado	在一側顯示最近使用的應用程式
+Show the result in a corner	Mostrar el resultado en una esquina	在角落顯示結果
+Show them as	Mostrarlas en	顯示方式
+Show where it is	Mostrar dónde está	顯示位置
+Side bar: bookmarks	Barra lateral: marcadores	側邊欄：書籤
+Side bar: contact sheet	Barra lateral: hoja de contactos	側邊欄：縮圖總覽
+Side bar: notes	Barra lateral: notas	側邊欄：註解
+Side bar: table of contents	Barra lateral: índice	側邊欄：目錄
+Side bar: thumbnails	Barra lateral: miniaturas	側邊欄：縮圖
+Side panel icon size	Tamaño de los iconos del panel lateral	側邊面板圖示大小
+Side panel row height	Alto de fila del panel lateral	側邊面板列高
+Size and spacing	Tamaño y espacios	大小與間距
+Size and text	Tamaño y texto	大小與文字
+Size at first	Tamaño al abrir	初始大小
+Size of the text	Tamaño del texto	文字大小
+Size of what is typed	Tamaño de lo que se escribe	輸入文字的大小
+Slide from one to another	Deslizarse de uno a otro	在各個桌面之間滑動
+Slideshow: how long each one lasts	Presentación: lo que dura cada una	投影片放映：每張停留的時間
+Small: to send it	Ligera: para enviarlo	小：方便傳送
+Smallest	Mínima: pesa lo menos posible	最小：檔案盡量小
+Solarized Dark	Solarized Dark	Solarized Dark
+Solarized Light	Solarized Light	Solarized Light
+Solid	Sólido	不透明
+Sound when it takes a picture	Sonido al hacer una foto	拍照時發出聲音
+Space above and below buttons	Espacio sobre y bajo los botones	按鈕上下的間距
+Space around text	Espacio alrededor del texto	文字周圍的間距
+Space around the icons	Espacio alrededor de los iconos	圖示周圍的間距
+Space around the options	Espacio alrededor de las opciones	選項周圍的間距
+Space at the ends	Espacio en los extremos	兩端的間距
+Space between icons	Espacio entre iconos	圖示之間的間距
+Space between large icons	Espacio entre iconos grandes	大圖示之間的間距
+Space between lines	Espacio entre líneas	行距
+Space between them	Espacio entre ellas	視窗之間的間距
+Space per application	Espacio por aplicación	每個應用程式的間距
+Space per icon	Espacio por icono	每個圖示的間距
+Space per item	Espacio por elemento	每個項目的間距
+Special keys	Teclas especiales	特殊按鍵
+Square	Cuadrado	方形
+Stage mode: one application in the middle, the others at the side	Modo escena: una aplicación en el centro y las demás a un lado	場景模式：一個應用程式在中央，其他在一側
+Start Velora when signing in	Iniciar Velora al iniciar sesión	登入時啟動 Velora
+Start page	Página inicial	起始頁
+Start with the area of the last time	Empezar con la zona de la última vez	以上次的區域開始
+Status icon size	Tamaño de los iconos de estado	狀態圖示大小
+Status icon spacing	Separación de los iconos de estado	狀態圖示間距
+Stop recording	Parar de grabar	停止錄製
+Store in the memory	Guardar en la memoria	存入記憶體
+Stretch	Estirar	延展
+Strike the text	Tachar el texto	刪除線
+Style	Estilo	樣式
+Subtract from the memory	Restar de la memoria	從記憶體減去
+Suggest commands from the history	Sugerir comandos del historial	從歷史記錄建議命令
+Sunday	Domingo	星期日
+Suspend these shortcuts, or go on	Suspender estos atajos, o seguir	暫停這些快速鍵，或繼續
+Switch application	Cambiar de aplicación	切換應用程式
+Switch between Velora and Explorer	Cambiar entre Velora y el Explorador	在 Velora 與檔案總管之間切換
+Symbol font	Fuente de símbolos	符號字型
+System shortcuts	Atajos del sistema	系統快速鍵
+Take a colour from the screen	Tomar un color de la pantalla	從螢幕取色
+Take a window to the next one by holding it at the side of the screen	Llevar una ventana al de al lado sosteniéndola en el borde	將視窗拖到螢幕邊緣，即可移到相鄰的桌面
+Take the photo, or record	Hacer la foto, o grabar	拍照，或錄影
+Take the window to the next desktop	Llevar la ventana al escritorio siguiente	將視窗移到下一個桌面
+Take the window to the previous desktop	Llevar la ventana al escritorio anterior	將視窗移到上一個桌面
+Taking pictures	Hacer fotos	拍照
+Temperatures in	Temperaturas en	溫度單位
+Terminal colours	Colores de la terminal	終端機顏色
+Text and files	Texto y archivos	文字與檔案
+Text box	Cuadro de texto	文字方塊
+Text boxes and controls	Cuadros de texto y controles	文字方塊與控制項
+Text colour	Color del texto	文字顏色
+Text shadow	Sombra del texto	文字陰影
+Text size	Tamaño del texto	文字大小
+That of the active theme	El del tema activo	使用中佈景主題的外觀
+The Print Screen key opens it	La tecla Impr Pant la abre	按下 Print Screen 鍵即可開啟
+The Windows key opens	La tecla Windows abre	Windows 鍵開啟
+The Xbox button of a controller offers to open Xbox on the Windows desktop	El botón de Xbox del mando ofrece abrir Xbox en el escritorio de Windows	手把的 Xbox 按鈕會詢問是否在 Windows 桌面上開啟 Xbox
+The applications	Las aplicaciones	應用程式
+The arrows go through the pictures of the same folder	Las flechas pasan por las imágenes de la misma carpeta	方向鍵可瀏覽同一資料夾中的圖片
+The best for each one	El mejor para cada uno	各自的最佳大小
+The cursor and the text glide	El cursor y el texto se deslizan	游標與文字滑動
+The cursor blinks	El cursor parpadea	游標閃爍
+The first one installed	El primero instalado	第一個安裝的
+The graphics card, if it can	La tarjeta gráfica, si puede	顯示卡（若支援）
+The left	La izquierda	左側
+The list	La lista	清單
+The logo menu	El menú del logotipo	標誌選單
+The processor	El procesador	處理器
+The right	La derecha	右側
+The same, bright	Los mismos, brillantes	相同顏色，亮色
+The space bar shows what is chosen, without opening it	La barra espaciadora muestra lo elegido, sin abrirlo	按空白鍵可預覽所選項目，不必開啟
+The table of contents, if there is one	El índice, si lo tiene	如有的話，顯示目錄
+The whole page	La página entera	整頁
+Theme	Tema	佈景主題
+Thickness	Grosor	粗細
+This PC	Este equipo	此電腦
+Tile height	Alto de los mosaicos	方格高度
+Tile icon size	Tamaño de los iconos en mosaicos	方格圖示大小
+Tile width	Ancho de los mosaicos	方格寬度
+Time format	Formato de la hora	時間格式
+Tint	Tinte	色調
+Tint strength	Intensidad del tinte	色調強度
+Titles of windows	Títulos de ventanas	視窗標題
+To the bottom	Abajo	移到下方
+To the left half	A la mitad izquierda	移到左半邊
+To the right half	A la mitad derecha	移到右半邊
+To the top	Arriba	移到上方
+Tokyo Night	Tokyo Night	Tokyo Night
+Too hot	Demasiado caliente	過暖
+Toolbars	Barras de herramientas	工具列
+Top row of Apple keyboards	Fila superior de los teclados de Apple	Apple 鍵盤的最上排
+Transparent	Transparente	透明
+Two at a time	De dos en dos	一次兩張
+Two seconds	Dos segundos	2 秒
+Ubuntu	Ubuntu	Ubuntu
+Under the pointer	Bajo el puntero	指標下方
+Up to 1080 lines	Hasta 1080 líneas	最高 1080 行
+Up to 1440 lines	Hasta 1440 líneas	最高 1440 行
+Up to 720 lines	Hasta 720 líneas	最高 720 行
+Velora windows	Ventanas de Velora	Velora 視窗
+Vertical spacing	Separación vertical	垂直間距
+Videos with the sound of the microphone	Vídeos con el sonido del micrófono	錄製影片時收錄麥克風聲音
+Wait before taking it	Espera antes de hacerla	拍照前等待
+Wallpaper	Fondo de pantalla	桌布
+Warm	Caliente	暖色
+Warnings	Advertencias	警告
+Week numbers	Números de semana	週數
+Weeks begin on	La semana empieza el	每週的第一天為
+What each agent has set up	Lo que tenga cada agente	各代理的設定
+What it may do	Qué puede hacer	可執行的動作
+What it shows	Qué muestra	顯示內容
+What matters the most	Lo más importante	最重要的項目
+What you say	Lo que tú dices	你說的話
+When a program of Velora closes or stops answering	Cuando un programa de Velora se cierra o deja de responder	Velora 的程式關閉或無回應時
+When a program tells something	Cuando un programa avisa de algo	程式發出通知時
+When there is a new version of Velora	Cuando haya una versión nueva de Velora	Velora 有新版本時
+When there is more than one page	Cuando hay más de una página	有多頁時
+When they were made	Cuándo se crearon	建立時間
+Where keys are left alone	Dónde no se tocan las teclas	不更動按鍵的位置
+Where they are	Dónde están	儲存位置
+Where they are kept	Dónde se guardan	儲存位置
+While you type	Mientras escribes	輸入時
+White	Blanco	白
+Width, active application	Ancho, aplicación activa	寬度，使用中的應用程式
+Width, open application	Ancho, aplicación abierta	寬度，已開啟的應用程式
+Window material	Material de las ventanas	視窗材質
+Windows	Ventanas	視窗
+Windows PowerShell	Windows PowerShell	Windows PowerShell
+Windows of an application	Ventanas de una aplicación	應用程式的視窗
+With several monitors, on the one where the pointer is	Con varios monitores, en el que esté el ratón	有多個螢幕時，顯示在指標所在的螢幕上
+Work	Trabajo	工作
+Work out what ends in an equals sign	Calcular lo que termina en un signo igual	計算以等號結束的運算式
+Work with the shortcuts of	Usar los atajos de	使用以下快速鍵
+Works as Fn and AltGr	Hace de Fn y AltGr	作為 Fn 與 AltGr
+Write the address	Escribir la dirección	輸入網址
+Writing	Escribir	書寫
+Yellow	Amarillo	黃
+macOS	macOS	macOS
+Accent colour	Color de énfasis	強調色
+As Windows	Como Windows	與 Windows 相同
+Colour of text and icons	Color del texto y los iconos	文字與圖示的顏色
+Corners	Esquinas	圓角
+Dark	Oscuro	深色
+Each thing on its own, in the advanced mode.	Cada cosa por separado, en el modo avanzado.	在進階模式中分別設定每一項。
+Everything	Toda	全部
+Everything	Todo	全部
+Floating	Flotante	浮動
+Font	Letra	字型
+From square to very round.	De rectas a muy redondas.	從方角到非常圓角。
+Grey	Gris	灰色
+Help to place them	Ayuda para colocarlas	放置輔助
+How much it stands out.	Cuánto se distingue.	突顯的程度。
+In the whole of Velora.	En todo Velora.	套用於整個 Velora。
+Its height, text and icons.	Su altura, el texto y los iconos.	其高度、文字與圖示。
+Large	Mucho	多
+Light	Claro	淺色
+Mark of the open applications	Marca de las aplicaciones abiertas	已開啟應用程式的標記
+Minimal	Lo mínimo	最少
+None	Sin líneas	無
+Normal	Normal	一般
+Of the bar, the Dock, the menus, the search box and the windows.	De la barra, el Dock, los menús, el buscador y las ventanas.	套用於工具列、Dock、功能表、搜尋框與視窗。
+Only at the edges	Solo en los bordes	僅在邊緣
+Opaque	Opaco	不透明
+Orange	Naranja	橘色
+Pink	Rosa	粉紅色
+Shadow of the names	Sombra de los nombres	名稱陰影
+Shape	Forma	形狀
+Shape and text	Forma y texto	外形與文字
+Size of everything	Tamaño de todo	全部大小
+Size of its folders	Tamaño de sus carpetas	資料夾大小
+Size of the Dock	Tamaño del Dock	Dock 大小
+Size of the applications	Tamaño de las aplicaciones	應用程式大小
+Size of the bar	Tamaño de la barra	工具列大小
+Size of the icons	Tamaño de los iconos	圖示大小
+Size of the menus	Tamaño de los menús	功能表大小
+Size of the search box	Tamaño del buscador	搜尋框大小
+Size of what is in them	Tamaño de lo que tienen dentro	內容的大小
+Small	Poco	少
+Soft	Suave	柔和
+Space between the icons	Espacio entre los iconos	圖示之間的間距
+Space between them	Espacio entre ellos	彼此之間的間距
+Strong	Fuerte	強
+Teal	Turquesa	藍綠色
+Text, lists, icons and the side panel.	Texto, listas, iconos y panel lateral.	文字、清單、圖示與側邊面板。
+That of the theme	El del tema	佈景主題的顏色
+The Dock	El Dock	Dock
+The Dock and everything in it.	El Dock y todo lo que tiene dentro.	Dock 與其中的所有內容。
+The bar	La barra	工具列
+The bar, the Dock, icons, menus, search box and windows.	Barra, Dock, iconos, menús, buscador y ventanas.	工具列、Dock、圖示、功能表、搜尋框與視窗。
+Their icons, their names and the window.	Sus iconos, sus nombres y la ventana.	其圖示、名稱與視窗。
+They come back with the mouse at the left edge.	Vuelven al llevar el ratón al borde izquierdo.	將滑鼠移到左邊緣時會再出現。
+Thick	Gruesas	粗
+Thin	Finas	細
+To read them over any wallpaper.	Para leerlos sobre cualquier fondo.	讓它們在任何桌布上都能看清楚。
+Transparency	Transparencia	透明度
+Transparency of the menus	Transparencia de los menús	功能表透明度
+What is chosen, on or in use.	Lo elegido, lo encendido y lo que está en uso.	被選取、開啟或使用中的項目。
+What is under the pointer or chosen	Lo que está bajo el puntero o elegido	指標下方或已選取的項目
+When they open.	Cuando se abren.	開啟時。
+Wide, icons in the centre	Ancho, iconos al centro	寬版，圖示置中
+Wide, icons on the left	Ancho, iconos a la izquierda	寬版，圖示靠左
+Wide, icons on the right	Ancho, iconos a la derecha	寬版，圖示靠右
+With their names.	Con sus nombres.	含名稱。
+Without other programs	Sin otros programas	不含其他程式
+Caribbean Wave	Caribbean Wave	加勒比浪潮
+Northern Tide	Marea Boreal	北方潮汐
+Reef	Arrecife	珊瑚礁
+Sunset	Atardecer	日落
+Connected	Conectada	已連線
+Open	Abierta	開放
+Secured	Segura	安全
+With an account	Con cuenta	需要帳號
+Caribbean	Caribe	加勒比
+Cocoa	Cacao	可可
+Coral	Coral	珊瑚
+Graphite	Grafito	石墨
+Lavender	Lavanda	薰衣草
+Sand	Arena	沙
+Velora Dark	Velora Dark	Velora Dark
+Velora Light	Velora Light	Velora Light
+Desktop	Escritorio	桌面
+This set	Este grupo	此組
+Allow	Permitir	允許
+It is one of the few that only start with Explorer. Ctrl+Alt+Shift+V brings Velora back.	Es de las pocas que solo arrancan con Explorer. Ctrl+Alt+Mayús+V te devuelve a Velora.	它是少數只能隨檔案總管啟動的程式之一。Ctrl+Alt+Shift+V 可切回 Velora。
+It runs as administrator. Windows can let Velora in: it asks once, and they work everywhere.	Se ejecuta como administrador. Windows puede dar paso a Velora: pregunta una vez y funcionarán en todos.	此程式以系統管理員身分執行。Windows 可以允許 Velora 執行：只會詢問一次，之後快速鍵就能在所有地方使用。
+Neither its app nor the Game Bar work without Explorer. Velora can change to it and open Xbox there. Ctrl+Alt+Shift+V brings Velora back.	Ni su aplicación ni la barra de juegos funcionan sin Explorer. Velora puede cambiar a él y abrir Xbox allí. Ctrl+Alt+Mayús+V te devuelve a Velora.	沒有檔案總管，它的應用程式和遊戲列都無法運作。Velora 可以切換到檔案總管並在那裡開啟 Xbox。Ctrl+Alt+Shift+V 可切回 Velora。
+Switch to Windows	Cambiar a Windows	切換到 Windows
+This app needs the Windows desktop	Esta aplicación necesita el escritorio de Windows	此應用程式需要 Windows 桌面
+Xbox needs the Windows desktop	Xbox necesita el escritorio de Windows	Xbox 需要 Windows 桌面
+Your shortcuts do not reach this program	Tus atajos no llegan a este programa	你的快速鍵無法作用於此程式
+Applications	Aplicaciones	應用程式
+Balance, left and right	Balance, izquierda y derecha	平衡，左與右
+Fewer options	Menos opciones	較少選項
+Input	Entrada	輸入
+Input devices	Dispositivos de entrada	輸入裝置
+More options	Más opciones	更多選項
+Output	Salida	輸出
+Output devices	Dispositivos de salida	輸出裝置
+Sound	Sonido	音效
+Stop trying it	Dejar de probarlo	停止測試
+There is no microphone.	No hay ningún micrófono.	沒有麥克風。
+There is nowhere to play sound.	No hay por dónde sonar.	沒有可以播放聲音的裝置。
+Try the microphone	Probar el micrófono	測試麥克風
+Windows sounds	Sonidos de Windows	Windows 音效
+Do not disturb for an hour	No molestar durante una hora	勿擾一小時
+Do not disturb until I say so	No molestar hasta que lo quite	勿擾模式，直到我關閉為止
+Do not show those of {}	No mostrar los de {}	不顯示 {} 的通知
+Notification settings	Ajustes de notificaciones	通知設定
+now	ahora	現在
+All the windows of an application at once	Todas las ventanas de una aplicación a la vez	一次顯示應用程式的所有視窗
+Click to update	Clic para actualizar	按一下即可更新
+Close {}	Cerrar {}	關閉 {}
+Desktop icons behind the windows	Iconos del escritorio detrás de las ventanas	桌面圖示位於視窗後方
+Desktop {} of {}	Escritorio {} de {}	桌面 {} / {}
+Desktops and open windows	Escritorios y ventanas abiertas	多個桌面與已開啟的視窗
+Do not disturb · Click to turn it off	No molestar · Clic para quitarlo	勿擾模式 · 按一下即可關閉
+Fill the screen	Llenar la pantalla	填滿螢幕
+Hide the icons of other programs	Ocultar los iconos de otros programas	隱藏其他程式的圖示
+Left half	Mitad izquierda	左半邊
+Maximize	Maximizar	最大化
+Maximized windows hide them	Las ventanas maximizadas las esconden	最大化的視窗會將其隱藏
+Minimize	Minimizar	最小化
+Move and resize	Mover y cambiar de tamaño	移動與調整大小
+One window at a time	Una ventana cada vez	一次一個視窗
+Recording · Click to stop	Grabando · Clic para detener	錄製中 · 按一下停止
+Restore	Restaurar	還原
+Right half	Mitad derecha	右半邊
+Settings of stage mode…	Configuración del modo escena…	場景模式設定…
+Show the desktop, or bring the windows back	Mostrar el escritorio, o recuperar las ventanas	顯示桌面，或還原視窗
+Show the icons of other programs	Mostrar los iconos de otros programas	顯示其他程式的圖示
+Show the recent applications	Mostrar las aplicaciones recientes	顯示最近使用的應用程式
+Stage mode	Modo escena	場景模式
+Stage mode · Off	Modo escena · Desactivado	場景模式 · 關
+Stage mode · On	Modo escena · Activado	場景模式 · 開
+Balanced	Equilibrado	平衡
+Battery	Batería	電池
+Best performance	Máximo rendimiento	最佳效能
+Charging	Cargando	充電中
+Charging · full in {}	Cargando · llena en {}	充電中 · {} 後充滿
+Faster, and lasts less	Más rápido, y dura menos	較快，但續航較短
+Lasts longer	Dura más	續航較久
+Mode	Modo	模式
+On battery	Con batería	使用電池
+On battery · about {} left	Con batería · quedan unas {}	電池供電 · 約剩 {}
+Plan	Plan	電源計畫
+Plugged in · Full	Enchufada · Llena	接上電源 · 已充滿
+Plugged in · Not charging	Enchufada · Sin cargar	接上電源 · 未充電
+Power settings	Configuración de energía	電源設定
+Save battery	Ahorrar batería	節省電量
+What Windows recommends	Lo que recomienda Windows	Windows 建議的設定
+A moment…	Un momento…	請稍候…
+Add a device	Añadir un dispositivo	新增裝置
+Adding {}…	Añadiendo {}…	正在新增 {}…
+Bluetooth settings	Configuración de Bluetooth	Bluetooth 設定
+Bluetooth: nothing connected	Bluetooth: nada conectado	Bluetooth：未連接任何裝置
+Bluetooth: off	Bluetooth: apagado	Bluetooth：關閉
+Connect	Conectar	連線
+Disconnect	Desconectar	中斷連線
+Does the device show {}?	¿El dispositivo muestra {}?	裝置是否顯示 {}？
+It connects on its own when it is used.	Se conecta solo al usarlo.	使用時會自動連線。
+It did not work. Is it on and nearby?	No se pudo. ¿Está encendido y cerca?	操作失敗。它是否已開啟且在附近？
+Look again	Buscar otra vez	重新搜尋
+Look for it	Buscarlo	搜尋它
+Looking for devices nearby…	Buscando dispositivos cerca…	正在搜尋附近的裝置…
+No	No	否
+Nothing can be connected while it is off.	Mientras esté apagado no se conecta nada.	關閉時無法連線任何裝置。
+Put it first in pairing mode.	Ponlo antes en modo de emparejamiento.	請先讓它進入配對模式。
+Remove	Quitar	移除
+There is nothing added yet.	Todavía no hay nada añadido.	尚未新增任何裝置。
+There is nothing nearby in pairing mode.	No hay nada cerca en modo de emparejamiento.	附近沒有處於配對模式的裝置。
+To use it again it will have to be added.	Para volver a usarlo habrá que añadirlo otra vez.	若要再次使用，必須重新新增。
+Write this on the device:	Escribe esto en el dispositivo:	請在裝置上輸入：
+Yes	Sí	是
+Add a city to see what time it is there.	Añade una ciudad para ver qué hora es allí.	新增城市即可查看當地時間。
+City	Ciudad	城市
+In {} day	Dentro de {} día	{} 天後
+In {} days	Dentro de {} días	{} 天後
+MMMM yyyy	MMMM 'de' yyyy	yyyy'年'M'月'
+No city with that name.	Ninguna ciudad con ese nombre.	沒有此名稱的城市。
+Set date and time…	Ajustar fecha y hora…	設定日期與時間…
+Today	Hoy	今天
+Tomorrow	Mañana	明天
+Turn pages with the wheel, or drag them	Pasa las hojas con la rueda, o arrástralas	用滾輪翻頁，或拖曳頁面
+Week {} · day {}	Semana {} · día {}	第 {} 週 · 第 {} 天
+World clock	Hora mundial	世界時鐘
+Yesterday	Ayer	昨天
+dddd, MMMM d	dddd d 'de' MMMM	M'月'd'日' dddd
+same time	misma hora	時間相同
+week {}	semana {}	第 {} 週
+{} day ago	Hace {} día	{} 天前
+{} days ago	Hace {} días	{} 天前
+Arrange icons	Organizar iconos	排列圖示
+Change wallpaper…	Cambiar el fondo de pantalla…	變更桌布…
+Large icons	Iconos grandes	大圖示
+Medium icons	Iconos medianos	中圖示
+Open in Terminal	Abrir en Terminal	在終端機中開啟
+Personalize Velora	Personalizar Velora	個人化 Velora
+Refresh	Actualizar	重新整理
+Small icons	Iconos pequeños	小圖示
+Switch to the Windows desktop	Cambiar al escritorio de Windows	切換到 Windows 桌面
+View	Ver	檢視
+Keyboard	Teclado	鍵盤
+Keyboard settings…	Configuración del teclado…	鍵盤設定…
+Mac shortcuts	Atajos de Mac	Mac 快速鍵
+A DNS address is not right.	Una dirección DNS no es correcta.	DNS 位址不正確。
+Address	Dirección	位址
+Address. Empty to let the network give it.	Dirección. Vacía para que la dé la red.	位址。留空即由網路指定。
+All the connections of Windows	Todas las conexiones de Windows	Windows 的所有連線
+Apply	Aplicar	套用
+Assigned	Asignación	已指派
+Automatic	Automática	自動
+Card	Tarjeta	網卡
+Cards	Tarjetas	網卡
+Change…	Cambiar…	變更…
+Connecting…	Conectando…	正在連線…
+DNS, separated by commas. Empty for that of the network.	DNS, separados por comas. Vacío para el de la red.	DNS，以逗號分隔。留空則使用網路的設定。
+Fixed	Fija	固定
+Forget	Olvidar	忘記
+Gateway	Puerta de enlace	閘道
+It needs an account that Windows has to set up.	Necesita una cuenta que debe preparar Windows.	需要 Windows 先設定好的帳號。
+Looking for networks…	Buscando redes…	正在搜尋網路…
+Mask and gateway	Máscara y puerta de enlace	子網路遮罩與閘道
+Not connected	Sin conexión	未連線
+Password	Contraseña	密碼
+Renew	Renovar	更新
+The address is not right.	La dirección no es correcta.	位址不正確。
+The gateway is not right.	La puerta de enlace no es correcta.	閘道不正確。
+The mask is not right.	La máscara no es correcta.	遮罩不正確。
+The password has at least 8 characters.	La contraseña tiene al menos 8 caracteres.	密碼至少需要 8 個字元。
+Turn it on in Settings > Privacy > Location.	Enciéndela en Configuración > Privacidad > Ubicación.	請在設定 > 隱私權 > 位置中開啟。
+Turn off	Desactivar	停用
+Turn on	Activar	啟用
+Windows does not answer about it.	Windows no contesta sobre ella.	Windows 沒有提供此資訊。
+Windows hides the networks while location is off.	Windows esconde las redes con la ubicación apagada.	位置功能關閉時，Windows 會隱藏網路。
+Without an address	Sin dirección	沒有位址
+Clear all	Borrar todo	全部清除
+Do not disturb: they only arrive here.	No molestar: solo llegan aquí.	勿擾模式：通知只會出現在這裡。
+Notifications	Notificaciones	通知
+Show all	Ver todas	顯示全部
+Show less	Ver menos	收合
+There is nothing new.	No hay nada nuevo.	沒有新的通知。
+Windows does not let them be seen.	Windows no deja verlas.	Windows 不允許顯示。
+yesterday	ayer	昨天
+ (plugged in)	 (conectada)	(已接電源)
+Internet access	Acceso a Internet	網際網路存取
+No Internet	Sin Internet	無網際網路
+Volume	Volumen	音量
+Volume: muted	Volumen: silenciado	音量：靜音
+Quit Velora	Salir de Velora	結束 Velora
+Switch to Velora\tCtrl+Alt+Shift+V	Cambiar a Velora\tCtrl+Alt+Mayús+V	切換到 Velora\tCtrl+Alt+Shift+V
+Velora Desktop: click to switch back	Velora Desktop: clic para volver	Velora Desktop：按一下切回
+About This PC	Acerca de este PC	關於此電腦
+Clear Menu	Vaciar menú	清除功能表
+Documents	Documentos	文件
+Force Quit	Forzar cierre	強制結束
+Force quit {}?	¿Forzar el cierre de {}?	要強制結束 {} 嗎？
+Lock Screen	Bloquear pantalla	鎖定畫面
+Log Out	Cerrar sesión	登出
+Log Out {}…	Cerrar sesión de {}…	登出 {}…
+Log out now?	¿Cerrar la sesión ahora?	現在要登出嗎？
+Programs with unsaved work will ask you before closing.	Los programas con trabajo sin guardar te preguntarán antes de cerrarse.	有未儲存內容的程式會在關閉前詢問你。
+Recent Items	Elementos recientes	最近使用的項目
+Restart	Reiniciar	重新啟動
+Restart this PC?	¿Reiniciar este PC?	要重新啟動此電腦嗎？
+Restart…	Reiniciar…	重新啟動…
+Shut Down	Apagar	關機
+Shut Down…	Apagar…	關機…
+Shut down this PC?	¿Apagar este PC?	要關閉此電腦嗎？
+Sleep	Suspender	睡眠
+Store…	Store…	商店…
+System Settings…	Configuración del sistema…	系統設定…
+Task Manager	Administrador de tareas	工作管理員
+You will lose any unsaved changes.	Perderás los cambios que no hayas guardado.	未儲存的變更將會遺失。
+Accept and continue	Aceptar y continuar	接受並繼續
+Do not accept	No aceptar	不接受
+I have read the terms of use and I accept them	He leído las condiciones de uso y las acepto	我已閱讀使用條款並同意
+Only to diagnose the failure, and deleted when it is no longer needed. Without it, Velora asks each time.	Solo para diagnosticar el fallo, y se borra cuando ya no hace falta. Si no, Velora pregunta cada vez.	僅用於診斷錯誤，不再需要時即刪除。若不勾選，Velora 每次都會詢問。
+Send a report on its own when something fails	Enviar un informe automáticamente cuando algo falle	發生錯誤時自動傳送報告
+Terms of use	Condiciones de uso	使用條款
+Velora has not changed anything yet. It begins once you accept them.	Velora todavía no ha cambiado nada. Empezará cuando las aceptes. El texto está en inglés.	Velora 尚未變更任何內容。接受後才會開始。
+Abu Dhabi	Abu Dabi	阿布達比
+Accra	Acra	阿克拉
+Addis Ababa	Adís Abeba	阿迪斯阿貝巴
+Algiers	Argel	阿爾及爾
+Amsterdam	Ámsterdam	阿姆斯特丹
+Anchorage	Anchorage	安克拉治
+Ankara	Ankara	安卡拉
+Asunción	Asunción	亞松森
+Athens	Atenas	雅典
+Atlanta	Atlanta	亞特蘭大
+Auckland	Auckland	奧克蘭
+Baghdad	Bagdad	巴格達
+Bangkok	Bangkok	曼谷
+Barcelona	Barcelona	巴塞隆納
+Beijing	Pekín	北京
+Beirut	Beirut	貝魯特
+Belgrade	Belgrado	貝爾格勒
+Berlin	Berlín	柏林
+Bogotá	Bogotá	波哥大
+Boston	Boston	波士頓
+Brasília	Brasilia	巴西利亞
+Brisbane	Brisbane	布里斯班
+Brussels	Bruselas	布魯塞爾
+Bucharest	Bucarest	布加勒斯特
+Budapest	Budapest	布達佩斯
+Buenos Aires	Buenos Aires	布宜諾斯艾利斯
+Cairo	El Cairo	開羅
+Calgary	Calgary	卡加利
+Cancún	Cancún	坎昆
+Cape Town	Ciudad del Cabo	開普敦
+Caracas	Caracas	卡拉卡斯
+Casablanca	Casablanca	卡薩布蘭卡
+Chicago	Chicago	芝加哥
+Copenhagen	Copenhague	哥本哈根
+Dallas	Dallas	達拉斯
+Delhi	Delhi	德里
+Denver	Denver	丹佛
+Dhaka	Daca	達卡
+Doha	Doha	多哈
+Dubai	Dubái	杜拜
+Dublin	Dublín	都柏林
+Edinburgh	Edimburgo	愛丁堡
+Frankfurt	Fráncfort	法蘭克福
+Geneva	Ginebra	日內瓦
+Guadalajara	Guadalajara	瓜達拉哈拉
+Guatemala City	Ciudad de Guatemala	瓜地馬拉市
+Guayaquil	Guayaquil	瓜亞基爾
+Halifax	Halifax	哈利法克斯
+Hanoi	Hanói	河內
+Havana	La Habana	哈瓦那
+Helsinki	Helsinki	赫爾辛基
+Hong Kong	Hong Kong	香港
+Honolulu	Honolulú	檀香山
+Houston	Houston	休士頓
+Istanbul	Estambul	伊斯坦堡
+Jakarta	Yakarta	雅加達
+Jerusalem	Jerusalén	耶路撒冷
+Johannesburg	Johannesburgo	約翰尼斯堡
+Karachi	Karachi	喀拉蚩
+Kathmandu	Katmandú	加德滿都
+Kinshasa	Kinshasa	金夏沙
+Kuala Lumpur	Kuala Lumpur	吉隆坡
+Kyiv	Kiev	基輔
+La Paz	La Paz	拉巴斯
+Lagos	Lagos	拉哥斯
+Las Palmas	Las Palmas de Gran Canaria	拉斯帕爾馬斯
+Las Vegas	Las Vegas	拉斯維加斯
+Lima	Lima	利馬
+Lisbon	Lisboa	里斯本
+London	Londres	倫敦
+Los Angeles	Los Ángeles	洛杉磯
+Madrid	Madrid	馬德里
+Managua	Managua	馬那瓜
+Manila	Manila	馬尼拉
+Marrakesh	Marrakech	馬拉喀什
+Medellín	Medellín	麥德林
+Melbourne	Melbourne	墨爾本
+Mexico City	Ciudad de México	墨西哥市
+Miami	Miami	邁阿密
+Milan	Milán	米蘭
+Monterrey	Monterrey	蒙特雷
+Montevideo	Montevideo	蒙特維多
+Montreal	Montreal	蒙特婁
+Moscow	Moscú	莫斯科
+Mumbai	Bombay	孟買
+Munich	Múnich	慕尼黑
+Nairobi	Nairobi	奈洛比
+New York	Nueva York	紐約
+Oslo	Oslo	奧斯陸
+Panama City	Ciudad de Panamá	巴拿馬市
+Paris	París	巴黎
+Perth	Perth	伯斯
+Philadelphia	Filadelfia	費城
+Phoenix	Phoenix	鳳凰城
+Prague	Praga	布拉格
+Quito	Quito	基多
+Reykjavik	Reikiavik	雷克雅維克
+Rio de Janeiro	Río de Janeiro	里約熱內盧
+Riyadh	Riad	利雅德
+Rome	Roma	羅馬
+San Francisco	San Francisco	舊金山
+San José	San José	聖荷西
+San Juan	San Juan	聖胡安
+San Pedro Sula	San Pedro Sula	聖佩德羅蘇拉
+San Salvador	San Salvador	聖薩爾瓦多
+Santiago	Santiago de Chile	聖地牙哥
+Santo Domingo	Santo Domingo	聖多明各
+Seattle	Seattle	西雅圖
+Seoul	Seúl	首爾
+Seville	Sevilla	塞維亞
+Shanghai	Shanghái	上海
+Singapore	Singapur	新加坡
+Sofia	Sofía	索非亞
+Stockholm	Estocolmo	斯德哥爾摩
+Sydney	Sídney	雪梨
+São Paulo	São Paulo	聖保羅
+Taipei	Taipéi	台北
+Tegucigalpa	Tegucigalpa	德古斯加爾巴
+Tehran	Teherán	德黑蘭
+Tel Aviv	Tel Aviv	特拉維夫
+Tijuana	Tijuana	提華納
+Tokyo	Tokio	東京
+Toronto	Toronto	多倫多
+Tunis	Túnez	突尼斯
+UTC	UTC	UTC
+Valencia	Valencia	瓦倫西亞
+Vancouver	Vancouver	溫哥華
+Vienna	Viena	維也納
+Warsaw	Varsovia	華沙
+Washington	Washington	華盛頓
+Zurich	Zúrich	蘇黎世
+Dock settings	Configuración del Dock	Dock 設定
+Empty Recycle Bin	Vaciar papelera de reciclaje	清空資源回收筒
+Hide when a window covers it	Ocultar cuando una ventana lo tape	被視窗遮住時隱藏
+Keep in Dock	Mantener en el Dock	保留在 Dock 中
+New window	Nueva ventana	新視窗
+Open file location	Abrir ubicación del archivo	開啟檔案位置
+Open in Files	Abrir en Files	在 Files 中開啟
+Quit {}	Salir de {}	結束 {}
+Recycle Bin	Papelera de reciclaje	資源回收筒
+Remove from Dock	Quitar del Dock	從 Dock 移除
+Windows File Explorer	Explorador de archivos de Windows	Windows 檔案總管
+This folder is empty.	Esta carpeta está vacía.	此資料夾是空的。
+Home	Inicio	常用
+Search	Buscar	搜尋
+Back	Atrás	返回
+Date modified	Fecha de modificación	修改日期
+Folders above	Carpetas de arriba	上層資料夾
+Forward	Adelante	前進
+Location	Ubicación	位置
+Name	Nombre	名稱
+New tab	Pestaña nueva	新索引標籤
+No items match your search.	Ningún elemento coincide con la búsqueda.	沒有符合搜尋的項目。
+Size	Tamaño	大小
+Type	Tipo	類型
+Up one folder	Subir una carpeta	上一層資料夾
+Working on it…	En proceso…	處理中…
+item	elemento	個項目
+items	elementos	個項目
+{} free of {}	{} libres de {}	{} 可用，共 {}
+{} selected	{} seleccionado	已選取 {} 項
+{} selected	{} seleccionados	已選取 {} 項
+Devices and drives	Dispositivos y unidades	裝置和磁碟機
+Quick access	Acceso rápido	快速存取
+Recent	Recientes	最近
+Ascending	Ascendente	遞增
+Copy path	Copiar ruta	複製路徑
+Descending	Descendente	遞減
+Details	Detalles	詳細資料
+Empty Recycle Bin	Vaciar papelera	清空資源回收筒
+Extra large icons	Iconos muy grandes	特大圖示
+Folder	Carpeta	資料夾
+New	Nuevo	新增
+New folder	Nueva carpeta	新增資料夾
+New text document	Nuevo documento de texto	新增文字文件
+Open in Windows File Explorer	Abrir en el Explorador de Windows	在 Windows 檔案總管中開啟
+Open in new tab	Abrir en una pestaña nueva	在新索引標籤中開啟
+Open in new window	Abrir en una ventana nueva	在新視窗中開啟
+Pin to the sidebar	Anclar al menú lateral	釘選到側邊欄
+Properties	Propiedades	內容
+Select all	Seleccionar todo	全選
+Sort	Ordenar	排序
+Sort by	Ordenar por	排序方式
+Text document	Documento de texto	文字文件
+Unpin from the sidebar	Desanclar del menú lateral	從側邊欄取消釘選
+It closed without answering.	Se cerró sin contestar.	已關閉，未回應。
+it is not installed.	no está instalado.	尚未安裝。
+Something in Windows did not let the installer open.	Algo en Windows no dejó abrirse al instalador.	Windows 中有某項設定，不允許安裝程式開啟。
+Velora could not be installed	No se pudo instalar Velora	無法安裝 Velora
+Velora needs Windows 11, or an up to date Windows 10.	Velora necesita Windows 11, o Windows 10 actualizado.	Velora 需要 Windows 11，或已更新的 Windows 10。
+Activity	Actividad	活動
+All	Todos	全部
+Available	Disponible	可用
+Base speed	Velocidad base	基本速度
+Committed	Confirmada	已認可
+Compressed	Comprimida	已壓縮
+Computing	Cálculo	運算
+Copying	Copias	複製
+Cores	Núcleos	核心
+Disk	Disco	磁碟
+Each core	Por núcleo	每個核心
+Fan	Ventilador	風扇
+Free	Libre	可用
+GPU memory	Mem. GPU	GPU 記憶體
+Group by application	Agrupar por aplicación	依應用程式分組
+Handles	Identificadores	控制代碼
+In use	En uso	使用中
+Kept by the system	Del sistema	系統保留
+Kept in case	Guardada por si acaso	保留備用
+Kind	Tipo	類型
+L3 cache	Caché L3	L3 快取
+Memory speed	Velocidad de la memoria	記憶體速度
+Mine	Míos	我的
+Nothing matches.	Nada coincide.	沒有符合的項目。
+On for	Encendido	已開機
+Playing video	Ver vídeo	播放影片
+Power	Consumo	功耗
+Processes	Procesos	處理程序
+Read and written	Lectura y escritura	讀取與寫入
+Reading	Lectura	讀取
+Recording video	Grabar vídeo	錄製影片
+Shared memory	Memoria compartida	共用記憶體
+Slots used	Ranuras usadas	已使用插槽
+Speed	Velocidad	速度
+Summary	Resumen	摘要
+Temperature	Temperatura	溫度
+Temperatures	Temperaturas	溫度
+The temperature comes from {}.	La temperatura viene de {}.	溫度來源：{}。
+There is no graphics card to look at.	No hay ninguna tarjeta gráfica que mirar.	沒有可檢視的顯示卡。
+Threads	Hilos	執行緒
+Use	Uso	使用率
+Using the most	Lo que más consume	使用最多
+Whole	Total	整體
+Windows does not give it	Windows no la da	Windows 未提供此資訊
+Windows does not give the temperature of this processor. With HWiNFO (shared memory) or Core Temp open, it shows here.	Windows no da la temperatura de este procesador. Con HWiNFO (memoria compartida) o Core Temp abierto, aparece aquí.	Windows 未提供此處理器的溫度。開啟 HWiNFO（共用記憶體）或 Core Temp 後，會顯示在這裡。
+Writing	Escritura	寫入
+Your modules are made for {} MHz and run at {}. It is turned on in the BIOS, as XMP or DOCP.	Tus módulos son de {} MHz y van a {}. Se activa en la BIOS, con el nombre de XMP o DOCP.	你的記憶體模組額定為 {} MHz，實際運行於 {}。需要在 BIOS 中開啟，名稱為 XMP 或 DOCP。
+threads	hilos	執行緒
+Compressed memory	Memoria comprimida	壓縮記憶體
+System	Sistema	系統
+Continue	Continuar	繼續
+Copy its details	Copiar sus datos	複製其詳細資料
+Everything at a glance	Todo de un vistazo	一覽所有資訊
+Find a process	Buscar un proceso	尋找處理程序
+Find out what it is	Averiguar qué es	了解這是什麼
+Force it	Forzar cierre	強制關閉
+Force it and all it started	Forzar el cierre de todo lo que abrió	強制關閉它及其啟動的所有項目
+Force to close	Forzar cierre	強制關閉
+Force {} to close?	¿Forzar el cierre de {}?	要強制關閉 {} 嗎？
+It is {} process.	Es {} proceso.	這是 {} 個處理程序。
+It is {} processes.	Son {} procesos.	這是 {} 個處理程序。
+Monitor	Monitor	監視器
+Open file location	Abrir la ubicación del archivo	開啟檔案位置
+What is not saved will be lost.	Se perderá lo que no esté guardado.	未儲存的內容將會遺失。
+Windows can close it as an administrator, once you allow it.	Windows puede cerrarlo como administrador, si se lo permites.	允許後，Windows 可以用系統管理員身分將其關閉。
+{} has more rights than you	{} tiene más permisos que tú	{} 的權限高於你
+# Welcome to Notes\n\nThe first line is the title. Everything is saved as you write.\n\n## Try it\n\n- [x] Open Notes\n- [ ] Write `[]` and a space for a list like this one\n- [ ] Write #something to give a note a tag\n- [ ] Paste a picture, or drop a file here\n- [ ] Write 12*3= and see what happens\n\n> The Aa button has titles, lists, quotes and the highlighter.	# Te damos la bienvenida a Notes\n\nLa primera línea es el título. Todo se guarda mientras escribes.\n\n## Pruébalo\n\n- [x] Abrir Notes\n- [ ] Escribir `[]` y un espacio para una lista como esta\n- [ ] Escribir #algo para ponerle una etiqueta a una nota\n- [ ] Pegar una imagen o soltar aquí un archivo\n- [ ] Escribir 12*3= y ver qué pasa\n\n> El botón Aa tiene títulos, listas, citas y el resaltador.	# 歡迎使用 Notes\n\n第一行是標題。寫的同時會自動儲存。\n\n## 試試看\n\n- [x] 開啟 Notes\n- [ ] 輸入 `[]` 加一個空格，即可建立這樣的清單\n- [ ] 輸入 #某事，即可為筆記加上標籤\n- [ ] 貼上圖片，或把檔案拖到這裡\n- [ ] 輸入 12*3= 看看會發生什麼\n\n> Aa 按鈕包含標題、清單、引言和螢光筆。
+A note…	Una nota…	筆記…
+A password for your locked notes	Una contraseña para tus notas bloqueadas	上鎖筆記的密碼
+Accept	Aceptar	接受
+Address of the link	Dirección del enlace	連結位址
+All notes	Todas las notas	所有筆記
+As a list	Como lista	清單檢視
+As pages	Como páginas	頁面檢視
+Block quote	Cita	引用
+Body	Cuerpo	內文
+Bulleted list	Lista con viñetas	項目符號清單
+By their title	Por título	依標題
+By when they changed	Por fecha de cambio	依修改時間
+By when they were written	Por fecha de creación	依建立時間
+Checklist	Lista de tareas	核取方塊清單
+Choose a note, or write a new one.	Elige una nota o escribe una nueva.	選擇筆記，或寫一則新的。
+Close the locked notes	Cerrar las notas bloqueadas	關閉上鎖的筆記
+Column at the left	Columna a la izquierda	左側欄
+Column at the right	Columna a la derecha	右側欄
+Copy the link	Copiar el enlace	複製連結
+Cut	Cortar	剪下
+Dashed list	Lista con guiones	破折號清單
+Delete	Eliminar	刪除
+Delete all these notes for ever?	¿Eliminar todas estas notas para siempre?	要永久刪除所有這些筆記嗎？
+Delete for ever	Eliminar para siempre	永久刪除
+Delete the column	Eliminar la columna	刪除欄
+Delete the folder “{}”?	¿Eliminar la carpeta «{}»?	要刪除資料夾「{}」嗎？
+Delete the row	Eliminar la fila	刪除列
+Delete this note for ever?	¿Eliminar esta nota para siempre?	要永久刪除此筆記嗎？
+Duplicate	Duplicar	複製
+Empty it	Vaciar	清空
+Export as	Exportar como	匯出為
+Find in the note	Buscar en la nota	在筆記中尋找
+Folders	Carpetas	資料夾
+Format	Formato	格式
+Heading	Encabezado	標題
+Highlight	Resaltar	反白
+Hint, if you want one	Pista, si quieres	提示（選填）
+Hint:	Pista:	提示：
+In groups by date	Agrupar por fecha	依日期分組
+It cannot be recovered afterwards.	Después no se podrá recuperar.	之後無法復原。
+It could not be exported	No se pudo exportar	無法匯出
+It is not there	No está	找不到
+It is the same for all. If you forget it, nobody can open them.	Es la misma para todas. Si la olvidas, nadie podrá abrirlas.	所有筆記使用同一組密碼。若忘記密碼，任何人都無法開啟。
+It may be among those recently deleted.	Puede que esté entre las eliminadas recientemente.	可能在最近刪除的項目中。
+It needs at least four characters.	Necesita al menos cuatro caracteres.	至少需要四個字元。
+Its notes go with those recently deleted, where they stay for 30 days.	Sus notas pasan a las eliminadas recientemente, donde se quedan 30 días.	其中的筆記會移至最近刪除的項目，並保留 30 天。
+Large	Grande	大
+Link to a note	Enlazar con una nota	連結至筆記
+Link…	Enlace…	連結…
+Lock	Bloquear	上鎖
+Lock with a password	Bloquear con contraseña	以密碼鎖定
+Locked	Bloqueada	已上鎖
+Locked notes only have text	Las notas bloqueadas solo llevan texto	上鎖的筆記只能包含文字
+Markdown	md	Markdown
+Medium	Mediana	中
+Microsoft Edge is needed to make a PDF.	Hace falta Microsoft Edge para crear un PDF.	需要 Microsoft Edge 才能建立 PDF。
+Mint	Menta	薄荷綠
+Monospaced	Monoespaciado	等寬
+More	Más	更多
+Move those done to the end	Mover las hechas al final	將已完成的項目移到最後
+Move to	Mover a	移至
+New folder	Carpeta nueva	新增資料夾
+New folder inside	Nueva carpeta dentro	在內部新增資料夾
+New note	Nota nueva	新增筆記
+Next	Siguiente	下一個
+No additional text	Sin texto adicional	無額外文字
+None	Ninguno	無
+Note	Nota	筆記
+Notes	Notas	筆記
+Nothing was found.	No se encontró nada.	找不到任何結果。
+Numbered list	Lista numerada	編號清單
+Open the link	Abrir el enlace	開啟連結
+Order	Orden	排序
+PDF	pdf	PDF
+Paste without format	Pegar sin formato	貼上但不含格式
+Picture or file	Imagen o archivo	圖片或檔案
+Pictures and files would be left where anybody can open them.	Las imágenes y los archivos quedarían donde cualquiera puede abrirlos.	圖片和檔案將留在任何人都能開啟的地方。
+Pin	Fijar	釘選
+Pinned	Fijadas	已釘選
+Previous	Anterior	上一個
+Previous 30 days	30 días anteriores	前 30 天
+Previous 7 days	7 días anteriores	前 7 天
+Recently deleted	Eliminadas recientemente	最近刪除
+Recover	Recuperar	復原
+Rename	Cambiar nombre	重新命名
+Replace all	Reemplazar todo	全部取代
+Replace with	Reemplazar por	取代為
+Row above	Fila encima	上方列
+Row below	Fila debajo	下方列
+Save as…	Guardar como…	另存新檔…
+Search	Búsqueda	搜尋
+Show in its folder	Mostrar en su carpeta	在其資料夾中顯示
+Small	Pequeña	小
+Strikethrough	Tachado	刪除線
+Subheading	Subtítulo	副標題
+Table	Tabla	表格
+Tags	Etiquetas	標籤
+Take it out	Sacarla	移出
+Take the link out	Quitar el enlace	移除連結
+Take the lock out	Quitar el bloqueo	解除鎖定
+Take the lock out of this one	Quitar el bloqueo de esta	解除此筆記的鎖定
+That is not the password.	Esa no es la contraseña.	密碼不正確。
+That note is not there any more	Esa nota ya no está	該筆記已不存在
+The same again	Otra vez la misma	再輸入一次
+There are no notes here.	Aquí no hay notas.	這裡沒有筆記。
+They are not the same.	No son iguales.	兩次輸入不一致。
+They cannot be recovered afterwards.	Después no se podrán recuperar.	之後無法復原。
+This note is locked	Esta nota está bloqueada	此筆記已上鎖
+Title	Título	標題
+Turn into text	Convertir en texto	轉換為文字
+Underline	Subrayado	底線
+Unpin	Dejar de fijar	取消釘選
+Web page	Página web	網頁
+{} day left	Queda {} día	剩 {} 天
+{} days left	Quedan {} días	剩 {} 天
+Author	Autor	作者
+Auto levels	Niveles automáticos	自動色階
+Changed	Modificado	修改時間
+Colour inside	Color de relleno	內部顏色
+Colour of lines	Color de las líneas	線條顏色
+Colour of the highlighter	Color del resaltador	螢光筆顏色
+Copy the address	Copiar la dirección	複製位址
+Create a signature…	Crear una firma…	建立簽名…
+Created	Creado	建立時間
+Dashed	Discontinua	虛線
+Drop a PDF or some pictures here	Suelta aquí un PDF o unas imágenes	將 PDF 或圖片拖曳到此處
+Edited	Editado	已編輯
+Find	Buscar	尋找
+Go	Ir	前往
+How text is written	Cómo se escribe el texto	文字的書寫方式
+Keywords	Palabras clave	關鍵字
+Looking…	Buscando…	搜尋中…
+Made with	Creado con	製作工具
+Only for pictures	Solo para imágenes	僅適用於圖片
+Opacity	Opacidad	不透明度
+Open…	Abrir…	開啟…
+PDF made by	PDF hecho por	PDF 製作者
+Page {}	Página {}	頁面 {}
+Page {} of {}	Página {} de {}	第 {} 頁，共 {} 頁
+Pages	Páginas	頁面
+Picture {} of {}	Imagen {} de {}	第 {} 張圖片，共 {} 張
+Press on a colour and drag to take more of what looks like it	Pulsa sobre un color y arrastra para abarcar más parecidos	按住某個顏色並拖曳，以選取更多相似的顏色
+Reset all	Restablecer todo	全部重設
+Search the web	Buscar en la web	搜尋網路
+Shapes	Formas	形狀
+Sign	Firmar	簽名
+Subject	Asunto	主旨
+Thickness of lines	Grosor de las líneas	線條粗細
+What the side bar shows	Qué muestra la barra lateral	側邊欄顯示的內容
+What you highlight and the notes you write will be here.	Aquí estará lo que resaltes y las notas que escribas.	你標示的內容與撰寫的註解都會顯示在這裡。
+page {}	página {}	第 {} 頁
+result	resultado	個結果
+results	resultados	個結果
+the colour	el color	顏色
+{} puts a bookmark on the page that is seen.	{} pone un marcador en la página que se ve.	{} 正在為目前可見的頁面加入書籤。
+Adjust	Ajustar	調整
+Adjust size	Ajustar tamaño	調整大小
+All the pages	Todas las páginas	所有頁面
+Clear	Borrar	清除
+Do not save	No guardar	不儲存
+Done	Listo	完成
+Draw your signature	Dibuja tu firma	畫出你的簽名
+Export	Exportar	匯出
+Export…	Exportar…	匯出…
+From 1 to 16384 pixels on each side.	De 1 a 16384 píxeles por cada lado.	每邊需介於 1 到 16384 像素之間。
+Go to page	Ir a la página	前往頁面
+Height	Alto	高度
+If you do not save them, they will be lost.	Si no los guardas, se perderán.	若不儲存，內容將會遺失。
+In percentage	En porcentaje	依百分比
+Keep the proportions	Mantener las proporciones	保持比例
+Now:	Ahora:	目前：
+OK	Aceptar	確定
+Resolution	Resolución	解析度
+Save the changes?	¿Guardar los cambios?	要儲存變更嗎？
+That is not it.	No es esa.	密碼不正確。
+That size cannot be	Ese tamaño no es posible	無法使用此大小
+This document has a password	Este documento tiene contraseña	此文件有密碼
+What is written on the pages can still be changed later.	Lo que está escrito en las páginas se podrá cambiar después.	頁面上的內容之後仍可修改。
+Width	Ancho	寬度
+pixels	píxeles	像素
+the size	el tamaño	大小
+Allowed	Permitido	允許
+Changing it	Cambiarlo	變更
+Copying	Copiar	複製
+Document	Documento	文件
+Exporting…	Exportando…	正在匯出…
+Hide it for good?	¿Ocultarlo para siempre?	要永久隱藏嗎？
+If you save your changes, the signature will not be valid any more. You can save a copy instead.	Si guardas los cambios, la firma dejará de ser válida. También puedes guardar una copia.	若儲存變更，簽名將不再有效。你也可以改為儲存副本。
+It cannot be copied	No se puede copiar	無法複製
+It could not be copied	No se pudo copiar	無法複製
+It could not be inserted	No se pudo insertar	無法插入
+It could not be printed	No se pudo imprimir	無法列印
+It could not be saved	No se pudo guardar	無法儲存
+It has a password.	Tiene contraseña.	此檔案有密碼。
+It has one	Tiene	有
+It is not a PDF, or it is damaged.	No es un PDF o está dañado.	不是 PDF，或檔案已損壞。
+It is signed. Saving changes will break the signature.	Está firmado. Si guardas cambios, la firma dejará de valer.	已簽名。儲存變更將使簽名失效。
+None	Ninguna	無
+Not allowed	No permitido	不允許
+PDFs and pictures	PDF e imágenes	PDF 與圖片
+Pictures	Imágenes	圖片
+Printing…	Imprimiendo…	正在列印…
+Save anyway	Guardar igualmente	仍要儲存
+Signature	Firma	簽名
+Size of this page	Tamaño de esta página	此頁大小
+The PDF engine is missing: velora-pdfium.dll.	Falta el motor de PDF: velora-pdfium.dll.	缺少 PDF 引擎：velora-pdfium.dll。
+The pages with something hidden will be saved as pictures. What is below cannot be recovered, not even here, and the rest of their text cannot be selected.	Las páginas con algo oculto se guardarán como imágenes. Lo que hay debajo no se podrá recuperar y el resto de su texto no se podrá seleccionar.	含有隱藏內容的頁面將以圖片儲存。被遮蓋的內容無法復原，連這裡也不行，且其餘文字也無法選取。
+This document is signed	Este documento está firmado	此文件已簽名
+Where	Ubicación	位置
+Whoever made this document does not allow it.	Quien hizo este documento no lo permite.	製作此文件的人不允許這樣做。
+page	página	頁面
+pages	páginas	頁
+the cut	el corte	剪下
+the insertion	la inserción	插入
+It has a password	Tiene contraseña	有密碼
+Open with {}	Abrir con {}	以 {} 開啟
+Hexagon	Hexágono	六角形
+Highlight	Resaltado	螢光標示
+Oval	Óvalo	橢圓
+Rectangle	Rectángulo	矩形
+Redaction	Censura	遮蔽
+Rounded rectangle	Rectángulo redondeado	圓角矩形
+Sketch	Dibujo	素描
+Speech bubble	Bocadillo	對話框
+Star	Estrella	星形
+Actual size	Tamaño real	實際大小
+Adjust colour	Ajustar color	調整顏色
+Adjust size…	Ajustar tamaño…	調整大小…
+Bookmark this page	Poner un marcador	為此頁加上書籤
+Bookmarks	Marcadores	書籤
+Contact sheet	Hoja de contactos	縮圖總覽
+Continuous	Desplazamiento continuo	連續
+Copy the file	Copiar el archivo	複製檔案
+Crop	Recortar	裁剪
+Find next	Buscar siguiente	尋找下一個
+Find previous	Buscar anterior	尋找上一個
+First page	Primera página	第一頁
+Fit in the window	Ajustar a la ventana	符合視窗大小
+Fit the width	Ajustar al ancho	符合寬度
+Flip horizontally	Voltear en horizontal	水平翻轉
+Flip vertically	Voltear en vertical	垂直翻轉
+Full screen	Pantalla completa	全螢幕
+Go to page…	Ir a la página…	前往頁面…
+Hide the side bar	Ocultar la barra lateral	隱藏側邊欄
+Highlight the text	Resaltar el texto	為文字加螢光標示
+Highlighter	Resaltador	螢光筆
+Highlights and notes	Resaltados y notas	螢光標示與註解
+Insert a blank page	Insertar una página en blanco	插入空白頁
+Insert pages from a file…	Insertar páginas de un archivo…	從檔案插入頁面…
+Inspector	Información	資訊
+Last page	Última página	最後一頁
+Magnifier	Lupa	放大鏡
+Make a colour see-through	Hacer transparente un color	讓一種顏色透明
+Markup tools	Herramientas de marcación	標記工具
+Move to the Recycle Bin	Mover a la papelera	移至資源回收筒
+Next page	Página siguiente	下一頁
+Next picture	Imagen siguiente	下一張圖片
+Open with	Abrir con	開啟方式
+Preview settings	Ajustes de Preview	預覽設定
+Previous page	Página anterior	上一頁
+Previous picture	Imagen anterior	上一張圖片
+Print…	Imprimir…	列印…
+Redact: hide for good	Censurar: ocultar para siempre	遮蔽：永久隱藏
+Rotate left	Girar a la izquierda	向左旋轉
+Rotate right	Girar a la derecha	向右旋轉
+Save these pages in another PDF…	Guardar estas páginas en otro PDF…	將這些頁面儲存為另一個 PDF…
+Select an area	Seleccionar una zona	選取區域
+Select text	Seleccionar texto	選取文字
+Show in Files	Mostrar en Files	在 Files 中顯示
+Side bar	Barra lateral	側邊欄
+Single page	Una página	單頁
+Sketch	Dibujar	繪製
+Slideshow	Presentación	投影片放映
+Strike the text through	Tachar el texto	為文字加刪除線
+Table of contents	Índice	目錄
+Two pages	Dos páginas	雙頁
+Underline the text	Subrayar el texto	為文字加底線
+What was found	Lo encontrado	搜尋結果
+Zoom in	Acercar	放大
+Zoom out	Alejar	縮小
+Zoom to the selection	Ampliar la selección	放大至選取範圍
+The picture is too large to be changed: at most, 16384 pixels on a side.	La imagen es demasiado grande para cambiarla: como mucho, 16384 píxeles de lado.	圖片太大，無法變更：每邊最多 16384 像素。
+The printer does not answer.	La impresora no responde.	印表機沒有回應。
+The printer stopped.	La impresora se ha detenido.	印表機已停止。
+The file is damaged.	El archivo está dañado.	檔案已損壞。
+Windows needs an extension from its store to open this kind of picture.	Windows necesita una extensión de su tienda para abrir este tipo de imagen.	Windows 需要從應用程式商店安裝擴充功能，才能開啟這種圖片。
+Highlights	Luces	亮部
+Saturation	Saturación	飽和度
+Sepia	Sepia	棕褐色
+Shadows	Sombras	暗部
+Sharpness	Nitidez	銳利度
+Tint	Matiz	色調
+Preview	Preview	預覽
+the crop	el recorte	裁剪
+the deletion	la eliminación	刪除
+the erasing	el borrado	擦除
+the flip	el volteo	翻轉
+the move	el movimiento	移動
+the style	el estilo	樣式
+the turn	el giro	旋轉
+the typing	lo escrito	輸入
+Creativity	Creatividad	創意
+Development	Desarrollo	開發
+Entertainment	Entretenimiento	娛樂
+Games	Juegos	遊戲
+Other	Otras	其他
+Productivity	Productividad	生產力
+Social	Social	社交
+Utilities	Utilidades	公用程式
+All	Todas	全部
+Archives	Comprimidos	壓縮檔
+Ask {}, or give it the task	Preguntar o encargar a {}	詢問 {}，或交付任務
+Audio	Audio	音訊
+Best match	Mejor resultado	最佳結果
+Code	Código	程式碼
+Earlier	Anteriores	較早
+Enter to copy	Intro para copiar	按 Enter 複製
+Files and folders	Archivos y carpetas	檔案與資料夾
+It could not finish	No pudo terminar	無法完成
+It needs your permission	Necesita tu permiso	需要你的許可
+It needs your permission:	Necesita tu permiso:	需要你的許可：
+Other	Otros	其他
+Programs	Programas	程式
+Result	Resultado	結果
+Search the web for “{}”	Buscar «{}» en la web	在網路上搜尋「{}」
+Shift+Enter: leave it working and go on	Mayús+Intro: dejarla trabajando y seguir	Shift+Enter：讓它在背景執行並繼續
+Stopped	Detenida	已停止
+Suggested	Sugeridas	建議
+Tasks	Tareas	任務
+Thinking…	Pensando…	思考中…
+Videos	Vídeos	影片
+{} ago	hace {}	{} 前
+Allow in this conversation	Permitir en esta conversación	在此對話中允許
+Could not:	No pudo:	無法：
+Do not allow	No permitir	不允許
+Edited	Modificó	已編輯
+Editing	Modificando	編輯中
+It could not finish.	No pudo terminar.	無法完成。
+Looked for	Buscó	已尋找
+Looked up:	Consultó en la web:	已查詢：
+Looking for	Buscando	正在尋找
+Looking up:	Consultando en la web:	正在查詢：
+Not allowed:	No permitido:	不允許：
+Ran:	Ejecutó:	已執行：
+Read	Leyó	已讀取
+Reading	Leyendo	讀取中
+Running:	Ejecutando:	執行中：
+Stopped	Detenido	已停止
+Used	Usó	已使用
+Using	Usando	使用中
+With another agent:	Con otro agente:	與其他代理：
+step	paso	步驟
+steps	pasos	步驟
+{} wants help from another agent	{} quiere ayuda de otro agente	{} 想請另一個代理協助
+{} wants to change a file	{} quiere modificar un archivo	{} 想要修改檔案
+{} wants to look something up on the web	{} quiere consultar la web	{} 想要在網路上查詢資訊
+{} wants to read	{} quiere leer	{} 想要讀取
+{} wants to run a command	{} quiere ejecutar un comando	{} 想要執行一個指令
+{} wants to search	{} quiere buscar	{} 想要搜尋
+{} wants to use a tool	{} quiere usar una herramienta	{} 想要使用一個工具
+All	Todo	全部
+Another folder…	Otra carpeta…	其他資料夾…
+As it is set	El que tenga puesto	依已設定的
+Ask {} or give it a task	Pregunta o encarga algo a {}	詢問 {} 或交付任務
+By category	Por categoría	依類別
+By name	Por nombre	依名稱
+Category	Categoría	類別
+Effort	Esfuerzo	投入程度
+Failed	Falló	失敗
+Greatest	Máximo	最高
+Grid	Cuadrícula	格狀
+High	Alto	高
+Its model	Su modelo	其模型
+List	Lista	清單
+Low	Bajo	低
+Medium	Medio	中
+Model	Modelo	模型
+No agent is installed	No hay ningún agente instalado	未安裝任何代理
+Only asks for administrator	Solo pregunta si es de administrador	僅在需要系統管理員時詢問
+Reading your files for the first time…	Leyendo tus archivos por primera vez…	首次讀取你的檔案…
+Ready	Lista	就緒
+Remove from the list	Quitar de la lista	從清單移除
+Run as administrator	Ejecutar como administrador	以系統管理員身分執行
+Search applications	Buscar aplicaciones	搜尋應用程式
+Search files and folders	Buscar archivos y carpetas	搜尋檔案與資料夾
+Settings…	Configuración…	設定…
+Stop	Detener	停止
+Switch	Cambiar	切換
+Tell {} more	Dile algo más a {}	告訴 {} 更多資訊
+The one it has set	El que tenga puesto	已設定的模型
+Very high	Muy alto	極高
+Waiting for you	Te espera	等待你
+Without asking	Sin preguntar	不經詢問
+Working	Trabajando	處理中
+You can switch now and come back with Ctrl+Alt+Shift+V.	Puedes cambiar ahora y volver con Ctrl+Alt+Mayús+V.	現在可以切換，之後用 Ctrl+Alt+Shift+V 切回。
+{} needs the Windows desktop	{} necesita el escritorio de Windows	{} 需要 Windows 桌面
+Advanced	Avanzado	進階
+My own	A mi manera	自訂
+Simple	Simple	簡易
+Windows has its transparency effects off, so nothing is transparent.	Windows tiene apagados los efectos de transparencia, así que nada se verá transparente.	Windows 已關閉透明效果，因此不會有任何透明效果。
+A bar at the top, a Dock at the bottom, and everything else a key away.	Una barra arriba, un Dock abajo y lo demás a una tecla.	上方是工具列，下方是 Dock，其餘功能只需一個按鍵。
+All your windows and desktops. Drag a window onto one of the desktops to send it there.	Todas tus ventanas y escritorios. Arrastra una ventana a uno de los escritorios para enviarla allí.	所有視窗與桌面。將視窗拖曳到其中一個桌面即可移過去。
+Also for programmers, with graphs, dates, currencies and units.	También para programadores, con gráficas, fechas, monedas y unidades.	也適合程式設計師，可計算圖表、日期、貨幣與單位。
+Apps that come with it	Las aplicaciones que incluye	隨附的應用程式
+Back to Windows	Volver a Windows	返回 Windows
+Clock and notifications	Reloj y notificaciones	時鐘與通知
+Drag a window to a side for half of the screen, to a corner for a quarter, or to the top for more layouts.	Arrastra una ventana a un lado para que ocupe media pantalla, a una esquina para un cuarto, o arriba para más formas.	將視窗拖到一側可佔半個螢幕，拖到角落可佔四分之一，拖到上方則有更多版面配置。
+Each one has its own windows. These keys go to the next one, and with ← to the one before.	Cada uno tiene sus ventanas. Estas teclas llevan al siguiente, y con ← al anterior.	每個桌面都有自己的視窗。這些按鍵會切到下一個，搭配 ← 則切到上一個。
+Every app you have, sorted by kind. It is also the first icon of the Dock.	Todas tus aplicaciones, ordenadas por tipo. También es el primer icono del Dock.	你擁有的所有應用程式，依類型排列。也是 Dock 的第一個圖示。
+Everything at once	Todo a la vista	一次檢視全部
+Finds apps and files, calculates and converts units. Press Tab in it to ask an AI agent.	Encuentra aplicaciones y archivos, calcula y convierte unidades. Con Tab le preguntas a un agente de IA.	可搜尋應用程式與檔案、進行計算並換算單位。在其中按 Tab 即可詢問 AI 代理。
+First, choose how it looks. You can change it later in Settings.	Primero, elige cómo se ve. Puedes cambiarlo después en Configuración.	首先，選擇外觀。之後可以在設定中變更。
+Folders in tabs, with your usual right-click menu.	Carpetas en pestañas, con tu menú de clic derecho de siempre.	以索引標籤開啟資料夾，並保留你習慣的右鍵選單。
+Folders, checklists, tables and pictures, saved as you write.	Carpetas, listas de tareas, tablas e imágenes, guardadas mientras escribes.	資料夾、核取清單、表格與圖片，寫的同時自動儲存。
+From app to app	De una aplicación a otra	應用程式之間切換
+Go from one to another with the keyboard or with the mouse.	Pasa de unos a otros con el teclado o con el ratón.	可用鍵盤或滑鼠在它們之間切換。
+Goes through them one by one, with the key above Tab. Keep it down to see them all.	Las recorre una a una, con la tecla que está sobre Tab. Mantenla para verlas todas.	按鍵位於 Tab 上方，可逐一切換這些視窗。按住即可看到全部。
+Goes to the desktop of Windows, and comes back, whenever you want.	Va al escritorio de Windows, y vuelve, cuando quieras.	隨時可前往 Windows 桌面，也可再返回。
+Hold it against the edge of the screen for a moment, and it goes with you to the next desktop.	Sostenla un momento contra el borde de la pantalla y pasa contigo al escritorio siguiente.	將視窗靠在螢幕邊緣停留片刻，它就會跟著你到下一個桌面。
+Launcher	Lanzador	啟動器
+Light or dark, as Windows	Claro u oscuro, como Windows	淺色或深色，與 Windows 相同
+One icon for each app. Keep the first key down and press ↓ to see the windows of the chosen one.	Un icono por aplicación. Sin soltar la primera tecla, pulsa ↓ para ver las ventanas de la elegida.	每個應用程式一個圖示。按住第一個按鍵並按 ↓，即可查看所選應用程式的視窗。
+Out of the way	Todo a un lado	收到一旁
+PDFs and pictures: read them, mark them, sign them.	PDF e imágenes: para leerlos, marcarlos y firmarlos.	PDF 與圖片：可閱讀、標記與簽名。
+Photos, videos and QR codes.	Fotos, vídeos y códigos QR.	照片、影片與 QR Code。
+Pictures of the screen to draw on, and video.	Imágenes de la pantalla para dibujar encima, y vídeo.	可在螢幕截圖上繪製，也可錄製影片。
+PowerShell with the look of Linux, in tabs and panes.	PowerShell con el aspecto de Linux, en pestañas y paneles.	具有 Linux 外觀的 PowerShell，以索引標籤與窗格呈現。
+Several desktops	Varios escritorios	多個桌面
+Side by side	Una al lado de otra	並排
+Skip	Saltar	略過
+Start using Velora	Empezar a usar Velora	開始使用 Velora
+Take a window with you	Llévate una ventana	帶著視窗一起切換
+Tasks for the AI agents you have installed. Press Tab in the search.	Tareas para los agentes de IA que tengas instalados. Pulsa Tab en el buscador.	已安裝的 AI 代理任務。在搜尋中按 Tab。
+The app in front, and the sound, network, Bluetooth, battery and keyboard. Click one to open its panel. The small arrow hides the icons of other programs.	La aplicación de delante, y el sonido, la red, Bluetooth, la batería y el teclado. Un clic en cada uno abre su panel. La flecha pequeña esconde los iconos de otros programas.	前景應用程式，以及音效、網路、Bluetooth、電池和鍵盤。按一下即可開啟其面板。小箭頭可隱藏其他程式的圖示。
+The apps of the Microsoft Store: find them, install them and keep them up to date.	Las aplicaciones de la Microsoft Store: para buscarlas, instalarlas y tenerlas al día.	Microsoft Store 的應用程式：可搜尋、安裝並保持更新。
+The thin strip at the right end of the bar hides every window. Press it again and they come back.	La franja fina del extremo derecho de la barra esconde todas las ventanas. Púlsala otra vez y vuelven.	工具列右端的細條會隱藏所有視窗。再按一次即可恢復。
+The windows of one app	Las ventanas de una aplicación	單一應用程式的視窗
+Themes, keyboard and updates, and the settings of Windows.	Temas, teclado y actualizaciones, y los ajustes de Windows.	佈景主題、鍵盤與更新，以及 Windows 的設定。
+They share the look of the desktop. All of them are in the launcher.	Comparten el aspecto del escritorio. Están todas en el lanzador.	它們與桌面外觀一致。全部都在啟動器中。
+Welcome to Velora	Te damos la bienvenida a Velora	歡迎使用 Velora
+What programs tell appears under the clock for a moment. Click the clock to see the calendar and all of it, and the bell to silence it.	Lo que avisan los programas aparece un momento bajo el reloj. Haz clic en él para ver el calendario y todos los avisos, y en la campana para silenciarlos.	程式發出的通知會短暫顯示在時鐘下方。按一下時鐘可查看行事曆與全部內容，按鈴鐺可靜音。
+What the processor, memory, graphics and disk are doing.	Qué hacen el procesador, la memoria, la gráfica y el disco.	顯示處理器、記憶體、顯示卡與磁碟的使用狀況。
+Win	Cmd	Win
+Windows and desktops	Ventanas y escritorios	視窗與桌面
+Your apps, Downloads and the recycle bin. Drag them to change their order, right-click for more, and rest the mouse on one to see its windows.	Tus aplicaciones, Descargas y la papelera. Arrástralas para ordenarlas, usa el clic derecho para ver más y deja el ratón encima de una para ver sus ventanas.	你的應用程式、下載和資源回收筒。拖曳可變更順序，按右鍵可查看更多選項，將滑鼠停在項目上即可看到其視窗。
+Your desktop	Tu escritorio	你的桌面
+A theme is a JSON file. Velora applies your edits as soon as you save it.	Un tema es un archivo JSON. Velora aplica tus cambios en cuanto lo guardas.	佈景主題是 JSON 檔案。儲存後，Velora 會立即套用你的變更。
+Accent	Énfasis	強調色
+Add a language…	Añadir un idioma…	新增語言…
+Another…	Otro…	其他…
+Answer now	Contestar ahora	立即回覆
+Appearance in the theme	Apariencia en el tema	佈景主題中的外觀
+Apple keyboard	Teclado de Apple	Apple 鍵盤
+As on a Mac: Alt is Command	Como en un Mac: Alt es Cmd	與 Mac 相同：Alt 為 Cmd
+As printed: Windows is Command	Lo impreso: Windows es Cmd	依印刷標示：Windows 為 Cmd
+Asking each agent for its account…	Preguntando a cada agente por su cuenta…	正在向各代理詢問其帳號…
+Built-in keyboard	Teclado integrado	內建鍵盤
+Change account	Cambiar de cuenta	變更帳號
+Choose a picture…	Elegir una imagen…	選擇圖片…
+Click on some keys and press the new ones. The plus adds others for the same thing, and Esc leaves it as it was.	Haz clic en unas teclas y pulsa las nuevas. El más añade otras para lo mismo, y Esc lo deja como estaba.	按一下某些按鍵，再按下新的按鍵。「+」可為同一功能新增其他按鍵，按 Esc 則維持原狀。
+Close MagicKey	Cerrar MagicKey	關閉 MagicKey
+Command is Alt, Option is Windows	Cmd es Alt, Option es Windows	Cmd 為 Alt，Option 為 Windows
+Command is Windows, Option is Alt	Cmd es Windows, Option es Alt	Cmd 為 Windows，Option 為 Alt
+Configure	Configurar	設定
+Connected keyboards	Teclados conectados	已連接的鍵盤
+Ctrl · Command · Option · space	Ctrl · Cmd · Option · espacio	Ctrl · Cmd · Option · 空白鍵
+Ctrl · Option · Command · space · AltGr	Ctrl · Option · Cmd · espacio · AltGr	Ctrl · Option · Cmd · 空白鍵 · AltGr
+Ctrl · Option · Command · space · Command · Option. What AltGr typed, Option types.	Ctrl · Option · Cmd · espacio · Cmd · Option. Lo que escribía AltGr lo escribe Option.	Ctrl · Option · Cmd · 空白鍵 · Cmd · Option。原本由 AltGr 輸入的，改由 Option 輸入。
+Ctrl+Alt+Shift+V switches between Velora and the Windows desktop at any time.	Ctrl+Alt+Mayús+V cambia entre Velora y el escritorio de Windows en cualquier momento.	Ctrl+Alt+Shift+V 隨時可在 Velora 與 Windows 桌面之間切換。
+Dark	Oscuros	深色
+Delete them	Borrarlos	刪除
+Detected	Detectado	已偵測
+Edit config.json	Editar config.json	編輯 config.json
+GNU GPL 3.0 or later, without any warranty	GNU GPL 3.0 o posterior, sin ninguna garantía	GNU GPL 3.0 或更新版本，不提供任何擔保
+Import…	Importar…	匯入…
+In programs that run as administrator	En los programas que se ejecutan como administrador	在以系統管理員身分執行的程式中
+Installed	Instalados	已安裝
+It can delete files and run any command without asking you. Undo is not always possible.	Puede borrar archivos y ejecutar cualquier comando sin preguntarte. No siempre se podrá deshacer.	它可以不經詢問即刪除檔案並執行任何命令。並非總能復原。
+It looks, writes and runs things without asking, and only asks for what needs an administrator.	Busca, escribe y ejecuta sin preguntar, y solo pide permiso para lo que necesita administrador.	它會不經詢問即搜尋、寫入與執行，只在需要系統管理員權限時才會詢問。
+It only says its account in its own window	Solo dice su cuenta en su propia ventana	僅能在其自身視窗中顯示帳號
+Keys beside the space bar	Teclas junto a la barra espaciadora	空白鍵旁的按鍵
+Keys held down	Teclas mantenidas	按住按鍵
+Languages and layouts	Idiomas y distribuciones	語言與鍵盤配置
+Layout of its keys	Distribución de sus teclas	按鍵配置
+Licence	Licencia	授權
+Licences	Licencias	授權條款
+Light	Claros	淺色
+New theme	Tema nuevo	新增佈景主題
+Not signed in	Sin iniciar sesión	未登入
+On every keyboard. On Windows ones, Alt is Command: Alt+C copies, Alt+Space searches.	En todos los teclados. En los de Windows, Alt es Cmd: Alt+C copia, Alt+Espacio busca.	適用於所有鍵盤。在 Windows 鍵盤上，Alt 即為 Cmd：Alt+C 複製，Alt+空白鍵搜尋。
+On every keyboard: Ctrl+C copies, Alt+Tab changes application, Alt+F4 closes.	En todos los teclados: Ctrl+C copia, Alt+Tab cambia de aplicación, Alt+F4 cierra.	在所有鍵盤上：Ctrl+C 複製，Alt+Tab 切換應用程式，Alt+F4 關閉。
+On the keyboards that work like those of a Mac. Cmd is the key next to the space bar.	En los teclados que funcionan como los de Mac. Cmd es la tecla que está junto al espacio.	適用於運作方式如 Mac 的鍵盤。Cmd 是空白鍵旁的按鍵。
+Only on the left; AltGr stays	Solo a la izquierda; AltGr sigue	僅左側；AltGr 保留
+Only one can run at a time. It will no longer start with Windows.	Solo puede haber uno en marcha. Dejará de abrirse con Windows.	同時只能執行一個。它將不再隨 Windows 啟動。
+Open settings folder	Abrir la carpeta de ajustes	開啟設定資料夾
+Open their folder	Abrir su carpeta	開啟其資料夾
+Open themes folder	Abrir la carpeta de temas	開啟佈景主題資料夾
+Press any key and the one you are typing on lights up. Each one keeps its own choices.	Pulsa una tecla y se marca en cuál escribes. Cada uno guarda lo que elijas para él.	按下任一按鍵，即會標示你正在使用的鍵盤。每個鍵盤各自保留其設定。
+Press the keys…	Pulsa las teclas…	按下按鍵…
+Put them all back	Restablecer todos	全部還原
+Repeating speed	Velocidad de repetición	重複速度
+Reports kept in this computer: {}. Sent: {}. Not answered: {}. They are used only to correct failures.	Informes guardados en este equipo: {}. Enviados: {}. Sin contestar: {}. Solo se usan para corregir fallos.	此電腦上保存的報告：{}。已傳送：{}。未答覆：{}。僅用於修正錯誤。
+Same as Windows	Igual que Windows	與 Windows 相同
+Save as a theme	Guardar como tema	另存為佈景主題
+Search results	Resultados de la búsqueda	搜尋結果
+See the introduction	Ver la introducción	檢視簡介
+Sign in	Iniciar sesión	登入
+That of the terminal is off, in its own page.	El de la terminal está apagado, en su propia página.	終端機的設定已關閉，請至其專屬頁面。
+The Print Screen key on its own is off, in Captures and videos.	La tecla Imprimir pantalla sola está apagada, en Capturas y vídeos.	單獨按 Print Screen 的功能已關閉，請至「擷取與影片」設定。
+The keys above Tab and beside Z are swapped	Las teclas sobre Tab y junto a la Z salen cambiadas	Tab 上方與 Z 旁的按鍵對調
+The language in use	La del idioma en uso	使用中的語言
+The one of Windows	El de Windows	Windows 的外觀
+There are no reports: nothing has failed.	No hay ningún informe: nada ha fallado.	沒有報告：沒有任何失敗。
+There is a newer version of this part.	Hay una versión más nueva de esta parte.	此部分有較新的版本。
+There is none. Install Claude Code, Codex, Gemini or Antigravity.	No hay ninguno. Instala Claude Code, Codex, Gemini o Antigravity.	沒有。請安裝 Claude Code、Codex、Gemini 或 Antigravity。
+They are off: Keyboard has the shortcuts of Windows on.	Están apagados: en Teclado están elegidos los de Windows.	已關閉：鍵盤已啟用 Windows 快速鍵。
+Those of macOS on Apple keyboards, and those of Windows on the rest.	Los de macOS en los teclados de Apple, y los de Windows en los demás.	Apple 鍵盤使用 macOS 快速鍵，其他鍵盤使用 Windows 快速鍵。
+Those that move windows are off, in Desktops and windows.	Los que mueven ventanas están apagados, en Escritorios y ventanas.	移動視窗的快速鍵已關閉，請至「多個桌面與視窗」設定。
+Update	Actualizar	更新
+Use	Usar	使用
+Velora already does what MagicKey did	Velora ya hace lo que hacía MagicKey	Velora 已能執行 MagicKey 原有的功能
+Version	Versión	版本
+Wait before repeating	Espera antes de repetir	重複前等待
+What the Windows key does on its own is in System.	Lo que hace la tecla Windows sola se elige en Sistema.	單獨按 Windows 鍵的功能在「系統」中設定。
+Windows	Windows	Windows
+Windows asks for permission once.	Windows pide permiso una sola vez.	Windows 只會詢問一次許可。
+Windows keyboard	Teclado de Windows	Windows 鍵盤
+Windows shortcuts	atajos de Windows	Windows 快速鍵
+You changed {} option of the built-in themes.	Has cambiado {} opción de los temas incluidos.	你已變更內建佈景主題的 {} 個選項。
+You changed {} options of the built-in themes.	Has cambiado {} opciones de los temas incluidos.	你已變更內建佈景主題的 {} 個選項。
+Your shortcuts work in every program.	Tus atajos funcionan en todos los programas.	你的快速鍵可在所有程式中使用。
+Your themes	Tus temas	你的佈景主題
+macOS shortcuts	atajos de macOS	macOS 快速鍵
+the language in use	el idioma en uso	使用中的語言
+Graphics	Gráficos	顯示卡
+Processor	Procesador	處理器
+System disk	Disco del sistema	系統磁碟
+Follow the accent colour	Seguir el color de énfasis	跟隨強調色
+Use the Windows accent	Usar el énfasis de Windows	使用 Windows 強調色
+Do not send	No enviar	不傳送
+Do you want to send a report so that it can be fixed? It says what failed and where, the version of Velora and of Windows, the graphics card, the screens and the last lines of its log.	¿Quieres enviar un informe para que se pueda arreglar? Dice qué falló y dónde, la versión de Velora y la de Windows, la tarjeta gráfica, las pantallas y las últimas líneas de su registro.	要傳送報告以便修正問題嗎？報告內容包括失敗的項目與位置、Velora 與 Windows 的版本、顯示卡、螢幕，以及記錄檔的最後幾行。
+Hide the report	Ocultar el informe	隱藏報告
+Names of files, of people and of this computer are taken out. It is used only to correct the failure, and it is deleted within 90 days. Nothing is sent unless you say so.	Se quitan los nombres de archivos, de personas y de este equipo. Solo se usa para corregir el fallo, y se borra antes de 90 días. No se envía nada si no lo dices tú.	檔案名稱、人名和此電腦的名稱會被移除。僅用於修正錯誤，並會在 90 天內刪除。未經您同意，不會傳送任何內容。
+See the whole report	Ver el informe entero	查看完整報告
+Send the report	Enviar el informe	傳送報告
+Something failed	Algo ha fallado	發生錯誤
+Thank you	Gracias	謝謝
+The report leaves when you close this window, and it helps to correct what failed. If there is no connection, it is sent the next time Velora starts. A copy stays in this folder.	El informe sale al cerrar esta ventana, y ayuda a corregir lo que falló. Si no hay conexión, se envía la próxima vez que arranque Velora. En esta carpeta queda una copia.	關閉此視窗時會傳送報告，這有助於修正錯誤。若沒有連線，將於下次啟動 Velora 時傳送。此資料夾中會保留一份副本。
+There are {} more after this	Hay {} más después de este	此後還有 {} 則
+There is another one after this	Hay otro después de este	此後還有一則
+What	Qué	內容
+Where	Dónde	位置
+{} closed because of an error	{}: se cerró por un error	{} 因錯誤而關閉
+{} stopped answering	{}: dejó de responder	{} 已停止回應
+Asking Windows…	Preguntando a Windows…	正在詢問 Windows…
+Can you see everything well?	¿Lo ves todo bien?	你看得清楚嗎？
+Go back	Volver	返回
+Keep it	Mantenerlo	保留
+Otherwise it goes back in {} s	Si no contestas, vuelve a como estaba en {} s	否則 {} 秒後將恢復原狀
+Settings of Windows	Ajustes de Windows	Windows 設定
+Animations of windows	Animaciones de las ventanas	視窗動畫
+Beep with Caps Lock and Num Lock	Pitido con Bloq Mayús y Bloq Num	按下 Caps Lock 與 Num Lock 時發出嗶聲
+Few colours, very different from each other. It takes a moment.	Pocos colores, muy distintos entre sí. Tarda un momento.	顏色少，彼此差異大。需要一點時間。
+Filter keys	Teclas filtro	篩選鍵
+Flash the window when there is a warning sound	Hacer parpadear la ventana cuando suena un aviso	發出提示音時使視窗閃爍
+For typing with the mouse or by touch.	Para escribir con el ratón o tocando.	用於以滑鼠或觸控輸入。
+Hearing	Oído	聽覺
+High contrast	Contraste alto	高對比
+Ignore keys pressed too briefly or repeated.	Ignorar pulsaciones muy breves o repetidas.	忽略按得太短或重複的按鍵。
+Keyboard on screen	Teclado en pantalla	螢幕小鍵盤
+Narrator	Narrador	敘述者
+Offer them when Shift is pressed five times	Ofrecerlas al pulsar Mayús cinco veces	連按 Shift 五次時提供
+Press the keys of a shortcut one after another.	Pulsar las teclas de un atajo una tras otra.	依序按下快速鍵的按鍵。
+Programs that are open take it when they open again.	Los programas abiertos lo toman al volver a abrirse.	已開啟的程式需重新開啟後才會套用。
+Reads aloud what is on screen.	Lee en voz alta lo que hay en pantalla.	朗讀螢幕上的內容。
+Seeing	Vista	視覺
+Shadow under the pointer	Sombra bajo el puntero	指標下方陰影
+Size of the pointer	Tamaño del puntero	指標大小
+Sticky keys	Teclas especiales	黏滯鍵
+The same sound on both sides	El mismo sonido por los dos lados	兩側播放相同音效
+Typing	Escritura	輸入
+Width of the text cursor	Grosor del cursor de texto	文字游標寬度
+Windows key and + opens it too.	La tecla Windows y + también la abre.	Windows 鍵與 + 也可開啟。
+Add an account	Añadir una cuenta	新增帳號
+Administrator	Administrador	系統管理員
+Ask for the password when it wakes up	Pedir la contraseña al despertar	喚醒時要求輸入密碼
+Change	Cambiar	變更
+Change the password	Cambiar la contraseña	變更密碼
+It changes when it restarts. Letters, digits and hyphens.	Cambia al reiniciar. Letras, números y guiones.	重新啟動後生效。可使用字母、數字與連字號。
+It is too short, or like others you have used.	Es demasiado corta o se parece a otras que ya usaste.	太短，或與你用過的其他密碼相似。
+Make it administrator	Hacerla administradora	設為系統管理員
+Make it standard	Hacerla estándar	設為標準使用者
+Only letters, digits and hyphens, up to fifteen.	Solo letras, números y guiones, hasta quince.	僅限字母、數字與連字號，最多十五個字元。
+Others	Otras personas	其他人
+Remove the account “{}”? Its files stay on the disk.	¿Quitar la cuenta «{}»? Sus archivos se quedan en el disco.	要移除帳戶「{}」嗎？其檔案會保留在磁碟上。
+That name cannot be used.	Ese nombre no se puede usar.	無法使用此名稱。
+The new one	La nueva	新密碼
+The new one again	La nueva otra vez	再輸入一次新密碼
+The new ones are not the same.	Las nuevas no coinciden.	兩次輸入的新密碼不一致。
+The one you have	La que tienes	目前的密碼
+The one you have is not that.	La que tienes no es esa.	你目前的密碼不正確。
+The password is that of your Microsoft account. It is changed on its web site.	La contraseña es la de tu cuenta de Microsoft. Se cambia en su sitio web.	此密碼即為你的 Microsoft 帳號密碼，需在其網站變更。
+This computer	Este equipo	此電腦
+Whoever it is chooses the password when signing in for the first time.	Quien la use elige la contraseña al entrar por primera vez.	使用者會在首次登入時設定密碼。
+Windows did not accept it.	Windows no lo aceptó.	Windows 未接受。
+Windows did not accept it. Error	Windows no la aceptó. Error	Windows 未接受。錯誤
+Windows did not create it.	Windows no la creó.	Windows 未能建立。
+Windows did not remove it. Error	Windows no la quitó. Error	Windows 未能移除。錯誤
+Write it	Escríbela	寫下它
+You	Tú	你
+Your password	Tu contraseña	你的密碼
+Accounts that sign in	Cuentas que inician sesión	可登入的帳戶
+Activation	Activación	啟用狀態
+All its settings	Todos sus ajustes	所有設定
+Backups	Copias de seguridad	備份
+Certificates	Certificados	憑證
+Colours of the screen	Colores de la pantalla	螢幕顏色
+Control Panel	Panel de control	控制台
+Date and time	Fecha y hora	日期與時間
+Device manager	Administrador de dispositivos	裝置管理員
+DirectX and graphics	DirectX y gráficos	DirectX 與圖形
+Disks and partitions	Discos y particiones	磁碟和磁碟分割區
+Encrypted disks (BitLocker)	Discos cifrados (BitLocker)	加密磁碟 (BitLocker)
+Event viewer	Visor de eventos	事件檢視器
+Everything it has, as a folder.	Todo lo que tiene, como una carpeta.	其所有項目，以資料夾呈現。
+Firewall	Cortafuegos	防火牆
+Fonts	Fuentes	字型
+Game controllers	Mandos de juego	遊戲控制器
+Go back to a restore point	Volver a un punto de restauración	還原到還原點
+Group policy	Directivas de grupo	群組原則
+How Windows starts	Cómo arranca Windows	Windows 的啟動方式
+Internet options	Opciones de Internet	網際網路選項
+Languages of Windows	Idiomas de Windows	Windows 語言
+Letters of the screen	Letras de la pantalla	螢幕文字
+Local security	Seguridad local	本機安全性原則
+Memory, effects and variables	Memoria, efectos y variables	記憶體、效能選項與環境變數
+Mouse	Ratón	滑鼠
+Network cards	Tarjetas de red	網路卡
+Night light	Luz nocturna	夜間模式
+PIN, face and fingerprint	PIN, cara y huella	PIN、臉部與指紋
+Parts of Windows	Características de Windows	Windows 功能
+Performance	Rendimiento	效能
+Power	Energía	電源
+Programs and features	Programas y características	程式和功能
+Region	Región	地區
+Registry	Registro	登錄編輯程式
+Remote desktop and assistance	Escritorio remoto y asistencia	遠端桌面與協助
+Reset this computer	Restablecer este equipo	重設此電腦
+Restore points	Puntos de restauración	還原點
+Saved passwords	Contraseñas guardadas	儲存的密碼
+Services	Servicios	服務
+Settings of Windows	Configuración de Windows	Windows 設定
+Task scheduler	Programador de tareas	工作排程器
+The classic ones	Los clásicos	經典工具
+The computer	El equipo	電腦
+The system	El sistema	系統
+These windows are of Windows, and look like it.	Estas ventanas son de Windows, y se nota.	這些視窗屬於 Windows，外觀也一樣。
+They only open with the Windows desktop. Velora offers to change to it, and comes back with Ctrl+Alt+Shift+V.	Solo se abren con el escritorio de Windows. Velora ofrece cambiar a él, y se vuelve con Ctrl+Alt+Mayús+V.	它們只能在 Windows 桌面中開啟。Velora 可提議切換到該桌面，並可用 Ctrl+Alt+Shift+V 切回。
+What this computer has	Qué tiene este equipo	此電腦的資訊
+Windows could not open it.	Windows no pudo abrirlo.	Windows 無法開啟。
+Find one	Buscar una	尋找
+From now on, this kind of file opens here.	A partir de ahora, este tipo de archivo se abre aquí.	此後，這類檔案會在此開啟。
+In the Startup folder	En la carpeta Inicio	在啟動資料夾中
+Installed	Instaladas	已安裝
+Its uninstaller could not be opened.	No se pudo abrir su desinstalador.	無法開啟其解除安裝程式。
+Nothing	Nada	無
+Start with Windows	Se abren al iniciar sesión	隨 Windows 啟動
+The fewer there are, the sooner the computer is ready.	Cuantas menos haya, antes estará listo el equipo.	越少越能讓電腦更快就緒。
+Uninstall	Desinstalar	解除安裝
+Uninstall “{}”?	¿Desinstalar «{}»?	解除安裝「{}」？
+What opens each thing	Con qué se abre cada cosa	各類型檔案的開啟方式
+application	aplicación	應用程式
+applications	aplicaciones	應用程式
+Add	Añadir	新增
+It could not be added	No se pudo añadir	無法新增
+Remove “{}”?	¿Quitar «{}»?	移除「{}」？
+There is nothing nearby	No hay nada cerca	附近沒有任何裝置
+A whole page	Una página entera	整頁
+Add a printer	Añadir una impresora	新增印表機
+Add…	Añadir…	新增…
+Each turn of the wheel moves	Cada giro de la rueda mueve	滾輪每轉一格捲動
+Even if another one is in use.	Aunque se esté usando otra.	即使其他視窗正在使用中也一樣
+Go faster when moved quickly	Ir más rápido al moverlo deprisa	快速移動時加速
+Leave it on with a mouse	Dejarlo activo con un ratón	連接滑鼠時保持開啟
+Pinch to zoom	Pellizcar para ampliar	捏合縮放
+Pointer speed	Velocidad del puntero	指標速度
+Printers	Impresoras	印表機
+Queue	Cola	佇列
+Scroll the other way	Desplazar al revés	反向捲動
+Scroll with two fingers	Desplazar con dos dedos	用兩指捲動
+Tap to click	Tocar para hacer clic	輕觸即可點選
+Tap with two fingers for the other button	Tocar con dos dedos para el otro botón	用兩指輕觸即可使用另一個按鍵
+The main button is the right one	El botón principal es el derecho	主要按鈕為右鍵
+The one used by default	La que se usa si no eliges otra	預設使用的那台
+The wheel moves the window under the pointer	La rueda mueve la ventana bajo el puntero	滾輪捲動指標下方的視窗
+Time for a double click	Tiempo para el doble clic	雙擊時間
+Touchpad	Panel táctil	觸控板
+Use by default	Usar siempre	設為預設
+Windows calls it enhance pointer precision. In games it is better off.	Windows lo llama mejorar la precisión del puntero. En juegos es mejor apagarlo.	Windows 稱之為提高指標精確度。遊戲中最好關閉。
+document waiting	documento en espera	份文件等待中
+documents waiting	documentos en espera	份文件等待中
+line	línea	行
+lines	líneas	行
+Above	Encima	上方
+Below	Debajo	下方
+Brighter colours in films and games that have them.	Colores más vivos en películas y juegos que los tengan.	在支援的影片與遊戲中呈現更鮮豔的色彩。
+Built-in screen	Pantalla integrada	內建螢幕
+It will work after restarting.	Funcionará después de reiniciar.	重新啟動後會生效。
+Landscape	Horizontal	橫向
+Landscape, upside down	Horizontal, invertida	橫向，上下顛倒
+Main screen	Pantalla principal	主螢幕
+Make it the main one	Hacerla principal	設為主螢幕
+One after another	Una a continuación de otra	依序延伸
+Only the first one	Solo la primera	僅第一個
+Only the second one	Solo la segunda	僅第二個
+Orientation	Orientación	方向
+Portrait	Vertical	直向
+Portrait, upside down	Vertical, invertida	直向，上下顛倒
+Refresh rate	Frecuencia	重新整理率
+Several screens	Varias pantallas	多個螢幕
+Size of text and applications	Tamaño del texto y las aplicaciones	文字與應用程式大小
+The same in all of them	Lo mismo en todas	所有螢幕相同
+The screen does not accept it.	La pantalla no lo acepta.	螢幕不接受此設定。
+To the left	A la izquierda	左側
+To the right	A la derecha	右側
+What they show	Qué muestran	顯示內容
+Where it is from the main one	Dónde está respecto a la principal	相對於主螢幕的位置
+Where the bar and the Dock are.	Donde están la barra y el Dock.	工具列與 Dock 所在的位置。
+Windows could not place the screens.	Windows no pudo colocar las pantallas.	Windows 無法排列螢幕。
+Windows does not say which screens there are.	Windows no dice qué pantallas hay.	Windows 無法辨識有哪些螢幕。
+main	principal	主要
+recommended	recomendada	建議
+It closed before finishing.	Se cerró antes de terminar.	在完成前已關閉。
+Windows needs permission to do this.	Windows necesita permiso para hacer esto.	Windows 需要權限才能執行此操作。
+Address of a set-up script	Dirección de un script de configuración	設定指令碼位址
+By hand	A mano	手動
+Could not connect to {}	No se pudo conectar a {}	無法連線至 {}
+Except for	Excepto para	例外
+Forget the addresses of names	Olvidar las direcciones de los nombres	清除 DNS 快取
+From the network	Los de la red	由網路提供
+If something does not load	Si algo no carga	若有內容無法載入
+Networks you trust	Redes de confianza	信任的網路
+New address	Pedir dirección	要求位址
+Other computers in it can find this one. Only for home or work.	Los otros equipos de la red pueden encontrar este. Solo para casa o el trabajo.	網路中的其他電腦可找到此電腦。僅適用於家用或工作網路。
+Separated by semicolons.	Separados por punto y coma.	以分號分隔。
+Server	Servidor	伺服器
+That is not an address.	Eso no es una dirección.	這不是位址。
+Turn off	Apagar	關閉
+Use a proxy	Usar un proxy	使用 Proxy 伺服器
+Useful when a site has moved and does not open here.	Útil si un sitio cambió de servidor y aquí no abre.	網站已遷移而在此無法開啟時很有用。
+Who turns names into addresses.	Quién convierte los nombres en direcciones.	負責將名稱轉換為位址的伺服器。
+Windows hides the networks while location is off. It is in Privacy and security.	Windows oculta las redes mientras la ubicación está apagada. Está en Privacidad y seguridad.	位置功能關閉時，Windows 會隱藏網路。位於「隱私權與安全性」中。
+With the length of its mask, such as /24.	Con la longitud de su máscara, como /24.	使用遮罩長度，例如 /24。
+Closing the lid	Al cerrar la tapa	合上螢幕蓋
+Disks, USB, processor and the rest.	Discos, USB, procesador y lo demás.	磁碟、USB、處理器等。
+Does nothing	No hace nada	不執行任何動作
+Everything a plan has	Todo lo que tiene un plan	電源計畫的所有設定
+Hibernate after	Hibernar después de	休眠時間
+Hibernates it	Lo hiberna	進入休眠
+How much it uses, against how fast it goes.	Cuánto gasta frente a lo rápido que va.	耗電多少，與執行速度的取捨。
+Left:	Quedan:	剩餘：
+Never	Nunca	從不
+Plugged in	Enchufado	接上電源
+Puts it to sleep	Lo suspende	進入睡眠
+Shuts it down	Lo apaga	關機
+Sleep after	Suspender después de	睡眠時間
+The power button	El botón de encendido	電源按鈕
+Turn off the screen after	Apagar la pantalla después de	關閉螢幕時間
+When nobody uses it	Cuando nadie lo usa	無人使用時
+hour	hora	小時
+hours	horas	小時
+minute	minuto	分鐘
+minutes	minutos	分鐘
+Check now	Buscar ahora	立即檢查
+Do not look	No buscar	不檢查
+Downloading the new version	Descargando la versión nueva	正在下載新版本
+Install it on its own	Instalarla sola	自動安裝
+It is the last version.	Es la última versión.	已是最新版本。
+It was made from its source, so it does not look for new versions.	Se hizo a partir de su código, así que no busca versiones nuevas.	此版本由原始碼建置，因此不會檢查新版本。
+Looking for a new version…	Buscando una versión nueva…	正在尋找新版本…
+On its own means when you are not using the computer.	Sola quiere decir cuando no estés usando el equipo.	自動安裝是指在你未使用電腦時進行。
+Only tell me	Solo avisarme	僅通知我
+Read on GitHub	Leer en GitHub	在 GitHub 上閱讀
+The last time it failed	La última vez falló	上次失敗的時間
+Velora	Velora	Velora
+Velora closes and opens again on its own at the end.	Al final, Velora se cierra y se abre solo.	完成後，Velora 會自動關閉並重新開啟。
+What is new	Qué hay de nuevo	有什麼新功能
+When there is a new version	Cuando haya una versión nueva	有新版本時
+Antivirus	Antivirus	防毒
+Asking before changing the computer	Preguntar antes de cambiar el equipo	變更電腦前先詢問
+Calendar	Calendario	行事曆
+Contacts	Contactos	連絡人
+How often…	Cuándo…	頻率…
+It found something and dealt with it.	Encontró algo y se ocupó de ello.	發現問題並已處理。
+It is off for everybody. Turning it on asks for permission.	Está apagado para todos. Encenderlo pide permiso.	對所有人都已關閉。開啟時需要權限。
+It went well. It found nothing.	Fue bien. No encontró nada.	一切正常，未發現任何問題。
+Let Microsoft suggest things from how I use the computer	Dejar que Microsoft sugiera cosas según cómo uso el equipo	允許 Microsoft 依照我的使用方式提供建議
+Let Windows install applications it recommends	Dejar que Windows instale aplicaciones que recomienda	允許 Windows 安裝其推薦的應用程式
+Let applications tell me apart for their advertising	Dejar que las aplicaciones me identifiquen para su publicidad	允許應用程式為廣告功能識別我
+Look now	Analizar	立即掃描
+Looking where trouble usually hides…	Mirando donde suelen esconderse los problemas…	正在檢查常見的問題位置…
+Needs attention	Necesita atención	需要注意
+Paused	En pausa	已暫停
+Protection	Protección	防護
+Remember what I copy	Recordar lo que copio	記住我複製的內容
+Rules…	Reglas…	規則…
+Suggestions and advertising in Windows	Sugerencias y publicidad en Windows	Windows 中的建議與廣告
+Those that are not of the Store.	Los que no son de la Tienda.	非 Microsoft Store 的程式。
+Update it	Actualizarlo	更新
+Updating what it knows…	Actualizando lo que sabe…	正在更新其資料庫…
+What Windows does with what I do	Qué hace Windows con lo que hago	Windows 如何使用我的活動資料
+What applications may use	Qué pueden usar las aplicaciones	應用程式可以使用的項目
+Windows does not watch it	Windows no lo vigila	Windows 未監控它
+Working	Funcionando	運作中
+in other programs	en los demás programas	在其他程式中
+Balance	Balance	平衡
+Centre	Centro	中央
+It is in the sound icon of the bar.	Está en el icono de sonido de la barra.	位於工具列的音效圖示中。
+L	I	左
+Mute	Silenciar	靜音
+R	D	右
+Sounds of Windows, formats and effects	Sonidos de Windows, formatos y efectos	Windows 音效、格式與效果
+There is no microphone.	No hay micrófono.	沒有麥克風。
+There is nothing to play sound with.	No hay por dónde sonar.	沒有可播放聲音的裝置。
+Turn on	Encender	開啟
+Volume of each application	Volumen de cada aplicación	各應用程式音量
+Check it	Revisar	檢查
+Clean on its own when space runs low	Limpiar solo cuando falte espacio	空間不足時自動清理
+Clean…	Limpiar…	清理…
+Delete	Borrar	刪除
+Delete {}?	¿Borrar {}?	要刪除 {} 嗎？
+Disc	Disco óptico	光碟
+Disks	Discos	磁碟
+Empty	Vacía	清空
+Files of Windows itself	Archivos del propio Windows	Windows 本身的檔案
+Local disk	Disco local	本機磁碟
+Old updates, previous versions and logs. Windows asks what to delete.	Actualizaciones viejas, versiones anteriores y registros. Windows pregunta qué borrar.	舊的更新、舊版本與記錄檔。Windows 會詢問要刪除哪些項目。
+Optimize	Optimizar	最佳化
+Recycle Bin	Papelera	資源回收筒
+Removable	Extraíble	抽取式
+Temporary files of more than a day	Archivos temporales de más de un día	超過一天的暫存檔
+There are {}. Delete them for good?	Hay {}. ¿Borrarlos para siempre?	共有 {}。要永久刪除嗎？
+What can go	Lo que sobra	可刪除的項目
+today at {}	hoy a las {}	今天 {}
+American	Americanas	美制
+Asks the clock of the Internet.	Pregunta al reloj de Internet.	向網際網路時間伺服器查詢。
+Change it on its own when travelling	Cambiarla sola al viajar	旅行時自動變更
+Changes all of these at once.	Cambia todo esto de una vez.	一次變更以上所有項目。
+Clock	Reloj	時鐘
+Dates	Fechas	日期
+Decimals	Decimales	小數點
+How things are written	Cómo se escriben las cosas	顯示格式
+Keep it right on its own	Mantenerlo en hora solo	自動保持準確
+Measures	Medidas	度量單位
+Metric	Métricas	公制
+Needs location to be on.	Necesita que la ubicación esté encendida.	需要開啟位置服務。
+Programs that are open take it when they open again. Languages are in Keyboard.	Los programas abiertos lo toman al volver a abrirse. Los idiomas están en Teclado.	已開啟的程式需重新開啟後才會套用。語言設定在「鍵盤」中。
+Set it right	Poner en hora	校正時間
+That is not a date or an hour.	Eso no es una fecha o una hora.	這不是日期或時間。
+The clock of the Internet did not answer.	El reloj de Internet no contestó.	網際網路時間伺服器沒有回應。
+The week begins on	La semana empieza el	每週的第一天為
+Time	Hora	時間
+Time zone	Zona horaria	時區
+Year, month and day.	Año, mes y día.	年、月、日。
+Also update Office and other Microsoft products	Actualizar también Office y otros productos de Microsoft	同時更新 Office 與其他 Microsoft 產品
+Check again	Buscar otra vez	重新檢查
+Downloading	Descargando	下載中
+Driver	Controlador	驅動程式
+Error	Error	錯誤
+Five weeks	Cinco semanas	五週
+How Windows updates itself	Cómo se actualiza Windows	Windows 如何自動更新
+I start using it at	Empiezo a usarlo a las	我開始使用的時間
+I stop using it at	Dejo de usarlo a las	我結束使用的時間
+Install	Instalar	安裝
+Install all	Instalar todo	全部安裝
+Installed	Instalada	已安裝
+Installing	Instalando	安裝中
+Installing updates	Instalando actualizaciones	正在安裝更新
+It failed	Falló	失敗
+Last checked:	Última búsqueda:	上次檢查：
+Looking for updates…	Buscando actualizaciones…	正在尋找更新…
+Not paused	Sin pausa	未暫停
+One week	Una semana	一週
+Optional	Opcionales	選用
+Pause updates	Pausar las actualizaciones	暫停更新
+Preparing…	Preparando…	準備中…
+Ready to install	Listas para instalar	準備安裝
+Restart now	Reiniciar ahora	立即重新啟動
+Restart now? Save your work first.	¿Reiniciar ahora? Guarda antes tu trabajo.	要立即重新啟動嗎？請先儲存你的工作。
+Restart to finish	Reinicia para terminar	重新啟動以完成
+Something else is being installed. Try again in a while.	Se está instalando otra cosa. Inténtalo en un rato.	正在安裝其他項目。請稍後再試。
+The update service could not be reached. Check the connection.	No se pudo llegar al servicio de actualizaciones. Revisa la conexión.	無法連線至更新服務。請檢查網路連線。
+The update service is turned off.	El servicio de actualizaciones está desactivado.	更新服務已關閉。
+There is not enough room on the disk.	No hay espacio suficiente en el disco.	磁碟空間不足。
+They are not there any more. Look for updates again.	Ya no están. Busca actualizaciones de nuevo.	已不存在。請重新搜尋更新。
+They can be at most 18 hours.	Pueden ser 18 horas como mucho.	最多只能 18 小時。
+Two weeks	Dos semanas	兩週
+Until	Hasta el	直到
+Waiting for permission…	Esperando el permiso…	正在等待權限…
+What was installed starts working then.	Lo instalado empezará a funcionar entonces.	安裝的項目將於那時開始運作。
+When it restarts	Al reiniciar	重新啟動時
+Windows asks for permission to change these.	Windows pide permiso para cambiarlos.	變更這些設定時，Windows 會要求權限。
+Windows could not check	Windows no pudo comprobarlo	Windows 無法檢查
+Windows did not give permission.	Windows no dio permiso.	Windows 未授予權限。
+Windows does not need them. Install them if something does not work well.	Windows no las necesita. Instálalas si algo no va bien.	Windows 並不需要它們。若有功能運作不正常，再安裝即可。
+Windows does not restart on its own between these hours	Windows no se reinicia solo entre estas horas	在這段時間內 Windows 不會自動重新啟動
+Windows is up to date	Windows está al día	Windows 已是最新狀態
+Windows stopped it before it finished.	Windows lo detuvo antes de terminar.	Windows 在完成前已停止。
+downloaded	descargada	已下載
+needs a restart	necesita reiniciar	需要重新啟動
+update for Windows	actualización de Windows	個 Windows 更新
+updates for Windows	actualizaciones de Windows	個 Windows 更新
+Delete every report of a failure?	¿Borrar todos los informes de fallos?	要刪除所有失敗報告嗎？
+Delete the theme “{}”?	¿Eliminar el tema «{}»?	刪除主題「{}」？
+Edit JSON	Editar JSON	編輯 JSON
+Find a setting	Buscar un ajuste	尋找設定
+My theme	Mi tema	我的佈景主題
+Put every shortcut back to its first keys?	¿Devolver todos los atajos a sus teclas de fábrica?	要將所有快速鍵還原為預設按鍵嗎？
+Show problems	Ver los problemas	顯示問題
+The theme works, but some options were ignored:	El tema funciona, pero se ignoraron algunas opciones:	佈景主題可以運作，但部分選項已被忽略：
+This is not a theme.	Esto no es un tema.	這不是佈景主題。
+This picture cannot be used.	No se puede usar esta imagen.	無法使用此圖片。
+Those keys bring Velora back. Choose others for that first.	Esas teclas sirven para volver a Velora. Elige antes otras para eso.	這些按鍵可切回 Velora。請先為此改選其他按鍵。
+Use this theme	Usar este tema	使用此佈景主題
+Velora theme (*.json)	Tema de Velora (*.json)	Velora 佈景主題 (*.json)
+{} already belongs to “{}” ({}).\n\nUse it here and take it away from there?	{} ya es de «{}» ({}).\n\n¿Usarla aquí y quitarla de allí?	{} 已屬於「{}」（{}）。\n\n要在此使用並從該處移除嗎？
+Some programs are still open.	Todavía hay programas abiertos.	仍有程式開啟中。
+Switch to the Velora desktop	Cambiar al escritorio de Velora	切換到 Velora 桌面
+The installer is damaged. Download it again.	El instalador está dañado. Descárgalo de nuevo.	安裝程式已損壞。請重新下載。
+The programs could not be copied.	No se pudieron copiar los programas.	無法複製程式。
+Velora is installed, but it could not start.	Velora está instalado, pero no pudo arrancar.	Velora 已安裝，但無法啟動。
+Velora is not there any more.	Velora ya no está ahí.	Velora 已不存在。
+Velora could not be removed	No se pudo quitar Velora	無法移除 Velora
+Nothing is open here	Aquí no hay nada abierto	這裡沒有開啟任何東西
+Apps	Aplicaciones	應用程式
+Asking the store…	Preguntando a la tienda…	正在詢問商店…
+Back	Volver	返回
+Buy on the web of the store	Comprar en la web de la tienda	在商店網站購買
+Can be tried	Se puede probar	可試用
+Description	Descripción	說明
+Discover	Descubrir	探索
+Everything is up to date.	Todo está al día.	全部都已是最新版本。
+Free	Gratis	免費
+Installing it means that you accept the terms of its author and of the Microsoft Store.	Al instalarla aceptas las condiciones de su autor y de la Microsoft Store.	安裝即表示你同意其作者與 Microsoft Store 的條款。
+It could not be done.	No se pudo hacer.	無法完成。
+It is installed.	Está instalada.	已安裝。
+It takes a few minutes, and nothing else changes.	Tarda unos minutos y no cambia nada más.	需要幾分鐘，其他都不會改變。
+Look again	Buscar de nuevo	重新搜尋
+Looking for new versions. It takes a few seconds…	Buscando versiones nuevas. Tarda unos segundos…	正在尋找新版本，需要幾秒鐘…
+Most downloaded	Las más descargadas	下載最多
+New	Nuevas	新推出
+New and popular	Nuevas y populares	新推出與熱門
+New in this version	Novedades de esta versión	此版本的新功能
+On this computer	En este equipo	在此電腦上
+One application has a newer version.	Una aplicación tiene una versión más nueva.	有一個應用程式有較新的版本。
+Open the web of the store	Abrir la web de la tienda	開啟商店網站
+Paid	De pago	付費
+Read more	Leer más	閱讀更多
+See all	Ver todo	查看全部
+Similar	Parecidas	類似項目
+The Microsoft Store needs an update	La Microsoft Store necesita una actualización	Microsoft Store 需要更新
+The store has nothing with those words.	La tienda no tiene nada con esas palabras.	商店中沒有符合這些字詞的項目。
+There is no Microsoft Store	No hay Microsoft Store	沒有 Microsoft Store
+Update all	Actualizar todo	全部更新
+Update available	Actualización disponible	有可用的更新
+Update the Microsoft Store	Actualizar la Microsoft Store	更新 Microsoft Store
+Updates	Actualizaciones	更新
+Updating	Actualizando	更新中
+Velora Store works through it, and the one of this Windows is too old.	La Velora Store funciona a través de ella, y la de este Windows es demasiado antigua.	Velora Store 透過它運作，而此 Windows 的版本太舊。
+Velora Store works through it, and this Windows does not have it.	La Velora Store funciona a través de ella, y este Windows no la tiene.	Velora Store 透過它運作，但此 Windows 沒有它。
+{} applications have a newer version.	{} aplicaciones tienen una versión más nueva.	{} 個應用程式有較新的版本。
+Find in the store	Buscar en la tienda	在商店中尋找
+Store	Store	商店
+Action and adventure	Acción y aventura	動作與冒險
+Books	Libros y consulta	書籍與參考
+Business	Negocios	商務
+Cards and boards	Cartas y tablero	紙牌與棋盤
+Classics	Clásicos	經典
+Design	Diseño	設計
+Developer tools	Desarrollo	開發人員工具
+Education	Educación	教育
+Family and kids	Familia y niños	家庭與兒童
+Fighting	Lucha	格鬥
+Finance	Finanzas	財務
+Food	Cocina	美食
+Health and fitness	Salud y ejercicio	健康與健身
+Kids and family	Niños y familia	兒童與家庭
+Lifestyle	Estilo de vida	生活風格
+Maps	Mapas	地圖
+Music	Música	音樂
+News and weather	Noticias y tiempo	新聞與天氣
+Personalization	Personalización	個人化
+Photo and video	Foto y vídeo	相片與影片
+Platforms	Plataformas	平台
+Puzzles	Puzles y preguntas	益智
+Racing and flying	Carreras y vuelo	賽車與飛行
+Role playing	Rol	角色扮演
+Security	Seguridad	安全性
+Shooters	Disparos	射擊
+Shopping	Compras	購物
+Simulation	Simulación	模擬
+Social	Redes sociales	社交
+Sports	Deportes	運動
+Strategy	Estrategia	策略
+The Microsoft Store of this Windows has to be updated first.	Antes hay que actualizar la Microsoft Store de este Windows.	必須先更新此 Windows 的 Microsoft Store。
+The store did not say why.	La tienda no dijo por qué.	商店未說明原因。
+The store of this Windows has no way to be used from outside.	La tienda de este Windows no se puede usar desde fuera.	此 Windows 的商店無法從外部使用。
+The store said:	La tienda dijo:	商店回應：
+The store took too long to answer.	La tienda tardó demasiado en contestar.	商店回應時間過長。
+There is no connection to the store.	No hay conexión con la tienda.	無法連線至商店。
+Travel	Viajes	旅遊
+Words	Palabras	文字
+Bigger text	Texto más grande	放大文字
+Clear	Limpiar	清除
+Close the tab	Cerrar la pestaña	關閉索引標籤
+Close this pane	Cerrar este panel	關閉此窗格
+Colours	Colores	顏色
+Copy what the last command wrote	Copiar lo que escribió el último comando	複製上一個命令的輸出
+Go to the next command	Ir al comando siguiente	前往下一個命令
+Go to the next pane	Ir al panel siguiente	前往下一個窗格
+Go to the previous command	Ir al comando anterior	前往上一個命令
+More opaque	Más opaco	更不透明
+More transparent	Más transparente	更透明
+New tab with	Pestaña nueva con	新索引標籤，開啟
+New window	Ventana nueva	新視窗
+Normal text size	Tamaño normal del texto	一般文字大小
+Open this folder in Files	Abrir esta carpeta en Files	在 Files 中開啟此資料夾
+Smaller text	Texto más pequeño	縮小文字
+Split downwards	Dividir hacia abajo	向下分割
+Split to the right	Dividir a la derecha	向右分割
+Terminal settings	Configuración de la terminal	終端機設定
+Close anyway	Cerrar de todos modos	仍要關閉
+Closing now will stop it.	Si cierras ahora, se detendrá.	現在關閉會將其停止。
+Each one may run as soon as it is pasted.	Cada una puede ejecutarse nada más pegarla.	每一行貼上後都可能立即執行。
+Everything else…	Todo lo demás…	其他…
+Paste {} line?	¿Pegar {} línea?	要貼上 {} 行嗎？
+Paste {} lines?	¿Pegar {} líneas?	要貼上 {} 行嗎？
+Something is still running	Todavía hay algo en marcha	仍有程式在執行
+Terminal	Terminal	終端機
+What do you want to do?	¿Qué quieres hacer?	你想要做什麼？

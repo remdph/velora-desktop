@@ -13,7 +13,7 @@ use velora_core::backdrop::Monitor;
 use velora_core::config::BarOptions;
 use velora_core::flyout::Flyout;
 use velora_core::gfx::{self, Canvas, Font, RectF, Surface, contains, rect};
-use velora_core::i18n::{locale, tr};
+use velora_core::i18n::{fill, locale, tr};
 use velora_core::ipc::{CaptureOrder, Recording, SpacesOrder};
 use velora_core::log;
 use velora_core::material::{self, Material, Shape};
@@ -533,7 +533,7 @@ impl Bar {
             Zone::Stage => tr("Stage mode · Off", "Modo escena · Desactivado").to_owned(),
             Zone::Spaces => match app.spaces() {
                 (_, 1) => tr("Desktops and open windows", "Escritorios y ventanas abiertas").to_owned(),
-                (current, count) => format!("{} {} {} {count}", tr("Desktop", "Escritorio"), current + 1, tr("of", "de")),
+                (current, count) => fill(tr("Desktop {} of {}", "Escritorio {} de {}"), &[&(current + 1).to_string(), &count.to_string()]),
             },
         }
     }
@@ -704,7 +704,7 @@ impl Bar {
             menu.submenu('\u{E80A}', tr("Move and resize", "Mover y cambiar de tamaño"), places);
         }
         menu.separator()
-            .item(CLOSE, '\u{E8BB}', &format!("{} {}", tr("Close", "Cerrar"), active.app))
+            .item(CLOSE, '\u{E8BB}', &fill(tr("Close {}", "Cerrar {}"), &[&active.app]))
             .hint("Alt+F4");
         let scene = app.scene();
         let command = match menu.show(self.menu_corner(Zone::App), &scene.gfx, &scene.theme, &self.monitor) {

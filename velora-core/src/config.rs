@@ -393,7 +393,7 @@ pub struct CameraOptions {
 
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 pub struct ReportOptions {
-    /// What to do when a program of Velora fails: `ask` or `never`.
+    /// What to do when a program of Velora fails: `auto`, `ask` or `never`. The first answer is given with the terms of use.
     pub ask: String,
 }
 

@@ -272,6 +272,9 @@ impl Field {
                 Some(hint) => c.text(hint, r.left, r.top, look.hint),
                 None => c.text(&layout, x, r.top, look.text),
             }
+            if lit {
+                crate::ime::follow(x + caret, top, line);
+            }
             if lit && !self.has_selection() {
                 let thick = (line / 14.0).round().max(1.0);
                 c.fill(rect((x + caret).round(), top, thick, line), look.caret);

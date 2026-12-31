@@ -239,7 +239,7 @@ impl Window {
         let options = Config::load().terminal;
         // Its real size depends on the font, which depends on the monitor.
         let area = RECT { left: 100, top: 100, right: 1000, bottom: 700 };
-        let hwnd = create_window(CLASS, "Terminal", WS_EX_NOREDIRECTIONBITMAP, WS_OVERLAPPEDWINDOW, area, None)?;
+        let hwnd = create_window(CLASS, velora_core::i18n::tr("Terminal", "Terminal"), WS_EX_NOREDIRECTIONBITMAP, WS_OVERLAPPEDWINDOW, area, None)?;
         let window = Rc::new(Self {
             hwnd,
             material: Material::new(hwnd),
@@ -634,7 +634,7 @@ impl Window {
 
     fn name(&self) {
         let title = self.tab().map(|t| self.title(&t)).unwrap_or_default();
-        let _ = unsafe { SetWindowTextW(self.hwnd, &windows::core::HSTRING::from(format!("{title} — Terminal"))) };
+        let _ = unsafe { SetWindowTextW(self.hwnd, &windows::core::HSTRING::from(format!("{title} — {}", velora_core::i18n::tr("Terminal", "Terminal")))) };
     }
 
     // Output.
@@ -1155,7 +1155,7 @@ impl Window {
         let bracketed = pane.session.state().term.mode().contains(TermMode::BRACKETED_PASTE);
         let lines = text.trim_end().lines().count();
         if lines > 1 && !bracketed && self.options.borrow().confirm {
-            let title = if velora_core::i18n::spanish() { format!("¿Pegar {lines} líneas?") } else { format!("Paste {lines} lines?") };
+            let title = velora_core::i18n::fill(velora_core::i18n::plural(lines as u64, ("Paste {} line?", "¿Pegar {} línea?"), ("Paste {} lines?", "¿Pegar {} líneas?")), &[&lines.to_string()]);
             let text = tr("Each one may run as soon as it is pasted.", "Cada una puede ejecutarse nada más pegarla.");
             if !self.ask('\u{E77F}', &title, text, tr("Paste", "Pegar"), false) {
                 return;

@@ -1,0 +1,2619 @@
+# Velora Desktop in Korean. Each line: English, Spanish and Korean, with a tab between them.
+About equal to	Es más o menos	대략 같음
+Add	Sumar	더하기
+Add or subtract days	Sumar o restar días	날짜 더하기 또는 빼기
+Another function	Otra función	다른 함수
+Arithmetic shift	Desplazamiento aritmético	산술 이동
+Bit shift	Desplazar bits	비트 이동
+Bitwise	Bit a bit	비트 연산
+Bringing the rates of today…	Trayendo las tasas de hoy…	오늘의 환율을 가져오는 중…
+Calculator	Calculadora	계산기
+Cannot divide by zero	No se puede dividir entre cero	0으로 나눌 수 없습니다
+Converter	Convertidor	변환기
+Copy	Copiar	복사
+Currency	Moneda	통화
+Date	Fecha	날짜
+Date calculation	Cálculo de fechas	날짜 계산
+Days	Días	일
+Difference	Diferencia	차이
+Difference between dates	Diferencia entre fechas	날짜 차이
+From	Desde	시작
+Functions	Funciones	함수
+Graphing	Gráficos	그래프
+History	Historial	기록
+Hyperbolic	Hiperbólica	쌍곡
+Invalid input	Entrada no válida	잘못된 입력
+Inverse	Inversa	역
+Logical shift	Desplazamiento lógico	논리 이동
+Maximum	Máximo	최댓값
+Memory	Memoria	메모리
+Minimum	Mínimo	최솟값
+Months	Meses	개월
+Overflow	Desbordamiento	오버플로
+Paste	Pegar	붙여넣기
+Programmer	Programador	프로그래머
+Rates of {}	Tasas del {}	{} 환율
+Result is undefined	Resultado indefinido	결과가 정의되지 않았습니다
+Rotate circular shift	Rotación circular	순환 이동
+Rotate through carry	Rotación con acarreo	캐리 포함 회전
+Same dates	Las mismas fechas	같은 날짜
+Scientific	Científica	공학용
+Standard	Estándar	표준
+Subtract	Restar	빼기
+The rates could not be brought.	No se pudieron traer las tasas.	환율을 가져올 수 없습니다.
+There is nothing here yet.	Todavía no hay nada aquí.	아직 아무것도 없습니다.
+There is nothing in the memory.	No hay nada en la memoria.	메모리에 저장된 값이 없습니다.
+To	Hasta	끝
+Trigonometry	Trigonometría	삼각 함수
+Update the rates	Actualizar las tasas	환율 업데이트
+Y axis	Corte con Y	Y 절편
+Years	Años	년
+Zero	Corte con X	X 절편
+day	día	일
+days	días	일
+month	mes	개월
+months	meses	개월
+week	semana	주
+weeks	semanas	주
+year	año	년
+years	años	년
+Argentina - Peso	Argentina - Peso	아르헨티나 - 페소
+Australia - Dollar	Australia - Dólar	호주 - 달러
+Belize - Dollar	Belice - Dólar	벨리즈 - 달러
+Bolivia - Boliviano	Bolivia - Boliviano	볼리비아 - 볼리비아노
+Brazil - Real	Brasil - Real	브라질 - 헤알
+Bulgaria - Lev	Bulgaria - Lev	불가리아 - 레프
+Canada - Dollar	Canadá - Dólar	캐나다 - 달러
+Chile - Peso	Chile - Peso	칠레 - 페소
+China - Yuan	China - Yuan	중국 - 위안
+Colombia - Peso	Colombia - Peso	콜롬비아 - 페소
+Costa Rica - Colón	Costa Rica - Colón	코스타리카 - 콜론
+Cuba - Peso	Cuba - Peso	쿠바 - 페소
+Czech Republic - Koruna	República Checa - Corona	체코 - 코루나
+Denmark - Krone	Dinamarca - Corona	덴마크 - 크로네
+Dominican Republic - Peso	República Dominicana - Peso	도미니카 공화국 - 페소
+Egypt - Pound	Egipto - Libra	이집트 - 파운드
+Europe - Euro	Europa - Euro	유럽 - 유로
+Guatemala - Quetzal	Guatemala - Quetzal	과테말라 - 케차우
+Haiti - Gourde	Haití - Gourde	아이티 - 구르드
+Honduras - Lempira	Honduras - Lempira	온두라스 - 렘피라
+Hong Kong - Dollar	Hong Kong - Dólar	홍콩 - 달러
+Hungary - Forint	Hungría - Forinto	헝가리 - 포린트
+Iceland - Króna	Islandia - Corona	아이슬란드 - 크로나
+India - Rupee	India - Rupia	인도 - 루피
+Indonesia - Rupiah	Indonesia - Rupia	인도네시아 - 루피아
+Israel - Shekel	Israel - Séquel	이스라엘 - 셰켈
+Jamaica - Dollar	Jamaica - Dólar	자메이카 - 달러
+Japan - Yen	Japón - Yen	일본 - 엔
+Malaysia - Ringgit	Malasia - Ringgit	말레이시아 - 링깃
+Mexico - Peso	México - Peso	멕시코 - 페소
+Morocco - Dirham	Marruecos - Dírham	모로코 - 디르함
+New Zealand - Dollar	Nueva Zelanda - Dólar	뉴질랜드 - 달러
+Nicaragua - Córdoba	Nicaragua - Córdoba	니카라과 - 코르도바
+Nigeria - Naira	Nigeria - Naira	나이지리아 - 나이라
+Norway - Krone	Noruega - Corona	노르웨이 - 크로네
+Pakistan - Rupee	Pakistán - Rupia	파키스탄 - 루피
+Panama - Balboa	Panamá - Balboa	파나마 - 발보아
+Paraguay - Guaraní	Paraguay - Guaraní	파라과이 - 과라니
+Peru - Sol	Perú - Sol	페루 - 솔
+Philippines - Peso	Filipinas - Peso	필리핀 - 페소
+Poland - Złoty	Polonia - Esloti	폴란드 - 즈워티
+Romania - Leu	Rumanía - Leu	루마니아 - 레우
+Russia - Ruble	Rusia - Rublo	러시아 - 루블
+Saudi Arabia - Riyal	Arabia Saudí - Riyal	사우디아라비아 - 리얄
+Serbia - Dinar	Serbia - Dinar	세르비아 - 디나르
+Singapore - Dollar	Singapur - Dólar	싱가포르 - 달러
+South Africa - Rand	Sudáfrica - Rand	남아프리카 공화국 - 랜드
+South Korea - Won	Corea del Sur - Won	대한민국 - 원
+Sweden - Krona	Suecia - Corona	스웨덴 - 크로나
+Switzerland - Franc	Suiza - Franco	스위스 - 프랑
+Taiwan - Dollar	Taiwán - Dólar	대만 - 달러
+Thailand - Baht	Tailandia - Baht	태국 - 바트
+Trinidad and Tobago - Dollar	Trinidad y Tobago - Dólar	트리니다드 토바고 - 달러
+Turkey - Lira	Turquía - Lira	튀르키예 - 리라
+Ukraine - Hryvnia	Ucrania - Grivna	우크라이나 - 흐리우냐
+United Arab Emirates - Dirham	Emiratos Árabes Unidos - Dírham	아랍에미리트 - 디르함
+United Kingdom - Pound	Reino Unido - Libra	영국 - 파운드
+United States - Dollar	Estados Unidos - Dólar	미국 - 달러
+Uruguay - Peso	Uruguay - Peso	우루과이 - 페소
+Venezuela - Bolívar	Venezuela - Bolívar	베네수엘라 - 볼리바르
+Vietnam - Dong	Vietnam - Dong	베트남 - 동
+Acres	Acres	에이커
+Angle	Ángulo	각도
+Area	Área	넓이
+Atmospheres	Atmósferas	기압
+BTUs/minute	BTU por minuto	영국 열량 단위/분
+Bars	Bares	바
+Bits	Bits	비트
+British thermal units	Unidades térmicas británicas	영국 열량 단위
+Bytes	Bytes	바이트
+CDs	CD	CD
+Carats	Quilates	캐럿
+Celsius	Celsius	섭씨
+Centigrams	Centigramos	센티그램
+Centimetres	Centímetros	센티미터
+Centimetres per second	Centímetros por segundo	초당 센티미터
+Cubic centimetres	Centímetros cúbicos	세제곱센티미터
+Cubic feet	Pies cúbicos	세제곱피트
+Cubic inches	Pulgadas cúbicas	세제곱인치
+Cubic metres	Metros cúbicos	세제곱미터
+Cubic yards	Yardas cúbicas	세제곱야드
+Cups (US)	Tazas (EE. UU.)	컵(미국)
+DVDs	DVD	DVD
+Data	Datos	데이터
+Decagrams	Decagramos	데카그램
+Decigrams	Decigramos	데시그램
+Degrees	Grados	도
+Electron volts	Electronvoltios	전자볼트
+Energy	Energía	에너지
+Fahrenheit	Fahrenheit	화씨
+Feet	Pies	피트
+Feet per second	Pies por segundo	초당 피트
+Fluid ounces (UK)	Onzas líquidas (R. U.)	액량 온스(영국)
+Fluid ounces (US)	Onzas líquidas (EE. UU.)	액량 온스(미국)
+Food calories	Kilocalorías	킬로칼로리
+Foot-pounds	Pies-libra	피트파운드
+Foot-pounds/minute	Pies-libra por minuto	피트파운드/분
+Gallons (UK)	Galones (R. U.)	갤런(영국)
+Gallons (US)	Galones (EE. UU.)	갤런(미국)
+Gibibits	Gibibits	기비비트
+Gibibytes	Gibibytes	기비바이트
+Gigabits	Gigabits	기가비트
+Gigabytes	Gigabytes	기가바이트
+Gradians	Gradianes	그레이드
+Grams	Gramos	그램
+Hectares	Hectáreas	헥타르
+Hectograms	Hectogramos	헥토그램
+Horsepower (US)	Caballos de fuerza (EE. UU.)	마력(미국)
+Hours	Horas	시간
+Inches	Pulgadas	인치
+Joules	Julios	줄
+Kelvin	Kelvin	켈빈
+Kibibits	Kibibits	키비비트
+Kibibytes	Kibibytes	키비바이트
+Kilobits	Kilobits	킬로비트
+Kilobytes	Kilobytes	킬로바이트
+Kilograms	Kilogramos	킬로그램
+Kilojoules	Kilojulios	킬로줄
+Kilometres	Kilómetros	킬로미터
+Kilometres per hour	Kilómetros por hora	시속 킬로미터
+Kilopascals	Kilopascales	킬로파스칼
+Kilowatt hours	Kilovatios hora	킬로와트시
+Kilowatts	Kilovatios	킬로와트
+Knots	Nudos	노트
+Length	Longitud	길이
+Litres	Litros	리터
+Long tons (UK)	Toneladas largas (R. U.)	롱톤(영국)
+Mach	Mach	마하
+Manzanas (Central America)	Manzanas (Centroamérica)	만사나(중앙아메리카)
+Mebibits	Mebibits	메비비트
+Mebibytes	Mebibytes	메비바이트
+Megabits	Megabits	메가비트
+Megabytes	Megabytes	메가바이트
+Metres	Metros	미터
+Metres per second	Metros por segundo	초당 미터
+Metric horsepower	Caballos de vapor	메트릭 마력
+Metric tonnes	Toneladas métricas	미터톤
+Microns	Micras	마이크로미터
+Microseconds	Microsegundos	마이크로초
+Miles	Millas	마일
+Miles per hour	Millas por hora	시속 마일
+Milligrams	Miligramos	밀리그램
+Millilitres	Mililitros	밀리리터
+Millimetres	Milímetros	밀리미터
+Millimetres of mercury	Milímetros de mercurio	수은주 밀리미터
+Milliseconds	Milisegundos	밀리초
+Minutes	Minutos	분
+Nanometres	Nanómetros	나노미터
+Nautical miles	Millas náuticas	해리
+Ounces	Onzas	온스
+Pascals	Pascales	파스칼
+Pebibytes	Pebibytes	페비바이트
+Petabytes	Petabytes	페타바이트
+Pints (UK)	Pintas (R. U.)	파인트(영국)
+Pints (US)	Pintas (EE. UU.)	파인트(미국)
+Pounds	Libras	파운드
+Pounds per square inch	Libras por pulgada cuadrada	제곱인치당 파운드
+Power	Potencia	전력
+Pressure	Presión	압력
+Quarts (UK)	Cuartos (R. U.)	쿼트(영국)
+Quarts (US)	Cuartos (EE. UU.)	쿼트(미국)
+Radians	Radianes	라디안
+Seconds	Segundos	초
+Short tons (US)	Toneladas cortas (EE. UU.)	쇼트톤(미국)
+Square centimetres	Centímetros cuadrados	제곱센티미터
+Square feet	Pies cuadrados	제곱피트
+Square inches	Pulgadas cuadradas	제곱인치
+Square kilometres	Kilómetros cuadrados	제곱킬로미터
+Square metres	Metros cuadrados	제곱미터
+Square miles	Millas cuadradas	제곱마일
+Square millimetres	Milímetros cuadrados	제곱밀리미터
+Square yards	Yardas cuadradas	제곱야드
+Stone	Stones	스톤
+Tablespoons (UK)	Cucharadas (R. U.)	큰술(영국)
+Tablespoons (US)	Cucharadas (EE. UU.)	큰술(미국)
+Teaspoons (UK)	Cucharaditas (R. U.)	찻숟가락(영국)
+Teaspoons (US)	Cucharaditas (EE. UU.)	찻숟가락(미국)
+Tebibits	Tebibits	테비비트
+Tebibytes	Tebibytes	테비바이트
+Terabits	Terabits	테라비트
+Terabytes	Terabytes	테라바이트
+Thermal calories	Calorías	칼로리
+Time	Tiempo	시간
+Watts	Vatios	와트
+Weeks	Semanas	주
+Weight and mass	Peso y masa	무게와 질량
+Yards	Yardas	야드
+bananas	plátanos	바나나
+bathtubs	bañeras	욕조
+batteries	pilas	건전지
+castles	castillos	성
+coffee cups	tazas de café	커피잔
+elephants	elefantes	코끼리
+floppy disks	disquetes	플로피 디스크
+hands	manos	손
+horses	caballos	말
+jets	aviones	제트기
+jumbo jets	aviones jumbo	점보 제트기
+light bulbs	bombillas	전구
+paperclips	clips	클립
+sheets of paper	hojas de papel	종이 장
+slices of cake	porciones de tarta	케이크 조각
+snowflakes	copos de nieve	눈송이
+soccer balls	balones de fútbol	축구공
+soccer fields	campos de fútbol	축구장
+swimming pools	piscinas	수영장
+train engines	locomotoras	기관차
+turtles	tortugas	거북이
+whales	ballenas	고래
+Another program is using the camera	Otro programa está usando la cámara	다른 프로그램이 카메라를 사용하고 있습니다
+As in a mirror	Como en un espejo	거울처럼
+As it was	Como estaba	원래대로
+As others see you	Como te ven los demás	다른 사람이 보는 대로
+Automatic	Automático	자동
+Camera	Cámara	카메라
+Cameras	Cámaras	카메라
+Change camera	Cambiar de cámara	카메라 바꾸기
+Connect one and it will be here.	Conecta una y aparecerá aquí.	카메라를 연결하면 여기에 표시됩니다.
+Copied	Copiado	복사됨
+Copy password	Copiar contraseña	비밀번호 복사
+It can be allowed in its privacy settings.	Se puede permitir en su configuración de privacidad.	개인 정보 보호 설정에서 허용할 수 있습니다.
+It could not be saved.	No se pudo guardar.	저장할 수 없습니다.
+It will start here as soon as that one lets it go.	Empezará aquí en cuanto ese la suelte.	그 프로그램이 카메라를 놓으면 바로 여기서 시작됩니다.
+Lines: cross	Líneas: cruz	격자선: 십자
+Lines: golden ratio	Líneas: proporción áurea	격자선: 황금비
+Lines: none	Líneas: ninguna	격자선: 없음
+Lines: square	Líneas: cuadrado	격자선: 정사각형
+Lines: thirds	Líneas: tercios	격자선: 삼등분
+Looking for cameras…	Buscando cámaras…	카메라를 찾는 중…
+Microphone: off	Micrófono: no	마이크: 꺼짐
+Microphone: on	Micrófono: sí	마이크: 켜짐
+One moment…	Un momento…	잠시만요…
+Open	Abrir	열기
+Open privacy	Abrir privacidad	개인 정보 보호 열기
+Put the code in the middle	Pon el código en el centro	코드를 가운데에 맞추세요
+Quality	Calidad	품질
+Quality:	Calidad:	품질:
+Read a code	Leer un código	코드 읽기
+Record a video	Grabar un vídeo	동영상 녹화
+Settings	Configuración	설정
+Starting the camera…	Iniciando la cámara…	카메라를 시작하는 중…
+Take a photo	Hacer una foto	사진 찍기
+The camera does not start	La cámara no arranca	카메라가 시작되지 않습니다
+The camera is not there any more	La cámara ya no está	카메라가 더 이상 연결되어 있지 않습니다
+The last one	La última	마지막으로 쓴 카메라
+There is no camera	No hay ninguna cámara	카메라가 없습니다
+Timer:	Temporizador:	타이머:
+Timer: off	Temporizador: no	타이머: 끔
+Try again	Reintentar	다시 시도
+Windows does not let programs use the camera	Windows no deja que los programas usen la cámara	Windows에서 프로그램이 카메라를 사용하지 못하게 합니다
+With a password	Con contraseña	비밀번호 사용
+Without a password	Sin contraseña	비밀번호 없이
+Zoom and adjustments	Zoom y ajustes	확대/축소 및 조정
+paused	en pausa	일시 중지됨
+velora-ffmpeg.exe is missing: videos cannot be recorded	Falta velora-ffmpeg.exe: no se pueden grabar vídeos	velora-ffmpeg.exe 파일이 없어 동영상을 녹화할 수 없습니다
+Link	Enlace	링크
+Network	Red	네트워크
+Text	Texto	텍스트
+Brightness	Brillo	밝기
+Colour	Color	색
+Contrast	Contraste	대비
+Exposure	Exposición	노출
+Focus	Enfoque	초점
+White balance	Balance de blancos	화이트 밸런스
+Camera Roll	Álbum de cámara	카메라 롤
+The camera went off.	La cámara se apagó.	카메라가 꺼졌습니다.
+Another colour	Otro color	다른 색
+Blur	Desenfocar	흐리게
+Bold	Negrita	굵게
+Choose what to record: drag, click a window, or Enter for the whole screen	Elige qué grabar: arrastra, clic en una ventana, o Enter para toda la pantalla	녹화할 대상을 선택하세요: 드래그, 창 클릭, 또는 Enter로 전체 화면
+Close	Cerrar	닫기
+Colour and thickness · Space	Color y grosor · Espacio	색과 두께 · 스페이스
+Drag to choose an area · Click a window · Enter for the whole screen	Arrastra para elegir una zona · Clic en una ventana · Enter para toda la pantalla	드래그하여 영역 선택 · 창 클릭 · Enter로 전체 화면
+Frames per second	Fotogramas por segundo	초당 프레임 수
+In 3 seconds, to catch an open menu	En 3 segundos, para capturar un menú abierto	3초 후에, 열린 메뉴를 캡처하기 위해
+Italic	Cursiva	기울임꼴
+Mark the clicks	Marcar los clics	클릭 표시
+Microphone	Micrófono	마이크
+On a background	Sobre un fondo	배경 위에
+Open the folder	Abrir la carpeta	폴더 열기
+Open with…	Abrir con…	다음으로 열기…
+Picture	Imagen	이미지
+Pin over everything	Fijar encima de todo	모든 창 위에 고정
+Pixelate	Pixelar	픽셀화
+Pointer	Puntero	포인터
+Quality of the MP4	Calidad del MP4	MP4 품질
+Record	Grabar	녹화
+Record this area	Grabar esta zona	이 영역 녹화
+Record · Enter	Grabar · Enter	녹화 · Enter
+Redo	Rehacer	다시 실행
+Save	Guardar	저장
+Sound of the computer	Sonido del equipo	컴퓨터 소리
+Take a picture instead	Mejor una imagen	대신 이미지로
+Take it from the screen · G	Tomarlo de la pantalla · G	화면에서 가져오기 · G
+The whole screen	Toda la pantalla	전체 화면
+Thickness · Wheel	Grosor · Rueda	두께 · 휠
+Undo	Deshacer	실행 취소
+Video	Vídeo	동영상
+off	no	꺼짐
+on	sí	켜짐
+Compressing	Comprimiendo	압축 중
+Copied	Copiada	복사됨
+Copied and saved	Copiada y guardada	복사 및 저장됨
+Discard	Descartar	삭제
+Discard the recording?	¿Descartar la grabación?	녹화를 삭제할까요?
+It could not be compressed	No se pudo comprimir	압축할 수 없습니다
+It could not be opened	No se pudo abrir	열 수 없습니다
+It will not be saved.	No se guardará.	저장되지 않습니다.
+No program opens pictures	Ningún programa abre imágenes	이미지를 여는 프로그램이 없습니다
+Saved	Guardada	저장됨
+Smaller copy	Copia más ligera	더 작은 사본
+The picture could not be copied	No se pudo copiar la imagen	이미지를 복사할 수 없습니다
+The picture could not be made	No se pudo crear la imagen	이미지를 만들 수 없습니다
+The picture could not be pinned	No se pudo fijar la imagen	이미지를 고정할 수 없습니다
+The picture could not be saved	No se pudo guardar la imagen	이미지를 저장할 수 없습니다
+The recording failed	Falló la grabación	녹화에 실패했습니다
+Video saved	Vídeo guardado	동영상 저장됨
+Videos cannot be recorded	No se pueden grabar vídeos	동영상을 녹화할 수 없습니다
+small	ligera	작게
+velora-ffmpeg.exe is missing	Falta velora-ffmpeg.exe	velora-ffmpeg.exe 파일이 없습니다
+Esc: cancel	Esc: cancelar	Esc: 취소
+Recording	Grabando	녹화 중
+Saving…	Guardando…	저장 중…
+Arrow	Flecha	화살표
+Circle	Círculo	원
+Filled rectangle	Rectángulo relleno	채워진 사각형
+Frame	Marco	테두리
+Highlighter	Marcador	형광펜
+Invert colours	Invertir colores	색 반전
+Line	Línea	선
+Move	Mover	이동
+Numbers	Números	번호
+Pencil	Lápiz	연필
+Pixelate or blur	Pixelar o desenfocar	픽셀화 또는 흐리게
+It is as small as it gets	Ya es lo más ligera posible	이미 가장 작습니다
+Make a smaller copy	Hacer una copia más ligera	더 작은 사본 만들기
+Small	Ligera	작게
+Smallest	Mínima	가장 작게
+Opaque	Opaca	불투명
+Pinned picture	Imagen fijada	고정된 이미지
+Real size	Tamaño real	실제 크기
+See-through	Traslúcida	반투명
+Turn	Girar	회전
+Recording %F %H%M%S	Grabación %F %H%M%S	녹화 %F %H%M%S
+Screen Recordings	Grabaciones de pantalla	화면 녹화
+Screenshot %F %H%M%S	Captura %F %H%M%S	스크린샷 %F %H%M%S
+Connected	Conectado	연결됨
+It did not answer, or did not accept. Put it in pairing mode and try again.	No contestó o no aceptó. Ponlo en modo de emparejamiento e inténtalo otra vez.	응답하지 않거나 수락하지 않았습니다. 페어링 모드로 설정한 다음 다시 시도하세요.
+Not connected	No conectado	연결되지 않음
+Capture	Capturas	캡처
+Control	Control	제어
+Files	Files	Files
+Flow	Flow	Flow
+Intelligence	Inteligencia	인텔리전스
+Search	Buscador	검색
+Spaces	Escritorios	가상 데스크톱
+Cancel	Cancelar	취소
+Capture	Captura	캡처
+GitHub answered something unexpected.	GitHub contestó algo inesperado.	GitHub에서 예상치 못한 응답이 왔습니다.
+GitHub answered with the error	GitHub contestó con el error	GitHub에서 다음 오류를 보냈습니다
+GitHub asks to wait a while before trying again.	GitHub pide esperar un rato antes de intentarlo otra vez.	GitHub에서 잠시 기다린 후 다시 시도하라고 요청했습니다.
+GitHub could not be reached. Check the connection.	No se pudo llegar a GitHub. Revisa la conexión.	GitHub에 연결할 수 없습니다. 연결 상태를 확인하세요.
+The download could not be kept.	No se pudo guardar la descarga.	다운로드한 파일을 저장할 수 없습니다.
+The download was damaged. Try again.	La descarga llegó dañada. Inténtalo de nuevo.	다운로드한 파일이 손상되었습니다. 다시 시도하세요.
+This installer is too old for the last version. Download it again.	Este instalador es demasiado antiguo para la última versión. Descárgalo de nuevo.	이 설치 프로그램은 최신 버전에 비해 너무 오래되었습니다. 다시 다운로드하세요.
+This version has to be downloaded from its page.	Esta versión hay que descargarla desde su página.	이 버전은 해당 페이지에서 다운로드해야 합니다.
+the Dock	el Dock	Dock
+the desktop	el escritorio	바탕 화면
+the installer	el instalador	설치 프로그램
+the keyboard shortcuts	los atajos de teclado	키보드 단축키
+About	Acerca de	정보
+Accessibility	Accesibilidad	접근성
+Accounts	Cuentas	계정
+Archives (.zip)	Archivos comprimidos (.zip)	압축 파일(.zip)
+Bluetooth	Bluetooth	Bluetooth
+Bluetooth and devices	Bluetooth y dispositivos	Bluetooth 및 장치
+Captures and videos	Capturas y vídeos	캡처 및 동영상
+Colours and fonts	Colores y fuentes	색과 글꼴
+DNS	DNS	DNS
+Date and region	Fecha y región	날짜 및 지역
+Desktops and windows	Escritorios y ventanas	가상 데스크톱 및 창
+Display	Pantalla	디스플레이
+Dock	Dock	Dock
+Files and windows	Archivos y ventanas	Files 및 창
+HDR	HDR	HDR
+IPv4	IPv4	IPv4
+Keyboard shortcuts	Atajos de teclado	키보드 단축키
+MAC	MAC	MAC
+Mail	Correo	메일
+Music (.mp3)	Música (.mp3)	음악(.mp3)
+Network and Internet	Red e Internet	네트워크 및 인터넷
+PDF	PDF	PDF
+Pictures (.jpg)	Imágenes (.jpg)	이미지(.jpg)
+Pictures (.png)	Imágenes (.png)	이미지(.png)
+Privacy and security	Privacidad y seguridad	개인 정보 보호 및 보안
+Search and applications	Buscador y aplicaciones	검색 및 앱
+Status bar	Barra de estado	상태 표시줄
+Storage	Almacenamiento	저장소
+Text (.txt)	Texto (.txt)	텍스트(.txt)
+Themes	Temas	테마
+VPN	VPN	VPN
+Videos (.mp4)	Vídeos (.mp4)	동영상(.mp4)
+Web pages	Páginas web	웹 페이지
+Wi-Fi	Wi-Fi	Wi-Fi
+Open in Preview	Abrir en Preview	Preview에서 열기
+Open in Windows Terminal	Abrir en Windows Terminal	Windows 터미널에서 열기
+  or  	  o  	또는
+Backspace	Retroceso	Backspace
+Del	Supr	Del
+End	Fin	End
+Enter	Intro	Enter
+Hold Cmd, Control or Option too.	Mantén también Cmd, Control u Option.	Cmd, Control 또는 Option도 함께 누르세요.
+Home [key]	Inicio	Home
+It needs Alt, Ctrl or Windows, to hold it while choosing.	Necesita Alt, Ctrl o Windows, para mantenerla mientras eliges.	선택하는 동안 누르고 있으려면 Alt, Ctrl 또는 Windows가 필요합니다.
+It works everywhere, so it needs Ctrl, Alt or Windows.	Funciona en todas partes, así que necesita Ctrl, Alt o Windows.	어디서나 작동하므로 Ctrl, Alt 또는 Windows가 필요합니다.
+Pause	Pausa	Pause
+PgDn	AvPág	PgDn
+PgUp	RePág	PgUp
+PrtSc	ImprPant	PrtSc
+Shift	Mayús	Shift
+Space	Espacio	스페이스
+That key is for writing. Hold Ctrl or Alt too.	Esa tecla es para escribir. Mantén también Ctrl o Alt.	그 키는 글자를 입력하는 데 씁니다. Ctrl 또는 Alt도 함께 누르세요.
+Those with the Windows key are only for what works everywhere.	Las de la tecla Windows son solo para lo que funciona en todas partes.	Windows 키 조합은 어디서나 작동하는 기능에만 쓸 수 있습니다.
+Windows keeps those keys for itself.	Windows se reserva esas teclas.	그 키들은 Windows 전용입니다.
+10 seconds	10 segundos	10초
+12 hours	12 horas	12시간
+2 seconds	2 segundos	2초
+24 hours	24 horas	24시간
+3 seconds	3 segundos	3초
+5 seconds	5 segundos	5초
+A part of the screen	Una parte de la pantalla	화면 일부
+A part, in three seconds	Una parte, dentro de tres segundos	3초 후 화면 일부
+Across every monitor	A lo largo de todos los monitores	모든 모니터에 걸쳐
+Acrylic	Acrílico	아크릴
+Acrylic (blurred)	Acrílico (desenfocado)	아크릴(흐림)
+Active application	Aplicación activa	활성 앱
+Active theme	Tema activo	활성 테마
+Add to the memory	Sumar a la memoria	메모리에 더하기
+Agent	Agente	에이전트
+All at once	Todas a la vez	한꺼번에
+All the applications	Todas las aplicaciones	모든 앱
+Also read QR codes while taking pictures	Leer también códigos QR al hacer fotos	사진을 찍을 때 QR 코드도 읽기
+Alt+Tab brings all the windows of the application	Alt+Tab trae todas las ventanas de la aplicación	Alt+Tab으로 앱의 모든 창 가져오기
+Alt+Tab on every monitor, and not only where the pointer is	Alt+Tab en todos los monitores, y no solo donde está el ratón	모든 모니터에서 Alt+Tab 사용(포인터가 있는 모니터만이 아니라)
+Always the pages	Siempre las páginas	항상 페이지
+An API key	Una clave de API	API 키
+Analog	Analógico	아날로그
+Another one	Otro	다른 셸
+Antigravity	Antigravity	Antigravity
+Antigravity model	Modelo de Antigravity	Antigravity 모델
+Application name in bold	Nombre de la aplicación en negrita	앱 이름 굵게
+Application switcher (Alt+Tab)	Selector de aplicaciones (Alt+Tab)	앱 전환기(Alt+Tab)
+Arranging windows	Ordenar ventanas	창 정렬
+As in Linux: user@computer:~$	Como en Linux: usuario@equipo:~$	Linux에서처럼: user@computer:~$
+As in Windows	Como en Windows	Windows와 같음
+As on screen	Como en pantalla	화면과 같게
+As set in each agent	Como diga cada agente	각 에이전트 설정 따르기
+As small pages, instead of a list	Como páginas pequeñas, en vez de una lista	목록 대신 작은 페이지로
+As wide as the screen	Tan ancho como la pantalla	화면 너비만큼
+As wide as the window	El ancho de la ventana	창 너비만큼
+Ask an agent	Preguntar a un agente	에이전트에게 묻기
+Ask before forcing something to close	Preguntar antes de forzar un cierre	강제로 닫기 전에 묻기
+Ask before pasting several lines, or closing something running	Preguntar antes de pegar varias líneas o cerrar algo en marcha	여러 줄을 붙여넣거나 실행 중인 것을 닫기 전에 묻기
+Ask me about a report	Preguntarme por el informe	보고서에 대해 묻기
+Ask me every time	Preguntarme siempre	매번 묻기
+Asking for attention	Pide atención	주의 요청
+Back to where it was	Volver a donde estaba	원래 위치로
+Background	Fondo	배경
+Balanced	Equilibrada	균형
+Bar	Barra	막대
+Battery, if there is one	Batería, si la hay	배터리(있는 경우)
+Behaviour	Comportamiento	동작
+Behind the window	Detrás de la ventana	창 뒤
+Binary	Binario	2진수
+Black	Negro	검정
+Block	Bloque	블록
+Blue	Azul	파랑
+Bluetooth, if there is any	Bluetooth, si lo hay	Bluetooth(있는 경우)
+Blurred	Desenfocado	흐림
+Bookmark	Marcador	책갈피
+Border of the selected one	Borde del seleccionado	선택한 창의 테두리
+Both	Los dos	둘 다
+Brightness with every press	Brillo con cada pulsación	누를 때마다 밝기 조절
+Brightness, volume, music…	Brillo, volumen, música…	밝기, 볼륨, 음악…
+Button corner radius	Radio de las esquinas de los botones	버튼 모서리 반지름
+By type	Por tipo	종류별
+CPU	CPU	CPU
+Caps Lock	Bloq Mayús	Caps Lock
+Capture a part of the screen	Capturar una parte de la pantalla	화면 일부 캡처
+Capture the whole screen	Capturar toda la pantalla	전체 화면 캡처
+Captures	Capturas	캡처
+Catppuccin Mocha	Catppuccin Mocha	Catppuccin Mocha
+Centre	Centrar	가운데
+Change files without asking	Cambiar archivos sin preguntar	묻지 않고 파일 변경
+Change the sign	Cambiar el signo	부호 바꾸기
+Changes the language	Cambia el idioma	언어 변경
+Choose another part	Elegir otra parte	다른 영역 선택
+Cities of the world clock	Ciudades de la hora mundial	세계 시계 도시
+Claude Code	Claude Code	Claude Code
+Claude model	Modelo de Claude	Claude 모델
+Claude settings folder	Carpeta de configuración de Claude	Claude 설정 폴더
+Clear	Nítido	선명
+Clear the memory	Borrar la memoria	메모리 지우기
+Click the wallpaper to see the desktop	Clic en el fondo para ver el escritorio	배경 화면을 클릭하여 바탕 화면 보기
+Clicking the active application minimizes it	Un clic en la aplicación activa la minimiza	활성 앱을 클릭하면 최소화
+Close the application	Cerrar la aplicación	앱 닫기
+Close the program	Cerrar el programa	프로그램 닫기
+Closer	Acercar	확대
+Code background	Fondo del código	코드 배경
+Code font	Fuente del código	코드 글꼴
+Codex	Codex	Codex
+Codex model	Modelo de Codex	Codex 모델
+Codex settings folder	Carpeta de configuración de Codex	Codex 설정 폴더
+Colour of each resource	Color de cada recurso	리소스별 색
+Colour over the material	Color sobre el material	머티리얼 위 색
+Colours of programs	Colores de los programas	프로그램 색
+Columns	Columnas	열
+Command Prompt	Símbolo del sistema	명령 프롬프트
+Command and Option with arrows and delete	Cmd y Option con flechas y borrar	화살표 및 삭제와 함께 Cmd와 Option
+Command on its own opens the applications	Cmd por sí sola abre las aplicaciones	Cmd 단독으로 앱 열기
+Command+1 to 6, Command+Shift+arrows and Control+arrows change desktop	Cmd+1 a 6, Cmd+Mayús+flechas y Control+flechas cambian de escritorio	Cmd+1~6, Cmd+Shift+방향키, Control+방향키로 데스크톱 전환
+Command+Q, M and H	Cmd+Q, M y H	Cmd+Q, M, H
+Command+Shift+3, 4 and 5	Cmd+Mayús+3, 4 y 5	Cmd+Shift+3, 4, 5
+Command, or Windows	Cmd, o Windows	Cmd 또는 Windows
+Compress with	Comprimir con	압축 방식
+Compression	Compresión	압축
+Content background	Fondo del contenido	콘텐츠 배경
+Control with A, E, K, D… moves through text	Control con A, E, K, D… se mueve por el texto	Control과 A, E, K, D…로 텍스트 이동
+Conversation	Conversación	대화
+Copy a part of the screen	Copiar una parte de la pantalla	화면 일부 복사
+Copy and save	Copian y guardan	복사 및 저장
+Copy the path	Copiar la ruta	경로 복사
+Copy the whole screen	Copiar toda la pantalla	전체 화면 복사
+Corner radius	Radio de las esquinas	모서리 반지름
+Corner that shows the desktop	Esquina que muestra el escritorio	바탕 화면 표시 모서리
+Count down before starting	Cuenta atrás antes de empezar	시작 전 카운트다운
+Cross	Cruz	십자
+Ctrl+Alt and the arrows	Ctrl+Alt y las flechas	Ctrl+Alt 및 방향키
+Ctrl+Alt+T opens it from anywhere	Ctrl+Alt+T la abre desde cualquier sitio	Ctrl+Alt+T로 어디서든 열기
+Cursor	Cursor	커서
+Cyan	Cian	청록
+Darken what stays out	Oscurecer lo que queda fuera	제외된 영역 어둡게
+Date format	Formato de la fecha	날짜 형식
+Decide when to ask	Decidir cuándo preguntar	물을 시점 결정
+Decimal	Decimal	10진수
+Default file explorer	Explorador de archivos predeterminado	기본 파일 탐색기
+Depends on the keyboard	Según el teclado	키보드에 따라 다름
+Desktop 1	Escritorio 1	데스크톱 1
+Desktop 2	Escritorio 2	데스크톱 2
+Desktop 3	Escritorio 3	데스크톱 3
+Desktop 4	Escritorio 4	데스크톱 4
+Desktop 5	Escritorio 5	데스크톱 5
+Desktop 6	Escritorio 6	데스크톱 6
+Desktop font	Fuente del escritorio	바탕 화면 글꼴
+Desktop icons	Iconos del escritorio	바탕 화면 아이콘
+Desktops	Escritorios	가상 데스크톱
+Digital	Digital	디지털
+Disabled text	Texto deshabilitado	비활성 텍스트
+Distance that calls them with a monitor at the left	Distancia que las llama con un monitor a la izquierda	왼쪽에 모니터가 있을 때 불러올 거리
+Distance to the edge	Distancia al borde	가장자리와의 거리
+Distance to the edges	Distancia a los bordes	가장자리와의 거리
+Do it as soon as the area is chosen, without writing on it	Hacerlo en cuanto se elige la zona, sin escribir encima	영역을 선택하자마자 바로 실행(위에 쓰지 않음)
+Do not disturb: nothing appears until you turn it off	No molestar: no aparece nada hasta que lo quites	방해 금지: 끌 때까지 아무것도 표시되지 않음
+Do not offer it	No ofrecerlo	제안하지 않음
+Do nothing	No hacer nada	아무 작업 안 함
+Downloads	Descargas	다운로드
+Dracula	Dracula	Dracula
+Drag them to an edge or a corner	Arrastrarlas a un borde o una esquina	가장자리나 모서리로 드래그
+Each keyboard	Cada teclado	키보드마다
+Editing a capture	Al editar una captura	캡처 편집
+English	English	English
+Enter and double click	Enter y doble clic	Enter 및 더블 클릭
+Escape	Escape	Esc
+Español	Español	Español
+Even out sizes	Igualar tamaños	크기 맞추기
+Evenness	Uniformidad	균일도
+Every option	Todas las opciones	모든 옵션
+Everything but what needs an administrator	Todo, salvo lo de administrador	관리자 권한이 필요한 것만 제외하고 모두 허용
+Everything it can do	Todo lo que puede hacer	할 수 있는 모든 것
+Everything, without asking	Todo, sin preguntar	묻지 않고 모두 허용
+Everywhere	En todas partes	모든 곳
+F1 to F12	De F1 a F12	F1~F12
+F1 to F12, or brightness and music	De F1 a F12, o brillo y música	F1~F12 또는 밝기 및 음악
+File lists	Listas de archivos	파일 목록
+Filter the list	Filtrar la lista	목록 필터링
+Find the next one	Buscar el siguiente	다음 찾기
+Find the previous one	Buscar el anterior	이전 찾기
+Fit to the width	Ajustar al ancho	너비에 맞추기
+Five seconds	Cinco segundos	5초
+Folder stacks	Carpetas del Dock	Dock 폴더
+Folder where they work	Carpeta donde trabajan	작업 폴더
+Folder; empty for that of Velora. In OneDrive they reach your other computers	Carpeta; vacía para la de Velora. En OneDrive llegan a tus otros equipos	폴더. 비워 두면 Velora 폴더를 사용하며, OneDrive에 있으면 다른 PC에서도 사용할 수 있습니다.
+Folder; empty for the camera roll of Windows	Carpeta; vacía para el álbum de cámara de Windows	폴더. 비워 두면 Windows 카메라 롤을 사용합니다.
+Font	Fuente	글꼴
+Fonts and shape	Fuentes y forma	글꼴 및 모양
+Further	Alejar	축소
+Further in	Más adentro	들여쓰기
+Further out	Más afuera	내어쓰기
+GPU	GPU	GPU
+Gemini	Gemini	Gemini
+Gemini model	Modelo de Gemini	Gemini 모델
+General	General	일반
+General colours	Colores generales	일반 색
+Git Bash	Git Bash	Git Bash
+GitHub Dark	GitHub Dark	GitHub Dark
+GitHub Light	GitHub Light	GitHub Light
+Go back to the page where each document was left	Volver a la página donde se dejó cada documento	각 문서를 마지막으로 본 페이지로 돌아가기
+Go to the one of a window that comes to the front	Ir al de una ventana que pasa delante	앞으로 나오는 창이 있는 데스크톱으로 이동
+Golden ratio	Proporción áurea	황금비
+Greatest height	Altura máxima	최대 높이
+Greatest: slower	Máximo: más lento	최대: 더 느림
+Green	Verde	초록
+Greyscale	Escala de grises	회색조
+Group them by application	Agruparlos por aplicación	앱별로 묶기
+Gruvbox	Gruvbox	Gruvbox
+H.264: opens everywhere	H.264: se abre en todas partes	H.264: 어디서나 열림
+H.265: smaller, for recent devices	H.265: pesa menos, para equipos recientes	H.265: 더 작음, 최신 기기용
+Half a second	Medio segundo	0.5초
+Have it ready, to answer sooner	Tenerlo preparado, para que conteste antes	더 빨리 응답하도록 미리 준비
+Height	Altura	높이
+Height of each option	Alto de cada opción	각 옵션 높이
+Height of each result	Alto de cada resultado	각 결과 높이
+Height of the text box	Alto del cuadro de texto	텍스트 상자 높이
+Height of the windows	Alto de las ventanas	창 높이
+Hexadecimal	Hexadecimal	16진수
+Hidden	Oculta	숨김
+Hidden files	Archivos ocultos	숨긴 파일
+Hide	Ocultar	숨기기
+Hide the Dock, or leave it on screen	Ocultar el Dock, o dejarlo a la vista	Dock 숨기기 또는 계속 표시
+Hide the application	Ocultar la aplicación	앱 숨기기
+Hide the other applications	Ocultar las demás aplicaciones	다른 앱 숨기기
+High: hardly anything is lost	Alta: apenas se pierde nada	높음: 거의 손실 없음
+Horizontal spacing	Separación horizontal	가로 간격
+How it fits	Cómo se ajusta	맞춤 방식
+Icon colour	Color de los iconos	아이콘 색
+Icon size	Tamaño de los iconos	아이콘 크기
+Icon size in lists	Tamaño de los iconos en listas	목록 아이콘 크기
+Icon style	Estilo de los iconos	아이콘 스타일
+Icons	Iconos	아이콘
+Icons of other programs	Iconos de otros programas	다른 프로그램 아이콘
+Icons of the desktop	Iconos del escritorio	바탕 화면 아이콘
+Icons start from	Los iconos empiezan por	아이콘 시작 위치
+Icons, when it is that wide	Iconos, cuando es así de ancho	이만큼 넓을 때는 아이콘만
+If something fails	Si algo falla	실패 시 동작
+In dark mode	En modo oscuro	다크 모드
+In groups: today, yesterday, this week…	En grupos: hoy, ayer, esta semana…	그룹별: 오늘, 어제, 이번 주…
+In light mode	En modo claro	라이트 모드
+In the panel of the clock	En el panel del reloj	시계 패널에
+Include the pointer	Incluir el puntero	포인터 포함
+Indicators	Indicadores	표시기
+Information	Información	정보
+Inner detail	Detalle interior	안쪽 세부 표시
+Instructions it always follows	Instrucciones que sigue siempre	항상 따를 지침
+Interaction	Interacción	상호 작용
+Interface font	Fuente de la interfaz	인터페이스 글꼴
+Item under the pointer	Elemento bajo el puntero	포인터 아래 항목
+Its command line	Su línea de comandos	명령줄
+JPG: smaller	JPG: pesa menos	JPG: 더 작음
+Keep them under the calendar	Guardarlos bajo el calendario	달력 아래에 보관
+Keyboards	Teclados	키보드
+Language of Velora	Idioma de Velora	Velora 언어
+Language of the keyboard	Idioma del teclado	키보드 언어
+Last changed	Última modificación	마지막 수정
+Left	Izquierda	왼쪽
+Line at the bottom	Línea inferior	하단 선
+Line thickness	Grosor de las líneas	선 두께
+Lines and borders	Líneas y bordes	선과 테두리
+Lines over the picture	Líneas sobre la imagen	사진 위 격자선
+Lines to remember	Líneas que recuerda	기억할 줄 수
+Linux (WSL)	Linux (WSL)	Linux(WSL)
+Lock the screen	Bloquear la pantalla	화면 잠금
+Log out	Cerrar la sesión	로그아웃
+Logo	Logotipo	로고
+Logo colour	Color del logotipo	로고 색
+Logo size	Tamaño del logotipo	로고 크기
+Look	Aspecto	모양
+Look at everything every	Mirarlo todo cada	모든 항목을 다음 주기로 보기
+Looking	Ver	보기
+Low: faster	Bajo: más rápido	낮음: 더 빠름
+Magnifying glass while choosing	Lupa mientras se elige	선택하는 동안 돋보기
+Margin around the text	Margen alrededor del texto	텍스트 주변 여백
+Mark how each command ended	Marcar cómo acabó cada comando	각 명령의 종료 상태 표시
+Mark the line as done	Marcar la línea como hecha	줄을 완료로 표시
+Markup	Anotar	주석
+Material	Material	머티리얼
+Maximizing a window hides them, and it shrinks when they come back	Al maximizar una ventana se esconden, y se encoge cuando vuelven	창을 최대화하면 숨기고, 다시 나타나면 줄어듦
+Menus	Menús	메뉴
+Mica	Mica	마이카
+Mica, stronger	Mica intensa	마이카(강함)
+Mine, from my profile	El mío, el de mi perfil	내 프로필의 것
+Minimum width	Ancho mínimo	최소 너비
+Monday	Lunes	월요일
+Monokai	Monokai	Monokai
+More folders, separated by ;	Más carpetas, separadas por ;	추가 폴더, ; 로 구분
+More than one account	Más de una cuenta	계정 여러 개
+Most recent first	Lo más reciente primero	최근 항목 먼저
+Move the line down	Bajar la línea	줄 아래로 이동
+Move the line up	Subir la línea	줄 위로 이동
+My own	La que yo diga	직접 지정
+My own: from 10, the best, to 45	La mía: de 10, la mejor, a 45	직접 지정: 10(최고 품질)~45
+My subscription	Mi suscripción	내 구독
+Name of the open application	Nombre de la aplicación abierta	실행 중인 앱 이름
+Name, such as Screen %Y-%m-%d %H%M%S	Nombre, como Pantalla %Y-%m-%d %H%M%S	이름(예: 화면 %Y-%m-%d %H%M%S)
+New desktop	Escritorio nuevo	새 데스크톱
+Next desktop	Escritorio siguiente	다음 데스크톱
+Next file	Archivo siguiente	다음 파일
+Next filter	Filtro siguiente	다음 필터
+Next language of the keyboard	Idioma siguiente del teclado	다음 키보드 언어
+Next mode	Modo siguiente	다음 모드
+Next tab	Pestaña siguiente	다음 탭
+Next window of the application, or of the set in stage mode	Ventana siguiente de la aplicación, o del grupo en el modo escena	앱의 다음 창, 무대 모드에서는 그룹의 다음 창
+Nord	Nord	Nord
+Not while something fills the screen or is being recorded	No mientras algo ocupa toda la pantalla o se está grabando	전체 화면이거나 녹화 중일 때는 제외
+Nothing: opaque	Nada: opaco	없음: 불투명
+Octal	Octal	8진수
+Offer what to put on the free side	Ofrecer qué poner en el lado libre	빈 쪽에 넣을 창 제안
+On click, if there is more than one	Al hacer clic, si hay más de una	클릭 시(여러 개인 경우)
+On every monitor	En todos los monitores	모든 모니터에
+On hover, if there is any	Al pasar el ratón, si hay alguna	가리킬 때(있는 경우)
+On hover, if there is more than one	Al pasar el ratón, si hay más de una	가리킬 때(여러 개인 경우)
+One Dark	One Dark	One Dark
+One after the other	Una tras otra	하나씩 차례로
+One at a time	De una en una	하나씩
+One at a time	Una a una	하나씩
+One colour	Un solo color	단일 색
+One page	Una página	한 페이지
+Only applications	Solo aplicaciones	앱만
+Only copy	Solo copian	복사만
+Only files	Solo archivos	파일만
+Only look and propose	Solo mirar y proponer	보기와 제안만
+Only save	Solo guardan	저장만
+Open Files	Abrir Files	Files 열기
+Open PDFs and pictures in Preview	Abrir los PDF y las imágenes en Preview	Preview에서 PDF 및 이미지 열기
+Open Settings	Abrir Configuración	설정 열기
+Open application	Aplicación abierta	실행 중인 앱
+Open as administrator	Abrir como administrador	관리자 권한으로 열기
+Open in a new tab	Abrir en una pestaña nueva	새 탭에서 열기
+Open the monitor	Abrir el monitor	모니터 열기
+Open the terminal	Abrir la terminal	터미널 열기
+Opening	Abrir	열기
+Opens in	Se abre en	여는 위치
+Option types the symbols of macOS	Option escribe los símbolos de macOS	Option으로 macOS 기호 입력
+Option under the pointer	Opción bajo el puntero	포인터 아래 옵션
+Order inside folders	Orden dentro de las carpetas	폴더 내 정렬
+Order them by	Ordenarlas por	정렬 기준
+Original colours	Colores originales	원래 색
+Overview	Centro de control	작업 보기
+PNG: exact	PNG: exacto	PNG: 정확함
+Pages one after another	Páginas seguidas	페이지 연속 보기
+Paste only the text	Pegar solo el texto	텍스트만 붙여넣기
+Pause the video	Pausar el vídeo	동영상 일시 중지
+Pay with	Usar	사용 방식
+Permissions	Permisos	권한
+Picture files	Archivos de imagen	이미지 파일
+Pictures of the windows of an application	Miniaturas de las ventanas de una aplicación	앱 창의 미리 보기
+Place	Lugar	위치
+PowerShell with the commands of Linux	PowerShell con los comandos de Linux	Linux 명령이 있는 PowerShell
+PowerShell, the newest there is	PowerShell, el más nuevo que haya	PowerShell(최신 버전)
+Preferred agent	Agente preferido	기본 에이전트
+Pressed	Pulsado	눌림
+Previous desktop	Escritorio anterior	이전 데스크톱
+Previous file	Archivo anterior	이전 파일
+Previous filter	Filtro anterior	이전 필터
+Previous mode	Modo anterior	이전 모드
+Previous tab	Pestaña anterior	이전 탭
+Program	Programa	프로그램
+Program icon size	Tamaño de los iconos de programas	프로그램 아이콘 크기
+Program icon spacing	Separación de los iconos de programas	프로그램 아이콘 간격
+Programs that never appear, separated by commas	Programas que nunca aparecen, separados por comas	표시하지 않을 프로그램(쉼표로 구분)
+Prompt	Indicador	프롬프트
+Purple	Morado	보라
+Quality of JPG	Calidad de JPG	JPG 품질
+Quality of the JPG files it saves	Calidad de los JPG que guarda	저장하는 JPG 파일 품질
+Quality of videos	Calidad de los vídeos	동영상 품질
+Quick look	Vista rápida	빠른 보기
+Read the text of pictures and scanned pages	Leer el texto de imágenes y páginas escaneadas	이미지 및 스캔한 페이지의 텍스트 인식
+Recall the memory	Recuperar la memoria	메모리 불러오기
+Record the screen, or stop	Grabar la pantalla, o parar	화면 녹화 또는 중지
+Recording	Grabación	녹화
+Red	Rojo	빨강
+Remove a background	Quitar un fondo	배경 제거
+Remove the desktop	Quitar el escritorio	데스크톱 제거
+Rename	Cambiar el nombre	이름 바꾸기
+Repeat	Repetir	반복
+Right	Derecha	오른쪽
+Right Option of Apple keyboards	Option derecha de los teclados de Apple	Apple 키보드의 오른쪽 Option
+Rotate to the left	Girar a la izquierda	왼쪽으로 회전
+Rotate to the right	Girar a la derecha	오른쪽으로 회전
+Row height	Alto de fila	행 높이
+Rows	Filas	행
+Rule of thirds	Regla de los tercios	삼분할 법칙
+Run…	Ejecutar…	실행…
+Same as the left one	Igual que la izquierda	왼쪽과 같음
+Saturday	Sábado	토요일
+Search box	Buscador	검색 상자
+Search in every note	Buscar en todas las notas	모든 메모에서 검색
+Search in the folder	Buscar en la carpeta	폴더에서 검색
+Search only files	Buscar solo archivos	파일만 검색
+Search the web with	Buscar en la web con	웹 검색 엔진
+Second	Segundo	1초
+Secondary text	Texto secundario	보조 텍스트
+See yourself as in a mirror	Verte como en un espejo	거울처럼 나를 보기
+Selected	Seleccionado	선택됨
+Selected, under the pointer	Seleccionado, bajo el puntero	선택됨, 포인터 아래
+Selecting copies	Seleccionar copia	선택하면 복사
+Selection	Selección	선택 영역
+Send a report	Enviar un informe	보고서 보내기
+Separator width	Ancho del separador	구분선 너비
+Settings of the terminal	Configuración de la terminal	터미널 설정
+Settings shows	Configuración muestra	설정에 표시할 항목
+Shell	Intérprete	셸
+Short: ~ ❯	Corto: ~ ❯	간단히: ~ ❯
+Shortcuts of macOS	Atajos de macOS	macOS 단축키
+Show	Mostrar	표시
+Show icons	Mostrar iconos	아이콘 표시
+Show it over the windows for a moment	Mostrarlo un momento sobre las ventanas	잠시 창 위에 표시
+Show it whole	Mostrarlo entero	전체 표시
+Show layouts when dragging to the top	Mostrar distribuciones al arrastrar arriba	위로 드래그할 때 배치 표시
+Show names	Mostrar los nombres	이름 표시
+Show or hide the options	Mostrar u ocultar las opciones	옵션 표시 또는 숨기기
+Show seconds	Mostrar los segundos	초 표시
+Show the date	Mostrar la fecha	날짜 표시
+Show the desktop	Mostrar el escritorio	바탕 화면 표시
+Show the logo	Mostrar el logotipo	로고 표시
+Show the processes of everybody, not only mine	Mostrar los procesos de todos, no solo los míos	내 프로세스뿐 아니라 모든 사용자의 프로세스 표시
+Show the recent applications at the side	Mostrar las aplicaciones recientes a un lado	최근 앱을 옆에 표시
+Show the result in a corner	Mostrar el resultado en una esquina	결과를 모서리에 표시
+Show them as	Mostrarlas en	표시 방식
+Show where it is	Mostrar dónde está	위치 표시
+Side bar: bookmarks	Barra lateral: marcadores	사이드바: 책갈피
+Side bar: contact sheet	Barra lateral: hoja de contactos	사이드바: 썸네일 시트
+Side bar: notes	Barra lateral: notas	사이드바: 메모
+Side bar: table of contents	Barra lateral: índice	사이드바: 목차
+Side bar: thumbnails	Barra lateral: miniaturas	사이드바: 미리 보기 이미지
+Side panel icon size	Tamaño de los iconos del panel lateral	측면 패널 아이콘 크기
+Side panel row height	Alto de fila del panel lateral	측면 패널 행 높이
+Size and spacing	Tamaño y espacios	크기 및 간격
+Size and text	Tamaño y texto	크기 및 텍스트
+Size at first	Tamaño al abrir	처음 크기
+Size of the text	Tamaño del texto	텍스트 크기
+Size of what is typed	Tamaño de lo que se escribe	입력 글자 크기
+Slide from one to another	Deslizarse de uno a otro	한 화면에서 다른 화면으로 밀기
+Slideshow: how long each one lasts	Presentación: lo que dura cada una	슬라이드쇼: 각 이미지 표시 시간
+Small: to send it	Ligera: para enviarlo	작게: 보내기용
+Smallest	Mínima: pesa lo menos posible	가장 작게: 최소 용량
+Solarized Dark	Solarized Dark	Solarized Dark
+Solarized Light	Solarized Light	Solarized Light
+Solid	Sólido	단색
+Sound when it takes a picture	Sonido al hacer una foto	사진을 찍을 때 소리
+Space above and below buttons	Espacio sobre y bajo los botones	버튼 위아래 여백
+Space around text	Espacio alrededor del texto	텍스트 주변 여백
+Space around the icons	Espacio alrededor de los iconos	아이콘 주변 여백
+Space around the options	Espacio alrededor de las opciones	옵션 주변 여백
+Space at the ends	Espacio en los extremos	양 끝 여백
+Space between icons	Espacio entre iconos	아이콘 사이 간격
+Space between large icons	Espacio entre iconos grandes	큰 아이콘 사이 간격
+Space between lines	Espacio entre líneas	줄 간격
+Space between them	Espacio entre ellas	창 사이 간격
+Space per application	Espacio por aplicación	앱당 간격
+Space per icon	Espacio por icono	아이콘당 간격
+Space per item	Espacio por elemento	항목당 간격
+Special keys	Teclas especiales	특수 키
+Square	Cuadrado	정사각형
+Stage mode: one application in the middle, the others at the side	Modo escena: una aplicación en el centro y las demás a un lado	무대 모드: 한 앱은 가운데, 나머지는 옆에
+Start Velora when signing in	Iniciar Velora al iniciar sesión	로그인할 때 Velora 시작
+Start page	Página inicial	시작 페이지
+Start with the area of the last time	Empezar con la zona de la última vez	지난번 영역으로 시작
+Status icon size	Tamaño de los iconos de estado	상태 아이콘 크기
+Status icon spacing	Separación de los iconos de estado	상태 아이콘 간격
+Stop recording	Parar de grabar	녹화 중지
+Store in the memory	Guardar en la memoria	메모리에 저장
+Stretch	Estirar	늘이기
+Strike the text	Tachar el texto	텍스트에 취소선
+Style	Estilo	스타일
+Subtract from the memory	Restar de la memoria	메모리에서 빼기
+Suggest commands from the history	Sugerir comandos del historial	기록에서 명령 제안
+Sunday	Domingo	일요일
+Suspend these shortcuts, or go on	Suspender estos atajos, o seguir	이 단축키 일시 중지 또는 계속
+Switch application	Cambiar de aplicación	앱 전환
+Switch between Velora and Explorer	Cambiar entre Velora y el Explorador	Velora와 파일 탐색기 전환
+Symbol font	Fuente de símbolos	기호 글꼴
+System shortcuts	Atajos del sistema	시스템 단축키
+Take a colour from the screen	Tomar un color de la pantalla	화면에서 색 가져오기
+Take a window to the next one by holding it at the side of the screen	Llevar una ventana al de al lado sosteniéndola en el borde	창을 화면 가장자리에 대고 있어 다음 데스크톱으로 옮기기
+Take the photo, or record	Hacer la foto, o grabar	사진 찍기 또는 녹화
+Take the window to the next desktop	Llevar la ventana al escritorio siguiente	창을 다음 데스크톱으로 옮기기
+Take the window to the previous desktop	Llevar la ventana al escritorio anterior	창을 이전 데스크톱으로 옮기기
+Taking pictures	Hacer fotos	사진 촬영
+Temperatures in	Temperaturas en	온도 단위
+Terminal colours	Colores de la terminal	터미널 색
+Text and files	Texto y archivos	텍스트 및 파일
+Text box	Cuadro de texto	텍스트 상자
+Text boxes and controls	Cuadros de texto y controles	텍스트 상자 및 컨트롤
+Text colour	Color del texto	텍스트 색
+Text shadow	Sombra del texto	텍스트 그림자
+Text size	Tamaño del texto	텍스트 크기
+That of the active theme	El del tema activo	활성 테마의 모양
+The Print Screen key opens it	La tecla Impr Pant la abre	PrtSc 키로 열기
+The Windows key opens	La tecla Windows abre	Windows 키로 열리는 것
+The Xbox button of a controller offers to open Xbox on the Windows desktop	El botón de Xbox del mando ofrece abrir Xbox en el escritorio de Windows	컨트롤러의 Xbox 버튼을 누르면 Windows 바탕 화면에서 Xbox 열기를 제안
+The applications	Las aplicaciones	앱
+The arrows go through the pictures of the same folder	Las flechas pasan por las imágenes de la misma carpeta	방향키로 같은 폴더의 이미지 넘기기
+The best for each one	El mejor para cada uno	각각에 맞는 크기
+The cursor and the text glide	El cursor y el texto se deslizan	커서와 텍스트가 미끄러짐
+The cursor blinks	El cursor parpadea	커서 깜박임
+The first one installed	El primero instalado	처음 설치된 것
+The graphics card, if it can	La tarjeta gráfica, si puede	가능하면 그래픽 카드
+The left	La izquierda	왼쪽
+The list	La lista	목록
+The logo menu	El menú del logotipo	로고 메뉴
+The processor	El procesador	프로세서
+The right	La derecha	오른쪽
+The same, bright	Los mismos, brillantes	같은 색, 밝게
+The space bar shows what is chosen, without opening it	La barra espaciadora muestra lo elegido, sin abrirlo	스페이스바로 열지 않고 선택한 항목 미리 보기
+The table of contents, if there is one	El índice, si lo tiene	목차(있는 경우)
+The whole page	La página entera	전체 페이지
+Theme	Tema	테마
+Thickness	Grosor	두께
+This PC	Este equipo	이 PC
+Tile height	Alto de los mosaicos	타일 높이
+Tile icon size	Tamaño de los iconos en mosaicos	타일 아이콘 크기
+Tile width	Ancho de los mosaicos	타일 너비
+Time format	Formato de la hora	시간 형식
+Tint	Tinte	색조
+Tint strength	Intensidad del tinte	색조 강도
+Titles of windows	Títulos de ventanas	창 제목
+To the bottom	Abajo	아래로
+To the left half	A la mitad izquierda	왼쪽 절반으로
+To the right half	A la mitad derecha	오른쪽 절반으로
+To the top	Arriba	위로
+Tokyo Night	Tokyo Night	Tokyo Night
+Too hot	Demasiado caliente	너무 뜨거움
+Toolbars	Barras de herramientas	도구 모음
+Top row of Apple keyboards	Fila superior de los teclados de Apple	Apple 키보드의 윗줄
+Transparent	Transparente	투명
+Two at a time	De dos en dos	두 개씩
+Two seconds	Dos segundos	2초
+Ubuntu	Ubuntu	Ubuntu
+Under the pointer	Bajo el puntero	포인터 아래
+Up to 1080 lines	Hasta 1080 líneas	최대 1080p
+Up to 1440 lines	Hasta 1440 líneas	최대 1440p
+Up to 720 lines	Hasta 720 líneas	최대 720p
+Velora windows	Ventanas de Velora	Velora 창
+Vertical spacing	Separación vertical	세로 간격
+Videos with the sound of the microphone	Vídeos con el sonido del micrófono	마이크 소리를 넣어 동영상 녹화
+Wait before taking it	Espera antes de hacerla	찍기 전에 기다리기
+Wallpaper	Fondo de pantalla	배경 화면
+Warm	Caliente	따뜻함
+Warnings	Advertencias	경고
+Week numbers	Números de semana	주차 번호
+Weeks begin on	La semana empieza el	주 시작 요일
+What each agent has set up	Lo que tenga cada agente	각 에이전트에 설정된 것
+What it may do	Qué puede hacer	허용 범위
+What it shows	Qué muestra	표시 항목
+What matters the most	Lo más importante	가장 중요한 항목
+What you say	Lo que tú dices	내 메시지
+When a program of Velora closes or stops answering	Cuando un programa de Velora se cierra o deja de responder	Velora 프로그램이 종료되거나 응답하지 않을 때
+When a program tells something	Cuando un programa avisa de algo	프로그램이 알림을 보낼 때
+When there is a new version of Velora	Cuando haya una versión nueva de Velora	Velora 새 버전이 있을 때
+When there is more than one page	Cuando hay más de una página	페이지가 여러 개일 때
+When they were made	Cuándo se crearon	만든 날짜
+Where keys are left alone	Dónde no se tocan las teclas	키를 그대로 둘 곳
+Where they are	Dónde están	저장 위치
+Where they are kept	Dónde se guardan	저장 위치
+While you type	Mientras escribes	입력하는 동안
+White	Blanco	흰색
+Width, active application	Ancho, aplicación activa	너비, 활성 앱
+Width, open application	Ancho, aplicación abierta	너비, 실행 중인 앱
+Window material	Material de las ventanas	창 머티리얼
+Windows	Ventanas	창
+Windows PowerShell	Windows PowerShell	Windows PowerShell
+Windows of an application	Ventanas de una aplicación	앱의 창
+With several monitors, on the one where the pointer is	Con varios monitores, en el que esté el ratón	여러 모니터에서는 포인터가 있는 모니터에
+Work	Trabajo	작업
+Work out what ends in an equals sign	Calcular lo que termina en un signo igual	등호(=)로 끝나는 수식 계산
+Work with the shortcuts of	Usar los atajos de	다음 단축키 사용:
+Works as Fn and AltGr	Hace de Fn y AltGr	Fn 및 AltGr 역할
+Write the address	Escribir la dirección	주소 입력
+Writing	Escribir	쓰기
+Yellow	Amarillo	노랑
+macOS	macOS	macOS
+Accent colour	Color de énfasis	강조 색
+As Windows	Como Windows	Windows와 같게
+Colour of text and icons	Color del texto y los iconos	텍스트 및 아이콘 색
+Corners	Esquinas	모서리
+Dark	Oscuro	어둡게
+Each thing on its own, in the advanced mode.	Cada cosa por separado, en el modo avanzado.	고급 모드에서 항목별로 설정.
+Everything	Toda	전체
+Everything	Todo	모두
+Floating	Flotante	떠 있음
+Font	Letra	글꼴
+From square to very round.	De rectas a muy redondas.	각지게에서 아주 둥글게.
+Grey	Gris	회색
+Help to place them	Ayuda para colocarlas	배치 도우미
+How much it stands out.	Cuánto se distingue.	강조되는 정도.
+In the whole of Velora.	En todo Velora.	Velora 전체에 적용.
+Its height, text and icons.	Su altura, el texto y los iconos.	높이, 텍스트 및 아이콘.
+Large	Mucho	크게
+Light	Claro	밝게
+Mark of the open applications	Marca de las aplicaciones abiertas	실행 중인 앱 표시
+Minimal	Lo mínimo	최소
+None	Sin líneas	없음
+Normal	Normal	보통
+Of the bar, the Dock, the menus, the search box and the windows.	De la barra, el Dock, los menús, el buscador y las ventanas.	바, Dock, 메뉴, 검색 상자 및 창의 투명도.
+Only at the edges	Solo en los bordes	가장자리에만
+Opaque	Opaco	불투명
+Orange	Naranja	주황
+Pink	Rosa	분홍
+Shadow of the names	Sombra de los nombres	이름 그림자
+Shape	Forma	모양
+Shape and text	Forma y texto	모양 및 텍스트
+Size of everything	Tamaño de todo	전체 크기
+Size of its folders	Tamaño de sus carpetas	폴더 크기
+Size of the Dock	Tamaño del Dock	Dock 크기
+Size of the applications	Tamaño de las aplicaciones	앱 크기
+Size of the bar	Tamaño de la barra	바 크기
+Size of the icons	Tamaño de los iconos	아이콘 크기
+Size of the menus	Tamaño de los menús	메뉴 크기
+Size of the search box	Tamaño del buscador	검색 상자 크기
+Size of what is in them	Tamaño de lo que tienen dentro	내부 항목 크기
+Small	Poco	작게
+Soft	Suave	부드럽게
+Space between the icons	Espacio entre los iconos	아이콘 사이 간격
+Space between them	Espacio entre ellos	항목 사이 간격
+Strong	Fuerte	강하게
+Teal	Turquesa	청록
+Text, lists, icons and the side panel.	Texto, listas, iconos y panel lateral.	텍스트, 목록, 아이콘 및 측면 패널.
+That of the theme	El del tema	테마의 색
+The Dock	El Dock	Dock
+The Dock and everything in it.	El Dock y todo lo que tiene dentro.	Dock 및 그 안의 모든 항목.
+The bar	La barra	바
+The bar, the Dock, icons, menus, search box and windows.	Barra, Dock, iconos, menús, buscador y ventanas.	바, Dock, 아이콘, 메뉴, 검색 상자 및 창.
+Their icons, their names and the window.	Sus iconos, sus nombres y la ventana.	아이콘, 이름 및 창.
+They come back with the mouse at the left edge.	Vuelven al llevar el ratón al borde izquierdo.	마우스를 왼쪽 가장자리에 대면 다시 나타납니다.
+Thick	Gruesas	두껍게
+Thin	Finas	얇게
+To read them over any wallpaper.	Para leerlos sobre cualquier fondo.	어떤 배경 화면에서도 읽을 수 있게.
+Transparency	Transparencia	투명도
+Transparency of the menus	Transparencia de los menús	메뉴 투명도
+What is chosen, on or in use.	Lo elegido, lo encendido y lo que está en uso.	선택, 켜짐 또는 사용 중인 항목.
+What is under the pointer or chosen	Lo que está bajo el puntero o elegido	포인터 아래 또는 선택된 항목
+When they open.	Cuando se abren.	열릴 때.
+Wide, icons in the centre	Ancho, iconos al centro	넓게, 아이콘 가운데
+Wide, icons on the left	Ancho, iconos a la izquierda	넓게, 아이콘 왼쪽
+Wide, icons on the right	Ancho, iconos a la derecha	넓게, 아이콘 오른쪽
+With their names.	Con sus nombres.	이름과 함께.
+Without other programs	Sin otros programas	다른 프로그램 없이
+Caribbean Wave	Caribbean Wave	Caribbean Wave
+Northern Tide	Marea Boreal	북방 조수
+Reef	Arrecife	산호초
+Sunset	Atardecer	일몰
+Connected	Conectada	연결됨
+Open	Abierta	열림
+Secured	Segura	보안됨
+With an account	Con cuenta	계정 있음
+Caribbean	Caribe	카리브
+Cocoa	Cacao	코코아
+Coral	Coral	코랄
+Graphite	Grafito	흑연
+Lavender	Lavanda	라벤더
+Sand	Arena	모래
+Velora Dark	Velora Dark	Velora Dark
+Velora Light	Velora Light	Velora Light
+Desktop	Escritorio	바탕 화면
+This set	Este grupo	이 묶음
+Allow	Permitir	허용
+It is one of the few that only start with Explorer. Ctrl+Alt+Shift+V brings Velora back.	Es de las pocas que solo arrancan con Explorer. Ctrl+Alt+Mayús+V te devuelve a Velora.	탐색기와 함께만 시작되는 몇 안 되는 앱입니다. Ctrl+Alt+Shift+V를 누르면 Velora로 돌아갑니다.
+It runs as administrator. Windows can let Velora in: it asks once, and they work everywhere.	Se ejecuta como administrador. Windows puede dar paso a Velora: pregunta una vez y funcionarán en todos.	관리자 권한으로 실행됩니다. Windows가 Velora를 허용할 수 있습니다. 한 번만 물으며, 이후에는 어디서나 작동합니다.
+Neither its app nor the Game Bar work without Explorer. Velora can change to it and open Xbox there. Ctrl+Alt+Shift+V brings Velora back.	Ni su aplicación ni la barra de juegos funcionan sin Explorer. Velora puede cambiar a él y abrir Xbox allí. Ctrl+Alt+Mayús+V te devuelve a Velora.	탐색기 없이는 Xbox 앱도 게임 바도 작동하지 않습니다. Velora에서 Windows로 전환해 Xbox를 열 수 있습니다. Ctrl+Alt+Shift+V를 누르면 Velora로 돌아갑니다.
+Switch to Windows	Cambiar a Windows	Windows로 전환
+This app needs the Windows desktop	Esta aplicación necesita el escritorio de Windows	이 앱은 Windows 바탕 화면이 필요합니다.
+Xbox needs the Windows desktop	Xbox necesita el escritorio de Windows	Xbox에는 Windows 바탕 화면이 필요합니다.
+Your shortcuts do not reach this program	Tus atajos no llegan a este programa	단축키가 이 프로그램에는 적용되지 않습니다.
+Applications	Aplicaciones	앱
+Balance, left and right	Balance, izquierda y derecha	좌우 균형
+Fewer options	Menos opciones	간단히 보기
+Input	Entrada	입력
+Input devices	Dispositivos de entrada	입력 장치
+More options	Más opciones	자세히 보기
+Output	Salida	출력
+Output devices	Dispositivos de salida	출력 장치
+Sound	Sonido	소리
+Stop trying it	Dejar de probarlo	테스트 중지
+There is no microphone.	No hay ningún micrófono.	마이크가 없습니다.
+There is nowhere to play sound.	No hay por dónde sonar.	소리를 재생할 곳이 없습니다.
+Try the microphone	Probar el micrófono	마이크 테스트
+Windows sounds	Sonidos de Windows	Windows 소리
+Do not disturb for an hour	No molestar durante una hora	1시간 동안 방해 금지
+Do not disturb until I say so	No molestar hasta que lo quite	직접 끌 때까지 방해 금지
+Do not show those of {}	No mostrar los de {}	{}의 알림 표시 안 함
+Notification settings	Ajustes de notificaciones	알림 설정
+now	ahora	지금
+All the windows of an application at once	Todas las ventanas de una aplicación a la vez	앱의 모든 창을 한꺼번에
+Click to update	Clic para actualizar	클릭하여 업데이트
+Close {}	Cerrar {}	{}을(를) 닫기
+Desktop icons behind the windows	Iconos del escritorio detrás de las ventanas	창 뒤의 바탕 화면 아이콘
+Desktop {} of {}	Escritorio {} de {}	데스크톱 {} / {}
+Desktops and open windows	Escritorios y ventanas abiertas	데스크톱 및 열린 창
+Do not disturb · Click to turn it off	No molestar · Clic para quitarlo	방해 금지 · 클릭하여 끄기
+Fill the screen	Llenar la pantalla	화면 채우기
+Hide the icons of other programs	Ocultar los iconos de otros programas	다른 프로그램 아이콘 숨기기
+Left half	Mitad izquierda	왼쪽 절반
+Maximize	Maximizar	최대화
+Maximized windows hide them	Las ventanas maximizadas las esconden	최대화된 창이 숨김
+Minimize	Minimizar	최소화
+Move and resize	Mover y cambiar de tamaño	이동 및 크기 조정
+One window at a time	Una ventana cada vez	창을 하나씩
+Recording · Click to stop	Grabando · Clic para detener	녹화 중 · 클릭하여 중지
+Restore	Restaurar	복원
+Right half	Mitad derecha	오른쪽 절반
+Settings of stage mode…	Configuración del modo escena…	무대 모드 설정…
+Show the desktop, or bring the windows back	Mostrar el escritorio, o recuperar las ventanas	바탕 화면 표시 또는 창 복원
+Show the icons of other programs	Mostrar los iconos de otros programas	다른 프로그램 아이콘 표시
+Show the recent applications	Mostrar las aplicaciones recientes	최근 앱 표시
+Stage mode	Modo escena	무대 모드
+Stage mode · Off	Modo escena · Desactivado	무대 모드 · 꺼짐
+Stage mode · On	Modo escena · Activado	무대 모드 · 켜짐
+Balanced	Equilibrado	균형
+Battery	Batería	배터리
+Best performance	Máximo rendimiento	최고 성능
+Charging	Cargando	충전 중
+Charging · full in {}	Cargando · llena en {}	충전 중 · {} 후 완충
+Faster, and lasts less	Más rápido, y dura menos	더 빠르지만 더 짧게 사용
+Lasts longer	Dura más	더 오래 사용
+Mode	Modo	모드
+On battery	Con batería	배터리 사용 중
+On battery · about {} left	Con batería · quedan unas {}	배터리 사용 중 · 약 {} 남음
+Plan	Plan	계획
+Plugged in · Full	Enchufada · Llena	전원 연결됨 · 가득 참
+Plugged in · Not charging	Enchufada · Sin cargar	전원 연결됨 · 충전 안 함
+Power settings	Configuración de energía	전원 설정
+Save battery	Ahorrar batería	배터리 절약
+What Windows recommends	Lo que recomienda Windows	Windows 권장 설정
+A moment…	Un momento…	잠시만요…
+Add a device	Añadir un dispositivo	기기 추가
+Adding {}…	Añadiendo {}…	{}을(를) 추가하는 중…
+Bluetooth settings	Configuración de Bluetooth	Bluetooth 설정
+Bluetooth: nothing connected	Bluetooth: nada conectado	Bluetooth: 연결된 기기 없음
+Bluetooth: off	Bluetooth: apagado	Bluetooth: 꺼짐
+Connect	Conectar	연결
+Disconnect	Desconectar	연결 해제
+Does the device show {}?	¿El dispositivo muestra {}?	기기에 {}이(가) 표시되나요?
+It connects on its own when it is used.	Se conecta solo al usarlo.	사용할 때 자동으로 연결됩니다.
+It did not work. Is it on and nearby?	No se pudo. ¿Está encendido y cerca?	작동하지 않았습니다. 켜져 있고 가까이 있나요?
+Look again	Buscar otra vez	다시 찾기
+Look for it	Buscarlo	찾기
+Looking for devices nearby…	Buscando dispositivos cerca…	주변 기기를 찾는 중…
+No	No	아니요
+Nothing can be connected while it is off.	Mientras esté apagado no se conecta nada.	꺼져 있는 동안에는 아무것도 연결할 수 없습니다.
+Put it first in pairing mode.	Ponlo antes en modo de emparejamiento.	먼저 기기를 페어링 모드로 설정하세요.
+Remove	Quitar	제거
+There is nothing added yet.	Todavía no hay nada añadido.	아직 추가된 기기가 없습니다.
+There is nothing nearby in pairing mode.	No hay nada cerca en modo de emparejamiento.	주변에 페어링 모드인 기기가 없습니다.
+To use it again it will have to be added.	Para volver a usarlo habrá que añadirlo otra vez.	다시 사용하려면 추가해야 합니다.
+Write this on the device:	Escribe esto en el dispositivo:	기기에 다음을 입력하세요:
+Yes	Sí	예
+Add a city to see what time it is there.	Añade una ciudad para ver qué hora es allí.	도시를 추가하면 그곳의 시간을 볼 수 있습니다.
+City	Ciudad	도시
+In {} day	Dentro de {} día	{}일 후
+In {} days	Dentro de {} días	{}일 후
+MMMM yyyy	MMMM 'de' yyyy	yyyy'년' M'월'
+No city with that name.	Ninguna ciudad con ese nombre.	그 이름의 도시가 없습니다.
+Set date and time…	Ajustar fecha y hora…	날짜 및 시간 설정…
+Today	Hoy	오늘
+Tomorrow	Mañana	내일
+Turn pages with the wheel, or drag them	Pasa las hojas con la rueda, o arrástralas	휠로 페이지를 넘기거나 드래그하세요.
+Week {} · day {}	Semana {} · día {}	{}주 · {}일
+World clock	Hora mundial	세계 시계
+Yesterday	Ayer	어제
+dddd, MMMM d	dddd d 'de' MMMM	M'월' d'일' dddd
+same time	misma hora	같은 시간
+week {}	semana {}	{}주
+{} day ago	Hace {} día	{}일 전
+{} days ago	Hace {} días	{}일 전
+Arrange icons	Organizar iconos	아이콘 정렬
+Change wallpaper…	Cambiar el fondo de pantalla…	배경 화면 변경…
+Large icons	Iconos grandes	큰 아이콘
+Medium icons	Iconos medianos	보통 아이콘
+Open in Terminal	Abrir en Terminal	터미널에서 열기
+Personalize Velora	Personalizar Velora	Velora 개인 설정
+Refresh	Actualizar	새로 고침
+Small icons	Iconos pequeños	작은 아이콘
+Switch to the Windows desktop	Cambiar al escritorio de Windows	Windows 바탕 화면으로 전환
+View	Ver	보기
+Keyboard	Teclado	키보드
+Keyboard settings…	Configuración del teclado…	키보드 설정…
+Mac shortcuts	Atajos de Mac	Mac 단축키
+A DNS address is not right.	Una dirección DNS no es correcta.	DNS 주소가 올바르지 않습니다.
+Address	Dirección	주소
+Address. Empty to let the network give it.	Dirección. Vacía para que la dé la red.	주소. 비워 두면 네트워크에서 할당합니다.
+All the connections of Windows	Todas las conexiones de Windows	Windows의 모든 연결
+Apply	Aplicar	적용
+Assigned	Asignación	할당됨
+Automatic	Automática	자동
+Card	Tarjeta	어댑터
+Cards	Tarjetas	어댑터
+Change…	Cambiar…	변경…
+Connecting…	Conectando…	연결하는 중…
+DNS, separated by commas. Empty for that of the network.	DNS, separados por comas. Vacío para el de la red.	DNS(쉼표로 구분). 비워 두면 네트워크 DNS를 사용합니다.
+Fixed	Fija	고정
+Forget	Olvidar	잊기
+Gateway	Puerta de enlace	게이트웨이
+It needs an account that Windows has to set up.	Necesita una cuenta que debe preparar Windows.	Windows에서 설정해야 하는 계정이 필요합니다.
+Looking for networks…	Buscando redes…	네트워크를 찾는 중…
+Mask and gateway	Máscara y puerta de enlace	서브넷 마스크 및 게이트웨이
+Not connected	Sin conexión	연결 안 됨
+Password	Contraseña	비밀번호
+Renew	Renovar	갱신
+The address is not right.	La dirección no es correcta.	주소가 올바르지 않습니다.
+The gateway is not right.	La puerta de enlace no es correcta.	게이트웨이가 올바르지 않습니다.
+The mask is not right.	La máscara no es correcta.	마스크가 올바르지 않습니다.
+The password has at least 8 characters.	La contraseña tiene al menos 8 caracteres.	비밀번호는 8자 이상이어야 합니다.
+Turn it on in Settings > Privacy > Location.	Enciéndela en Configuración > Privacidad > Ubicación.	설정 > 개인 정보 보호 > 위치에서 켜세요.
+Turn off	Desactivar	끄기
+Turn on	Activar	켜기
+Windows does not answer about it.	Windows no contesta sobre ella.	Windows는 이에 대해 응답하지 않습니다.
+Windows hides the networks while location is off.	Windows esconde las redes con la ubicación apagada.	위치 서비스가 꺼져 있으면 Windows가 네트워크를 숨깁니다.
+Without an address	Sin dirección	주소 없음
+Clear all	Borrar todo	모두 지우기
+Do not disturb: they only arrive here.	No molestar: solo llegan aquí.	방해 금지: 여기에만 표시됩니다.
+Notifications	Notificaciones	알림
+Show all	Ver todas	모두 보기
+Show less	Ver menos	간단히 보기
+There is nothing new.	No hay nada nuevo.	새 알림이 없습니다.
+Windows does not let them be seen.	Windows no deja verlas.	Windows에서 볼 수 없게 했습니다.
+yesterday	ayer	어제
+ (plugged in)	 (conectada)	(전원 연결됨)
+Internet access	Acceso a Internet	인터넷 연결
+No Internet	Sin Internet	인터넷 없음
+Volume	Volumen	볼륨
+Volume: muted	Volumen: silenciado	볼륨: 음소거
+Quit Velora	Salir de Velora	Velora 종료
+Switch to Velora\tCtrl+Alt+Shift+V	Cambiar a Velora\tCtrl+Alt+Mayús+V	Velora로 전환\tCtrl+Alt+Shift+V
+Velora Desktop: click to switch back	Velora Desktop: clic para volver	Velora Desktop: 클릭하여 돌아가기
+About This PC	Acerca de este PC	이 PC 정보
+Clear Menu	Vaciar menú	메뉴 지우기
+Documents	Documentos	문서
+Force Quit	Forzar cierre	강제 종료
+Force quit {}?	¿Forzar el cierre de {}?	{}을(를) 강제 종료할까요?
+Lock Screen	Bloquear pantalla	화면 잠금
+Log Out	Cerrar sesión	로그아웃
+Log Out {}…	Cerrar sesión de {}…	{} 로그아웃…
+Log out now?	¿Cerrar la sesión ahora?	지금 로그아웃할까요?
+Programs with unsaved work will ask you before closing.	Los programas con trabajo sin guardar te preguntarán antes de cerrarse.	저장하지 않은 작업이 있는 프로그램은 닫기 전에 물어봅니다.
+Recent Items	Elementos recientes	최근 항목
+Restart	Reiniciar	다시 시작
+Restart this PC?	¿Reiniciar este PC?	이 PC를 다시 시작할까요?
+Restart…	Reiniciar…	다시 시작…
+Shut Down	Apagar	종료
+Shut Down…	Apagar…	종료…
+Shut down this PC?	¿Apagar este PC?	이 PC를 종료할까요?
+Sleep	Suspender	절전
+Store…	Store…	스토어…
+System Settings…	Configuración del sistema…	시스템 설정…
+Task Manager	Administrador de tareas	작업 관리자
+You will lose any unsaved changes.	Perderás los cambios que no hayas guardado.	저장하지 않은 변경 사항이 모두 사라집니다.
+Accept and continue	Aceptar y continuar	동의하고 계속
+Do not accept	No aceptar	동의 안 함
+I have read the terms of use and I accept them	He leído las condiciones de uso y las acepto	이용 약관을 읽었으며 동의합니다
+Only to diagnose the failure, and deleted when it is no longer needed. Without it, Velora asks each time.	Solo para diagnosticar el fallo, y se borra cuando ya no hace falta. Si no, Velora pregunta cada vez.	오류 진단에만 사용되며, 더 이상 필요하지 않으면 삭제됩니다. 선택하지 않으면 Velora가 매번 묻습니다.
+Send a report on its own when something fails	Enviar un informe automáticamente cuando algo falle	문제가 생기면 보고서를 자동으로 보내기
+Terms of use	Condiciones de uso	이용 약관
+Velora has not changed anything yet. It begins once you accept them.	Velora todavía no ha cambiado nada. Empezará cuando las aceptes. El texto está en inglés.	Velora는 아직 아무것도 변경하지 않았습니다. 동의하면 시작됩니다.
+Abu Dhabi	Abu Dabi	아부다비
+Accra	Acra	아크라
+Addis Ababa	Adís Abeba	아디스아바바
+Algiers	Argel	알제
+Amsterdam	Ámsterdam	암스테르담
+Anchorage	Anchorage	앵커리지
+Ankara	Ankara	앙카라
+Asunción	Asunción	아순시온
+Athens	Atenas	아테네
+Atlanta	Atlanta	애틀랜타
+Auckland	Auckland	오클랜드
+Baghdad	Bagdad	바그다드
+Bangkok	Bangkok	방콕
+Barcelona	Barcelona	바르셀로나
+Beijing	Pekín	베이징
+Beirut	Beirut	베이루트
+Belgrade	Belgrado	베오그라드
+Berlin	Berlín	베를린
+Bogotá	Bogotá	보고타
+Boston	Boston	보스턴
+Brasília	Brasilia	브라질리아
+Brisbane	Brisbane	브리즈번
+Brussels	Bruselas	브뤼셀
+Bucharest	Bucarest	부쿠레슈티
+Budapest	Budapest	부다페스트
+Buenos Aires	Buenos Aires	부에노스아이레스
+Cairo	El Cairo	카이로
+Calgary	Calgary	캘거리
+Cancún	Cancún	칸쿤
+Cape Town	Ciudad del Cabo	케이프타운
+Caracas	Caracas	카라카스
+Casablanca	Casablanca	카사블랑카
+Chicago	Chicago	시카고
+Copenhagen	Copenhague	코펜하겐
+Dallas	Dallas	댈러스
+Delhi	Delhi	델리
+Denver	Denver	덴버
+Dhaka	Daca	다카
+Doha	Doha	도하
+Dubai	Dubái	두바이
+Dublin	Dublín	더블린
+Edinburgh	Edimburgo	에든버러
+Frankfurt	Fráncfort	프랑크푸르트
+Geneva	Ginebra	제네바
+Guadalajara	Guadalajara	과달라하라
+Guatemala City	Ciudad de Guatemala	과테말라시티
+Guayaquil	Guayaquil	과야킬
+Halifax	Halifax	핼리팩스
+Hanoi	Hanói	하노이
+Havana	La Habana	아바나
+Helsinki	Helsinki	헬싱키
+Hong Kong	Hong Kong	홍콩
+Honolulu	Honolulú	호놀룰루
+Houston	Houston	휴스턴
+Istanbul	Estambul	이스탄불
+Jakarta	Yakarta	자카르타
+Jerusalem	Jerusalén	예루살렘
+Johannesburg	Johannesburgo	요하네스버그
+Karachi	Karachi	카라치
+Kathmandu	Katmandú	카트만두
+Kinshasa	Kinshasa	킨샤사
+Kuala Lumpur	Kuala Lumpur	쿠알라룸푸르
+Kyiv	Kiev	키이우
+La Paz	La Paz	라파스
+Lagos	Lagos	라고스
+Las Palmas	Las Palmas de Gran Canaria	라스팔마스
+Las Vegas	Las Vegas	라스베이거스
+Lima	Lima	리마
+Lisbon	Lisboa	리스본
+London	Londres	런던
+Los Angeles	Los Ángeles	로스앤젤레스
+Madrid	Madrid	마드리드
+Managua	Managua	마나과
+Manila	Manila	마닐라
+Marrakesh	Marrakech	마라케시
+Medellín	Medellín	메데진
+Melbourne	Melbourne	멜버른
+Mexico City	Ciudad de México	멕시코시티
+Miami	Miami	마이애미
+Milan	Milán	밀라노
+Monterrey	Monterrey	몬테레이
+Montevideo	Montevideo	몬테비데오
+Montreal	Montreal	몬트리올
+Moscow	Moscú	모스크바
+Mumbai	Bombay	뭄바이
+Munich	Múnich	뮌헨
+Nairobi	Nairobi	나이로비
+New York	Nueva York	뉴욕
+Oslo	Oslo	오슬로
+Panama City	Ciudad de Panamá	파나마시티
+Paris	París	파리
+Perth	Perth	퍼스
+Philadelphia	Filadelfia	필라델피아
+Phoenix	Phoenix	피닉스
+Prague	Praga	프라하
+Quito	Quito	키토
+Reykjavik	Reikiavik	레이캬비크
+Rio de Janeiro	Río de Janeiro	리우데자네이루
+Riyadh	Riad	리야드
+Rome	Roma	로마
+San Francisco	San Francisco	샌프란시스코
+San José	San José	산호세
+San Juan	San Juan	산후안
+San Pedro Sula	San Pedro Sula	산페드로술라
+San Salvador	San Salvador	산살바도르
+Santiago	Santiago de Chile	산티아고
+Santo Domingo	Santo Domingo	산토도밍고
+Seattle	Seattle	시애틀
+Seoul	Seúl	서울
+Seville	Sevilla	세비야
+Shanghai	Shanghái	상하이
+Singapore	Singapur	싱가포르
+Sofia	Sofía	소피아
+Stockholm	Estocolmo	스톡홀름
+Sydney	Sídney	시드니
+São Paulo	São Paulo	상파울루
+Taipei	Taipéi	타이베이
+Tegucigalpa	Tegucigalpa	테구시갈파
+Tehran	Teherán	테헤란
+Tel Aviv	Tel Aviv	텔아비브
+Tijuana	Tijuana	티후아나
+Tokyo	Tokio	도쿄
+Toronto	Toronto	토론토
+Tunis	Túnez	튀니스
+UTC	UTC	UTC
+Valencia	Valencia	발렌시아
+Vancouver	Vancouver	밴쿠버
+Vienna	Viena	빈
+Warsaw	Varsovia	바르샤바
+Washington	Washington	워싱턴
+Zurich	Zúrich	취리히
+Dock settings	Configuración del Dock	Dock 설정
+Empty Recycle Bin	Vaciar papelera de reciclaje	휴지통 비우기
+Hide when a window covers it	Ocultar cuando una ventana lo tape	창에 가려지면 숨기기
+Keep in Dock	Mantener en el Dock	Dock에 고정
+New window	Nueva ventana	새 창
+Open file location	Abrir ubicación del archivo	파일 위치 열기
+Open in Files	Abrir en Files	Files에서 열기
+Quit {}	Salir de {}	{} 종료
+Recycle Bin	Papelera de reciclaje	휴지통
+Remove from Dock	Quitar del Dock	Dock에서 제거
+Windows File Explorer	Explorador de archivos de Windows	Windows 파일 탐색기
+This folder is empty.	Esta carpeta está vacía.	이 폴더는 비어 있습니다.
+Home	Inicio	홈
+Search	Buscar	검색
+Back	Atrás	뒤로
+Date modified	Fecha de modificación	수정한 날짜
+Folders above	Carpetas de arriba	상위 폴더
+Forward	Adelante	앞으로
+Location	Ubicación	위치
+Name	Nombre	이름
+New tab	Pestaña nueva	새 탭
+No items match your search.	Ningún elemento coincide con la búsqueda.	검색과 일치하는 항목이 없습니다.
+Size	Tamaño	크기
+Type	Tipo	유형
+Up one folder	Subir una carpeta	상위 폴더
+Working on it…	En proceso…	처리 중…
+item	elemento	항목
+items	elementos	항목
+{} free of {}	{} libres de {}	{} 여유 / 총 {}
+{} selected	{} seleccionado	{}개 선택됨
+{} selected	{} seleccionados	{}개 선택됨
+Devices and drives	Dispositivos y unidades	장치 및 드라이브
+Quick access	Acceso rápido	빠른 액세스
+Recent	Recientes	최근 항목
+Ascending	Ascendente	오름차순
+Copy path	Copiar ruta	경로 복사
+Descending	Descendente	내림차순
+Details	Detalles	자세히
+Empty Recycle Bin	Vaciar papelera	휴지통 비우기
+Extra large icons	Iconos muy grandes	아주 큰 아이콘
+Folder	Carpeta	폴더
+New	Nuevo	새로 만들기
+New folder	Nueva carpeta	새 폴더
+New text document	Nuevo documento de texto	새 텍스트 문서
+Open in Windows File Explorer	Abrir en el Explorador de Windows	Windows 파일 탐색기에서 열기
+Open in new tab	Abrir en una pestaña nueva	새 탭에서 열기
+Open in new window	Abrir en una ventana nueva	새 창에서 열기
+Pin to the sidebar	Anclar al menú lateral	사이드바에 고정
+Properties	Propiedades	속성
+Select all	Seleccionar todo	모두 선택
+Sort	Ordenar	정렬
+Sort by	Ordenar por	정렬 기준
+Text document	Documento de texto	텍스트 문서
+Unpin from the sidebar	Desanclar del menú lateral	사이드바에서 고정 해제
+It closed without answering.	Se cerró sin contestar.	응답 없이 닫혔습니다.
+it is not installed.	no está instalado.	설치되어 있지 않습니다.
+Something in Windows did not let the installer open.	Algo en Windows no dejó abrirse al instalador.	Windows의 무언가 때문에 설치 프로그램을 열 수 없었습니다.
+Velora could not be installed	No se pudo instalar Velora	Velora를 설치할 수 없습니다
+Velora needs Windows 11, or an up to date Windows 10.	Velora necesita Windows 11, o Windows 10 actualizado.	Velora에는 Windows 11 또는 최신 상태의 Windows 10이 필요합니다.
+Activity	Actividad	활동
+All	Todos	전체
+Available	Disponible	사용 가능
+Base speed	Velocidad base	기본 속도
+Committed	Confirmada	커밋됨
+Compressed	Comprimida	압축됨
+Computing	Cálculo	연산
+Copying	Copias	복사
+Cores	Núcleos	코어
+Disk	Disco	디스크
+Each core	Por núcleo	코어별
+Fan	Ventilador	팬
+Free	Libre	여유
+GPU memory	Mem. GPU	GPU 메모리
+Group by application	Agrupar por aplicación	앱별로 묶기
+Handles	Identificadores	핸들
+In use	En uso	사용 중
+Kept by the system	Del sistema	시스템
+Kept in case	Guardada por si acaso	대기 중
+Kind	Tipo	종류
+L3 cache	Caché L3	L3 캐시
+Memory speed	Velocidad de la memoria	메모리 속도
+Mine	Míos	내 것
+Nothing matches.	Nada coincide.	일치하는 항목이 없습니다.
+On for	Encendido	가동 시간
+Playing video	Ver vídeo	동영상 재생
+Power	Consumo	전력
+Processes	Procesos	프로세스
+Read and written	Lectura y escritura	읽기 및 쓰기
+Reading	Lectura	읽기
+Recording video	Grabar vídeo	동영상 녹화
+Shared memory	Memoria compartida	공유 메모리
+Slots used	Ranuras usadas	사용 중인 슬롯
+Speed	Velocidad	속도
+Summary	Resumen	요약
+Temperature	Temperatura	온도
+Temperatures	Temperaturas	온도
+The temperature comes from {}.	La temperatura viene de {}.	온도는 {}에서 가져옵니다.
+There is no graphics card to look at.	No hay ninguna tarjeta gráfica que mirar.	확인할 그래픽 카드가 없습니다.
+Threads	Hilos	스레드
+Use	Uso	사용률
+Using the most	Lo que más consume	사용량 많은 항목
+Whole	Total	전체
+Windows does not give it	Windows no la da	Windows에서 제공하지 않음
+Windows does not give the temperature of this processor. With HWiNFO (shared memory) or Core Temp open, it shows here.	Windows no da la temperatura de este procesador. Con HWiNFO (memoria compartida) o Core Temp abierto, aparece aquí.	Windows에서 이 프로세서의 온도를 제공하지 않습니다. HWiNFO(공유 메모리) 또는 Core Temp를 열면 여기에 표시됩니다.
+Writing	Escritura	쓰기
+Your modules are made for {} MHz and run at {}. It is turned on in the BIOS, as XMP or DOCP.	Tus módulos son de {} MHz y van a {}. Se activa en la BIOS, con el nombre de XMP o DOCP.	사용 중인 메모리 모듈은 {} MHz용이며 {}에서 작동합니다. BIOS에서 XMP 또는 DOCP로 켤 수 있습니다.
+threads	hilos	스레드
+Compressed memory	Memoria comprimida	압축된 메모리
+System	Sistema	시스템
+Continue	Continuar	계속
+Copy its details	Copiar sus datos	세부 정보 복사
+Everything at a glance	Todo de un vistazo	한눈에 보기
+Find a process	Buscar un proceso	프로세스 찾기
+Find out what it is	Averiguar qué es	정보 확인
+Force it	Forzar cierre	강제 종료
+Force it and all it started	Forzar el cierre de todo lo que abrió	시작한 모든 항목 강제 종료
+Force to close	Forzar cierre	강제 종료
+Force {} to close?	¿Forzar el cierre de {}?	{}을(를) 강제로 닫을까요?
+It is {} process.	Es {} proceso.	{} 프로세스입니다.
+It is {} processes.	Son {} procesos.	{} 프로세스입니다.
+Monitor	Monitor	모니터
+Open file location	Abrir la ubicación del archivo	파일 위치 열기
+What is not saved will be lost.	Se perderá lo que no esté guardado.	저장하지 않은 내용은 사라집니다.
+Windows can close it as an administrator, once you allow it.	Windows puede cerrarlo como administrador, si se lo permites.	허용하면 Windows가 관리자 권한으로 닫을 수 있습니다.
+{} has more rights than you	{} tiene más permisos que tú	{}이(가) 사용자보다 많은 권한을 가지고 있습니다.
+# Welcome to Notes\n\nThe first line is the title. Everything is saved as you write.\n\n## Try it\n\n- [x] Open Notes\n- [ ] Write `[]` and a space for a list like this one\n- [ ] Write #something to give a note a tag\n- [ ] Paste a picture, or drop a file here\n- [ ] Write 12*3= and see what happens\n\n> The Aa button has titles, lists, quotes and the highlighter.	# Te damos la bienvenida a Notes\n\nLa primera línea es el título. Todo se guarda mientras escribes.\n\n## Pruébalo\n\n- [x] Abrir Notes\n- [ ] Escribir `[]` y un espacio para una lista como esta\n- [ ] Escribir #algo para ponerle una etiqueta a una nota\n- [ ] Pegar una imagen o soltar aquí un archivo\n- [ ] Escribir 12*3= y ver qué pasa\n\n> El botón Aa tiene títulos, listas, citas y el resaltador.	# Notes에 오신 것을 환영합니다\n\n첫 줄은 제목입니다. 입력하는 내용은 모두 자동으로 저장됩니다.\n\n## 직접 해 보세요\n\n- [x] Notes 열기\n- [ ] `[]`와 스페이스를 입력해 이런 목록 만들기\n- [ ] #을 입력해 메모에 태그 붙이기\n- [ ] 이미지를 붙여넣거나 파일을 여기에 놓기\n- [ ] 12*3= 을 입력하고 결과 보기\n\n> Aa 버튼에는 제목, 목록, 인용문, 형광펜이 있습니다.
+A note…	Una nota…	메모…
+A password for your locked notes	Una contraseña para tus notas bloqueadas	잠긴 메모의 비밀번호
+Accept	Aceptar	확인
+Address of the link	Dirección del enlace	링크 주소
+All notes	Todas las notas	모든 메모
+As a list	Como lista	목록으로
+As pages	Como páginas	페이지로
+Block quote	Cita	인용
+Body	Cuerpo	본문
+Bulleted list	Lista con viñetas	글머리 기호 목록
+By their title	Por título	제목순
+By when they changed	Por fecha de cambio	변경한 날짜순
+By when they were written	Por fecha de creación	작성한 날짜순
+Checklist	Lista de tareas	체크리스트
+Choose a note, or write a new one.	Elige una nota o escribe una nueva.	메모를 선택하거나 새 메모를 작성하세요.
+Close the locked notes	Cerrar las notas bloqueadas	잠긴 메모 닫기
+Column at the left	Columna a la izquierda	왼쪽에 열 추가
+Column at the right	Columna a la derecha	오른쪽에 열 추가
+Copy the link	Copiar el enlace	링크 복사
+Cut	Cortar	잘라내기
+Dashed list	Lista con guiones	대시 목록
+Delete	Eliminar	삭제
+Delete all these notes for ever?	¿Eliminar todas estas notas para siempre?	이 메모를 모두 영구 삭제할까요?
+Delete for ever	Eliminar para siempre	영구 삭제
+Delete the column	Eliminar la columna	열 삭제
+Delete the folder “{}”?	¿Eliminar la carpeta «{}»?	폴더 “{}”을(를) 삭제할까요?
+Delete the row	Eliminar la fila	행 삭제
+Delete this note for ever?	¿Eliminar esta nota para siempre?	이 메모를 영구 삭제할까요?
+Duplicate	Duplicar	복제
+Empty it	Vaciar	비우기
+Export as	Exportar como	다음 형식으로 내보내기
+Find in the note	Buscar en la nota	메모에서 찾기
+Folders	Carpetas	폴더
+Format	Formato	서식
+Heading	Encabezado	제목
+Highlight	Resaltar	강조
+Hint, if you want one	Pista, si quieres	힌트(선택 사항)
+Hint:	Pista:	힌트:
+In groups by date	Agrupar por fecha	날짜별 그룹
+It cannot be recovered afterwards.	Después no se podrá recuperar.	나중에 복원할 수 없습니다.
+It could not be exported	No se pudo exportar	내보낼 수 없습니다
+It is not there	No está	없습니다
+It is the same for all. If you forget it, nobody can open them.	Es la misma para todas. Si la olvidas, nadie podrá abrirlas.	모든 메모에 같은 비밀번호를 사용합니다. 잊어버리면 아무도 열 수 없습니다.
+It may be among those recently deleted.	Puede que esté entre las eliminadas recientemente.	최근 삭제된 항목에 있을 수 있습니다.
+It needs at least four characters.	Necesita al menos cuatro caracteres.	최소 4자 이상이어야 합니다.
+Its notes go with those recently deleted, where they stay for 30 days.	Sus notas pasan a las eliminadas recientemente, donde se quedan 30 días.	메모는 최근 삭제된 항목으로 옮겨져 30일 동안 보관됩니다.
+Large	Grande	크게
+Link to a note	Enlazar con una nota	메모 링크
+Link…	Enlace…	링크…
+Lock	Bloquear	잠금
+Lock with a password	Bloquear con contraseña	비밀번호로 잠그기
+Locked	Bloqueada	잠김
+Locked notes only have text	Las notas bloqueadas solo llevan texto	잠긴 메모에는 텍스트만 사용할 수 있습니다.
+Markdown	md	md
+Medium	Mediana	보통
+Microsoft Edge is needed to make a PDF.	Hace falta Microsoft Edge para crear un PDF.	PDF를 만들려면 Microsoft Edge가 필요합니다.
+Mint	Menta	민트
+Monospaced	Monoespaciado	고정폭
+More	Más	더 보기
+Move those done to the end	Mover las hechas al final	완료된 항목을 끝으로 이동
+Move to	Mover a	이동
+New folder	Carpeta nueva	새 폴더
+New folder inside	Nueva carpeta dentro	안에 새 폴더
+New note	Nota nueva	새 메모
+Next	Siguiente	다음
+No additional text	Sin texto adicional	추가 텍스트 없음
+None	Ninguno	없음
+Note	Nota	메모
+Notes	Notas	메모
+Nothing was found.	No se encontró nada.	찾은 항목이 없습니다.
+Numbered list	Lista numerada	번호 매기기 목록
+Open the link	Abrir el enlace	링크 열기
+Order	Orden	정렬
+PDF	pdf	PDF
+Paste without format	Pegar sin formato	서식 없이 붙여넣기
+Picture or file	Imagen o archivo	이미지 또는 파일
+Pictures and files would be left where anybody can open them.	Las imágenes y los archivos quedarían donde cualquiera puede abrirlos.	이미지와 파일은 누구나 열 수 있는 곳에 남게 됩니다.
+Pin	Fijar	고정
+Pinned	Fijadas	고정됨
+Previous	Anterior	이전
+Previous 30 days	30 días anteriores	지난 30일
+Previous 7 days	7 días anteriores	지난 7일
+Recently deleted	Eliminadas recientemente	최근 삭제됨
+Recover	Recuperar	복원
+Rename	Cambiar nombre	이름 바꾸기
+Replace all	Reemplazar todo	모두 바꾸기
+Replace with	Reemplazar por	다음으로 바꾸기
+Row above	Fila encima	위에 행 추가
+Row below	Fila debajo	아래에 행 추가
+Save as…	Guardar como…	다른 이름으로 저장…
+Search	Búsqueda	검색
+Show in its folder	Mostrar en su carpeta	폴더에서 보기
+Small	Pequeña	작게
+Strikethrough	Tachado	취소선
+Subheading	Subtítulo	부제목
+Table	Tabla	표
+Tags	Etiquetas	태그
+Take it out	Sacarla	빼기
+Take the link out	Quitar el enlace	링크 제거
+Take the lock out	Quitar el bloqueo	잠금 해제
+Take the lock out of this one	Quitar el bloqueo de esta	이 메모의 잠금 해제
+That is not the password.	Esa no es la contraseña.	비밀번호가 맞지 않습니다.
+That note is not there any more	Esa nota ya no está	해당 메모가 더 이상 없습니다.
+The same again	Otra vez la misma	비밀번호 다시 입력
+There are no notes here.	Aquí no hay notas.	여기에는 메모가 없습니다.
+They are not the same.	No son iguales.	서로 일치하지 않습니다.
+They cannot be recovered afterwards.	Después no se podrán recuperar.	나중에 복원할 수 없습니다.
+This note is locked	Esta nota está bloqueada	이 메모는 잠겨 있습니다
+Title	Título	제목
+Turn into text	Convertir en texto	텍스트로 변환
+Underline	Subrayado	밑줄
+Unpin	Dejar de fijar	고정 해제
+Web page	Página web	웹 페이지
+{} day left	Queda {} día	{}일 남음
+{} days left	Quedan {} días	{}일 남음
+Author	Autor	작성자
+Auto levels	Niveles automáticos	자동 레벨
+Changed	Modificado	수정한 날짜
+Colour inside	Color de relleno	내부 색
+Colour of lines	Color de las líneas	선 색
+Colour of the highlighter	Color del resaltador	형광펜 색
+Copy the address	Copiar la dirección	주소 복사
+Create a signature…	Crear una firma…	서명 만들기…
+Created	Creado	만든 날짜
+Dashed	Discontinua	점선
+Drop a PDF or some pictures here	Suelta aquí un PDF o unas imágenes	여기에 PDF나 이미지를 놓으세요
+Edited	Editado	편집됨
+Find	Buscar	찾기
+Go	Ir	이동
+How text is written	Cómo se escribe el texto	텍스트 모양
+Keywords	Palabras clave	키워드
+Looking…	Buscando…	찾는 중…
+Made with	Creado con	만든 프로그램
+Only for pictures	Solo para imágenes	이미지에만 적용
+Opacity	Opacidad	불투명도
+Open…	Abrir…	열기…
+PDF made by	PDF hecho por	PDF 만든 이
+Page {}	Página {}	페이지 {}
+Page {} of {}	Página {} de {}	{} / {} 페이지
+Pages	Páginas	페이지
+Picture {} of {}	Imagen {} de {}	이미지 {} / {}
+Press on a colour and drag to take more of what looks like it	Pulsa sobre un color y arrastra para abarcar más parecidos	색을 누른 채 드래그하여 비슷한 색 더 선택
+Reset all	Restablecer todo	모두 초기화
+Search the web	Buscar en la web	웹 검색
+Shapes	Formas	도형
+Sign	Firmar	서명
+Subject	Asunto	주제
+Thickness of lines	Grosor de las líneas	선 두께
+What the side bar shows	Qué muestra la barra lateral	사이드바 표시 항목
+What you highlight and the notes you write will be here.	Aquí estará lo que resaltes y las notas que escribas.	강조한 내용과 작성한 메모가 여기에 표시됩니다.
+page {}	página {}	{} 페이지
+result	resultado	결과
+results	resultados	결과
+the colour	el color	색
+{} puts a bookmark on the page that is seen.	{} pone un marcador en la página que se ve.	{}이(가) 보고 있는 페이지에 책갈피를 붙입니다.
+Adjust	Ajustar	조정
+Adjust size	Ajustar tamaño	크기 조정
+All the pages	Todas las páginas	모든 페이지
+Clear	Borrar	지우기
+Do not save	No guardar	저장 안 함
+Done	Listo	완료
+Draw your signature	Dibuja tu firma	서명을 그리세요
+Export	Exportar	내보내기
+Export…	Exportar…	내보내기…
+From 1 to 16384 pixels on each side.	De 1 a 16384 píxeles por cada lado.	각 변은 1~16384 픽셀이어야 합니다.
+Go to page	Ir a la página	페이지로 이동
+Height	Alto	높이
+If you do not save them, they will be lost.	Si no los guardas, se perderán.	저장하지 않으면 사라집니다.
+In percentage	En porcentaje	백분율
+Keep the proportions	Mantener las proporciones	비율 유지
+Now:	Ahora:	현재:
+OK	Aceptar	확인
+Resolution	Resolución	해상도
+Save the changes?	¿Guardar los cambios?	변경 사항을 저장할까요?
+That is not it.	No es esa.	맞지 않습니다.
+That size cannot be	Ese tamaño no es posible	이 크기는 사용할 수 없음
+This document has a password	Este documento tiene contraseña	이 문서에는 비밀번호가 있습니다
+What is written on the pages can still be changed later.	Lo que está escrito en las páginas se podrá cambiar después.	페이지의 내용은 나중에 여전히 변경할 수 있습니다.
+Width	Ancho	너비
+pixels	píxeles	픽셀
+the size	el tamaño	크기
+Allowed	Permitido	허용됨
+Changing it	Cambiarlo	변경
+Copying	Copiar	복사
+Document	Documento	문서
+Exporting…	Exportando…	내보내는 중…
+Hide it for good?	¿Ocultarlo para siempre?	영구적으로 숨길까요?
+If you save your changes, the signature will not be valid any more. You can save a copy instead.	Si guardas los cambios, la firma dejará de ser válida. También puedes guardar una copia.	변경 사항을 저장하면 서명은 더 이상 유효하지 않습니다. 대신 사본을 저장할 수도 있습니다.
+It cannot be copied	No se puede copiar	복사할 수 없습니다
+It could not be copied	No se pudo copiar	복사할 수 없습니다
+It could not be inserted	No se pudo insertar	삽입할 수 없습니다
+It could not be printed	No se pudo imprimir	인쇄할 수 없습니다
+It could not be saved	No se pudo guardar	저장할 수 없습니다
+It has a password.	Tiene contraseña.	비밀번호로 보호되어 있습니다.
+It has one	Tiene	있음
+It is not a PDF, or it is damaged.	No es un PDF o está dañado.	PDF가 아니거나 손상되었습니다.
+It is signed. Saving changes will break the signature.	Está firmado. Si guardas cambios, la firma dejará de valer.	서명되어 있습니다. 변경 사항을 저장하면 서명이 무효가 됩니다.
+None	Ninguna	없음
+Not allowed	No permitido	허용 안 됨
+PDFs and pictures	PDF e imágenes	PDF 및 이미지
+Pictures	Imágenes	이미지
+Printing…	Imprimiendo…	인쇄하는 중…
+Save anyway	Guardar igualmente	그래도 저장
+Signature	Firma	서명
+Size of this page	Tamaño de esta página	이 페이지 크기
+The PDF engine is missing: velora-pdfium.dll.	Falta el motor de PDF: velora-pdfium.dll.	PDF 엔진이 없습니다: velora-pdfium.dll
+The pages with something hidden will be saved as pictures. What is below cannot be recovered, not even here, and the rest of their text cannot be selected.	Las páginas con algo oculto se guardarán como imágenes. Lo que hay debajo no se podrá recuperar y el resto de su texto no se podrá seleccionar.	숨긴 항목이 있는 페이지는 이미지로 저장됩니다. 가려진 내용은 여기서도 복구할 수 없으며, 나머지 텍스트도 선택할 수 없게 됩니다.
+This document is signed	Este documento está firmado	이 문서는 서명되어 있습니다
+Where	Ubicación	위치
+Whoever made this document does not allow it.	Quien hizo este documento no lo permite.	이 문서를 만든 사람이 허용하지 않습니다.
+page	página	페이지
+pages	páginas	페이지
+the cut	el corte	잘라내기
+the insertion	la inserción	삽입
+It has a password	Tiene contraseña	비밀번호 있음
+Open with {}	Abrir con {}	{}(으)로 열기
+Hexagon	Hexágono	육각형
+Highlight	Resaltado	강조
+Oval	Óvalo	타원
+Rectangle	Rectángulo	사각형
+Redaction	Censura	가리기
+Rounded rectangle	Rectángulo redondeado	둥근 사각형
+Sketch	Dibujo	스케치
+Speech bubble	Bocadillo	말풍선
+Star	Estrella	별
+Actual size	Tamaño real	실제 크기
+Adjust colour	Ajustar color	색 조정
+Adjust size…	Ajustar tamaño…	크기 조정…
+Bookmark this page	Poner un marcador	이 페이지에 책갈피
+Bookmarks	Marcadores	책갈피
+Contact sheet	Hoja de contactos	썸네일 시트
+Continuous	Desplazamiento continuo	연속 보기
+Copy the file	Copiar el archivo	파일 복사
+Crop	Recortar	자르기
+Find next	Buscar siguiente	다음 찾기
+Find previous	Buscar anterior	이전 찾기
+First page	Primera página	첫 페이지
+Fit in the window	Ajustar a la ventana	창에 맞추기
+Fit the width	Ajustar al ancho	너비에 맞추기
+Flip horizontally	Voltear en horizontal	가로로 뒤집기
+Flip vertically	Voltear en vertical	세로로 뒤집기
+Full screen	Pantalla completa	전체 화면
+Go to page…	Ir a la página…	페이지로 이동…
+Hide the side bar	Ocultar la barra lateral	사이드바 숨기기
+Highlight the text	Resaltar el texto	텍스트 강조
+Highlighter	Resaltador	형광펜
+Highlights and notes	Resaltados y notas	강조 및 메모
+Insert a blank page	Insertar una página en blanco	빈 페이지 삽입
+Insert pages from a file…	Insertar páginas de un archivo…	파일에서 페이지 삽입…
+Inspector	Información	정보
+Last page	Última página	마지막 페이지
+Magnifier	Lupa	돋보기
+Make a colour see-through	Hacer transparente un color	색을 투명하게
+Markup tools	Herramientas de marcación	주석 도구
+Move to the Recycle Bin	Mover a la papelera	휴지통으로 이동
+Next page	Página siguiente	다음 페이지
+Next picture	Imagen siguiente	다음 이미지
+Open with	Abrir con	다음으로 열기
+Preview settings	Ajustes de Preview	Preview 설정
+Previous page	Página anterior	이전 페이지
+Previous picture	Imagen anterior	이전 이미지
+Print…	Imprimir…	인쇄…
+Redact: hide for good	Censurar: ocultar para siempre	가리기: 영구적으로 숨기기
+Rotate left	Girar a la izquierda	왼쪽으로 회전
+Rotate right	Girar a la derecha	오른쪽으로 회전
+Save these pages in another PDF…	Guardar estas páginas en otro PDF…	이 페이지를 다른 PDF로 저장…
+Select an area	Seleccionar una zona	영역 선택
+Select text	Seleccionar texto	텍스트 선택
+Show in Files	Mostrar en Files	Files에서 보기
+Side bar	Barra lateral	사이드바
+Single page	Una página	한 페이지
+Sketch	Dibujar	그리기
+Slideshow	Presentación	슬라이드쇼
+Strike the text through	Tachar el texto	텍스트에 취소선
+Table of contents	Índice	목차
+Two pages	Dos páginas	두 페이지
+Underline the text	Subrayar el texto	텍스트에 밑줄
+What was found	Lo encontrado	찾은 결과
+Zoom in	Acercar	확대
+Zoom out	Alejar	축소
+Zoom to the selection	Ampliar la selección	선택 영역 확대
+The picture is too large to be changed: at most, 16384 pixels on a side.	La imagen es demasiado grande para cambiarla: como mucho, 16384 píxeles de lado.	이미지가 너무 커서 변경할 수 없습니다: 한 변은 최대 16384픽셀입니다.
+The printer does not answer.	La impresora no responde.	프린터가 응답하지 않습니다.
+The printer stopped.	La impresora se ha detenido.	프린터가 멈췄습니다.
+The file is damaged.	El archivo está dañado.	파일이 손상되었습니다.
+Windows needs an extension from its store to open this kind of picture.	Windows necesita una extensión de su tienda para abrir este tipo de imagen.	이 종류의 이미지를 열려면 Windows에서 스토어 확장 기능이 필요합니다.
+Highlights	Luces	밝은 부분
+Saturation	Saturación	채도
+Sepia	Sepia	세피아
+Shadows	Sombras	어두운 부분
+Sharpness	Nitidez	선명도
+Tint	Matiz	색조
+Preview	Preview	미리 보기
+the crop	el recorte	자르기
+the deletion	la eliminación	삭제
+the erasing	el borrado	지우기
+the flip	el volteo	뒤집기
+the move	el movimiento	이동
+the style	el estilo	스타일
+the turn	el giro	회전
+the typing	lo escrito	입력
+Creativity	Creatividad	창작
+Development	Desarrollo	개발
+Entertainment	Entretenimiento	엔터테인먼트
+Games	Juegos	게임
+Other	Otras	기타
+Productivity	Productividad	생산성
+Social	Social	소셜
+Utilities	Utilidades	유틸리티
+All	Todas	전체
+Archives	Comprimidos	압축 파일
+Ask {}, or give it the task	Preguntar o encargar a {}	{}에게 묻거나 작업 맡기기
+Audio	Audio	오디오
+Best match	Mejor resultado	가장 일치하는 결과
+Code	Código	코드
+Earlier	Anteriores	이전
+Enter to copy	Intro para copiar	Enter로 복사
+Files and folders	Archivos y carpetas	파일 및 폴더
+It could not finish	No pudo terminar	완료하지 못했습니다
+It needs your permission	Necesita tu permiso	권한이 필요합니다
+It needs your permission:	Necesita tu permiso:	권한이 필요합니다:
+Other	Otros	기타
+Programs	Programas	프로그램
+Result	Resultado	결과
+Search the web for “{}”	Buscar «{}» en la web	“{}” 웹 검색
+Shift+Enter: leave it working and go on	Mayús+Intro: dejarla trabajando y seguir	Shift+Enter: 계속 실행하고 다음으로
+Stopped	Detenida	중지됨
+Suggested	Sugeridas	추천
+Tasks	Tareas	작업
+Thinking…	Pensando…	생각하는 중…
+Videos	Vídeos	동영상
+{} ago	hace {}	{} 전
+Allow in this conversation	Permitir en esta conversación	이 대화에서 허용
+Could not:	No pudo:	실패:
+Do not allow	No permitir	허용 안 함
+Edited	Modificó	수정함
+Editing	Modificando	수정하는 중
+It could not finish.	No pudo terminar.	완료하지 못했습니다.
+Looked for	Buscó	찾음
+Looked up:	Consultó en la web:	웹에서 찾음:
+Looking for	Buscando	찾는 중
+Looking up:	Consultando en la web:	웹에서 찾는 중:
+Not allowed:	No permitido:	허용되지 않음:
+Ran:	Ejecutó:	실행함:
+Read	Leyó	읽음
+Reading	Leyendo	읽는 중
+Running:	Ejecutando:	실행 중:
+Stopped	Detenido	중지됨
+Used	Usó	사용함
+Using	Usando	사용 중
+With another agent:	Con otro agente:	다른 에이전트와:
+step	paso	단계
+steps	pasos	단계
+{} wants help from another agent	{} quiere ayuda de otro agente	{}이(가) 다른 에이전트의 도움을 원합니다
+{} wants to change a file	{} quiere modificar un archivo	{}이(가) 파일을 변경하려고 합니다
+{} wants to look something up on the web	{} quiere consultar la web	{}이(가) 웹에서 무언가를 찾아보려고 합니다
+{} wants to read	{} quiere leer	{}이(가) 읽으려고 합니다
+{} wants to run a command	{} quiere ejecutar un comando	{}이(가) 명령을 실행하려고 합니다
+{} wants to search	{} quiere buscar	{}이(가) 검색하려고 합니다
+{} wants to use a tool	{} quiere usar una herramienta	{}이(가) 도구를 사용하려고 합니다
+All	Todo	모두
+Another folder…	Otra carpeta…	다른 폴더…
+As it is set	El que tenga puesto	설정된 대로
+Ask {} or give it a task	Pregunta o encarga algo a {}	{}에게 묻거나 작업 맡기기
+By category	Por categoría	범주별
+By name	Por nombre	이름순
+Category	Categoría	범주
+Effort	Esfuerzo	노력 수준
+Failed	Falló	실패
+Greatest	Máximo	최대
+Grid	Cuadrícula	격자
+High	Alto	높음
+Its model	Su modelo	해당 모델
+List	Lista	목록
+Low	Bajo	낮음
+Medium	Medio	보통
+Model	Modelo	모델
+No agent is installed	No hay ningún agente instalado	설치된 에이전트가 없습니다
+Only asks for administrator	Solo pregunta si es de administrador	관리자 권한이 필요할 때만 묻기
+Reading your files for the first time…	Leyendo tus archivos por primera vez…	파일을 처음으로 읽는 중…
+Ready	Lista	준비됨
+Remove from the list	Quitar de la lista	목록에서 제거
+Run as administrator	Ejecutar como administrador	관리자 권한으로 실행
+Search applications	Buscar aplicaciones	앱 검색
+Search files and folders	Buscar archivos y carpetas	파일 및 폴더 검색
+Settings…	Configuración…	설정…
+Stop	Detener	중지
+Switch	Cambiar	전환
+Tell {} more	Dile algo más a {}	{}에게 더 알려 주기
+The one it has set	El que tenga puesto	설정된 것
+Very high	Muy alto	매우 높음
+Waiting for you	Te espera	응답 대기 중
+Without asking	Sin preguntar	묻지 않고
+Working	Trabajando	작업 중
+You can switch now and come back with Ctrl+Alt+Shift+V.	Puedes cambiar ahora y volver con Ctrl+Alt+Mayús+V.	지금 전환하고 Ctrl+Alt+Shift+V로 돌아올 수 있습니다.
+{} needs the Windows desktop	{} necesita el escritorio de Windows	{}에는 Windows 바탕 화면이 필요합니다
+Advanced	Avanzado	고급
+My own	A mi manera	직접 설정
+Simple	Simple	간단히
+Windows has its transparency effects off, so nothing is transparent.	Windows tiene apagados los efectos de transparencia, así que nada se verá transparente.	Windows에서 투명 효과가 꺼져 있어 아무것도 투명하게 보이지 않습니다.
+A bar at the top, a Dock at the bottom, and everything else a key away.	Una barra arriba, un Dock abajo y lo demás a una tecla.	위에는 바, 아래에는 Dock이 있고 나머지는 키 하나로 열 수 있습니다.
+All your windows and desktops. Drag a window onto one of the desktops to send it there.	Todas tus ventanas y escritorios. Arrastra una ventana a uno de los escritorios para enviarla allí.	모든 창과 데스크톱입니다. 창을 데스크톱 중 하나로 끌어 놓으면 그곳으로 보낼 수 있습니다.
+Also for programmers, with graphs, dates, currencies and units.	También para programadores, con gráficas, fechas, monedas y unidades.	프로그래머도 사용할 수 있으며 그래프, 날짜, 통화, 단위를 계산합니다.
+Apps that come with it	Las aplicaciones que incluye	함께 제공되는 앱
+Back to Windows	Volver a Windows	Windows로 돌아가기
+Clock and notifications	Reloj y notificaciones	시계 및 알림
+Drag a window to a side for half of the screen, to a corner for a quarter, or to the top for more layouts.	Arrastra una ventana a un lado para que ocupe media pantalla, a una esquina para un cuarto, o arriba para más formas.	창을 옆으로 끌면 화면의 절반, 모서리로 끌면 4분의 1, 위로 끌면 더 많은 배치를 사용할 수 있습니다.
+Each one has its own windows. These keys go to the next one, and with ← to the one before.	Cada uno tiene sus ventanas. Estas teclas llevan al siguiente, y con ← al anterior.	각 데스크톱에는 고유한 창이 있습니다. 이 키는 다음 데스크톱으로, ←와 함께 누르면 이전 데스크톱으로 이동합니다.
+Every app you have, sorted by kind. It is also the first icon of the Dock.	Todas tus aplicaciones, ordenadas por tipo. También es el primer icono del Dock.	설치된 모든 앱을 종류별로 정렬합니다. Dock의 첫 번째 아이콘이기도 합니다.
+Everything at once	Todo a la vista	모두 한눈에
+Finds apps and files, calculates and converts units. Press Tab in it to ask an AI agent.	Encuentra aplicaciones y archivos, calcula y convierte unidades. Con Tab le preguntas a un agente de IA.	앱과 파일을 찾고, 계산하고, 단위를 변환합니다. Tab을 누르면 AI 에이전트에게 물어볼 수 있습니다.
+First, choose how it looks. You can change it later in Settings.	Primero, elige cómo se ve. Puedes cambiarlo después en Configuración.	먼저 모양을 선택하세요. 나중에 설정에서 바꿀 수 있습니다.
+Folders in tabs, with your usual right-click menu.	Carpetas en pestañas, con tu menú de clic derecho de siempre.	탭으로 된 폴더, 익숙한 오른쪽 클릭 메뉴와 함께
+Folders, checklists, tables and pictures, saved as you write.	Carpetas, listas de tareas, tablas e imágenes, guardadas mientras escribes.	폴더, 체크리스트, 표, 이미지를 입력하는 대로 저장합니다.
+From app to app	De una aplicación a otra	앱 간 전환
+Go from one to another with the keyboard or with the mouse.	Pasa de unos a otros con el teclado o con el ratón.	키보드나 마우스로 이동하세요.
+Goes through them one by one, with the key above Tab. Keep it down to see them all.	Las recorre una a una, con la tecla que está sobre Tab. Mantenla para verlas todas.	Tab 위의 키로 하나씩 넘깁니다. 누른 채로 있으면 모든 창을 볼 수 있습니다.
+Goes to the desktop of Windows, and comes back, whenever you want.	Va al escritorio de Windows, y vuelve, cuando quieras.	Windows 바탕 화면으로 갔다가 원할 때 돌아옵니다.
+Hold it against the edge of the screen for a moment, and it goes with you to the next desktop.	Sostenla un momento contra el borde de la pantalla y pasa contigo al escritorio siguiente.	창을 화면 가장자리에 잠시 대고 있으면 다음 데스크톱으로 함께 이동합니다.
+Launcher	Lanzador	런처
+Light or dark, as Windows	Claro u oscuro, como Windows	밝게 또는 어둡게, Windows와 같게
+One icon for each app. Keep the first key down and press ↓ to see the windows of the chosen one.	Un icono por aplicación. Sin soltar la primera tecla, pulsa ↓ para ver las ventanas de la elegida.	앱마다 아이콘이 하나씩 있습니다. 첫 번째 키를 누른 채 ↓를 누르면 선택한 앱의 창을 볼 수 있습니다.
+Out of the way	Todo a un lado	한쪽으로 치우기
+PDFs and pictures: read them, mark them, sign them.	PDF e imágenes: para leerlos, marcarlos y firmarlos.	PDF와 이미지를 읽고, 표시하고, 서명합니다.
+Photos, videos and QR codes.	Fotos, vídeos y códigos QR.	사진, 동영상, QR 코드.
+Pictures of the screen to draw on, and video.	Imágenes de la pantalla para dibujar encima, y vídeo.	그림을 덧그릴 화면 캡처와 동영상
+PowerShell with the look of Linux, in tabs and panes.	PowerShell con el aspecto de Linux, en pestañas y paneles.	Linux 모양의 PowerShell, 탭과 패널에서 실행.
+Several desktops	Varios escritorios	여러 데스크톱
+Side by side	Una al lado de otra	나란히
+Skip	Saltar	건너뛰기
+Start using Velora	Empezar a usar Velora	Velora 사용 시작
+Take a window with you	Llévate una ventana	창을 함께 가져가기
+Tasks for the AI agents you have installed. Press Tab in the search.	Tareas para los agentes de IA que tengas instalados. Pulsa Tab en el buscador.	설치한 AI 에이전트에 맡길 작업입니다. 검색창에서 Tab을 누르세요.
+The app in front, and the sound, network, Bluetooth, battery and keyboard. Click one to open its panel. The small arrow hides the icons of other programs.	La aplicación de delante, y el sonido, la red, Bluetooth, la batería y el teclado. Un clic en cada uno abre su panel. La flecha pequeña esconde los iconos de otros programas.	맨 앞의 앱과 소리, 네트워크, Bluetooth, 배터리, 키보드입니다. 각 항목을 클릭하면 패널이 열립니다. 작은 화살표는 다른 프로그램의 아이콘을 숨깁니다.
+The apps of the Microsoft Store: find them, install them and keep them up to date.	Las aplicaciones de la Microsoft Store: para buscarlas, instalarlas y tenerlas al día.	Microsoft Store의 앱을 찾고, 설치하고, 최신 상태로 유지합니다.
+The thin strip at the right end of the bar hides every window. Press it again and they come back.	La franja fina del extremo derecho de la barra esconde todas las ventanas. Púlsala otra vez y vuelven.	바 오른쪽 끝의 얇은 띠가 모든 창을 숨깁니다. 다시 누르면 창이 돌아옵니다.
+The windows of one app	Las ventanas de una aplicación	한 앱의 창
+Themes, keyboard and updates, and the settings of Windows.	Temas, teclado y actualizaciones, y los ajustes de Windows.	테마, 키보드, 업데이트 및 Windows 설정.
+They share the look of the desktop. All of them are in the launcher.	Comparten el aspecto del escritorio. Están todas en el lanzador.	바탕 화면과 같은 모양입니다. 모두 런처에 있습니다.
+Welcome to Velora	Te damos la bienvenida a Velora	Velora에 오신 것을 환영합니다
+What programs tell appears under the clock for a moment. Click the clock to see the calendar and all of it, and the bell to silence it.	Lo que avisan los programas aparece un momento bajo el reloj. Haz clic en él para ver el calendario y todos los avisos, y en la campana para silenciarlos.	프로그램이 보내는 알림은 잠시 시계 아래에 나타납니다. 시계를 클릭하면 달력과 모든 알림을 볼 수 있고, 종 모양 아이콘을 클릭하면 알림을 끌 수 있습니다.
+What the processor, memory, graphics and disk are doing.	Qué hacen el procesador, la memoria, la gráfica y el disco.	프로세서, 메모리, 그래픽, 디스크의 상태를 봅니다.
+Win	Cmd	Win
+Windows and desktops	Ventanas y escritorios	창과 데스크톱
+Your apps, Downloads and the recycle bin. Drag them to change their order, right-click for more, and rest the mouse on one to see its windows.	Tus aplicaciones, Descargas y la papelera. Arrástralas para ordenarlas, usa el clic derecho para ver más y deja el ratón encima de una para ver sus ventanas.	내 앱, 다운로드, 휴지통입니다. 끌어서 순서를 바꾸고, 마우스 오른쪽 버튼을 눌러 더 보며, 항목 위에 마우스를 올리면 그 창을 볼 수 있습니다.
+Your desktop	Tu escritorio	내 바탕 화면
+A theme is a JSON file. Velora applies your edits as soon as you save it.	Un tema es un archivo JSON. Velora aplica tus cambios en cuanto lo guardas.	테마는 JSON 파일입니다. 저장하면 Velora가 바로 적용합니다.
+Accent	Énfasis	강조
+Add a language…	Añadir un idioma…	언어 추가…
+Another…	Otro…	다른 색…
+Answer now	Contestar ahora	지금 응답
+Appearance in the theme	Apariencia en el tema	테마의 모양
+Apple keyboard	Teclado de Apple	Apple 키보드
+As on a Mac: Alt is Command	Como en un Mac: Alt es Cmd	Mac처럼: Alt가 Cmd 역할
+As printed: Windows is Command	Lo impreso: Windows es Cmd	인쇄된 대로: Windows가 Cmd 역할
+Asking each agent for its account…	Preguntando a cada agente por su cuenta…	각 에이전트에 계정을 묻는 중…
+Built-in keyboard	Teclado integrado	내장 키보드
+Change account	Cambiar de cuenta	계정 변경
+Choose a picture…	Elegir una imagen…	이미지 선택…
+Click on some keys and press the new ones. The plus adds others for the same thing, and Esc leaves it as it was.	Haz clic en unas teclas y pulsa las nuevas. El más añade otras para lo mismo, y Esc lo deja como estaba.	키를 클릭한 다음 새 키를 누르세요. +는 같은 기능에 다른 키를 추가하고, Esc는 원래대로 둡니다.
+Close MagicKey	Cerrar MagicKey	MagicKey 닫기
+Command is Alt, Option is Windows	Cmd es Alt, Option es Windows	Cmd는 Alt, Option은 Windows
+Command is Windows, Option is Alt	Cmd es Windows, Option es Alt	Cmd는 Windows, Option은 Alt
+Configure	Configurar	구성
+Connected keyboards	Teclados conectados	연결된 키보드
+Ctrl · Command · Option · space	Ctrl · Cmd · Option · espacio	Ctrl · Cmd · Option · 스페이스
+Ctrl · Option · Command · space · AltGr	Ctrl · Option · Cmd · espacio · AltGr	Ctrl · Option · Cmd · 스페이스 · AltGr
+Ctrl · Option · Command · space · Command · Option. What AltGr typed, Option types.	Ctrl · Option · Cmd · espacio · Cmd · Option. Lo que escribía AltGr lo escribe Option.	Ctrl · Option · Cmd · 스페이스 · Cmd · Option. AltGr로 입력하던 것을 Option으로 입력합니다.
+Ctrl+Alt+Shift+V switches between Velora and the Windows desktop at any time.	Ctrl+Alt+Mayús+V cambia entre Velora y el escritorio de Windows en cualquier momento.	Ctrl+Alt+Shift+V를 누르면 언제든지 Velora와 Windows 바탕 화면을 전환합니다.
+Dark	Oscuros	어둡게
+Delete them	Borrarlos	삭제
+Detected	Detectado	감지됨
+Edit config.json	Editar config.json	config.json 편집
+GNU GPL 3.0 or later, without any warranty	GNU GPL 3.0 o posterior, sin ninguna garantía	GNU GPL 3.0 이상, 보증 없음
+Import…	Importar…	가져오기…
+In programs that run as administrator	En los programas que se ejecutan como administrador	관리자 권한으로 실행되는 프로그램에서
+Installed	Instalados	설치됨
+It can delete files and run any command without asking you. Undo is not always possible.	Puede borrar archivos y ejecutar cualquier comando sin preguntarte. No siempre se podrá deshacer.	묻지 않고 파일을 삭제하고 어떤 명령이든 실행할 수 있습니다. 항상 실행 취소할 수 있는 것은 아닙니다.
+It looks, writes and runs things without asking, and only asks for what needs an administrator.	Busca, escribe y ejecuta sin preguntar, y solo pide permiso para lo que necesita administrador.	묻지 않고 찾고, 쓰고, 실행합니다. 관리자 권한이 필요한 경우에만 묻습니다.
+It only says its account in its own window	Solo dice su cuenta en su propia ventana	계정은 해당 에이전트의 창에서만 표시됩니다.
+Keys beside the space bar	Teclas junto a la barra espaciadora	스페이스바 옆 키
+Keys held down	Teclas mantenidas	누르고 있는 키
+Languages and layouts	Idiomas y distribuciones	언어 및 자판 배열
+Layout of its keys	Distribución de sus teclas	키 배치
+Licence	Licencia	라이선스
+Licences	Licencias	라이선스
+Light	Claros	밝게
+New theme	Tema nuevo	새 테마
+Not signed in	Sin iniciar sesión	로그인 안 됨
+On every keyboard. On Windows ones, Alt is Command: Alt+C copies, Alt+Space searches.	En todos los teclados. En los de Windows, Alt es Cmd: Alt+C copia, Alt+Espacio busca.	모든 키보드에서. Windows 키보드에서는 Alt가 Cmd 역할입니다: Alt+C는 복사, Alt+Space는 검색.
+On every keyboard: Ctrl+C copies, Alt+Tab changes application, Alt+F4 closes.	En todos los teclados: Ctrl+C copia, Alt+Tab cambia de aplicación, Alt+F4 cierra.	모든 키보드에서: Ctrl+C 복사, Alt+Tab 앱 전환, Alt+F4 닫기.
+On the keyboards that work like those of a Mac. Cmd is the key next to the space bar.	En los teclados que funcionan como los de Mac. Cmd es la tecla que está junto al espacio.	Mac처럼 작동하는 키보드에서 사용합니다. Cmd는 스페이스바 옆 키입니다.
+Only on the left; AltGr stays	Solo a la izquierda; AltGr sigue	왼쪽에서만; AltGr는 그대로
+Only one can run at a time. It will no longer start with Windows.	Solo puede haber uno en marcha. Dejará de abrirse con Windows.	한 번에 하나만 실행할 수 있습니다. 더 이상 Windows와 함께 시작되지 않습니다.
+Open settings folder	Abrir la carpeta de ajustes	설정 폴더 열기
+Open their folder	Abrir su carpeta	폴더 열기
+Open themes folder	Abrir la carpeta de temas	테마 폴더 열기
+Press any key and the one you are typing on lights up. Each one keeps its own choices.	Pulsa una tecla y se marca en cuál escribes. Cada uno guarda lo que elijas para él.	아무 키나 누르면 입력 중인 키보드가 표시됩니다. 각 키보드는 자체 설정을 유지합니다.
+Press the keys…	Pulsa las teclas…	키를 누르세요…
+Put them all back	Restablecer todos	모두 되돌리기
+Repeating speed	Velocidad de repetición	반복 속도
+Reports kept in this computer: {}. Sent: {}. Not answered: {}. They are used only to correct failures.	Informes guardados en este equipo: {}. Enviados: {}. Sin contestar: {}. Solo se usan para corregir fallos.	이 컴퓨터에 보관된 보고서: {}. 보낸 보고서: {}. 응답 없음: {}. 오류를 바로잡는 데만 사용됩니다.
+Same as Windows	Igual que Windows	Windows와 같게
+Save as a theme	Guardar como tema	테마로 저장
+Search results	Resultados de la búsqueda	검색 결과
+See the introduction	Ver la introducción	소개 보기
+Sign in	Iniciar sesión	로그인
+That of the terminal is off, in its own page.	El de la terminal está apagado, en su propia página.	터미널의 단축키는 꺼져 있으며 해당 페이지에 있습니다.
+The Print Screen key on its own is off, in Captures and videos.	La tecla Imprimir pantalla sola está apagada, en Capturas y vídeos.	PrtSc 키를 단독으로 누르는 기능은 꺼져 있으며, 캡처 및 동영상에서 설정합니다.
+The keys above Tab and beside Z are swapped	Las teclas sobre Tab y junto a la Z salen cambiadas	Tab 위와 Z 옆 키의 위치가 바뀝니다.
+The language in use	La del idioma en uso	사용 중인 언어
+The one of Windows	El de Windows	Windows의 것
+There are no reports: nothing has failed.	No hay ningún informe: nada ha fallado.	보고서가 없습니다. 실패한 항목이 없습니다.
+There is a newer version of this part.	Hay una versión más nueva de esta parte.	이 구성 요소의 새 버전이 있습니다.
+There is none. Install Claude Code, Codex, Gemini or Antigravity.	No hay ninguno. Instala Claude Code, Codex, Gemini o Antigravity.	없습니다. Claude Code, Codex, Gemini 또는 Antigravity를 설치하세요.
+They are off: Keyboard has the shortcuts of Windows on.	Están apagados: en Teclado están elegidos los de Windows.	꺼져 있습니다. 키보드에서 Windows 단축키가 켜져 있습니다.
+Those of macOS on Apple keyboards, and those of Windows on the rest.	Los de macOS en los teclados de Apple, y los de Windows en los demás.	Apple 키보드에서는 macOS 단축키, 나머지에서는 Windows 단축키.
+Those that move windows are off, in Desktops and windows.	Los que mueven ventanas están apagados, en Escritorios y ventanas.	창을 이동하는 단축키는 꺼져 있으며, 가상 데스크톱 및 창에서 설정합니다.
+Update	Actualizar	업데이트
+Use	Usar	사용
+Velora already does what MagicKey did	Velora ya hace lo que hacía MagicKey	Velora가 이미 MagicKey의 기능을 합니다.
+Version	Versión	버전
+Wait before repeating	Espera antes de repetir	반복 전 대기
+What the Windows key does on its own is in System.	Lo que hace la tecla Windows sola se elige en Sistema.	Windows 키를 단독으로 눌렀을 때의 동작은 시스템에서 설정합니다.
+Windows	Windows	Windows
+Windows asks for permission once.	Windows pide permiso una sola vez.	Windows가 한 번만 허용을 요청합니다.
+Windows keyboard	Teclado de Windows	Windows 키보드
+Windows shortcuts	atajos de Windows	Windows 단축키
+You changed {} option of the built-in themes.	Has cambiado {} opción de los temas incluidos.	내장 테마 옵션 {}개를 변경했습니다.
+You changed {} options of the built-in themes.	Has cambiado {} opciones de los temas incluidos.	내장 테마 옵션 {}개를 변경했습니다.
+Your shortcuts work in every program.	Tus atajos funcionan en todos los programas.	단축키가 모든 프로그램에서 작동합니다.
+Your themes	Tus temas	내 테마
+macOS shortcuts	atajos de macOS	macOS 단축키
+the language in use	el idioma en uso	사용 중인 언어
+Graphics	Gráficos	그래픽
+Processor	Procesador	프로세서
+System disk	Disco del sistema	시스템 디스크
+Follow the accent colour	Seguir el color de énfasis	강조 색 따르기
+Use the Windows accent	Usar el énfasis de Windows	Windows 강조 색 사용
+Do not send	No enviar	보내지 않음
+Do you want to send a report so that it can be fixed? It says what failed and where, the version of Velora and of Windows, the graphics card, the screens and the last lines of its log.	¿Quieres enviar un informe para que se pueda arreglar? Dice qué falló y dónde, la versión de Velora y la de Windows, la tarjeta gráfica, las pantallas y las últimas líneas de su registro.	수정할 수 있도록 보고서를 보내시겠습니까? 무엇이 어디에서 실패했는지, Velora와 Windows 버전, 그래픽 카드, 화면, 로그의 마지막 줄이 포함됩니다.
+Hide the report	Ocultar el informe	보고서 숨기기
+Names of files, of people and of this computer are taken out. It is used only to correct the failure, and it is deleted within 90 days. Nothing is sent unless you say so.	Se quitan los nombres de archivos, de personas y de este equipo. Solo se usa para corregir el fallo, y se borra antes de 90 días. No se envía nada si no lo dices tú.	파일 이름, 개인 이름, 이 컴퓨터의 이름은 제거됩니다. 오류를 바로잡는 데만 사용되며 90일 이내에 삭제됩니다. 직접 허용하지 않으면 아무것도 보내지 않습니다.
+See the whole report	Ver el informe entero	보고서 전체 보기
+Send the report	Enviar el informe	보고서 보내기
+Something failed	Algo ha fallado	오류가 발생했습니다
+Thank you	Gracias	감사합니다
+The report leaves when you close this window, and it helps to correct what failed. If there is no connection, it is sent the next time Velora starts. A copy stays in this folder.	El informe sale al cerrar esta ventana, y ayuda a corregir lo que falló. Si no hay conexión, se envía la próxima vez que arranque Velora. En esta carpeta queda una copia.	보고서는 이 창을 닫을 때 전송되며 실패한 항목을 고치는 데 도움이 됩니다. 연결이 없으면 다음에 Velora를 시작할 때 보내집니다. 이 폴더에 사본이 남습니다.
+There are {} more after this	Hay {} más después de este	이 뒤에 {}개 더 있습니다
+There is another one after this	Hay otro después de este	이 뒤에 하나 더 있습니다
+What	Qué	내용
+Where	Dónde	위치
+{} closed because of an error	{}: se cerró por un error	{}이(가) 오류로 닫혔습니다
+{} stopped answering	{}: dejó de responder	{}이(가) 응답하지 않습니다
+Asking Windows…	Preguntando a Windows…	Windows에 묻는 중…
+Can you see everything well?	¿Lo ves todo bien?	모든 것이 잘 보이나요?
+Go back	Volver	돌아가기
+Keep it	Mantenerlo	유지
+Otherwise it goes back in {} s	Si no contestas, vuelve a como estaba en {} s	응답하지 않으면 {}초 후 원래대로 돌아갑니다
+Settings of Windows	Ajustes de Windows	Windows 설정
+Animations of windows	Animaciones de las ventanas	창 애니메이션
+Beep with Caps Lock and Num Lock	Pitido con Bloq Mayús y Bloq Num	Caps Lock 및 Num Lock 시 신호음
+Few colours, very different from each other. It takes a moment.	Pocos colores, muy distintos entre sí. Tarda un momento.	색이 적고 서로 아주 다릅니다. 잠시 걸립니다.
+Filter keys	Teclas filtro	필터 키
+Flash the window when there is a warning sound	Hacer parpadear la ventana cuando suena un aviso	경고음이 나면 창을 깜박임
+For typing with the mouse or by touch.	Para escribir con el ratón o tocando.	마우스나 터치로 입력합니다.
+Hearing	Oído	청각
+High contrast	Contraste alto	고대비
+Ignore keys pressed too briefly or repeated.	Ignorar pulsaciones muy breves o repetidas.	너무 짧게 누르거나 반복된 키 입력을 무시합니다.
+Keyboard on screen	Teclado en pantalla	화면 키보드
+Narrator	Narrador	내레이터
+Offer them when Shift is pressed five times	Ofrecerlas al pulsar Mayús cinco veces	Shift를 다섯 번 누르면 표시
+Press the keys of a shortcut one after another.	Pulsar las teclas de un atajo una tras otra.	단축키의 키를 차례로 누르세요.
+Programs that are open take it when they open again.	Los programas abiertos lo toman al volver a abrirse.	열려 있는 프로그램은 다시 열 때 적용됩니다.
+Reads aloud what is on screen.	Lee en voz alta lo que hay en pantalla.	화면의 내용을 소리 내어 읽습니다.
+Seeing	Vista	시각
+Shadow under the pointer	Sombra bajo el puntero	포인터 아래 그림자
+Size of the pointer	Tamaño del puntero	포인터 크기
+Sticky keys	Teclas especiales	고정 키
+The same sound on both sides	El mismo sonido por los dos lados	양쪽에서 같은 소리
+Typing	Escritura	입력
+Width of the text cursor	Grosor del cursor de texto	텍스트 커서 두께
+Windows key and + opens it too.	La tecla Windows y + también la abre.	Windows 키와 +로도 열 수 있습니다.
+Add an account	Añadir una cuenta	계정 추가
+Administrator	Administrador	관리자
+Ask for the password when it wakes up	Pedir la contraseña al despertar	깨어날 때 비밀번호 묻기
+Change	Cambiar	변경
+Change the password	Cambiar la contraseña	비밀번호 변경
+It changes when it restarts. Letters, digits and hyphens.	Cambia al reiniciar. Letras, números y guiones.	다시 시작하면 변경됩니다. 문자, 숫자, 하이픈.
+It is too short, or like others you have used.	Es demasiado corta o se parece a otras que ya usaste.	너무 짧거나 이전에 사용한 비밀번호와 비슷합니다.
+Make it administrator	Hacerla administradora	관리자로 설정
+Make it standard	Hacerla estándar	표준 사용자로 설정
+Only letters, digits and hyphens, up to fifteen.	Solo letras, números y guiones, hasta quince.	문자, 숫자, 하이픈만 15자까지 사용할 수 있습니다.
+Others	Otras personas	다른 사용자
+Remove the account “{}”? Its files stay on the disk.	¿Quitar la cuenta «{}»? Sus archivos se quedan en el disco.	계정 “{}”을(를) 제거할까요? 파일은 디스크에 그대로 남습니다.
+That name cannot be used.	Ese nombre no se puede usar.	그 이름은 사용할 수 없습니다.
+The new one	La nueva	새 비밀번호
+The new one again	La nueva otra vez	새 비밀번호 확인
+The new ones are not the same.	Las nuevas no coinciden.	새 비밀번호가 일치하지 않습니다.
+The one you have	La que tienes	현재 비밀번호
+The one you have is not that.	La que tienes no es esa.	현재 비밀번호가 아닙니다.
+The password is that of your Microsoft account. It is changed on its web site.	La contraseña es la de tu cuenta de Microsoft. Se cambia en su sitio web.	비밀번호는 Microsoft 계정의 비밀번호입니다. 웹사이트에서 변경합니다.
+This computer	Este equipo	이 PC
+Whoever it is chooses the password when signing in for the first time.	Quien la use elige la contraseña al entrar por primera vez.	사용자가 처음 로그인할 때 비밀번호를 선택합니다.
+Windows did not accept it.	Windows no lo aceptó.	Windows에서 허용하지 않았습니다.
+Windows did not accept it. Error	Windows no la aceptó. Error	Windows에서 허용하지 않았습니다. 오류
+Windows did not create it.	Windows no la creó.	Windows에서 만들지 못했습니다.
+Windows did not remove it. Error	Windows no la quitó. Error	Windows에서 제거하지 못했습니다. 오류
+Write it	Escríbela	입력하세요
+You	Tú	나
+Your password	Tu contraseña	내 비밀번호
+Accounts that sign in	Cuentas que inician sesión	로그인 계정
+Activation	Activación	정품 인증
+All its settings	Todos sus ajustes	모든 설정
+Backups	Copias de seguridad	백업
+Certificates	Certificados	인증서
+Colours of the screen	Colores de la pantalla	화면 색
+Control Panel	Panel de control	제어판
+Date and time	Fecha y hora	날짜 및 시간
+Device manager	Administrador de dispositivos	장치 관리자
+DirectX and graphics	DirectX y gráficos	DirectX 및 그래픽
+Disks and partitions	Discos y particiones	디스크 및 파티션
+Encrypted disks (BitLocker)	Discos cifrados (BitLocker)	암호화된 디스크(BitLocker)
+Event viewer	Visor de eventos	이벤트 뷰어
+Everything it has, as a folder.	Todo lo que tiene, como una carpeta.	모든 항목을 폴더처럼 보기
+Firewall	Cortafuegos	방화벽
+Fonts	Fuentes	글꼴
+Game controllers	Mandos de juego	게임 컨트롤러
+Go back to a restore point	Volver a un punto de restauración	복원 지점으로 되돌리기
+Group policy	Directivas de grupo	그룹 정책
+How Windows starts	Cómo arranca Windows	Windows 시작 방식
+Internet options	Opciones de Internet	인터넷 옵션
+Languages of Windows	Idiomas de Windows	Windows 언어
+Letters of the screen	Letras de la pantalla	화면 글자
+Local security	Seguridad local	로컬 보안 정책
+Memory, effects and variables	Memoria, efectos y variables	메모리, 효과 및 변수
+Mouse	Ratón	마우스
+Network cards	Tarjetas de red	네트워크 어댑터
+Night light	Luz nocturna	야간 조명
+PIN, face and fingerprint	PIN, cara y huella	PIN, 얼굴 및 지문
+Parts of Windows	Características de Windows	Windows 기능
+Performance	Rendimiento	성능 모니터
+Power	Energía	전원
+Programs and features	Programas y características	프로그램 및 기능
+Region	Región	지역
+Registry	Registro	레지스트리
+Remote desktop and assistance	Escritorio remoto y asistencia	원격 데스크톱 및 지원
+Reset this computer	Restablecer este equipo	이 PC 초기화
+Restore points	Puntos de restauración	복원 지점
+Saved passwords	Contraseñas guardadas	저장된 비밀번호
+Services	Servicios	서비스
+Settings of Windows	Configuración de Windows	Windows 설정
+Task scheduler	Programador de tareas	작업 스케줄러
+The classic ones	Los clásicos	기존 도구
+The computer	El equipo	이 PC
+The system	El sistema	시스템
+These windows are of Windows, and look like it.	Estas ventanas son de Windows, y se nota.	이 창들은 Windows의 것이며 모양도 같습니다.
+They only open with the Windows desktop. Velora offers to change to it, and comes back with Ctrl+Alt+Shift+V.	Solo se abren con el escritorio de Windows. Velora ofrece cambiar a él, y se vuelve con Ctrl+Alt+Mayús+V.	Windows 바탕 화면에서만 열립니다. Velora가 그곳으로 전환을 제안하며, Ctrl+Alt+Shift+V로 돌아옵니다.
+What this computer has	Qué tiene este equipo	이 PC 구성
+Windows could not open it.	Windows no pudo abrirlo.	Windows에서 열 수 없습니다.
+Find one	Buscar una	하나 찾기
+From now on, this kind of file opens here.	A partir de ahora, este tipo de archivo se abre aquí.	지금부터 이 종류의 파일은 여기서 열립니다.
+In the Startup folder	En la carpeta Inicio	시작 프로그램 폴더
+Installed	Instaladas	설치됨
+Its uninstaller could not be opened.	No se pudo abrir su desinstalador.	제거 프로그램을 열 수 없습니다.
+Nothing	Nada	없음
+Start with Windows	Se abren al iniciar sesión	Windows 시작 시 열기
+The fewer there are, the sooner the computer is ready.	Cuantas menos haya, antes estará listo el equipo.	적을수록 PC가 더 빨리 준비됩니다.
+Uninstall	Desinstalar	제거
+Uninstall “{}”?	¿Desinstalar «{}»?	“{}” 앱을 제거할까요?
+What opens each thing	Con qué se abre cada cosa	파일 형식별 연결 앱
+application	aplicación	앱
+applications	aplicaciones	앱
+Add	Añadir	추가
+It could not be added	No se pudo añadir	추가할 수 없습니다
+Remove “{}”?	¿Quitar «{}»?	“{}”을(를) 제거할까요?
+There is nothing nearby	No hay nada cerca	주변에 아무것도 없습니다
+A whole page	Una página entera	전체 페이지
+Add a printer	Añadir una impresora	프린터 추가
+Add…	Añadir…	추가…
+Each turn of the wheel moves	Cada giro de la rueda mueve	휠을 한 칸 돌릴 때 이동량
+Even if another one is in use.	Aunque se esté usando otra.	다른 창이 사용 중이어도
+Go faster when moved quickly	Ir más rápido al moverlo deprisa	빠르게 움직이면 더 빨리 이동
+Leave it on with a mouse	Dejarlo activo con un ratón	마우스를 연결하면 켜 두기
+Pinch to zoom	Pellizcar para ampliar	꼬집어 확대
+Pointer speed	Velocidad del puntero	포인터 속도
+Printers	Impresoras	프린터
+Queue	Cola	대기열
+Scroll the other way	Desplazar al revés	반대 방향으로 스크롤
+Scroll with two fingers	Desplazar con dos dedos	두 손가락으로 스크롤
+Tap to click	Tocar para hacer clic	탭하여 클릭
+Tap with two fingers for the other button	Tocar con dos dedos para el otro botón	두 손가락으로 탭하여 보조 단추
+The main button is the right one	El botón principal es el derecho	주 단추를 오른쪽 버튼으로
+The one used by default	La que se usa si no eliges otra	기본으로 사용하는 프린터
+The wheel moves the window under the pointer	La rueda mueve la ventana bajo el puntero	포인터 아래 창을 휠로 스크롤
+Time for a double click	Tiempo para el doble clic	더블 클릭 시간
+Touchpad	Panel táctil	터치패드
+Use by default	Usar siempre	기본값으로 사용
+Windows calls it enhance pointer precision. In games it is better off.	Windows lo llama mejorar la precisión del puntero. En juegos es mejor apagarlo.	Windows에서는 포인터 정밀도 향상이라고 합니다. 게임에서는 끄는 것이 좋습니다.
+document waiting	documento en espera	문서 대기 중
+documents waiting	documentos en espera	문서 대기 중
+line	línea	줄
+lines	líneas	줄
+Above	Encima	위
+Below	Debajo	아래
+Brighter colours in films and games that have them.	Colores más vivos en películas y juegos que los tengan.	지원하는 영화 및 게임에서 더 밝은 색
+Built-in screen	Pantalla integrada	내장 디스플레이
+It will work after restarting.	Funcionará después de reiniciar.	다시 시작한 후 작동합니다.
+Landscape	Horizontal	가로
+Landscape, upside down	Horizontal, invertida	가로(뒤집힘)
+Main screen	Pantalla principal	기본 디스플레이
+Make it the main one	Hacerla principal	기본 디스플레이로 설정
+One after another	Una a continuación de otra	차례로 확장
+Only the first one	Solo la primera	첫 번째만
+Only the second one	Solo la segunda	두 번째만
+Orientation	Orientación	방향
+Portrait	Vertical	세로
+Portrait, upside down	Vertical, invertida	세로(뒤집힘)
+Refresh rate	Frecuencia	주사율
+Several screens	Varias pantallas	여러 디스플레이
+Size of text and applications	Tamaño del texto y las aplicaciones	텍스트 및 앱 크기
+The same in all of them	Lo mismo en todas	모두 같은 내용 표시
+The screen does not accept it.	La pantalla no lo acepta.	디스플레이가 지원하지 않습니다.
+To the left	A la izquierda	왼쪽
+To the right	A la derecha	오른쪽
+What they show	Qué muestran	표시 내용
+Where it is from the main one	Dónde está respecto a la principal	기본 디스플레이 기준 위치
+Where the bar and the Dock are.	Donde están la barra y el Dock.	바와 Dock이 있는 곳입니다.
+Windows could not place the screens.	Windows no pudo colocar las pantallas.	Windows에서 디스플레이를 배치할 수 없습니다.
+Windows does not say which screens there are.	Windows no dice qué pantallas hay.	Windows에서 연결된 디스플레이를 알려 주지 않습니다.
+main	principal	기본
+recommended	recomendada	권장
+It closed before finishing.	Se cerró antes de terminar.	완료되기 전에 닫혔습니다.
+Windows needs permission to do this.	Windows necesita permiso para hacer esto.	이 작업에는 Windows 허용이 필요합니다.
+Address of a set-up script	Dirección de un script de configuración	설정 스크립트 주소
+By hand	A mano	수동
+Could not connect to {}	No se pudo conectar a {}	{}에 연결할 수 없습니다
+Except for	Excepto para	예외
+Forget the addresses of names	Olvidar las direcciones de los nombres	DNS 캐시 지우기
+From the network	Los de la red	네트워크에서 가져오기
+If something does not load	Si algo no carga	페이지가 로드되지 않을 때
+Networks you trust	Redes de confianza	신뢰하는 네트워크
+New address	Pedir dirección	새 주소 받기
+Other computers in it can find this one. Only for home or work.	Los otros equipos de la red pueden encontrar este. Solo para casa o el trabajo.	네트워크의 다른 PC에서 이 PC를 찾을 수 있습니다. 가정이나 직장에서만 사용하세요.
+Separated by semicolons.	Separados por punto y coma.	세미콜론(;)으로 구분.
+Server	Servidor	서버
+That is not an address.	Eso no es una dirección.	올바른 주소가 아닙니다.
+Turn off	Apagar	끄기
+Use a proxy	Usar un proxy	프록시 사용
+Useful when a site has moved and does not open here.	Útil si un sitio cambió de servidor y aquí no abre.	사이트 주소가 바뀌었는데 여기서 열리지 않을 때 유용합니다.
+Who turns names into addresses.	Quién convierte los nombres en direcciones.	이름을 주소로 바꾸는 서버.
+Windows hides the networks while location is off. It is in Privacy and security.	Windows oculta las redes mientras la ubicación está apagada. Está en Privacidad y seguridad.	위치 기능이 꺼져 있으면 Windows가 네트워크를 숨깁니다. 개인 정보 보호 및 보안에 있습니다.
+With the length of its mask, such as /24.	Con la longitud de su máscara, como /24.	마스크 길이를 입력하세요(예: /24).
+Closing the lid	Al cerrar la tapa	덮개를 닫을 때
+Disks, USB, processor and the rest.	Discos, USB, procesador y lo demás.	디스크, USB, 프로세서 등.
+Does nothing	No hace nada	아무 작업 안 함
+Everything a plan has	Todo lo que tiene un plan	전원 계획의 모든 설정
+Hibernate after	Hibernar después de	다음 시간 후 최대 절전
+Hibernates it	Lo hiberna	최대 절전 모드로 전환
+How much it uses, against how fast it goes.	Cuánto gasta frente a lo rápido que va.	사용량 대 속도.
+Left:	Quedan:	남음:
+Never	Nunca	안 함
+Plugged in	Enchufado	전원 연결됨
+Puts it to sleep	Lo suspende	절전 모드로 전환
+Shuts it down	Lo apaga	종료
+Sleep after	Suspender después de	다음 시간 후 절전
+The power button	El botón de encendido	전원 버튼
+Turn off the screen after	Apagar la pantalla después de	다음 시간 후 디스플레이 끄기
+When nobody uses it	Cuando nadie lo usa	사용하지 않을 때
+hour	hora	시간
+hours	horas	시간
+minute	minuto	분
+minutes	minutos	분
+Check now	Buscar ahora	지금 확인
+Do not look	No buscar	확인 안 함
+Downloading the new version	Descargando la versión nueva	새 버전 다운로드 중
+Install it on its own	Instalarla sola	자동 설치
+It is the last version.	Es la última versión.	최신 버전입니다.
+It was made from its source, so it does not look for new versions.	Se hizo a partir de su código, así que no busca versiones nuevas.	소스 코드로 빌드되었으므로 새 버전을 찾지 않습니다.
+Looking for a new version…	Buscando una versión nueva…	새 버전을 찾는 중…
+On its own means when you are not using the computer.	Sola quiere decir cuando no estés usando el equipo.	자동은 PC를 사용하지 않을 때를 뜻합니다.
+Only tell me	Solo avisarme	알림만
+Read on GitHub	Leer en GitHub	GitHub에서 읽기
+The last time it failed	La última vez falló	마지막 시도 실패
+Velora	Velora	Velora
+Velora closes and opens again on its own at the end.	Al final, Velora se cierra y se abre solo.	마지막에 Velora가 스스로 닫혔다가 다시 열립니다.
+What is new	Qué hay de nuevo	새로운 기능
+When there is a new version	Cuando haya una versión nueva	새 버전이 있을 때
+Antivirus	Antivirus	바이러스 백신
+Asking before changing the computer	Preguntar antes de cambiar el equipo	PC를 변경하기 전에 묻기
+Calendar	Calendario	캘린더
+Contacts	Contactos	연락처
+How often…	Cuándo…	빈도…
+It found something and dealt with it.	Encontró algo y se ocupó de ello.	항목을 발견하여 처리했습니다.
+It is off for everybody. Turning it on asks for permission.	Está apagado para todos. Encenderlo pide permiso.	모든 사용자에 대해 꺼져 있습니다. 켜려면 허용이 필요합니다.
+It went well. It found nothing.	Fue bien. No encontró nada.	검사가 끝났습니다. 발견된 항목이 없습니다.
+Let Microsoft suggest things from how I use the computer	Dejar que Microsoft sugiera cosas según cómo uso el equipo	PC 사용 방식에 따라 Microsoft가 제안하도록 허용
+Let Windows install applications it recommends	Dejar que Windows instale aplicaciones que recomienda	Windows가 추천하는 앱을 설치하도록 허용
+Let applications tell me apart for their advertising	Dejar que las aplicaciones me identifiquen para su publicidad	앱이 광고용으로 나를 식별하도록 허용
+Look now	Analizar	지금 검사
+Looking where trouble usually hides…	Mirando donde suelen esconderse los problemas…	문제가 자주 숨는 곳을 확인하는 중…
+Needs attention	Necesita atención	주의 필요
+Paused	En pausa	일시 중지됨
+Protection	Protección	보호
+Remember what I copy	Recordar lo que copio	복사한 항목 기억
+Rules…	Reglas…	규칙…
+Suggestions and advertising in Windows	Sugerencias y publicidad en Windows	Windows의 제안 및 광고
+Those that are not of the Store.	Los que no son de la Tienda.	스토어 앱이 아닌 것.
+Update it	Actualizarlo	업데이트
+Updating what it knows…	Actualizando lo que sabe…	정보를 업데이트하는 중…
+What Windows does with what I do	Qué hace Windows con lo que hago	Windows가 내 활동에 사용하는 내용
+What applications may use	Qué pueden usar las aplicaciones	앱에서 사용할 수 있는 항목
+Windows does not watch it	Windows no lo vigila	Windows가 감시하지 않음
+Working	Funcionando	작업 중
+in other programs	en los demás programas	다른 프로그램에서
+Balance	Balance	균형
+Centre	Centro	가운데
+It is in the sound icon of the bar.	Está en el icono de sonido de la barra.	바의 소리 아이콘에 있습니다.
+L	I	L
+Mute	Silenciar	음소거
+R	D	R
+Sounds of Windows, formats and effects	Sonidos de Windows, formatos y efectos	Windows 소리, 형식 및 효과
+There is no microphone.	No hay micrófono.	마이크가 없습니다.
+There is nothing to play sound with.	No hay por dónde sonar.	소리를 재생할 장치가 없습니다.
+Turn on	Encender	켜기
+Volume of each application	Volumen de cada aplicación	앱별 볼륨
+Check it	Revisar	검사
+Clean on its own when space runs low	Limpiar solo cuando falte espacio	공간이 부족할 때 자동으로 정리
+Clean…	Limpiar…	정리…
+Delete	Borrar	삭제
+Delete {}?	¿Borrar {}?	{}을(를) 삭제할까요?
+Disc	Disco óptico	광 디스크
+Disks	Discos	디스크
+Empty	Vacía	비우기
+Files of Windows itself	Archivos del propio Windows	Windows 자체 파일
+Local disk	Disco local	로컬 디스크
+Old updates, previous versions and logs. Windows asks what to delete.	Actualizaciones viejas, versiones anteriores y registros. Windows pregunta qué borrar.	오래된 업데이트, 이전 버전 및 로그. 무엇을 삭제할지 Windows가 묻습니다.
+Optimize	Optimizar	최적화
+Recycle Bin	Papelera	휴지통
+Removable	Extraíble	이동식
+Temporary files of more than a day	Archivos temporales de más de un día	하루가 넘은 임시 파일
+There are {}. Delete them for good?	Hay {}. ¿Borrarlos para siempre?	{}이(가) 있습니다. 영구적으로 삭제할까요?
+What can go	Lo que sobra	삭제 가능한 항목
+today at {}	hoy a las {}	오늘 {}
+American	Americanas	미국식
+Asks the clock of the Internet.	Pregunta al reloj de Internet.	인터넷 시간 서버에 묻습니다.
+Change it on its own when travelling	Cambiarla sola al viajar	여행 중 자동으로 변경
+Changes all of these at once.	Cambia todo esto de una vez.	이 항목을 한꺼번에 바꿉니다.
+Clock	Reloj	시간 형식
+Dates	Fechas	날짜
+Decimals	Decimales	소수 기호
+How things are written	Cómo se escriben las cosas	표기 방식
+Keep it right on its own	Mantenerlo en hora solo	자동으로 맞추기
+Measures	Medidas	측정 단위
+Metric	Métricas	미터법
+Needs location to be on.	Necesita que la ubicación esté encendida.	위치 기능을 켜야 합니다.
+Programs that are open take it when they open again. Languages are in Keyboard.	Los programas abiertos lo toman al volver a abrirse. Los idiomas están en Teclado.	열려 있는 프로그램은 다시 열 때 적용됩니다. 언어는 키보드에 있습니다.
+Set it right	Poner en hora	시간 맞추기
+That is not a date or an hour.	Eso no es una fecha o una hora.	날짜나 시간 형식이 아닙니다.
+The clock of the Internet did not answer.	El reloj de Internet no contestó.	인터넷 시간 서버가 응답하지 않았습니다.
+The week begins on	La semana empieza el	주 시작 요일
+Time	Hora	시간
+Time zone	Zona horaria	표준 시간대
+Year, month and day.	Año, mes y día.	년, 월, 일.
+Also update Office and other Microsoft products	Actualizar también Office y otros productos de Microsoft	Office 등 다른 Microsoft 제품도 업데이트
+Check again	Buscar otra vez	다시 확인
+Downloading	Descargando	다운로드 중
+Driver	Controlador	드라이버
+Error	Error	오류
+Five weeks	Cinco semanas	5주
+How Windows updates itself	Cómo se actualiza Windows	Windows 업데이트 방식
+I start using it at	Empiezo a usarlo a las	사용 시작 시간
+I stop using it at	Dejo de usarlo a las	사용 종료 시간
+Install	Instalar	설치
+Install all	Instalar todo	모두 설치
+Installed	Instalada	설치됨
+Installing	Instalando	설치 중
+Installing updates	Instalando actualizaciones	업데이트 설치 중
+It failed	Falló	실패함
+Last checked:	Última búsqueda:	마지막 확인:
+Looking for updates…	Buscando actualizaciones…	업데이트 확인 중…
+Not paused	Sin pausa	일시 중지 안 함
+One week	Una semana	1주
+Optional	Opcionales	선택 사항
+Pause updates	Pausar las actualizaciones	업데이트 일시 중지
+Preparing…	Preparando…	준비하는 중…
+Ready to install	Listas para instalar	설치 준비됨
+Restart now	Reiniciar ahora	지금 다시 시작
+Restart now? Save your work first.	¿Reiniciar ahora? Guarda antes tu trabajo.	지금 다시 시작할까요? 먼저 작업을 저장하세요.
+Restart to finish	Reinicia para terminar	완료하려면 다시 시작
+Something else is being installed. Try again in a while.	Se está instalando otra cosa. Inténtalo en un rato.	다른 항목을 설치하는 중입니다. 잠시 후 다시 시도하세요.
+The update service could not be reached. Check the connection.	No se pudo llegar al servicio de actualizaciones. Revisa la conexión.	업데이트 서비스에 연결할 수 없습니다. 연결 상태를 확인하세요.
+The update service is turned off.	El servicio de actualizaciones está desactivado.	업데이트 서비스가 꺼져 있습니다.
+There is not enough room on the disk.	No hay espacio suficiente en el disco.	디스크 공간이 부족합니다.
+They are not there any more. Look for updates again.	Ya no están. Busca actualizaciones de nuevo.	더 이상 없습니다. 업데이트를 다시 확인하세요.
+They can be at most 18 hours.	Pueden ser 18 horas como mucho.	최대 18시간까지 설정할 수 있습니다.
+Two weeks	Dos semanas	2주
+Until	Hasta el	까지
+Waiting for permission…	Esperando el permiso…	허용 대기 중…
+What was installed starts working then.	Lo instalado empezará a funcionar entonces.	설치된 항목은 그때부터 작동합니다.
+When it restarts	Al reiniciar	다시 시작할 때
+Windows asks for permission to change these.	Windows pide permiso para cambiarlos.	이 설정을 바꾸려면 Windows의 허용이 필요합니다.
+Windows could not check	Windows no pudo comprobarlo	Windows에서 확인할 수 없습니다
+Windows did not give permission.	Windows no dio permiso.	Windows에서 허용되지 않았습니다.
+Windows does not need them. Install them if something does not work well.	Windows no las necesita. Instálalas si algo no va bien.	Windows에는 필요하지 않습니다. 문제가 있을 때 설치하세요.
+Windows does not restart on its own between these hours	Windows no se reinicia solo entre estas horas	이 시간대에는 Windows가 자동으로 다시 시작하지 않습니다
+Windows is up to date	Windows está al día	Windows가 최신 상태입니다
+Windows stopped it before it finished.	Windows lo detuvo antes de terminar.	Windows가 완료되기 전에 중지했습니다.
+downloaded	descargada	다운로드됨
+needs a restart	necesita reiniciar	다시 시작 필요
+update for Windows	actualización de Windows	Windows 업데이트
+updates for Windows	actualizaciones de Windows	Windows 업데이트
+Delete every report of a failure?	¿Borrar todos los informes de fallos?	모든 오류 보고서를 삭제할까요?
+Delete the theme “{}”?	¿Eliminar el tema «{}»?	“{}” 테마를 삭제할까요?
+Edit JSON	Editar JSON	JSON 편집
+Find a setting	Buscar un ajuste	설정 찾기
+My theme	Mi tema	내 테마
+Put every shortcut back to its first keys?	¿Devolver todos los atajos a sus teclas de fábrica?	모든 단축키를 기본값으로 되돌릴까요?
+Show problems	Ver los problemas	문제 보기
+The theme works, but some options were ignored:	El tema funciona, pero se ignoraron algunas opciones:	테마는 작동하지만 일부 옵션이 무시되었습니다:
+This is not a theme.	Esto no es un tema.	테마 파일이 아닙니다.
+This picture cannot be used.	No se puede usar esta imagen.	이 이미지는 사용할 수 없습니다.
+Those keys bring Velora back. Choose others for that first.	Esas teclas sirven para volver a Velora. Elige antes otras para eso.	이 키는 Velora로 돌아가는 데 쓰입니다. 먼저 다른 키를 선택하세요.
+Use this theme	Usar este tema	이 테마 사용
+Velora theme (*.json)	Tema de Velora (*.json)	Velora 테마 (*.json)
+{} already belongs to “{}” ({}).\n\nUse it here and take it away from there?	{} ya es de «{}» ({}).\n\n¿Usarla aquí y quitarla de allí?	{}은(는) 이미 “{}”({})에 속해 있습니다.\n\n여기서 사용하고 그곳에서는 제거할까요?
+Some programs are still open.	Todavía hay programas abiertos.	아직 열려 있는 프로그램이 있습니다.
+Switch to the Velora desktop	Cambiar al escritorio de Velora	Velora 바탕 화면으로 전환
+The installer is damaged. Download it again.	El instalador está dañado. Descárgalo de nuevo.	설치 프로그램이 손상되었습니다. 다시 다운로드하세요.
+The programs could not be copied.	No se pudieron copiar los programas.	프로그램을 복사할 수 없습니다.
+Velora is installed, but it could not start.	Velora está instalado, pero no pudo arrancar.	Velora가 설치되었지만 시작할 수 없습니다.
+Velora is not there any more.	Velora ya no está ahí.	Velora가 더 이상 없습니다.
+Velora could not be removed	No se pudo quitar Velora	Velora를 제거할 수 없습니다
+Nothing is open here	Aquí no hay nada abierto	여기에는 열린 항목이 없습니다
+Apps	Aplicaciones	앱
+Asking the store…	Preguntando a la tienda…	스토어에 문의하는 중…
+Back	Volver	뒤로
+Buy on the web of the store	Comprar en la web de la tienda	스토어 웹에서 구매
+Can be tried	Se puede probar	체험 가능
+Description	Descripción	설명
+Discover	Descubrir	탐색
+Everything is up to date.	Todo está al día.	모두 최신 상태입니다.
+Free	Gratis	무료
+Installing it means that you accept the terms of its author and of the Microsoft Store.	Al instalarla aceptas las condiciones de su autor y de la Microsoft Store.	설치하면 해당 제작자 및 Microsoft Store의 약관에 동의하게 됩니다.
+It could not be done.	No se pudo hacer.	완료할 수 없습니다.
+It is installed.	Está instalada.	설치되어 있습니다.
+It takes a few minutes, and nothing else changes.	Tarda unos minutos y no cambia nada más.	몇 분 걸리며 다른 것은 바뀌지 않습니다.
+Look again	Buscar de nuevo	다시 확인
+Looking for new versions. It takes a few seconds…	Buscando versiones nuevas. Tarda unos segundos…	새 버전을 찾는 중입니다. 몇 초 걸립니다…
+Most downloaded	Las más descargadas	가장 많이 다운로드됨
+New	Nuevas	신규
+New and popular	Nuevas y populares	신규 및 인기
+New in this version	Novedades de esta versión	이 버전의 새 기능
+On this computer	En este equipo	이 PC에
+One application has a newer version.	Una aplicación tiene una versión más nueva.	앱 하나에 새 버전이 있습니다.
+Open the web of the store	Abrir la web de la tienda	스토어 웹 열기
+Paid	De pago	유료
+Read more	Leer más	더 보기
+See all	Ver todo	모두 보기
+Similar	Parecidas	비슷한 앱
+The Microsoft Store needs an update	La Microsoft Store necesita una actualización	Microsoft Store 업데이트가 필요합니다
+The store has nothing with those words.	La tienda no tiene nada con esas palabras.	스토어에 해당 검색어와 일치하는 항목이 없습니다.
+There is no Microsoft Store	No hay Microsoft Store	Microsoft Store가 없습니다
+Update all	Actualizar todo	모두 업데이트
+Update available	Actualización disponible	업데이트 가능
+Update the Microsoft Store	Actualizar la Microsoft Store	Microsoft Store 업데이트
+Updates	Actualizaciones	업데이트
+Updating	Actualizando	업데이트 중
+Velora Store works through it, and the one of this Windows is too old.	La Velora Store funciona a través de ella, y la de este Windows es demasiado antigua.	Velora Store는 Microsoft Store를 통해 작동하며, 이 Windows의 Microsoft Store는 너무 오래되었습니다.
+Velora Store works through it, and this Windows does not have it.	La Velora Store funciona a través de ella, y este Windows no la tiene.	Velora Store는 Microsoft Store를 통해 작동하는데, 이 Windows에는 Microsoft Store가 없습니다.
+{} applications have a newer version.	{} aplicaciones tienen una versión más nueva.	{}개 앱에 더 최신 버전이 있습니다.
+Find in the store	Buscar en la tienda	스토어에서 찾기
+Store	Store	스토어
+Action and adventure	Acción y aventura	액션 및 어드벤처
+Books	Libros y consulta	도서 및 참고 자료
+Business	Negocios	비즈니스
+Cards and boards	Cartas y tablero	카드 및 보드
+Classics	Clásicos	고전
+Design	Diseño	디자인
+Developer tools	Desarrollo	개발 도구
+Education	Educación	교육
+Family and kids	Familia y niños	가족 및 어린이
+Fighting	Lucha	격투
+Finance	Finanzas	금융
+Food	Cocina	음식
+Health and fitness	Salud y ejercicio	건강 및 피트니스
+Kids and family	Niños y familia	어린이 및 가족
+Lifestyle	Estilo de vida	라이프스타일
+Maps	Mapas	지도
+Music	Música	음악
+News and weather	Noticias y tiempo	뉴스 및 날씨
+Personalization	Personalización	개인 설정
+Photo and video	Foto y vídeo	사진 및 동영상
+Platforms	Plataformas	플랫폼
+Puzzles	Puzles y preguntas	퍼즐
+Racing and flying	Carreras y vuelo	레이싱 및 비행
+Role playing	Rol	롤플레잉
+Security	Seguridad	보안
+Shooters	Disparos	슈팅
+Shopping	Compras	쇼핑
+Simulation	Simulación	시뮬레이션
+Social	Redes sociales	소셜
+Sports	Deportes	스포츠
+Strategy	Estrategia	전략
+The Microsoft Store of this Windows has to be updated first.	Antes hay que actualizar la Microsoft Store de este Windows.	이 Windows의 Microsoft Store를 먼저 업데이트해야 합니다.
+The store did not say why.	La tienda no dijo por qué.	스토어가 이유를 알려 주지 않았습니다.
+The store of this Windows has no way to be used from outside.	La tienda de este Windows no se puede usar desde fuera.	이 Windows의 스토어는 외부에서 사용할 수 없습니다.
+The store said:	La tienda dijo:	스토어 메시지:
+The store took too long to answer.	La tienda tardó demasiado en contestar.	스토어가 응답하는 데 너무 오래 걸렸습니다.
+There is no connection to the store.	No hay conexión con la tienda.	스토어에 연결되어 있지 않습니다.
+Travel	Viajes	여행
+Words	Palabras	단어
+Bigger text	Texto más grande	텍스트 크게
+Clear	Limpiar	지우기
+Close the tab	Cerrar la pestaña	탭 닫기
+Close this pane	Cerrar este panel	이 패널 닫기
+Colours	Colores	색
+Copy what the last command wrote	Copiar lo que escribió el último comando	마지막 명령의 출력 복사
+Go to the next command	Ir al comando siguiente	다음 명령으로 이동
+Go to the next pane	Ir al panel siguiente	다음 패널로 이동
+Go to the previous command	Ir al comando anterior	이전 명령으로 이동
+More opaque	Más opaco	더 불투명하게
+More transparent	Más transparente	더 투명하게
+New tab with	Pestaña nueva con	다음으로 새 탭
+New window	Ventana nueva	새 창
+Normal text size	Tamaño normal del texto	기본 텍스트 크기
+Open this folder in Files	Abrir esta carpeta en Files	이 폴더를 Files에서 열기
+Smaller text	Texto más pequeño	텍스트 작게
+Split downwards	Dividir hacia abajo	아래로 분할
+Split to the right	Dividir a la derecha	오른쪽으로 분할
+Terminal settings	Configuración de la terminal	터미널 설정
+Close anyway	Cerrar de todos modos	그래도 닫기
+Closing now will stop it.	Si cierras ahora, se detendrá.	지금 닫으면 중지됩니다.
+Each one may run as soon as it is pasted.	Cada una puede ejecutarse nada más pegarla.	각 줄은 붙여넣자마자 실행될 수 있습니다.
+Everything else…	Todo lo demás…	기타…
+Paste {} line?	¿Pegar {} línea?	{}줄을 붙여넣을까요?
+Paste {} lines?	¿Pegar {} líneas?	{}줄을 붙여넣을까요?
+Something is still running	Todavía hay algo en marcha	아직 실행 중인 항목이 있습니다
+Terminal	Terminal	터미널
+What do you want to do?	¿Qué quieres hacer?	무엇을 하시겠습니까?

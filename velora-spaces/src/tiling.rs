@@ -1,7 +1,7 @@
 //! Puts windows in a part of the screen: dragging them to an edge, choosing a layout at the top, or with the keys.
 
 use crate::model::Id;
-use crate::windows_now::{hwnd as window, id, rect_of};
+use crate::windows_now::{has_painted, hwnd as window, id, rect_of};
 use crate::zones::{Arrow, LAYOUTS, WHOLE, Zone, at_edge, next};
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
@@ -15,7 +15,6 @@ use velora_core::theme::{self, Color, MaterialKind, MaterialStyle, Theme};
 use velora_core::ui::inset;
 use velora_core::win::*;
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
-use windows::Win32::Graphics::Gdi::ValidateRect;
 use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_ESCAPE, VK_LBUTTON};
 use windows::Win32::UI::WindowsAndMessaging::*;
 use windows::core::{PCWSTR, Result, w};
@@ -484,7 +483,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) ->
     unsafe {
         match msg {
             WM_PAINT => {
-                let _ = ValidateRect(Some(hwnd), None);
+                has_painted(hwnd);
                 LRESULT(0)
             }
             WM_ERASEBKGND => LRESULT(1),

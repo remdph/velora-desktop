@@ -8,13 +8,13 @@ use crate::zones::Arrow;
 use std::cell::{Cell, OnceCell, RefCell};
 use std::rc::Rc;
 use std::time::{Duration, Instant};
-use velora_core::backdrop::{bounds, monitors};
+use velora_core::backdrop::{Monitor, bounds, monitors};
 use velora_core::config::Config;
 use velora_core::ipc::{self, Command, SpacesOrder};
 use velora_core::log;
 use velora_core::shortcuts::{self, Chord};
 use velora_core::tasks;
-use velora_core::win::{class_name, create_window, height, overlap, register_class};
+use velora_core::win::{class_name, create_window, height, is_maximized, maximized_in, overlap, register_class, width};
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
 use windows::Win32::UI::Accessibility::{HWINEVENTHOOK, SetWinEventHook, UnhookWinEvent};
 use windows::Win32::UI::Input::KeyboardAndMouse::*;
@@ -141,10 +141,26 @@ fn bring_group(parts: &[(HWND, Id)], owner: Id, home: &RECT) {
         let (dx, dy) = (first.left + 60 - home.left, first.top + 100 - home.top);
         home = RECT { left: home.left + dx, top: home.top + dy, right: home.right + dx, bottom: home.bottom + dy };
     }
+    // The part of the screen for windows may be another since it went out.
+    let grows = is_maximized(main) && {
+        home = fitted(&home);
+        (width(&home), height(&home)) != (width(&now), height(&now))
+    };
     for (part, _) in parts.iter().filter(|(_, o)| *o == owner) {
+        if grows && *part == main {
+            resize_to(main, &home, false);
+            continue;
+        }
         let r = rect_of(*part);
         move_to(*part, r.left + home.left - now.left, r.top + home.top - now.top);
     }
+}
+
+/// Where a maximized window goes in its monitor now.
+fn fitted(home: &RECT) -> RECT {
+    let middle = ((home.left + home.right) / 2, (home.top + home.bottom) / 2);
+    let holds = |m: &Monitor| (m.rect.left..m.rect.right).contains(&middle.0) && (m.rect.top..m.rect.bottom).contains(&middle.1);
+    monitors().into_iter().find(holds).map_or(*home, |m| maximized_in(home, &m.rect, &crate::tiling::work_area(&m)))
 }
 
 impl Host {
@@ -836,7 +852,10 @@ impl Host {
             self.drop_hand();
         }
         match timer {
-            TIMER_NOTICE => self.look_again(),
+            TIMER_NOTICE => {
+                self.turns.soon.set(false);
+                self.look_again();
+            }
             TIMER_FOLLOW => self.follow(),
             TIMER_LOST => self.make_way(),
             TIMER_KEYS => self.register(),
@@ -888,6 +907,7 @@ impl Host {
     fn quit(&self) {
         self.drop_hand();
         self.stage.hide();
+        self.hear_births(false);
         self.turns.clear();
         self.sync();
         let mut away = self.model.borrow().clone();

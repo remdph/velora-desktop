@@ -4,7 +4,7 @@ use super::{Answer, Button, Change, Control, Done, Group, Panel, Row, Shown, car
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use std::time::{Duration, SystemTime};
-use velora_core::i18n::tr;
+use velora_core::i18n::{fill, tr};
 use velora_core::process;
 use velora_core::reg::{self, HKCU};
 use velora_core::win::from_wide;
@@ -113,7 +113,7 @@ fn read() -> Shown {
         };
         let name = if d.label.is_empty() { kind.to_owned() } else { d.label.clone() };
         let used = 1.0 - d.free as f32 / d.total.max(1) as f32;
-        let detail = format!("{} {} {} · {}", text::size(d.free as f64), tr("free of", "libres de"), text::size(d.total as f64), d.system);
+        let detail = format!("{} · {}", fill(tr("{} free of {}", "{} libres de {}"), &[&text::size(d.free as f64), &text::size(d.total as f64)]), d.system);
         let mut both = vec![Button { label: tr("Open", "Abrir").into(), primary: false, question: None }];
         if d.kind == FIXED {
             both.extend([tr("Check it", "Revisar"), tr("Optimize", "Optimizar")].map(|l| Button { label: l.into(), primary: false, question: None }));
@@ -133,15 +133,15 @@ fn read() -> Shown {
         None => Row::new("temporary", what, Control::Progress(None)),
         Some(0) => Row::new("temporary", what, Control::Value(tr("Nothing", "Nada").into())),
         Some(total) => {
-            let question = format!("{} {}?", tr("Delete", "¿Borrar"), text::size(total as f64));
+            let question = fill(tr("Delete {}?", "¿Borrar {}?"), &[&text::size(total as f64)]);
             Row::new("temporary", what, careful(tr("Delete", "Borrar"), question)).detail(text::size(total as f64))
         }
     });
     clean.push(if items == 0 {
         Row::new("bin", tr("Recycle Bin", "Papelera"), Control::Value(tr("Empty", "Vacía").into()))
     } else {
-        let about = format!("{} · {}", text::count(items as usize, tr("item", "elemento"), tr("items", "elementos")), text::size(size as f64));
-        let question = format!("{} {about}. {}", tr("There are", "Hay"), tr("Delete them for good?", "¿Borrarlos para siempre?"));
+        let about = format!("{} · {}", velora_core::i18n::counted(items, ("item", "elemento"), ("items", "elementos")), text::size(size as f64));
+        let question = fill(tr("There are {}. Delete them for good?", "Hay {}. ¿Borrarlos para siempre?"), &[&about]);
         Row::new("bin", tr("Recycle Bin", "Papelera"), careful(tr("Empty it", "Vaciar"), question)).detail(about)
     });
     clean.push(Row::new("system", tr("Files of Windows itself", "Archivos del propio Windows"), super::buttons([tr("Clean…", "Limpiar…")]))

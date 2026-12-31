@@ -134,7 +134,7 @@ impl Window {
         register_class(CLASS, CS_DBLCLKS, Some(wndproc));
         Config::load();
         let area = RECT { left: 100, top: 100, right: 1000, bottom: 700 };
-        let hwnd = create_window(CLASS, "Store", WS_EX_NOREDIRECTIONBITMAP, WS_OVERLAPPEDWINDOW, area, None)?;
+        let hwnd = create_window(CLASS, velora_core::i18n::tr("Store", "Store"), WS_EX_NOREDIRECTIONBITMAP, WS_OVERLAPPEDWINDOW, area, None)?;
         let mail = Mail(hwnd.0 as isize);
         let window = Rc::new(Self {
             hwnd,

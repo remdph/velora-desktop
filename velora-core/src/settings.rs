@@ -1,6 +1,7 @@
 //! What Velora Settings has, page by page, and how to find anything in it. The search box looks here too, and Settings
 //! opens at what was found.
 
+use crate::i18n::{LANGUAGES, find, number};
 use crate::theme::schema::{self, Kind, Scope, Section, Text, localized};
 use crate::theme::simple::{self, Block};
 use std::sync::OnceLock;
@@ -452,15 +453,15 @@ pub fn target_of(scope: Scope, path: &str) -> String {
 
 /// All there is, in the current language, and always in the same order.
 pub fn entries() -> &'static [Entry] {
-    static ALL: [OnceLock<Vec<Entry>>; 2] = [const { OnceLock::new() }; 2];
-    ALL[crate::i18n::spanish() as usize].get_or_init(|| PAGES.iter().flat_map(of_page).collect())
+    static ALL: [OnceLock<Vec<Entry>>; LANGUAGES.len()] = [const { OnceLock::new() }; LANGUAGES.len()];
+    ALL[number()].get_or_init(|| PAGES.iter().flat_map(of_page).collect())
 }
 
 fn of_page(page: &Page) -> Vec<Entry> {
     let title = localized(page.title);
     let whole = if page.windows { "Windows" } else { "Velora" };
     let entry = |target: String, name: Text, place: String, words: String| Entry { page: page.name, target, title: localized(name), place, glyph: page.glyph, words };
-    let both = |t: Text| format!("{} {}", t.0, t.1);
+    let both = |t: Text| format!("{} {} {}", t.0, t.1, find(t.0, t.1).unwrap_or_default());
     let about = format!("{} {}", both(page.title), page.words);
     let mut out = vec![entry(String::new(), page.title, whole.into(), about.clone())];
     for block in page.simple {

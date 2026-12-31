@@ -184,7 +184,7 @@ fn shown_key(key: u16) -> String {
         VK_BACK => tr("Backspace", "Retroceso"),
         VK_DELETE => tr("Del", "Supr"),
         VK_INSERT => "Ins",
-        VK_HOME => tr("Home", "Inicio"),
+        VK_HOME => crate::i18n::tr_as("key", "Home", "Inicio"),
         VK_END => tr("End", "Fin"),
         VK_PRIOR => tr("PgUp", "RePág"),
         VK_NEXT => tr("PgDn", "AvPág"),

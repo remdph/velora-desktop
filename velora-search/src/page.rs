@@ -9,7 +9,7 @@ use std::collections::HashSet;
 use std::sync::OnceLock;
 use velora_core::agents::{State, Task, now};
 use velora_core::gfx::{RectF, rect};
-use velora_core::i18n::{spanish, tr};
+use velora_core::i18n::{LANGUAGES, fill, number, tr};
 use velora_core::settings;
 
 #[derive(Clone, Debug, PartialEq)]
@@ -124,8 +124,8 @@ pub fn setting_row(i: usize) -> Row {
 
 /// What there is in Settings about something, best first, with its score.
 pub fn find_settings(query: &Query, limit: usize) -> Vec<(usize, i32)> {
-    static FOLDED: [OnceLock<Vec<(String, String)>>; 2] = [const { OnceLock::new() }; 2];
-    let folded = FOLDED[spanish() as usize].get_or_init(|| settings::entries().iter().map(|e| (fold(e.title), fold(&e.words))).collect());
+    static FOLDED: [OnceLock<Vec<(String, String)>>; LANGUAGES.len()] = [const { OnceLock::new() }; LANGUAGES.len()];
+    let folded = FOLDED[number()].get_or_init(|| settings::entries().iter().map(|e| (fold(e.title), fold(&e.words))).collect());
     // Those are in most of the names.
     const EMPTY: [&str; 14] = ["de", "del", "la", "el", "los", "las", "en", "un", "una", "the", "of", "a", "in", "to"];
     let words: Vec<String> = query.words.iter().filter(|w| !EMPTY.contains(&w.as_str())).cloned().collect();
@@ -163,7 +163,7 @@ fn ago(seconds: u64) -> String {
         3600..86400 => (seconds / 3600, "h"),
         _ => (seconds / 86400, "d"),
     };
-    if spanish() { format!("hace {count} {unit}") } else { format!("{count} {unit} ago") }
+    fill(tr("{} ago", "hace {}"), &[&format!("{count} {unit}")])
 }
 
 /// What there is to say about a task in one line.
@@ -191,7 +191,7 @@ pub fn task_row(task: &Task, agent: &str) -> Row {
 }
 
 pub fn ask_row(agent: &str, text: &str) -> Row {
-    let title = if spanish() { format!("Preguntar o encargar a {agent}") } else { format!("Ask {agent}, or give it the task") };
+    let title = fill(tr("Ask {}, or give it the task", "Preguntar o encargar a {}"), &[agent]);
     Row { act: Act::Ask(text.into()), title, detail: "Tab".into(), picture: Picture::Glyph('\u{F4A5}'), big: false }
 }
 
@@ -255,7 +255,7 @@ pub fn results(text: &str, from: &Sources, filter: Option<Filter>) -> Vec<Sectio
             more.push(ask_row(agent, text));
         }
         if let Some(web) = web {
-            let title = if spanish() { format!("Buscar «{text}» en la web") } else { format!("Search the web for “{text}”") };
+            let title = fill(tr("Search the web for “{}”", "Buscar «{}» en la web"), &[text]);
             more.push(Row { act: Act::Web(text.into()), title, detail: web.into(), picture: Picture::Glyph('\u{E774}'), big: false });
         }
         sections.push(section(tr("More", "Más"), more));

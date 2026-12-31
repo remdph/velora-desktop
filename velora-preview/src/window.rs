@@ -25,7 +25,7 @@ use velora_core::backdrop::{Monitor, monitors};
 use velora_core::config::{Config, PreviewOptions};
 use velora_core::field::Field;
 use velora_core::gfx::{self, Canvas, Pixels, RectF, contains, rect};
-use velora_core::i18n::{spanish, tr};
+use velora_core::i18n::tr;
 use velora_core::theme::Color;
 use velora_core::ui::{Event, Ui};
 use velora_core::win::*;
@@ -267,7 +267,7 @@ impl Window {
     pub fn open(files: Vec<PathBuf>) -> Result<Rc<Self>> {
         register_class(CLASS, CS_DBLCLKS, Some(wndproc));
         let area = RECT { left: 100, top: 100, right: 1000, bottom: 700 };
-        let hwnd = create_window(CLASS, "Preview", WS_EX_NOREDIRECTIONBITMAP, WS_OVERLAPPEDWINDOW, area, None)?;
+        let hwnd = create_window(CLASS, velora_core::i18n::tr("Preview", "Preview"), WS_EX_NOREDIRECTIONBITMAP, WS_OVERLAPPEDWINDOW, area, None)?;
         let store = Store::load();
         let options = Config::load().preview;
         let window = Rc::new(Self {
@@ -2524,9 +2524,8 @@ pub fn title(hwnd: HWND, name: &str) {
 }
 
 /// Says how many there are of something.
-pub fn counted(n: usize, one: (&str, &str), many: (&str, &str)) -> String {
-    let word = if n == 1 { one } else { many };
-    format!("{n} {}", if spanish() { word.1 } else { word.0 })
+pub fn counted(n: usize, one: (&'static str, &'static str), many: (&'static str, &'static str)) -> String {
+    velora_core::i18n::counted(n as u64, one, many)
 }
 
 pub fn aligned(side: Align) -> char {

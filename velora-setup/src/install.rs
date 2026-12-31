@@ -104,10 +104,11 @@ fn is_leftover(name: &str) -> bool {
     name.starts_with("velora-") && [".exe", ".dll", ".txt"].into_iter().any(left) || name.starts_with(LIST) && left(LIST)
 }
 
-/// Whether a file is one of those that are installed: the programs, and what comes from others with its licence.
+/// Whether a file is one of those that are installed: the programs, the languages, and what comes from others with its
+/// licence.
 pub fn is_ours(name: &str) -> bool {
     let name = name.to_lowercase();
-    name.starts_with("velora-") && [".exe", ".dll", "-license.txt"].into_iter().any(|kind| name.ends_with(kind))
+    name.starts_with("velora-") && [".exe", ".dll", "-license.txt", "-language.txt"].into_iter().any(|kind| name.ends_with(kind))
 }
 
 fn files(folder: &Path) -> impl Iterator<Item = (String, PathBuf)> {
@@ -467,7 +468,7 @@ mod tests {
     #[test]
     fn only_its_own_leftovers_are_deleted() {
         assert!(is_leftover("velora-dock.exe.new") && is_leftover("Velora-Dock.exe.old-123") && is_leftover("velora-ffmpeg-license.txt.old-1"));
-        assert!(is_ours("Velora-ffmpeg.exe") && is_ours("velora-ffmpeg-license.txt") && !is_ours("velora-notes.txt") && !is_ours("notes.exe"));
+        assert!(is_ours("Velora-ffmpeg.exe") && is_ours("velora-ffmpeg-license.txt") && is_ours("velora-zh-hant-language.txt") && !is_ours("velora-notes.txt") && !is_ours("notes.exe"));
         assert!(is_ours("velora-pdfium.dll") && is_leftover("velora-pdfium.dll.old-7") && !is_ours("other.dll"));
         assert!(is_leftover("velora.json.new") && is_leftover("velora.json.old-3") && !is_leftover("velora.json") && !is_ours("velora.json"));
         assert!(!is_leftover("velora-dock.exe") && !is_leftover("notes.old-1") && !is_leftover("velora-notes.txt"));

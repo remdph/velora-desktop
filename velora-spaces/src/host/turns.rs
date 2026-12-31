@@ -76,6 +76,12 @@ pub struct Turns {
     told: Cell<Option<usize>>,
     /// Finding out what each window is may attend messages, and one of them may ask for the same.
     looking: Cell<bool>,
+    /// How many times in a row a window that is away has been seen on screen.
+    astray: Cell<i32>,
+    /// It is going to look at the windows in a moment.
+    pub(super) soon: Cell<bool>,
+    /// Those that tell when a window is seen, has a name or stops being kept hidden.
+    births: Cell<[HWINEVENTHOOK; 3]>,
 }
 
 /// Where a window is when it is not minimized.
@@ -300,11 +306,13 @@ impl Host {
         let front = id(root(unsafe { GetForegroundWindow() }));
         self.rearrange(Some(front).filter(|f| self.on_screen(*f) && self.model.borrow().windows.contains_key(f)), Poses::new());
         unsafe { SetTimer(Some(self.hwnd), TIMER_WATCH, WATCH, None) };
+        self.hear_births(true);
         log!("stage mode on");
     }
 
     fn end_turns(&self) {
         let _ = unsafe { KillTimer(Some(self.hwnd), TIMER_WATCH) };
+        self.hear_births(false);
         self.turns.scenes.replace(None);
         self.rearrange(None, Poses::new());
         self.turns.sides.replace(Vec::new());
@@ -314,6 +322,32 @@ impl Host {
         self.turns.poses.replace(Poses::new());
         self.tell_desktop();
         log!("stage mode off");
+    }
+
+    /// A window that opens is not always one that the user would call so from the beginning: it has no name yet, or Windows
+    /// keeps it hidden until its program has something to show, which takes longer on a slow computer. So it is not enough
+    /// to know that there is a new one.
+    pub(super) fn hear_births(&self, on: bool) {
+        for hook in self.turns.births.take().into_iter().filter(|h| !h.is_invalid()) {
+            let _ = unsafe { UnhookWinEvent(hook) };
+        }
+        if on {
+            let flags = WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS;
+            let hear = |event| unsafe { SetWinEventHook(event, event, None, Some(on_birth), 0, 0, flags) };
+            self.turns.births.set([EVENT_OBJECT_SHOW, EVENT_OBJECT_NAMECHANGE, EVENT_OBJECT_UNCLOAKED].map(hear));
+        }
+    }
+
+    fn on_birth(&self, window: HWND) {
+        // Nearly all of them are known already, or are something inside another one.
+        if self.turns.knows(id(window)) || unsafe { GetAncestor(window, GA_ROOT) } != window || !is_application(window) || !is_movable(window) {
+            return;
+        }
+        if window == root(unsafe { GetForegroundWindow() }) && !self.stage.is_shown() {
+            unsafe { SetTimer(Some(self.hwnd), TIMER_FOLLOW, 10, None) };
+        } else {
+            self.look_soon();
+        }
     }
 
     /// One side for each monitor there is.
@@ -609,12 +643,23 @@ impl Host {
         }
         self.sync();
         self.notice();
-        self.rearrange(None, Poses::new());
+        // If the one in use has been closed, the one that comes back in its place is.
+        let before = self.front.get();
+        let (now, shell) = unsafe { (GetForegroundWindow(), GetShellWindow()) };
+        let nobody = now.is_invalid() || now == shell || class_name(now).starts_with("Velora.");
+        let closed = nobody && before != id(shell) && !self.turns.knows(before);
+        let next = closed.then(|| {
+            let current = { let model = self.model.borrow(); model.spaces[model.current] };
+            let scenes = self.turns.scenes.borrow();
+            scenes.as_ref().and_then(|s| (0..monitors().len()).find_map(|m| s.center(current, m).iter().find(|id| !tasks::is_minimized(hwnd(**id))).copied()))
+        });
+        self.rearrange(next.flatten(), Poses::new());
         self.tell_desktop();
     }
 
     pub(super) fn look_soon(&self) {
-        if self.turns.is_on() {
+        // When a lot happens it does not wait for all of it to end.
+        if self.turns.is_on() && !self.turns.soon.replace(true) {
             unsafe { SetTimer(Some(self.hwnd), TIMER_NOTICE, 130, None) };
         }
     }
@@ -746,10 +791,40 @@ impl Host {
         }
     }
 
+    /// Something else may put on screen a window that waits out of it: its own program, or Windows when there is another room
+    /// for windows. It would be seen twice, there and at the side.
+    fn mend(&self) {
+        const TIMES: i32 = 3;
+        let screen = bounds(&monitors());
+        let lost: Vec<Id> = {
+            let model = self.model.borrow();
+            let on_screen = |id: Id| !tasks::is_minimized(hwnd(id)) && overlap(&rect_of(hwnd(id)), &screen);
+            model.windows.iter().filter(|(id, w)| w.home.is_some() && on_screen(**id)).map(|(id, _)| *id).collect()
+        };
+        if lost.is_empty() || self.stage.is_shown() {
+            return self.turns.astray.set(self.turns.astray.get().min(0));
+        }
+        // It may be on its way.
+        let times = self.turns.astray.get() + 1;
+        self.turns.astray.set(times);
+        if times < TIMES {
+            return;
+        }
+        // Whoever insists is not told all the time.
+        self.turns.astray.set(-8 * TIMES);
+        if lost.contains(&id(root(unsafe { GetForegroundWindow() }))) {
+            unsafe { SetTimer(Some(self.hwnd), TIMER_FOLLOW, 10, None) };
+            return;
+        }
+        let parts = parts_of(&applications());
+        lost.into_iter().for_each(|id| self.send_out(&parts, id, height(&screen) + 600));
+    }
+
     pub(super) fn watch_sides(&self) {
         if self.stage.is_shown() && self.stage.mode.get() != Mode::Shifting || self.turns.hold.borrow().is_some() {
             return;
         }
+        self.mend();
         let carrying = self.turns.is_carrying();
         let (p, pressed) = (cursor(), is_pressed());
         let (list, near) = (monitors(), self.config.borrow().stage.near);
@@ -787,5 +862,11 @@ impl Host {
     pub(super) fn describe_turns(&self) -> String {
         let sides: Vec<String> = self.turns.sides.borrow().iter().map(|s| s.describe()).collect();
         format!("on={} middle={:?} sides={sides:?}", self.turns.is_on(), self.turns.centers.borrow())
+    }
+}
+
+unsafe extern "system" fn on_birth(_: HWINEVENTHOOK, _: u32, hwnd: HWND, object: i32, child: i32, _: u32, _: u32) {
+    if object == OBJID_WINDOW.0 && child == 0 && !hwnd.is_invalid() {
+        with(|h| h.on_birth(hwnd));
     }
 }

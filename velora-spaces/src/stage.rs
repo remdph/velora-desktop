@@ -6,7 +6,7 @@ use crate::arrange::arrange;
 use crate::model::{Id, MOST, Model};
 use crate::sheet::{Card, Look, Pose, Poses, Sheet, Small};
 use crate::side::shadow_of;
-use crate::windows_now::{hwnd as window, id, loose, parts_of, rect_of, unpack};
+use crate::windows_now::{has_painted, hwnd as window, id, loose, parts_of, rect_of, unpack};
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::time::{Duration, Instant};
@@ -24,7 +24,7 @@ use velora_core::ui::{Fonts, inset};
 use velora_core::win::*;
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM};
 use windows::Win32::Graphics::Dwm::DwmFlush;
-use windows::Win32::Graphics::Gdi::{BLACK_BRUSH, GetStockObject, FillRect, HBRUSH, HDC, ValidateRect};
+use windows::Win32::Graphics::Gdi::{BLACK_BRUSH, GetStockObject, FillRect, HBRUSH, HDC};
 use windows::Win32::UI::Input::KeyboardAndMouse::*;
 use windows::Win32::UI::WindowsAndMessaging::*;
 use windows::core::{PCWSTR, Result, w};
@@ -1850,7 +1850,7 @@ unsafe extern "system" fn glass_proc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM)
         let listens = matches!(stage.mode.get(), Mode::Overview | Mode::Beside);
         match msg {
             WM_PAINT => {
-                let _ = ValidateRect(Some(hwnd), None);
+                has_painted(hwnd);
             }
             WM_ERASEBKGND => return LRESULT(1),
             // Windows brings to the top the window in use, and this one would hide the bar and the dock.

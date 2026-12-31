@@ -1,7 +1,7 @@
 //! The categories of the store, which it only gives in English, and how some things are said.
 
 use crate::service::Failure;
-use velora_core::i18n::{spanish, tr};
+use velora_core::i18n::{current, tr};
 
 /// As the store calls each one, and as it is read.
 pub type Category = (&'static str, (&'static str, &'static str));
@@ -68,7 +68,7 @@ pub fn people(count: u64) -> String {
     let mut out = String::new();
     for (i, c) in digits.chars().enumerate() {
         // Spanish does not separate numbers of four digits.
-        if i > 0 && (digits.len() - i).is_multiple_of(3) && !(spanish() && digits.len() == 4) {
+        if i > 0 && (digits.len() - i).is_multiple_of(3) && !(current().code == "es" && digits.len() == 4) {
             out.push('\u{202F}');
         }
         out.push(c);

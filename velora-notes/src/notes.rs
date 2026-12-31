@@ -16,7 +16,7 @@ use velora_core::field::{Change, Field, Look};
 use velora_core::flyout::Flyout;
 use velora_core::formula;
 use velora_core::gfx::{self, Bitmap, Pixels, RectF, rect};
-use velora_core::i18n::{locale, spanish, tr};
+use velora_core::i18n::{fill, locale, plural, tr};
 use velora_core::shell::{self, images};
 use velora_core::ui::{Align, Event, Tips, Ui, height, id, inset, on, width};
 use velora_core::wallpapers;
@@ -956,7 +956,7 @@ impl Notes {
             Some(OUT) => self.library.borrow_mut().move_folder(id, None),
             Some(DELETE) => {
                 let count = self.library.borrow().cards.iter().filter(|c| c.folder.as_deref() == Some(id) && c.deleted.is_none()).count();
-                let title = if spanish() { format!("¿Eliminar la carpeta «{}»?", folder.name) } else { format!("Delete the folder “{}”?", folder.name) };
+                let title = fill(tr("Delete the folder “{}”?", "¿Eliminar la carpeta «{}»?"), &[&folder.name]);
                 let yes = count == 0
                     || w.ask(&Question {
                         glyph: '\u{E74D}',
@@ -1793,7 +1793,7 @@ impl Notes {
                         let place = match (&card.deleted, &card.folder) {
                             (Some(when), _) => {
                                 let left = ((library::KEPT - (now() - when)) / DAY).max(0) + 1;
-                                if spanish() { format!("Quedan {left} días") } else { format!("{left} days left") }
+                                fill(plural(left as u64, ("{} day left", "Queda {} día"), ("{} days left", "Quedan {} días")), &[&left.to_string()])
                             }
                             (_, Some(f)) => library.folders.iter().find(|x| x.id == *f).map(|f| f.name.clone()).unwrap_or_default(),
                             _ => tr("Notes", "Notas").into(),

@@ -174,8 +174,28 @@ pub fn process_path(pid: u32) -> Option<PathBuf> {
     }
 }
 
-/// The monitor a window covers completely, if any.
+/// Whether it is maximized with its title and everything, which is not the same as filling the screen, even when it has all
+/// of it: that is what it had if nothing was reserved when it was maximized.
+pub fn is_maximized(hwnd: HWND) -> bool {
+    use windows::Win32::UI::WindowsAndMessaging::{GWL_STYLE, GetWindowLongPtrW, IsZoomed, WINDOW_STYLE, WS_CAPTION};
+    WINDOW_STYLE(unsafe { GetWindowLongPtrW(hwnd, GWL_STYLE) } as u32).contains(WS_CAPTION) && unsafe { IsZoomed(hwnd) }.as_bool()
+}
+
+/// Where a maximized window that is at `r` goes when the part of its monitor for windows is `work`. Their borders are out of
+/// sight. One that has given room at its left stays where it is.
+pub fn maximized_in(r: &RECT, whole: &RECT, work: &RECT) -> RECT {
+    let border = whole.left - r.left;
+    if !(0..=40).contains(&border) {
+        return *r;
+    }
+    RECT { left: work.left - border, top: work.top - border, right: work.right + border, bottom: work.bottom + border }
+}
+
+/// The monitor a window covers completely, if any. A game without borders does, or a video.
 pub fn fullscreen(hwnd: HWND) -> Option<RECT> {
+    if is_maximized(hwnd) {
+        return None;
+    }
     unsafe {
         let mut r = RECT::default();
         let mut info = MONITORINFO { cbSize: size_of::<MONITORINFO>() as u32, ..Default::default() };

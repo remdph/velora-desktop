@@ -123,6 +123,14 @@ pub struct Window {
     lit: Cell<bool>,
     /// The caption buttons are not drawn: something fills the whole window.
     pub bare: Cell<bool>,
+    /// The name of the application as it was given to the window.
+    named: Cell<&'static str>,
+}
+
+/// The name of the application in the language of the user, when that is the title of the window.
+fn title_of(kind: &Kind) -> &'static str {
+    let own = std::env::current_exe().ok().and_then(|p| crate::components::of_program(&p));
+    own.filter(|c| c.name.0 == kind.title).map_or(kind.title, |c| c.title())
 }
 
 impl Window {
@@ -253,6 +261,12 @@ impl Window {
 
     fn reload(&self) {
         Config::load();
+        // Another language. Whoever has something else in its title keeps it.
+        let title = title_of(&self.kind);
+        let before = self.named.replace(title);
+        if title != before && crate::win::window_text(self.hwnd) == before {
+            self.set_title(title);
+        }
         let changed = self.view.borrow().as_ref().is_some_and(|v| v.theme != Theme::load(theme::Surface::App));
         if changed
             && let Some(view) = self.view.take()
@@ -512,7 +526,8 @@ pub fn run(kind: Kind, make: impl FnOnce(&Rc<Window>) -> Rc<dyn App>) {
 fn open(kind: Kind, make: impl FnOnce(&Rc<Window>) -> Rc<dyn App>, words: &str) -> Result<()> {
     register_class(kind.class, CS_DBLCLKS, Some(wndproc));
     let area = RECT { left: 100, top: 100, right: 1000, bottom: 700 };
-    let hwnd = create_window(kind.class, kind.title, WS_EX_NOREDIRECTIONBITMAP, WS_OVERLAPPEDWINDOW, area, None)?;
+    let title = title_of(&kind);
+    let hwnd = create_window(kind.class, title, WS_EX_NOREDIRECTIONBITMAP, WS_OVERLAPPEDWINDOW, area, None)?;
     let buttons = if kind.own_buttons { frame::Buttons::as_tall_as(TITLE) } else { frame::Buttons::default() };
     let window = Rc::new(Window {
         hwnd,
@@ -525,6 +540,7 @@ fn open(kind: Kind, make: impl FnOnce(&Rc<Window>) -> Rc<dyn App>, words: &str) 
         active: Cell::default(),
         lit: Cell::new(true),
         bare: Cell::default(),
+        named: Cell::new(title),
     });
     let app = make(&window);
     let _ = window.app.set(app.clone());

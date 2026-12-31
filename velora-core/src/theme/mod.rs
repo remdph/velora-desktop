@@ -427,11 +427,12 @@ pub fn list() -> Vec<(String, String)> {
         .collect();
     own.sort_by_key(|(_, name)| name.to_lowercase());
     let built_in = ["dark", "light"].into_iter().chain(INCLUDED.map(|(id, _)| id));
-    // Those of Velora are in both languages.
+    // Those of Velora are in every language.
     let named = |id: &str| {
         let whole = source(id).unwrap();
-        let translated = whole["_name_es"].as_str().filter(|_| crate::i18n::spanish());
-        translated.or(whole["name"].as_str()).unwrap().to_owned()
+        let name = whole["name"].as_str().unwrap();
+        let spanish = whole["_name_es"].as_str().unwrap_or(name);
+        if crate::i18n::current().code == "es" { spanish.to_owned() } else { crate::i18n::find(name, spanish).unwrap_or(name).to_owned() }
     };
     built_in.map(|id| (id.to_owned(), named(id))).chain(own).collect()
 }

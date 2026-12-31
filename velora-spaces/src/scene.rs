@@ -41,6 +41,8 @@ type Place = (u32, usize);
 pub struct Scenes {
     rows: BTreeMap<Place, Row>,
     seen: HashMap<Id, Seen>,
+    /// The windows the user has been with, the last one first.
+    used: Vec<Id>,
     /// All the windows of an application come at once.
     together: bool,
 }
@@ -84,10 +86,17 @@ impl Scenes {
     pub fn sync(&mut self, now: &[Seen], front: Id) {
         let fresh = self.seen.is_empty();
         let before = std::mem::replace(&mut self.seen, now.iter().map(|s| (s.id, *s)).collect());
-        for row in self.rows.values_mut() {
+        // Where what was in the middle has been closed.
+        let mut left: Vec<Place> = Vec::new();
+        for (place, row) in &mut self.rows {
             let gone: Vec<Id> = row.center.iter().chain(row.side.iter().flatten()).filter(|id| !self.seen.contains_key(id)).copied().collect();
+            let closed = row.center.iter().any(|id| gone.contains(id));
             gone.into_iter().for_each(|id| row.remove(id));
+            if closed && row.center.is_empty() {
+                left.push(*place);
+            }
         }
+        self.used.retain(|id| self.seen.contains_key(id));
         if fresh {
             return self.begin(now, front);
         }
@@ -104,6 +113,16 @@ impl Scenes {
             let carried = old.is_some_and(|old| old.space == new.space);
             self.add(new, carried, new.id == front);
         }
+        // The user goes back to what they were doing before, unless something else has come meanwhile.
+        for place in left {
+            if self.rows.get(&place).is_none_or(|row| row.center.is_empty()) {
+                let waits = |id: &&Id| self.place(**id) == Some(place) && self.seen.get(id).is_some_and(|s| !s.minimized);
+                let last = self.used.iter().find(waits).or_else(|| self.rows.get(&place)?.side.iter().flatten().find(waits)).copied();
+                if let Some(id) = last {
+                    self.bring(id);
+                }
+            }
+        }
     }
 
     /// Each monitor begins with the window that was in front of the others in the middle, and these wait in the order
@@ -119,6 +138,7 @@ impl Scenes {
             }
             self.rows.insert((new.space, new.monitor), row);
         }
+        self.used = now.iter().map(|s| s.id).collect();
         let first: HashMap<Place, Id> = now.iter().rev().filter(|s| !s.minimized).map(|s| ((s.space, s.monitor), s.id)).collect();
         for id in first.into_values().chain([front]) {
             self.bring(id);
@@ -141,6 +161,9 @@ impl Scenes {
             row.side.insert(0, vec![new.id]);
         }
         self.rows.insert(place, row);
+        if in_use {
+            self.is_used(new.id);
+        }
     }
 
     /// Whether a window is in the middle, or is none of those that take turns.
@@ -194,8 +217,16 @@ impl Scenes {
         at.is_some()
     }
 
+    fn is_used(&mut self, id: Id) {
+        self.used.retain(|w| *w != id);
+        self.used.insert(0, id);
+    }
+
     /// The user is with this window.
     pub fn touch(&mut self, id: Id) {
+        if self.seen.contains_key(&id) {
+            self.is_used(id);
+        }
         let Some(row) = self.place(id).and_then(|p| self.rows.get_mut(&p)) else { return };
         let set = std::iter::once(&mut row.center).chain(&mut row.side).find(|set| set.contains(&id));
         if let Some(set) = set {
@@ -401,6 +432,47 @@ mod tests {
         s.carry(30, 1);
         assert_eq!((s.center(1, 0), s.center(1, 1)), (&[10, 11][..], &[30][..]));
         assert!(s.part_at(30, None) && s.slots(1, 1).len() == 1);
+    }
+
+    #[test]
+    fn closing_what_is_in_the_middle_goes_back_to_what_was_there_before() {
+        let (mut s, mut all) = open(true);
+        s.bring(20);
+        s.bring(10);
+        let mut close = |s: &mut Scenes, id: Id| {
+            all.retain(|w| w.id != id);
+            s.sync(&all, 0);
+        };
+        // One of two is not all of it.
+        close(&mut s, 10);
+        assert_eq!(s.center(1, 0), [11]);
+        close(&mut s, 11);
+        assert_eq!((s.center(1, 0), side(&s)), (&[20][..], vec![vec![30]]));
+        close(&mut s, 20);
+        assert_eq!((s.center(1, 0), side(&s).len()), (&[30][..], 0));
+        // Nobody is left.
+        close(&mut s, 30);
+        assert_eq!((s.center(1, 0).len(), side(&s).len()), (0, 0));
+    }
+
+    #[test]
+    fn nobody_comes_when_the_user_was_with_the_desktop_or_with_something_new() {
+        let (mut s, mut all) = open(true);
+        s.clear(1, 0);
+        all.retain(|w| w.id != 20);
+        s.sync(&all, 0);
+        assert!(s.center(1, 0).is_empty());
+        // One window takes the place of another, as when a program begins.
+        s.bring(30);
+        all.retain(|w| w.id != 30);
+        all.insert(0, seen(40, 3));
+        s.sync(&all, 40);
+        assert_eq!((s.center(1, 0), side(&s)), (&[40][..], vec![vec![10, 11]]));
+        // Those that are minimized stay so.
+        all.iter_mut().filter(|w| w.app == 1).for_each(|w| w.minimized = true);
+        all.retain(|w| w.id != 40);
+        s.sync(&all, 0);
+        assert!(s.center(1, 0).is_empty());
     }
 
     #[test]

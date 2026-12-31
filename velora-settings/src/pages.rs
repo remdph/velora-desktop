@@ -13,13 +13,13 @@ use velora_core::agents::{self, Account};
 use velora_core::config::{self, KeyboardOptions};
 use velora_core::backdrop;
 use velora_core::gfx::{self, Bitmap, RectF, rect};
-use velora_core::i18n::tr;
+use velora_core::i18n::{fill, plural, tr};
 use velora_core::theme::color::{Paint, parse_paint};
 pub use velora_core::theme::schema::Scope;
 use velora_core::theme::schema::{self, Item, Kind, Section, localized};
 use velora_core::theme::simple::{self, Simple};
 use velora_core::settings::{self, SECTION, target_of};
-use velora_core::reports::{self, Answer};
+use velora_core::reports::{self, Answer, Report};
 use velora_core::theme::{self, AUTO, Color, MaterialKind, Theme};
 use velora_core::wallpapers;
 use velora_keyboard::devices::{self, Keyboard};
@@ -155,7 +155,7 @@ pub struct Data {
     /// For what moves on its own.
     pub started: Instant,
     /// What was answered about each report of a failure.
-    pub failures: Vec<Answer>,
+    pub failures: Vec<Report>,
 }
 
 /// Whether the shortcuts reach the programs that run as administrator.
@@ -257,7 +257,7 @@ impl Data {
             trouble: None,
             unsure: None,
             started: Instant::now(),
-            failures: reports::all().into_iter().map(|r| r.answer).collect(),
+            failures: reports::all(),
         }
     }
 
@@ -619,7 +619,14 @@ impl Builder<'_, '_> {
         let r = self.card(if place.is_some() { 60.0 } else { 50.0 });
         self.mark(|| target_of(scope, item.path), r);
         let middle = (r.top + r.bottom) / 2.0;
-        let room = if item.kind == Kind::Keys { 366.0 } else { 330.0 };
+        // What each control takes, with the arrow that goes back to what it was.
+        let room = match item.kind {
+            Kind::Switch => 112.0,
+            Kind::Color => 240.0,
+            Kind::Choice(_) => 296.0,
+            Kind::Keys => 366.0,
+            _ => 330.0,
+        };
         let text = RectF { left: r.left + 18.0 * s, right: r.right - room * s, ..r };
         match place {
             Some(place) => {
@@ -915,12 +922,9 @@ impl Builder<'_, '_> {
         if self.data.changes > 0 && theme::is_built_in(&self.data.theme_id) {
             let r = self.card(60.0);
             let n = self.data.changes;
-            let text = match (velora_core::i18n::spanish(), n) {
-                (true, 1) => "Has cambiado 1 opción de los temas incluidos.".to_owned(),
-                (true, _) => format!("Has cambiado {n} opciones de los temas incluidos."),
-                (false, 1) => "You changed 1 option of the built-in themes.".to_owned(),
-                (false, _) => format!("You changed {n} options of the built-in themes."),
-            };
+            let one = ("You changed {} option of the built-in themes.", "Has cambiado {} opción de los temas incluidos.");
+            let many = ("You changed {} options of the built-in themes.", "Has cambiado {} opciones de los temas incluidos.");
+            let text = fill(plural(n as u64, one, many), &[&n.to_string()]);
             let (keep, discard) = (tr("Save as a theme", "Guardar como tema"), tr("Discard", "Descartar"));
             let (kw, dw) = (self.ui.button_width(keep), self.ui.button_width(discard));
             let label = RectF { left: r.left + 18.0 * s, right: r.right - kw - dw - 40.0 * s, ..r };
@@ -1352,12 +1356,15 @@ impl Builder<'_, '_> {
     /// What is known about what failed, for whoever wants to look at it or to hand it over.
     fn failures(&mut self) {
         let all = &self.data.failures;
-        let waiting = all.iter().filter(|a| **a == Answer::Waiting).count();
-        let text = match (velora_core::i18n::spanish(), all.len()) {
-            (true, 0) => "No hay ningún informe: nada ha fallado.".to_owned(),
-            (true, n) => format!("Informes guardados: {n}. Sin contestar: {waiting}. Se quedan en este equipo hasta que haya dónde enviarlos."),
-            (false, 0) => "There are no reports: nothing has failed.".to_owned(),
-            (false, n) => format!("Reports kept: {n}. Not answered: {waiting}. They stay in this computer until there is where to send them."),
+        let waiting = all.iter().filter(|r| r.answer == Answer::Waiting).count();
+        let sent = all.iter().filter(|r| !r.sent.is_empty()).count();
+        let kept = tr(
+            "Reports kept in this computer: {}. Sent: {}. Not answered: {}. They are used only to correct failures.",
+            "Informes guardados en este equipo: {}. Enviados: {}. Sin contestar: {}. Solo se usan para corregir fallos.",
+        );
+        let text = match all.len() {
+            0 => tr("There are no reports: nothing has failed.", "No hay ningún informe: nada ha fallado.").to_owned(),
+            n => fill(kept, &[&n.to_string(), &sent.to_string(), &waiting.to_string()]),
         };
         self.note(&text);
         if !all.is_empty() {

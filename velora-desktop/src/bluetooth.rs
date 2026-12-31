@@ -6,7 +6,7 @@ use std::cell::{Cell, RefCell};
 use std::sync::mpsc::{Receiver, channel};
 use velora_core::bluetooth::{self, Adding, Bluetooth, Device};
 use velora_core::gfx::RectF;
-use velora_core::i18n::tr;
+use velora_core::i18n::{fill, tr};
 use velora_core::log;
 use velora_core::process;
 use velora_core::ui::{Align, id};
@@ -110,14 +110,14 @@ impl Devices {
             self.trouble(p, &state.trouble);
         }
         if state.asks {
-            p.note(&format!("{} {}?", tr("Does the device show", "¿El dispositivo muestra"), state.code));
+            p.note(&fill(tr("Does the device show {}?", "¿El dispositivo muestra {}?"), &[&state.code]));
             if let Some(i) = p.buttons(id("code"), &[(tr("Yes", "Sí"), true), (tr("No", "No"), false)]) {
                 bluetooth::answer(i == 0);
             }
         } else if !state.code.is_empty() {
             p.note(&format!("{} {}", tr("Write this on the device:", "Escribe esto en el dispositivo:"), state.code));
         } else if !state.name.is_empty() {
-            p.note(&format!("{} {}…", tr("Adding", "Añadiendo"), state.name));
+            p.note(&fill(tr("Adding {}…", "Añadiendo {}…"), &[&state.name]));
         } else {
             for near in state.near.iter().flatten() {
                 if p.option(id(("near", &near.id)), Sign::Glyph(near.kind.glyph()), &near.name, "", false).1 {

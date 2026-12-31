@@ -7,7 +7,7 @@ use crate::words::*;
 use std::collections::HashMap;
 use velora_core::config::MonitorOptions;
 use velora_core::gfx::{Bitmap, Font, RectF, bitmap_size, rect};
-use velora_core::i18n::tr;
+use velora_core::i18n::{fill, tr};
 use velora_core::theme::{Color, MonitorStyle};
 use velora_core::ui::{Align, Ui, height, id, inset, on, width};
 
@@ -455,7 +455,7 @@ impl Builder<'_, '_> {
         ]);
         match sample.cpu_temperature {
             Some((_, source)) if source != crate::sensors::Source::Board => {
-                let text = format!("{} {}.", tr("The temperature comes from", "La temperatura viene de"), source.name());
+                let text = fill(tr("The temperature comes from {}.", "La temperatura viene de {}."), &[source.name()]);
                 self.note('\u{E9CA}', &text, color);
             }
             Some(_) => {}
@@ -574,10 +574,11 @@ impl Builder<'_, '_> {
         // Sold as faster than they run: a very common oversight.
         let rated = modules.iter().filter_map(|m| rated_speed(&m.part)).min();
         if let Some(rated) = rated.filter(|r| speed > 0 && *r > speed + 100) {
-            let text = match tr("en", "es") {
-                "es" => format!("Tus módulos son de {rated} MHz y van a {speed}. Se activa en la BIOS, con el nombre de XMP o DOCP."),
-                _ => format!("Your modules are made for {rated} MHz and run at {speed}. It is turned on in the BIOS, as XMP or DOCP."),
-            };
+            let text = tr(
+                "Your modules are made for {} MHz and run at {}. It is turned on in the BIOS, as XMP or DOCP.",
+                "Tus módulos son de {} MHz y van a {}. Se activa en la BIOS, con el nombre de XMP o DOCP.",
+            );
+            let text = fill(text, &[&rated.to_string(), &speed.to_string()]);
             self.note('\u{E946}', &text, self.style().warm);
         }
         // Two by two.
@@ -632,7 +633,7 @@ impl Builder<'_, '_> {
                 let name = if volume.label.is_empty() { volume.letter.clone() } else { format!("{} ({})", volume.label, volume.letter) };
                 let line = rect(r.left + 16.0 * s, r.top + 7.0 * s, width(&r) - 32.0 * s, 24.0 * s);
                 self.ui.text(&name, &self.ui.fonts.text, line, self.ui.t.colors.text, Align::Left);
-                let free = format!("{} {} {}", bytes(volume.free), tr("free of", "libres de"), bytes(volume.total));
+                let free = fill(tr("{} free of {}", "{} libres de {}"), &[&bytes(volume.free), &bytes(volume.total)]);
                 self.ui.text(&free, &self.ui.fonts.small, line, self.ui.t.colors.text_secondary, Align::Right);
                 let bar = rect(line.left, r.top + 38.0 * s, width(&line), 6.0 * s);
                 self.ui.fill(bar, 3.0, self.ui.t.colors.stroke);

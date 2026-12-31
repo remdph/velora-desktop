@@ -107,7 +107,7 @@ fn read() -> Shown {
     let mut others = Vec::new();
     for user in users.iter().filter(|u| !u.name.eq_ignore_ascii_case(&own)) {
         let plain = |label: &str, question: Option<String>| Button { label: label.to_owned(), primary: false, question };
-        let ask = format!("{} «{}»? {}", tr("Remove the account", "¿Quitar la cuenta"), user.name, tr("Its files stay on the disk.", "Sus archivos se quedan en el disco."));
+        let ask = velora_core::i18n::fill(tr("Remove the account “{}”? Its files stay on the disk.", "¿Quitar la cuenta «{}»? Sus archivos se quedan en el disco."), &[&user.name]);
         let role = if user.admin { tr("Make it standard", "Hacerla estándar") } else { tr("Make it administrator", "Hacerla administradora") };
         let both = vec![plain(tr("Remove", "Quitar"), Some(ask)), plain(role, None)];
         let title = if user.full.is_empty() { user.name.clone() } else { user.full.clone() };

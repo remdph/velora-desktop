@@ -2,7 +2,7 @@
 
 use super::{Answer, Button, Change, Control, Done, Group, Row, buttons, careful, part};
 use velora_core::bluetooth::{self, Bluetooth, Device};
-use velora_core::i18n::tr;
+use velora_core::i18n::{fill, tr};
 
 pub fn is_busy() -> bool {
     bluetooth::adding().is_busy()
@@ -16,7 +16,7 @@ pub fn group() -> Option<Group> {
     }
     for device in &devices {
         let name = &device.name;
-        let Control::Buttons(mut both) = careful(tr("Remove", "Quitar"), format!("{} «{name}»?", tr("Remove", "¿Quitar"))) else { continue };
+        let Control::Buttons(mut both) = careful(tr("Remove", "Quitar"), fill(tr("Remove “{}”?", "¿Quitar «{}»?"), &[name])) else { continue };
         if device.kind.has_sound() {
             let label = if device.connected { tr("Disconnect", "Desconectar") } else { tr("Connect", "Conectar") };
             both.push(Button { label: label.into(), primary: false, question: None });
@@ -30,9 +30,9 @@ pub fn group() -> Option<Group> {
     if !state.name.is_empty() {
         let row = if state.asks {
             let both = [(tr("No", "No"), false), (tr("Yes", "Sí"), true)].map(|(l, primary)| Button { label: l.into(), primary, question: None });
-            Row::new("code", format!("{} {}?", tr("Does the device show", "¿El dispositivo muestra"), state.code), Control::Buttons(both.to_vec()))
+            Row::new("code", fill(tr("Does the device show {}?", "¿El dispositivo muestra {}?"), &[&state.code]), Control::Buttons(both.to_vec()))
         } else if state.code.is_empty() {
-            Row::new("code", format!("{} {}…", tr("Adding", "Añadiendo"), state.name), Control::Progress(None))
+            Row::new("code", fill(tr("Adding {}…", "Añadiendo {}…"), &[&state.name]), Control::Progress(None))
         } else {
             Row::new("code", format!("{} {}", tr("Write this on the device:", "Escribe esto en el dispositivo:"), state.code), Control::Progress(None))
         };

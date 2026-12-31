@@ -153,7 +153,7 @@ fn ago(time: i64, now: i64) -> String {
         1..60 => format!("{minutes} min"),
         60..1440 => format!("{} h", minutes / 60),
         1440..2880 => tr("yesterday", "ayer").to_owned(),
-        _ => format!("{} {}", minutes / 1440, tr("days", "días")),
+        _ => velora_core::i18n::counted((minutes / 1440) as u64, ("day", "día"), ("days", "días")),
     }
 }
 
@@ -418,8 +418,8 @@ mod tests {
     #[test]
     fn ages_are_short() {
         let said = [0, 5, 59, 60, 1439, 1440, 5000].map(|m| ago(0, m * MINUTE));
-        let last = if velora_core::i18n::spanish() { "3 días" } else { "3 days" };
-        assert_eq!((said[1].as_str(), said[2].as_str(), said[3].as_str(), said[4].as_str(), said[6].as_str()), ("5 min", "59 min", "1 h", "23 h", last));
+        let last = velora_core::i18n::counted(3, ("day", "día"), ("days", "días"));
+        assert_eq!((said[1].as_str(), said[2].as_str(), said[3].as_str(), said[4].as_str(), said[6].as_str()), ("5 min", "59 min", "1 h", "23 h", last.as_str()));
         // A clock that has just been set may be behind.
         assert_eq!(ago(10 * MINUTE, 0), said[0]);
     }

@@ -547,12 +547,7 @@ impl Painter<'_> {
                 self.c.fill_round(bar, 3.0 * s, self.t.colors.stroke);
                                 let filled = RectF { right: bar.left + width(&bar) * used, ..bar };
                 self.c.fill_round(filled, 3.0 * s, if used > 0.9 { self.t.colors.danger } else { self.t.colors.accent });
-                let summary = format!(
-                    "{} {} {}",
-                    model::format_size(free),
-                    tr("free of", "libres de"),
-                    model::format_size(total)
-                );
+                let summary = velora_core::i18n::fill(tr("{} free of {}", "{} libres de {}"), &[&model::format_size(free), &model::format_size(total)]);
                 self.text(&summary, &self.view.small, line(38.0, 18.0), color(self.t.colors.text_secondary), Align::Left)?;
             }
         }
@@ -581,14 +576,13 @@ impl Painter<'_> {
         let s = self.s;
         let r = areas.status;
         let count = tab.entries.len();
-        let word = |n: usize| if n == 1 { tr("item", "elemento") } else { tr("items", "elementos") };
-        let mut text = format!("{count} {}", word(count));
+        let mut text = velora_core::i18n::counted(count as u64, ("item", "elemento"), ("items", "elementos"));
         let (selected, size) = tab
             .selection()
             .fold((0usize, 0u64), |(n, size), e| (n + 1, size + e.size.filter(|_| !e.folder).unwrap_or(0)));
         if selected > 0 {
-            let word = if selected == 1 { tr("selected", "seleccionado") } else { tr("selected", "seleccionados") };
-            text += &format!("     {selected} {word}");
+            let word = velora_core::i18n::plural(selected as u64, ("{} selected", "{} seleccionado"), ("{} selected", "{} seleccionados"));
+            text += &format!("     {}", velora_core::i18n::fill(word, &[&selected.to_string()]));
             if size > 0 {
                 text += &format!("  {}", model::format_size(size));
             }

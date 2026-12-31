@@ -16,7 +16,7 @@ use velora_core::dialog::{self, Question};
 use velora_core::field::{Field, Look};
 use velora_core::flyout::Flyout;
 use velora_core::gfx::{self, Bitmap, Canvas, Font, Gfx, RectF, Surface, rect};
-use velora_core::i18n::{spanish, tr};
+use velora_core::i18n::{fill, plural, tr};
 use velora_core::shell::images::ImageLoader;
 use velora_core::theme::{self, Theme};
 use velora_core::ui::{Align, Event, Fonts, Ui, height, id};
@@ -100,7 +100,7 @@ impl Window {
     pub fn open(page: Page) -> Result<Rc<Self>> {
         register_class(CLASS, CS_DBLCLKS, Some(wndproc));
         let area = RECT { left: 100, top: 100, right: 1000, bottom: 700 };
-        let hwnd = create_window(CLASS, "Monitor", WS_EX_NOREDIRECTIONBITMAP, WS_OVERLAPPEDWINDOW, area, None)?;
+        let hwnd = create_window(CLASS, velora_core::i18n::tr("Monitor", "Monitor"), WS_EX_NOREDIRECTIONBITMAP, WS_OVERLAPPEDWINDOW, area, None)?;
         let options = Config::load().monitor;
         let window = Rc::new(Self {
             buttons: frame::Buttons::default(),
@@ -549,10 +549,10 @@ impl Window {
             return;
         }
         if self.options.borrow().confirm {
-            let title = if spanish() { format!("¿Forzar el cierre de {}?", line.title) } else { format!("Force {} to close?", line.title) };
+            let title = fill(tr("Force {} to close?", "¿Forzar el cierre de {}?"), &[&line.title]);
             let text = if pids.len() > 1 {
-                let many = if spanish() { format!("Son {} procesos. ", pids.len()) } else { format!("It is {} processes. ", pids.len()) };
-                many + tr("What is not saved will be lost.", "Se perderá lo que no esté guardado.")
+                let many = fill(plural(pids.len() as u64, ("It is {} process.", "Es {} proceso."), ("It is {} processes.", "Son {} procesos.")), &[&pids.len().to_string()]);
+                many + " " + tr("What is not saved will be lost.", "Se perderá lo que no esté guardado.")
             } else {
                 tr("What is not saved will be lost.", "Se perderá lo que no esté guardado.").to_owned()
             };
@@ -561,7 +561,7 @@ impl Window {
             }
         }
         if let Ended::Refused(pids) = processes::end(&pids) {
-            let title = if spanish() { format!("{} tiene más permisos que tú", line.title) } else { format!("{} has more rights than you", line.title) };
+            let title = fill(tr("{} has more rights than you", "{} tiene más permisos que tú"), &[&line.title]);
             let text = tr("Windows can close it as an administrator, once you allow it.", "Windows puede cerrarlo como administrador, si se lo permites.");
             if self.ask('\u{E7EF}', &title, text, tr("Continue", "Continuar")) {
                 processes::end_as_administrator(&pids);

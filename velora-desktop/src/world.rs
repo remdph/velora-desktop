@@ -1,6 +1,6 @@
 //! What time it is in other places.
 
-use velora_core::i18n::spanish;
+use velora_core::i18n::tr;
 use windows::Win32::Foundation::SYSTEMTIME;
 use windows::Win32::System::SystemInformation::GetSystemTime;
 use windows::Win32::System::Time::{DYNAMIC_TIME_ZONE_INFORMATION, EnumDynamicTimeZoneInformation, SystemTimeToTzSpecificLocalTimeEx};
@@ -15,13 +15,13 @@ pub struct City {
 
 impl City {
     pub fn name(&self) -> &'static str {
-        if spanish() && !self.es.is_empty() { self.es } else { self.id }
+        tr(self.id, if self.es.is_empty() { self.id } else { self.es })
     }
 
     fn matches(&self, text: &str) -> bool {
         let plain = |t: &str| t.to_lowercase().chars().map(without_accent).collect::<String>();
         let text = plain(text.trim());
-        [self.id, self.es].iter().any(|name| plain(name).split([' ', '-']).any(|w| w.starts_with(&text)) || plain(name).starts_with(&text))
+        [self.id, self.es, self.name()].iter().any(|name| plain(name).split([' ', '-']).any(|w| w.starts_with(&text)) || plain(name).starts_with(&text))
     }
 }
 

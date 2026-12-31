@@ -110,6 +110,9 @@ impl Tracker {
         if path.file_name().is_some_and(|n| n.eq_ignore_ascii_case("ApplicationFrameHost.exe")) {
             return title.to_owned();
         }
+        if let Some(own) = velora_core::components::of_program(&path) {
+            return own.title().to_owned();
+        }
         if let Some(name) = self.names.borrow().get(&path) {
             return name.clone();
         }

@@ -51,6 +51,41 @@ pub fn get_part(address: &str, part: Range<u64>, mut heard: impl FnMut(usize)) -
     })
 }
 
+/// Takes a text to an address that begins with `https://`. What it answers does not matter, but whether it took it.
+pub fn send(address: &str, kind: &str, text: &str) -> std::result::Result<(), Failure> {
+    let (host, path) = parts(address)?;
+    unsafe {
+        let session = Connection::new(WinHttpOpen(w!("Velora"), WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, PCWSTR::null(), PCWSTR::null(), 0))?;
+        WinHttpSetTimeouts(session.0, 10_000, 15_000, 15_000, 20_000)?;
+        let server = Connection::new(WinHttpConnect(session.0, &HSTRING::from(host), 443, 0))?;
+        let request = Connection::new(WinHttpOpenRequest(server.0, w!("POST"), &HSTRING::from(path), PCWSTR::null(), PCWSTR::null(), std::ptr::null(), WINHTTP_FLAG_SECURE))?;
+        // It goes where it was meant to, or nowhere.
+        let nowhere_else = WINHTTP_OPTION_REDIRECT_POLICY_NEVER.to_le_bytes();
+        WinHttpSetOption(Some(request.0), WINHTTP_OPTION_REDIRECT_POLICY, Some(&nowhere_else))?;
+        let about: Vec<u16> = format!("Content-Type: {kind}").encode_utf16().collect();
+        let size = text.len() as u32;
+        WinHttpSendRequest(request.0, Some(&about), Some(text.as_ptr().cast()), size, size, 0)?;
+        WinHttpReceiveResponse(request.0, std::ptr::null_mut())?;
+        match status_of(&request)? {
+            200..=299 => Ok(()),
+            other => Err(Failure::Status(other)),
+        }
+    }
+}
+
+fn parts(address: &str) -> std::result::Result<(&str, &str), Failure> {
+    let rest = address.strip_prefix("https://").ok_or(Failure::TooLong)?;
+    let (host, path) = rest.split_at(rest.find('/').unwrap_or(rest.len()));
+    Ok((host, if path.is_empty() { "/" } else { path }))
+}
+
+unsafe fn status_of(request: &Connection) -> Result<u32> {
+    let (mut status, mut size) = (0u32, 4u32);
+    let what = WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER;
+    unsafe { WinHttpQueryHeaders(request.0, what, PCWSTR::null(), Some((&raw mut status).cast()), &mut size, std::ptr::null_mut())? };
+    Ok(status)
+}
+
 /// Goes on with `more`, which adds to what there is, until there are `size` bytes.
 fn insist(size: usize, wait: impl Fn(u32), mut more: impl FnMut(&mut Vec<u8>) -> std::result::Result<(), Failure>) -> std::result::Result<Vec<u8>, Failure> {
     let mut data: Vec<u8> = Vec::with_capacity(size);
@@ -77,21 +112,18 @@ fn insist(size: usize, wait: impl Fn(u32), mut more: impl FnMut(&mut Vec<u8>) ->
 
 /// Adds to `data` what is at an address, or a stretch of it.
 fn ask(address: &str, part: Option<Range<u64>>, most: usize, data: &mut Vec<u8>, mut heard: impl FnMut(usize)) -> std::result::Result<(), Failure> {
-    let rest = address.strip_prefix("https://").ok_or(Failure::TooLong)?;
-    let (host, path) = rest.split_at(rest.find('/').unwrap_or(rest.len()));
+    let (host, path) = parts(address)?;
     unsafe {
         // Nothing about the user or the computer: only what asks.
         let session = Connection::new(WinHttpOpen(w!("Velora"), WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, PCWSTR::null(), PCWSTR::null(), 0))?;
         WinHttpSetTimeouts(session.0, 10_000, 15_000, 15_000, 30_000)?;
         let server = Connection::new(WinHttpConnect(session.0, &HSTRING::from(host), 443, 0))?;
-        let path = HSTRING::from(if path.is_empty() { "/" } else { path });
+        let path = HSTRING::from(path);
         let request = Connection::new(WinHttpOpenRequest(server.0, w!("GET"), &path, PCWSTR::null(), PCWSTR::null(), std::ptr::null(), WINHTTP_FLAG_SECURE))?;
         let stretch: Option<Vec<u16>> = part.as_ref().map(|p| format!("Range: bytes={}-{}", p.start, p.end - 1).encode_utf16().collect());
         WinHttpSendRequest(request.0, stretch.as_deref(), None, 0, 0, 0)?;
         WinHttpReceiveResponse(request.0, std::ptr::null_mut())?;
-        let (mut status, mut size) = (0u32, 4u32);
-        let what = WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER;
-        WinHttpQueryHeaders(request.0, what, PCWSTR::null(), Some((&raw mut status).cast()), &mut size, std::ptr::null_mut())?;
+        let status = status_of(&request)?;
         // Some that stand in between answer with the whole when they are asked for a stretch.
         let mut skip = match (&part, status) {
             (None, 200) | (Some(_), 206) => 0,

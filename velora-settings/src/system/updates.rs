@@ -450,7 +450,7 @@ fn read() -> Shown {
             (title.to_owned(), checked, primary(tr("Check now", "Buscar ahora")))
         }
         Phase::Idle => {
-            let title = text::count(needed.len(), tr("update for Windows", "actualización de Windows"), tr("updates for Windows", "actualizaciones de Windows"));
+            let title = velora_core::i18n::counted(needed.len() as u64, ("update for Windows", "actualización de Windows"), ("updates for Windows", "actualizaciones de Windows"));
             let both = [(tr("Install all", "Instalar todo"), true), (tr("Check again", "Buscar otra vez"), false)];
             let both = both.map(|(l, primary)| Button { label: l.to_owned(), primary, question: None });
             (title, checked, Control::Buttons(both.to_vec()))

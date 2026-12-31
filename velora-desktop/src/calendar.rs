@@ -10,7 +10,7 @@ use std::f32::consts::TAU;
 use velora_core::anim::{Clock, Glide};
 use velora_core::config;
 use velora_core::gfx::{self, Canvas, Font, Gfx, RectF, rect};
-use velora_core::i18n::{locale, tr};
+use velora_core::i18n::{fill, locale, plural, tr};
 use velora_core::process;
 use velora_core::theme::{Color, Theme};
 use velora_core::ui::{Align, Event, id};
@@ -216,7 +216,7 @@ impl Calendar {
         let (year, _, _) = dates::parts(today);
         let count = today - dates::day(year, 1, 1) + 1;
         let week = dates::week(today, self.first);
-        let detail = format!("{} {week} · {} {count}", tr("Week", "Semana"), tr("day", "día"));
+        let detail = fill(tr("Week {} · day {}", "Semana {} · día {}"), &[&week.to_string(), &count.to_string()]);
         text(&detail, &p.ui.fonts.small, line(118.0, 22.0), t.colors.text_secondary);
     }
 
@@ -414,13 +414,13 @@ impl Calendar {
             0 => tr("Turn pages with the wheel, or drag them", "Pasa las hojas con la rueda, o arrástralas").to_owned(),
             1 => tr("Tomorrow", "Mañana").to_owned(),
             -1 => tr("Yesterday", "Ayer").to_owned(),
-            n if n > 0 => format!("{} {n} {}", tr("In", "Dentro de"), tr("days", "días")),
-            n => match velora_core::i18n::spanish() {
-                true => format!("Hace {} días", -n),
-                false => format!("{} days ago", -n),
-            },
+            n if n > 0 => fill(plural(n as u64, ("In {} day", "Dentro de {} día"), ("In {} days", "Dentro de {} días")), &[&n.to_string()]),
+            n => fill(plural(-n as u64, ("{} day ago", "Hace {} día"), ("{} days ago", "Hace {} días")), &[&(-n).to_string()]),
         };
-        let text = if day == today { text } else { format!("{} · {text} · {} {}", capital(&written(day, tr("dddd, MMMM d", "dddd d 'de' MMMM"))), tr("week", "semana"), dates::week(day, self.first)) };
+        let text = if day == today { text } else { {
+            let week = fill(tr("week {}", "semana {}"), &[&dates::week(day, self.first).to_string()]);
+            format!("{} · {text} · {week}", capital(&written(day, tr("dddd, MMMM d", "dddd d 'de' MMMM"))))
+        } };
         p.note(&text);
     }
 

@@ -1,13 +1,13 @@
 //! What is kept when a program of Velora fails: closes on its own, or stops answering.
 //!
 //! The one that fails cannot be trusted with much, so it only asks for help. Another process of Velora looks at it from
-//! outside, writes down what happened, and asks the user whether to send it. Nothing leaves the computer without that
-//! answer. Each report is one file that can be read whole: where each thread was, and nothing of what it was working
+//! outside, writes down what happened, and asks the user whether to send it, unless they have said yes once for all.
+//! Nothing leaves the computer without that answer. Each report is one file that can be read whole: where each thread was, and nothing of what it was working
 //! with. A dump of its memory would say more, but nobody could tell what is in it.
 
 use crate::config::{self, Config};
 use crate::win::{Handle, from_wide, process_path, window_pid};
-use crate::{ipc, log, process, reg};
+use crate::{ipc, log, net, process, reg};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::ffi::c_void;
@@ -36,6 +36,11 @@ pub const HANG: &str = "--hang";
 /// Asks about the reports that nobody has answered yet.
 pub const ASK: &str = "--reports";
 
+/// Where they are received.
+const RECEIVER: &str = "https://report.velora-desktop.dev/v1/reports";
+/// The most that is taken there, and a little less.
+const LARGEST: usize = 240 * 1024;
+
 /// How many are kept, and for how long.
 const MOST: usize = 30;
 const LONGEST: Duration = Duration::from_secs(60 * 24 * 3600);
@@ -60,7 +65,7 @@ pub enum Kind {
 pub enum Answer {
     #[default]
     Waiting,
-    /// Yes. There is nobody to send it to yet, so it waits in its folder.
+    /// Yes, now or once for all.
     Accepted,
     Refused,
 }
@@ -93,6 +98,9 @@ pub struct Report {
     pub language: String,
     pub log: Vec<String>,
     pub answer: Answer,
+    /// When it was sent, in UTC, or nothing if it is still here.
+    #[serde(default)]
+    pub sent: String,
 }
 
 impl Report {
@@ -114,9 +122,10 @@ impl Report {
             windows: windows_version(),
             graphics: graphics(),
             screens: crate::backdrop::monitors().iter().map(|m| format!("{}x{} {:.0} %", m.rect.right - m.rect.left, m.rect.bottom - m.rect.top, m.scale * 100.0)).collect(),
-            language: if crate::i18n::spanish() { "es" } else { "en" }.into(),
+            language: crate::i18n::current().code.into(),
             log: last_lines(component),
             answer: Answer::Waiting,
+            sent: String::new(),
         }
     }
 
@@ -182,17 +191,72 @@ pub fn remove_all() {
     all().iter().for_each(|r| remove(&r.id));
 }
 
-/// Keeps a report. The same failure again only counts, and `false` says that there is nothing new to ask.
+/// Those that the user wants to send and have not gone yet.
+fn leaving() -> Vec<Report> {
+    all().into_iter().filter(|r| r.answer == Answer::Accepted && r.sent.is_empty()).collect()
+}
+
+/// Whether there is something to ask or to send.
+pub fn is_pending() -> bool {
+    !waiting().is_empty() || !leaving().is_empty()
+}
+
+/// Sends what the user has said yes to. What cannot go now stays for the next time.
+pub fn send_accepted() {
+    // While it is being written nothing goes out, unless somebody says so.
+    if cfg!(debug_assertions) && std::env::var_os("VELORA_SEND_REPORTS").is_none() {
+        return;
+    }
+    for mut report in leaving() {
+        let text = parcel(&report).to_string();
+        match net::send(RECEIVER, "application/json", &text) {
+            Ok(()) => crate::log!("report {} sent", report.id),
+            // It is not wanted there, and it would not be the next time either.
+            Err(net::Failure::Status(code @ (400 | 413 | 415 | 422))) => crate::log!("report {} not taken: {code}", report.id),
+            Err(e) => return crate::log!("report {} not sent: {e:?}", report.id),
+        }
+        report.sent = moment();
+        // Deleted meanwhile, it does not come back.
+        if file(&report.id).exists() {
+            let _ = write(&report);
+        }
+    }
+}
+
+/// Now, in UTC.
+fn moment() -> String {
+    let t = unsafe { GetSystemTime() };
+    format!("{:04}-{:02}-{:02}T{:02}:{:02}:{:02}Z", t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond)
+}
+
+/// What a failure that had already happened becomes when it happens again, when nobody has to be asked. The same one is
+/// sent once a day at most.
+fn again(same: &mut Report) {
+    let is_of_today = !same.sent.is_empty() && same.sent.get(..10) == same.when.get(..10);
+    if same.answer != Answer::Accepted || !is_of_today {
+        same.sent.clear();
+    }
+    same.answer = Answer::Accepted;
+}
+
+/// Keeps a report. The same failure again only counts, and `false` says that there is nothing new to ask or to send.
 fn keep(mut report: Report) -> bool {
     let _ = fs::create_dir_all(folder());
+    let by_itself = Config::load().reports.ask == "auto";
+    if by_itself {
+        report.answer = Answer::Accepted;
+    }
     let before = all();
     if let Some(same) = before.iter().find(|r| r.signature() == report.signature()) {
         let mut same = same.clone();
         same.times += 1;
         same.when = std::mem::take(&mut report.when);
         remove(&report.id);
+        if by_itself {
+            again(&mut same);
+        }
         let _ = write(&same);
-        return same.answer == Answer::Waiting;
+        return same.answer == Answer::Waiting || (by_itself && same.sent.is_empty());
     }
     let old = |r: &&Report| {
         let written = file(&r.id).metadata().and_then(|m| m.modified()).ok();
@@ -221,12 +285,34 @@ pub fn answer(id: &str, answer: Answer) {
     }
 }
 
-/// A report as it would travel.
+/// A report as it would travel, no longer than what is taken where it goes.
 pub fn parcel(report: &Report) -> Value {
-    let mut whole = serde_json::to_value(report).unwrap_or_default();
-    // Said to this computer, and to nobody else.
-    whole.as_object_mut().map(|m| m.remove("answer"));
-    whole
+    let mut report = report.clone();
+    let cut = |text: &mut String, most: usize| {
+        if let Some((end, _)) = text.char_indices().nth(most) {
+            text.truncate(end);
+        }
+    };
+    cut(&mut report.what, 1000);
+    cut(&mut report.place, 250);
+    cut(&mut report.graphics, 150);
+    report.log.iter_mut().for_each(|line| cut(line, 450));
+    report.stack.iter_mut().chain(report.others.iter_mut().flatten()).for_each(|line| cut(line, 200));
+    report.component.retain(|c| c.is_ascii_alphanumeric() || c == '-');
+    report.id.retain(|c| c.is_ascii_alphanumeric() || c == '-');
+    loop {
+        let mut whole = serde_json::to_value(&report).unwrap_or_default();
+        // Said to this computer, and to nobody else.
+        if let Some(fields) = whole.as_object_mut() {
+            fields.remove("answer");
+            fields.remove("sent");
+        }
+        // The threads that did not fail are what matters least.
+        if report.others.is_empty() || whole.to_string().len() <= LARGEST {
+            return whole;
+        }
+        report.others.truncate(report.others.len() / 2);
+    }
 }
 
 // What is not said.
@@ -729,8 +815,8 @@ pub fn look_at_hang(pid: u32) -> bool {
 
 /// Whether a program ended like this because of an error, and not because somebody closed it.
 pub fn is_failure(code: u32) -> bool {
-    // Closed from its console, or by a debugger.
-    code >= 0xC000_0000 && !matches!(code, 0xC000_013A | 0xC000_0142)
+    // Closed from its console, or by a debugger, or by PowerShell and others that end programs with a -1.
+    code >= 0xC000_0000 && !matches!(code, 0xC000_013A | 0xC000_0142 | 0xFFFF_FFFF)
 }
 
 /// Notes down a program that has ended because of an error, unless it has already said what happened.
@@ -761,7 +847,7 @@ pub fn hang(pid: u32) {
     }
 }
 
-/// Asks the user about what is waiting, in another process.
+/// Sends what has to be sent and asks the user about what is waiting, in another process.
 pub fn offer() {
     if let Some(helper) = helper() {
         let _ = process::spawn(&helper, ASK);
@@ -889,8 +975,50 @@ mod tests {
     }
 
     #[test]
+    fn what_travels_is_never_too_long_and_does_not_say_the_answer() {
+        let mut one = Report::new(Kind::Hang, "velora-files", 7);
+        one.what = "ñ".repeat(5000);
+        one.log = vec!["x".repeat(900); 40];
+        one.others = vec![vec!["velora-files.exe+0x123456".repeat(9); 50]; 48];
+        let whole = parcel(&one);
+        assert!(whole.to_string().len() <= LARGEST && !whole["others"].as_array().unwrap().is_empty());
+        assert_eq!(whole["what"].as_str().unwrap().chars().count(), 1000);
+        assert!(whole.get("answer").is_none() && whole.get("sent").is_none());
+        // Those of before, without a date.
+        let mut old = serde_json::to_value(&one).unwrap();
+        old.as_object_mut().unwrap().remove("sent");
+        assert!(serde_json::from_value::<Report>(old).unwrap().sent.is_empty());
+    }
+
+    #[test]
+    fn the_same_failure_is_sent_once_a_day() {
+        let mut same = Report::new(Kind::Panic, "velora-files", 7);
+        same.when = "2026-12-31T10:00:00Z".into();
+        (same.answer, same.sent) = (Answer::Accepted, "2026-12-31T09:00:00Z".into());
+        again(&mut same);
+        assert!(!same.sent.is_empty());
+        same.when = "2027-01-01T10:00:00Z".into();
+        again(&mut same);
+        assert!(same.sent.is_empty());
+        // Said no to before, and yes once for all afterwards.
+        (same.answer, same.sent) = (Answer::Refused, String::new());
+        again(&mut same);
+        assert_eq!((same.answer, same.sent.as_str()), (Answer::Accepted, ""));
+    }
+
+    /// Goes to the Internet, and leaves a report there.
+    #[test]
+    #[ignore]
+    fn a_report_arrives() {
+        let mut one = Report::new(Kind::Panic, "velora-prueba", std::process::id());
+        (one.what, one.place, one.log) = ("A test of the way there".into(), "velora-core\\src\\reports.rs:1".into(), Vec::new());
+        net::send(RECEIVER, "application/json", &parcel(&one).to_string()).unwrap();
+        assert!(matches!(net::send(RECEIVER, "application/json", "{}"), Err(net::Failure::Status(422))));
+    }
+
+    #[test]
     fn closing_a_program_is_not_a_failure() {
-        assert!([0, 1, 0x40010004, 0xC000013A].iter().all(|c| !is_failure(*c)));
+        assert!([0, 1, 0x40010004, 0xC000013A, 0xFFFFFFFF].iter().all(|c| !is_failure(*c)));
         assert!([0xC0000005, 0xC0000409, 0xC00000FD].iter().all(|c| is_failure(*c)));
     }
 

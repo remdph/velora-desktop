@@ -4,7 +4,7 @@
 use crate::sheet::{Card, Pose, Sheet, share_of_side};
 use crate::side::{Seat, icon_size, icons_at, shadow_of};
 use crate::stage::{has_frame, pictured};
-use crate::windows_now::rect_of;
+use crate::windows_now::{has_painted, rect_of};
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use velora_core::anim::{Clock, Spring};
@@ -15,7 +15,6 @@ use velora_core::thumbnail::Thumbnail;
 use velora_core::win::*;
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
 use windows::Win32::Graphics::Dwm::DwmFlush;
-use windows::Win32::Graphics::Gdi::ValidateRect;
 use windows::Win32::UI::WindowsAndMessaging::*;
 use windows::core::{Error, PCWSTR, Result, w};
 
@@ -304,7 +303,7 @@ impl Drop for Hand {
 unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) -> LRESULT {
     unsafe {
         match msg {
-            WM_PAINT => drop(ValidateRect(Some(hwnd), None)),
+            WM_PAINT => has_painted(hwnd),
             WM_ERASEBKGND => return LRESULT(1),
             WM_MOUSEACTIVATE => return LRESULT(MA_NOACTIVATE as isize),
             // It covers every monitor, whatever their scale.
@@ -320,6 +319,28 @@ mod tests {
     use super::*;
 
     const COLUMN: f32 = 345.0;
+
+    /// It is hidden nearly all the time. If it asks to be painted for ever, a whole processor goes, and no timer comes.
+    #[test]
+    fn it_does_not_ask_for_anything_while_it_is_hidden() {
+        let _ = unsafe { windows::Win32::System::Ole::OleInitialize(None) };
+        let gfx = Rc::new(Gfx::new().unwrap());
+        let hand = Hand::new(&gfx, RECT { left: 0, top: 0, right: 200, bottom: 200 }).unwrap();
+        let (mut asked, mut rang) = (0, false);
+        unsafe {
+            SetTimer(Some(hand.glass), 1, 10, None);
+            let until = std::time::Instant::now() + std::time::Duration::from_millis(120);
+            let mut msg = MSG::default();
+            while std::time::Instant::now() < until {
+                if PeekMessageW(&mut msg, None, 0, 0, PM_REMOVE).as_bool() {
+                    asked += (msg.message == WM_PAINT) as u32;
+                    rang |= msg.message == WM_TIMER;
+                    DispatchMessageW(&msg);
+                }
+            }
+        }
+        assert!(asked < 5 && rang, "{asked} {rang}");
+    }
 
     #[test]
     fn it_changes_only_on_its_way_to_the_side() {

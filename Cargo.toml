@@ -24,7 +24,7 @@ members = [
 
 # The version of Velora. It is not inside the programs, so that those that do not change are the same file in the next one.
 [workspace.metadata]
-release = "0.6.4"
+release = "0.7.0"
 
 [workspace.package]
 version = "0.0.0"
@@ -149,6 +149,7 @@ features = [
     "Win32_UI_Controls_Dialogs",
     "Win32_UI_HiDpi",
     "Win32_UI_Input",
+    "Win32_UI_Input_Ime",
     "Win32_UI_Input_KeyboardAndMouse",
     "Win32_UI_Shell",
     "Win32_UI_Shell_Common",

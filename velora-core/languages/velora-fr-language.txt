@@ -1,0 +1,2619 @@
+# Velora Desktop in French. Each line: English, Spanish and French, with a tab between them.
+About equal to	Es más o menos	Environ égal à
+Add	Sumar	Ajouter
+Add or subtract days	Sumar o restar días	Ajouter ou soustraire des jours
+Another function	Otra función	Autre fonction
+Arithmetic shift	Desplazamiento aritmético	Décalage arithmétique
+Bit shift	Desplazar bits	Décalage de bits
+Bitwise	Bit a bit	Bit à bit
+Bringing the rates of today…	Trayendo las tasas de hoy…	Récupération des taux du jour…
+Calculator	Calculadora	Calculatrice
+Cannot divide by zero	No se puede dividir entre cero	Impossible de diviser par zéro
+Converter	Convertidor	Convertisseur
+Copy	Copiar	Copier
+Currency	Moneda	Devises
+Date	Fecha	Date
+Date calculation	Cálculo de fechas	Calcul de dates
+Days	Días	Jours
+Difference	Diferencia	Différence
+Difference between dates	Diferencia entre fechas	Différence entre les dates
+From	Desde	Du
+Functions	Funciones	Fonctions
+Graphing	Gráficos	Graphique
+History	Historial	Historique
+Hyperbolic	Hiperbólica	Hyperbolique
+Invalid input	Entrada no válida	Saisie non valide
+Inverse	Inversa	Inverse
+Logical shift	Desplazamiento lógico	Décalage logique
+Maximum	Máximo	Maximum
+Memory	Memoria	Mémoire
+Minimum	Mínimo	Minimum
+Months	Meses	Mois
+Overflow	Desbordamiento	Dépassement de capacité
+Paste	Pegar	Coller
+Programmer	Programador	Programmeur
+Rates of {}	Tasas del {}	Taux du {}
+Result is undefined	Resultado indefinido	Résultat indéterminé
+Rotate circular shift	Rotación circular	Rotation circulaire
+Rotate through carry	Rotación con acarreo	Rotation avec retenue
+Same dates	Las mismas fechas	Mêmes dates
+Scientific	Científica	Scientifique
+Standard	Estándar	Standard
+Subtract	Restar	Soustraire
+The rates could not be brought.	No se pudieron traer las tasas.	Les taux n'ont pas pu être récupérés.
+There is nothing here yet.	Todavía no hay nada aquí.	Il n'y a encore rien ici.
+There is nothing in the memory.	No hay nada en la memoria.	La mémoire est vide.
+To	Hasta	Au
+Trigonometry	Trigonometría	Trigonométrie
+Update the rates	Actualizar las tasas	Mettre à jour les taux
+Y axis	Corte con Y	Intersection avec Y
+Years	Años	Années
+Zero	Corte con X	Intersection avec X
+day	día	jour
+days	días	jours
+month	mes	mois
+months	meses	mois
+week	semana	semaine
+weeks	semanas	semaines
+year	año	an
+years	años	ans
+Argentina - Peso	Argentina - Peso	Argentine - Peso
+Australia - Dollar	Australia - Dólar	Australie - Dollar
+Belize - Dollar	Belice - Dólar	Belize - Dollar
+Bolivia - Boliviano	Bolivia - Boliviano	Bolivie - Boliviano
+Brazil - Real	Brasil - Real	Brésil - Real
+Bulgaria - Lev	Bulgaria - Lev	Bulgarie - Lev
+Canada - Dollar	Canadá - Dólar	Canada - Dollar
+Chile - Peso	Chile - Peso	Chili - Peso
+China - Yuan	China - Yuan	Chine - Yuan
+Colombia - Peso	Colombia - Peso	Colombie - Peso
+Costa Rica - Colón	Costa Rica - Colón	Costa Rica - Colón
+Cuba - Peso	Cuba - Peso	Cuba - Peso
+Czech Republic - Koruna	República Checa - Corona	République tchèque - Couronne
+Denmark - Krone	Dinamarca - Corona	Danemark - Couronne
+Dominican Republic - Peso	República Dominicana - Peso	République dominicaine - Peso
+Egypt - Pound	Egipto - Libra	Égypte - Livre
+Europe - Euro	Europa - Euro	Europe - Euro
+Guatemala - Quetzal	Guatemala - Quetzal	Guatemala - Quetzal
+Haiti - Gourde	Haití - Gourde	Haïti - Gourde
+Honduras - Lempira	Honduras - Lempira	Honduras - Lempira
+Hong Kong - Dollar	Hong Kong - Dólar	Hong Kong - Dollar
+Hungary - Forint	Hungría - Forinto	Hongrie - Forint
+Iceland - Króna	Islandia - Corona	Islande - Couronne
+India - Rupee	India - Rupia	Inde - Roupie
+Indonesia - Rupiah	Indonesia - Rupia	Indonésie - Roupie
+Israel - Shekel	Israel - Séquel	Israël - Shekel
+Jamaica - Dollar	Jamaica - Dólar	Jamaïque - Dollar
+Japan - Yen	Japón - Yen	Japon - Yen
+Malaysia - Ringgit	Malasia - Ringgit	Malaisie - Ringgit
+Mexico - Peso	México - Peso	Mexique - Peso
+Morocco - Dirham	Marruecos - Dírham	Maroc - Dirham
+New Zealand - Dollar	Nueva Zelanda - Dólar	Nouvelle-Zélande - Dollar
+Nicaragua - Córdoba	Nicaragua - Córdoba	Nicaragua - Córdoba
+Nigeria - Naira	Nigeria - Naira	Nigeria - Naira
+Norway - Krone	Noruega - Corona	Norvège - Couronne
+Pakistan - Rupee	Pakistán - Rupia	Pakistan - Roupie
+Panama - Balboa	Panamá - Balboa	Panama - Balboa
+Paraguay - Guaraní	Paraguay - Guaraní	Paraguay - Guaraní
+Peru - Sol	Perú - Sol	Pérou - Sol
+Philippines - Peso	Filipinas - Peso	Philippines - Peso
+Poland - Złoty	Polonia - Esloti	Pologne - Zloty
+Romania - Leu	Rumanía - Leu	Roumanie - Leu
+Russia - Ruble	Rusia - Rublo	Russie - Rouble
+Saudi Arabia - Riyal	Arabia Saudí - Riyal	Arabie saoudite - Riyal
+Serbia - Dinar	Serbia - Dinar	Serbie - Dinar
+Singapore - Dollar	Singapur - Dólar	Singapour - Dollar
+South Africa - Rand	Sudáfrica - Rand	Afrique du Sud - Rand
+South Korea - Won	Corea del Sur - Won	Corée du Sud - Won
+Sweden - Krona	Suecia - Corona	Suède - Couronne
+Switzerland - Franc	Suiza - Franco	Suisse - Franc
+Taiwan - Dollar	Taiwán - Dólar	Taïwan - Dollar
+Thailand - Baht	Tailandia - Baht	Thaïlande - Baht
+Trinidad and Tobago - Dollar	Trinidad y Tobago - Dólar	Trinité-et-Tobago - Dollar
+Turkey - Lira	Turquía - Lira	Turquie - Livre turque
+Ukraine - Hryvnia	Ucrania - Grivna	Ukraine - Hryvnia
+United Arab Emirates - Dirham	Emiratos Árabes Unidos - Dírham	Émirats arabes unis - Dirham
+United Kingdom - Pound	Reino Unido - Libra	Royaume-Uni - Livre sterling
+United States - Dollar	Estados Unidos - Dólar	États-Unis - Dollar
+Uruguay - Peso	Uruguay - Peso	Uruguay - Peso
+Venezuela - Bolívar	Venezuela - Bolívar	Venezuela - Bolívar
+Vietnam - Dong	Vietnam - Dong	Viêt Nam - Dong
+Acres	Acres	Acres
+Angle	Ángulo	Angle
+Area	Área	Surface
+Atmospheres	Atmósferas	Atmosphères
+BTUs/minute	BTU por minuto	BTU par minute
+Bars	Bares	Bars
+Bits	Bits	Bits
+British thermal units	Unidades térmicas británicas	Unités thermiques britanniques
+Bytes	Bytes	Octets
+CDs	CD	CD
+Carats	Quilates	Carats
+Celsius	Celsius	Celsius
+Centigrams	Centigramos	Centigrammes
+Centimetres	Centímetros	Centimètres
+Centimetres per second	Centímetros por segundo	Centimètres par seconde
+Cubic centimetres	Centímetros cúbicos	Centimètres cubes
+Cubic feet	Pies cúbicos	Pieds cubes
+Cubic inches	Pulgadas cúbicas	Pouces cubes
+Cubic metres	Metros cúbicos	Mètres cubes
+Cubic yards	Yardas cúbicas	Verges cubes
+Cups (US)	Tazas (EE. UU.)	Tasses (US)
+DVDs	DVD	DVD
+Data	Datos	Données
+Decagrams	Decagramos	Décagrammes
+Decigrams	Decigramos	Décigrammes
+Degrees	Grados	Degrés
+Electron volts	Electronvoltios	Électronvolts
+Energy	Energía	Énergie
+Fahrenheit	Fahrenheit	Fahrenheit
+Feet	Pies	Pieds
+Feet per second	Pies por segundo	Pieds par seconde
+Fluid ounces (UK)	Onzas líquidas (R. U.)	Onces liquides (R.-U.)
+Fluid ounces (US)	Onzas líquidas (EE. UU.)	Onces liquides (US)
+Food calories	Kilocalorías	Kilocalories
+Foot-pounds	Pies-libra	Pieds-livres
+Foot-pounds/minute	Pies-libra por minuto	Pieds-livres par minute
+Gallons (UK)	Galones (R. U.)	Gallons (R.-U.)
+Gallons (US)	Galones (EE. UU.)	Gallons (US)
+Gibibits	Gibibits	Gibibits
+Gibibytes	Gibibytes	Gibioctets
+Gigabits	Gigabits	Gigabits
+Gigabytes	Gigabytes	Gigaoctets
+Gradians	Gradianes	Grades
+Grams	Gramos	Grammes
+Hectares	Hectáreas	Hectares
+Hectograms	Hectogramos	Hectogrammes
+Horsepower (US)	Caballos de fuerza (EE. UU.)	Chevaux (US)
+Hours	Horas	Heures
+Inches	Pulgadas	Pouces
+Joules	Julios	Joules
+Kelvin	Kelvin	Kelvin
+Kibibits	Kibibits	Kibibits
+Kibibytes	Kibibytes	Kibioctets
+Kilobits	Kilobits	Kilobits
+Kilobytes	Kilobytes	Kilo-octets
+Kilograms	Kilogramos	Kilogrammes
+Kilojoules	Kilojulios	Kilojoules
+Kilometres	Kilómetros	Kilomètres
+Kilometres per hour	Kilómetros por hora	Kilomètres par heure
+Kilopascals	Kilopascales	Kilopascals
+Kilowatt hours	Kilovatios hora	Kilowattheures
+Kilowatts	Kilovatios	Kilowatts
+Knots	Nudos	Nœuds
+Length	Longitud	Longueur
+Litres	Litros	Litres
+Long tons (UK)	Toneladas largas (R. U.)	Tonnes longues (R.-U.)
+Mach	Mach	Mach
+Manzanas (Central America)	Manzanas (Centroamérica)	Manzanas (Amérique centrale)
+Mebibits	Mebibits	Mébibits
+Mebibytes	Mebibytes	Mébioctets
+Megabits	Megabits	Mégabits
+Megabytes	Megabytes	Mégaoctets
+Metres	Metros	Mètres
+Metres per second	Metros por segundo	Mètres par seconde
+Metric horsepower	Caballos de vapor	Chevaux-vapeur (CV)
+Metric tonnes	Toneladas métricas	Tonnes métriques
+Microns	Micras	Microns
+Microseconds	Microsegundos	Microsecondes
+Miles	Millas	Miles
+Miles per hour	Millas por hora	Miles par heure
+Milligrams	Miligramos	Milligrammes
+Millilitres	Mililitros	Millilitres
+Millimetres	Milímetros	Millimètres
+Millimetres of mercury	Milímetros de mercurio	Millimètres de mercure
+Milliseconds	Milisegundos	Millisecondes
+Minutes	Minutos	Minutes
+Nanometres	Nanómetros	Nanomètres
+Nautical miles	Millas náuticas	Milles marins
+Ounces	Onzas	Onces
+Pascals	Pascales	Pascals
+Pebibytes	Pebibytes	Pébioctets
+Petabytes	Petabytes	Pétaoctets
+Pints (UK)	Pintas (R. U.)	Pintes (R.-U.)
+Pints (US)	Pintas (EE. UU.)	Pintes (US)
+Pounds	Libras	Livres
+Pounds per square inch	Libras por pulgada cuadrada	Livres par pouce carré
+Power	Potencia	Puissance
+Pressure	Presión	Pression
+Quarts (UK)	Cuartos (R. U.)	Quarts (R.-U.)
+Quarts (US)	Cuartos (EE. UU.)	Quarts (US)
+Radians	Radianes	Radians
+Seconds	Segundos	Secondes
+Short tons (US)	Toneladas cortas (EE. UU.)	Tonnes courtes (US)
+Square centimetres	Centímetros cuadrados	Centimètres carrés
+Square feet	Pies cuadrados	Pieds carrés
+Square inches	Pulgadas cuadradas	Pouces carrés
+Square kilometres	Kilómetros cuadrados	Kilomètres carrés
+Square metres	Metros cuadrados	Mètres carrés
+Square miles	Millas cuadradas	Miles carrés
+Square millimetres	Milímetros cuadrados	Millimètres carrés
+Square yards	Yardas cuadradas	Verges carrées
+Stone	Stones	Stones
+Tablespoons (UK)	Cucharadas (R. U.)	Cuillères à soupe (R.-U.)
+Tablespoons (US)	Cucharadas (EE. UU.)	Cuillères à soupe (US)
+Teaspoons (UK)	Cucharaditas (R. U.)	Cuillères à café (R.-U.)
+Teaspoons (US)	Cucharaditas (EE. UU.)	Cuillères à café (US)
+Tebibits	Tebibits	Tébibits
+Tebibytes	Tebibytes	Tébioctets
+Terabits	Terabits	Térabits
+Terabytes	Terabytes	Téraoctets
+Thermal calories	Calorías	Calories
+Time	Tiempo	Temps
+Watts	Vatios	Watts
+Weeks	Semanas	Semaines
+Weight and mass	Peso y masa	Poids et masse
+Yards	Yardas	Verges
+bananas	plátanos	bananes
+bathtubs	bañeras	baignoires
+batteries	pilas	piles
+castles	castillos	châteaux
+coffee cups	tazas de café	tasses de café
+elephants	elefantes	éléphants
+floppy disks	disquetes	disquettes
+hands	manos	mains
+horses	caballos	chevaux
+jets	aviones	avions
+jumbo jets	aviones jumbo	gros-porteurs
+light bulbs	bombillas	ampoules
+paperclips	clips	trombones
+sheets of paper	hojas de papel	feuilles de papier
+slices of cake	porciones de tarta	parts de gâteau
+snowflakes	copos de nieve	flocons de neige
+soccer balls	balones de fútbol	ballons de football
+soccer fields	campos de fútbol	terrains de football
+swimming pools	piscinas	piscines
+train engines	locomotoras	locomotives
+turtles	tortugas	tortues
+whales	ballenas	baleines
+Another program is using the camera	Otro programa está usando la cámara	Un autre programme utilise l'appareil photo
+As in a mirror	Como en un espejo	Comme dans un miroir
+As it was	Como estaba	Comme avant
+As others see you	Como te ven los demás	Comme les autres vous voient
+Automatic	Automático	Automatique
+Camera	Cámara	Appareil photo
+Cameras	Cámaras	Appareils photo
+Change camera	Cambiar de cámara	Changer d'appareil
+Connect one and it will be here.	Conecta una y aparecerá aquí.	Branchez-en un, il apparaîtra ici.
+Copied	Copiado	Copié
+Copy password	Copiar contraseña	Copier le mot de passe
+It can be allowed in its privacy settings.	Se puede permitir en su configuración de privacidad.	Vous pouvez l'autoriser dans ses paramètres de confidentialité.
+It could not be saved.	No se pudo guardar.	Impossible d'enregistrer.
+It will start here as soon as that one lets it go.	Empezará aquí en cuanto ese la suelte.	Il démarrera ici dès que celui-là le libérera.
+Lines: cross	Líneas: cruz	Lignes : croix
+Lines: golden ratio	Líneas: proporción áurea	Lignes : nombre d'or
+Lines: none	Líneas: ninguna	Lignes : aucune
+Lines: square	Líneas: cuadrado	Lignes : carré
+Lines: thirds	Líneas: tercios	Lignes : tiers
+Looking for cameras…	Buscando cámaras…	Recherche des appareils photo…
+Microphone: off	Micrófono: no	Micro : désactivé
+Microphone: on	Micrófono: sí	Micro : activé
+One moment…	Un momento…	Un instant…
+Open	Abrir	Ouvrir
+Open privacy	Abrir privacidad	Ouvrir la confidentialité
+Put the code in the middle	Pon el código en el centro	Placez le code au centre
+Quality	Calidad	Qualité
+Quality:	Calidad:	Qualité :
+Read a code	Leer un código	Lire un code
+Record a video	Grabar un vídeo	Enregistrer une vidéo
+Settings	Configuración	Paramètres
+Starting the camera…	Iniciando la cámara…	Démarrage de l'appareil photo…
+Take a photo	Hacer una foto	Prendre une photo
+The camera does not start	La cámara no arranca	L'appareil photo ne démarre pas
+The camera is not there any more	La cámara ya no está	L'appareil photo n'est plus là
+The last one	La última	Le dernier
+There is no camera	No hay ninguna cámara	Aucun appareil photo
+Timer:	Temporizador:	Minuteur :
+Timer: off	Temporizador: no	Minuteur : désactivé
+Try again	Reintentar	Réessayer
+Windows does not let programs use the camera	Windows no deja que los programas usen la cámara	Windows n'autorise pas les programmes à utiliser l'appareil photo
+With a password	Con contraseña	Avec mot de passe
+Without a password	Sin contraseña	Sans mot de passe
+Zoom and adjustments	Zoom y ajustes	Zoom et réglages
+paused	en pausa	en pause
+velora-ffmpeg.exe is missing: videos cannot be recorded	Falta velora-ffmpeg.exe: no se pueden grabar vídeos	velora-ffmpeg.exe est absent : impossible d'enregistrer des vidéos
+Link	Enlace	Lien
+Network	Red	Réseau
+Text	Texto	Texte
+Brightness	Brillo	Luminosité
+Colour	Color	Couleur
+Contrast	Contraste	Contraste
+Exposure	Exposición	Exposition
+Focus	Enfoque	Mise au point
+White balance	Balance de blancos	Balance des blancs
+Camera Roll	Álbum de cámara	Pellicule
+The camera went off.	La cámara se apagó.	L'appareil photo s'est éteint.
+Another colour	Otro color	Autre couleur
+Blur	Desenfocar	Flou
+Bold	Negrita	Gras
+Choose what to record: drag, click a window, or Enter for the whole screen	Elige qué grabar: arrastra, clic en una ventana, o Enter para toda la pantalla	Choisissez quoi enregistrer : faites glisser, cliquez sur une fenêtre, ou Entrée pour tout l'écran
+Close	Cerrar	Fermer
+Colour and thickness · Space	Color y grosor · Espacio	Couleur et épaisseur · Espace
+Drag to choose an area · Click a window · Enter for the whole screen	Arrastra para elegir una zona · Clic en una ventana · Enter para toda la pantalla	Faites glisser pour choisir une zone · Clic sur une fenêtre · Entrée pour tout l'écran
+Frames per second	Fotogramas por segundo	Images par seconde
+In 3 seconds, to catch an open menu	En 3 segundos, para capturar un menú abierto	Dans 3 secondes, pour capturer un menu ouvert
+Italic	Cursiva	Italique
+Mark the clicks	Marcar los clics	Marquer les clics
+Microphone	Micrófono	Micro
+On a background	Sobre un fondo	Sur un fond
+Open the folder	Abrir la carpeta	Ouvrir le dossier
+Open with…	Abrir con…	Ouvrir avec…
+Picture	Imagen	Image
+Pin over everything	Fijar encima de todo	Épingler au-dessus de tout
+Pixelate	Pixelar	Pixeliser
+Pointer	Puntero	Pointeur
+Quality of the MP4	Calidad del MP4	Qualité du MP4
+Record	Grabar	Enregistrer
+Record this area	Grabar esta zona	Enregistrer cette zone
+Record · Enter	Grabar · Enter	Enregistrer · Entrée
+Redo	Rehacer	Rétablir
+Save	Guardar	Enregistrer
+Sound of the computer	Sonido del equipo	Son de l'ordinateur
+Take a picture instead	Mejor una imagen	Plutôt une image
+Take it from the screen · G	Tomarlo de la pantalla · G	La prendre à l'écran · G
+The whole screen	Toda la pantalla	Tout l'écran
+Thickness · Wheel	Grosor · Rueda	Épaisseur · Molette
+Undo	Deshacer	Annuler
+Video	Vídeo	Vidéo
+off	no	non
+on	sí	oui
+Compressing	Comprimiendo	Compression en cours
+Copied	Copiada	Copiée
+Copied and saved	Copiada y guardada	Copiée et enregistrée
+Discard	Descartar	Supprimer
+Discard the recording?	¿Descartar la grabación?	Supprimer l'enregistrement ?
+It could not be compressed	No se pudo comprimir	Impossible de compresser
+It could not be opened	No se pudo abrir	Impossible à ouvrir
+It will not be saved.	No se guardará.	Il ne sera pas enregistré.
+No program opens pictures	Ningún programa abre imágenes	Aucun programme n'ouvre les images
+Saved	Guardada	Enregistrée
+Smaller copy	Copia más ligera	Copie plus légère
+The picture could not be copied	No se pudo copiar la imagen	L'image n'a pas pu être copiée
+The picture could not be made	No se pudo crear la imagen	L'image n'a pas pu être créée
+The picture could not be pinned	No se pudo fijar la imagen	L'image n'a pas pu être épinglée
+The picture could not be saved	No se pudo guardar la imagen	L'image n'a pas pu être enregistrée
+The recording failed	Falló la grabación	L'enregistrement a échoué
+Video saved	Vídeo guardado	Vidéo enregistrée
+Videos cannot be recorded	No se pueden grabar vídeos	Impossible d'enregistrer des vidéos
+small	ligera	légère
+velora-ffmpeg.exe is missing	Falta velora-ffmpeg.exe	velora-ffmpeg.exe est absent
+Esc: cancel	Esc: cancelar	Échap : annuler
+Recording	Grabando	Enregistrement
+Saving…	Guardando…	Enregistrement…
+Arrow	Flecha	Flèche
+Circle	Círculo	Cercle
+Filled rectangle	Rectángulo relleno	Rectangle plein
+Frame	Marco	Cadre
+Highlighter	Marcador	Surligneur
+Invert colours	Invertir colores	Inverser les couleurs
+Line	Línea	Ligne
+Move	Mover	Déplacer
+Numbers	Números	Numéros
+Pencil	Lápiz	Crayon
+Pixelate or blur	Pixelar o desenfocar	Pixeliser ou flouter
+It is as small as it gets	Ya es lo más ligera posible	C'est déjà la plus légère possible
+Make a smaller copy	Hacer una copia más ligera	Faire une copie plus légère
+Small	Ligera	Légère
+Smallest	Mínima	Minimale
+Opaque	Opaca	Opaque
+Pinned picture	Imagen fijada	Image épinglée
+Real size	Tamaño real	Taille réelle
+See-through	Traslúcida	Translucide
+Turn	Girar	Tourner
+Recording %F %H%M%S	Grabación %F %H%M%S	Enregistrement %F %H%M%S
+Screen Recordings	Grabaciones de pantalla	Enregistrements d'écran
+Screenshot %F %H%M%S	Captura %F %H%M%S	Capture %F %H%M%S
+Connected	Conectado	Connecté
+It did not answer, or did not accept. Put it in pairing mode and try again.	No contestó o no aceptó. Ponlo en modo de emparejamiento e inténtalo otra vez.	Pas de réponse, ou refus. Mettez-le en mode d'appairage et réessayez.
+Not connected	No conectado	Non connecté
+Capture	Capturas	Captures
+Control	Control	Contrôle
+Files	Files	Files
+Flow	Flow	Flow
+Intelligence	Inteligencia	Intelligence
+Search	Buscador	Recherche
+Spaces	Escritorios	Bureaux
+Cancel	Cancelar	Annuler
+Capture	Captura	Capture
+GitHub answered something unexpected.	GitHub contestó algo inesperado.	GitHub a répondu quelque chose d'inattendu.
+GitHub answered with the error	GitHub contestó con el error	GitHub a répondu avec l'erreur
+GitHub asks to wait a while before trying again.	GitHub pide esperar un rato antes de intentarlo otra vez.	GitHub demande d'attendre un moment avant de réessayer.
+GitHub could not be reached. Check the connection.	No se pudo llegar a GitHub. Revisa la conexión.	Impossible de joindre GitHub. Vérifiez la connexion.
+The download could not be kept.	No se pudo guardar la descarga.	Le téléchargement n'a pas pu être enregistré.
+The download was damaged. Try again.	La descarga llegó dañada. Inténtalo de nuevo.	Le téléchargement est endommagé. Réessayez.
+This installer is too old for the last version. Download it again.	Este instalador es demasiado antiguo para la última versión. Descárgalo de nuevo.	Cet installateur est trop ancien pour la dernière version. Téléchargez-le de nouveau.
+This version has to be downloaded from its page.	Esta versión hay que descargarla desde su página.	Cette version doit être téléchargée depuis sa page.
+the Dock	el Dock	le Dock
+the desktop	el escritorio	le bureau
+the installer	el instalador	le programme d'installation
+the keyboard shortcuts	los atajos de teclado	les raccourcis clavier
+About	Acerca de	À propos
+Accessibility	Accesibilidad	Accessibilité
+Accounts	Cuentas	Comptes
+Archives (.zip)	Archivos comprimidos (.zip)	Archives (.zip)
+Bluetooth	Bluetooth	Bluetooth
+Bluetooth and devices	Bluetooth y dispositivos	Bluetooth et appareils
+Captures and videos	Capturas y vídeos	Captures et vidéos
+Colours and fonts	Colores y fuentes	Couleurs et polices
+DNS	DNS	DNS
+Date and region	Fecha y región	Date et région
+Desktops and windows	Escritorios y ventanas	Bureaux et fenêtres
+Display	Pantalla	Affichage
+Dock	Dock	Dock
+Files and windows	Archivos y ventanas	Fichiers et fenêtres
+HDR	HDR	HDR
+IPv4	IPv4	IPv4
+Keyboard shortcuts	Atajos de teclado	Raccourcis clavier
+MAC	MAC	MAC
+Mail	Correo	Courrier
+Music (.mp3)	Música (.mp3)	Musique (.mp3)
+Network and Internet	Red e Internet	Réseau et Internet
+PDF	PDF	PDF
+Pictures (.jpg)	Imágenes (.jpg)	Images (.jpg)
+Pictures (.png)	Imágenes (.png)	Images (.png)
+Privacy and security	Privacidad y seguridad	Confidentialité et sécurité
+Search and applications	Buscador y aplicaciones	Recherche et applications
+Status bar	Barra de estado	Barre d'état
+Storage	Almacenamiento	Stockage
+Text (.txt)	Texto (.txt)	Texte (.txt)
+Themes	Temas	Thèmes
+VPN	VPN	VPN
+Videos (.mp4)	Vídeos (.mp4)	Vidéos (.mp4)
+Web pages	Páginas web	Pages web
+Wi-Fi	Wi-Fi	Wi-Fi
+Open in Preview	Abrir en Preview	Ouvrir dans Preview
+Open in Windows Terminal	Abrir en Windows Terminal	Ouvrir dans Windows Terminal
+  or  	  o  	ou
+Backspace	Retroceso	Retour arrière
+Del	Supr	Suppr
+End	Fin	Fin
+Enter	Intro	Entrée
+Hold Cmd, Control or Option too.	Mantén también Cmd, Control u Option.	Maintenez aussi Cmd, Control ou Option.
+Home [key]	Inicio	Début
+It needs Alt, Ctrl or Windows, to hold it while choosing.	Necesita Alt, Ctrl o Windows, para mantenerla mientras eliges.	Il faut maintenir Alt, Ctrl ou Windows pour la choisir.
+It works everywhere, so it needs Ctrl, Alt or Windows.	Funciona en todas partes, así que necesita Ctrl, Alt o Windows.	Elle fonctionne partout, il faut donc Ctrl, Alt ou Windows.
+Pause	Pausa	Pause
+PgDn	AvPág	PgSuiv
+PgUp	RePág	PgPréc
+PrtSc	ImprPant	Impr écran
+Shift	Mayús	Maj
+Space	Espacio	Espace
+That key is for writing. Hold Ctrl or Alt too.	Esa tecla es para escribir. Mantén también Ctrl o Alt.	Cette touche sert à écrire. Maintenez aussi Ctrl ou Alt.
+Those with the Windows key are only for what works everywhere.	Las de la tecla Windows son solo para lo que funciona en todas partes.	Celles avec la touche Windows ne servent qu'à ce qui fonctionne partout.
+Windows keeps those keys for itself.	Windows se reserva esas teclas.	Windows réserve ces touches pour lui-même.
+10 seconds	10 segundos	10 secondes
+12 hours	12 horas	12 heures
+2 seconds	2 segundos	2 secondes
+24 hours	24 horas	24 heures
+3 seconds	3 segundos	3 secondes
+5 seconds	5 segundos	5 secondes
+A part of the screen	Una parte de la pantalla	Une partie de l'écran
+A part, in three seconds	Una parte, dentro de tres segundos	Une partie, dans trois secondes
+Across every monitor	A lo largo de todos los monitores	Sur tous les écrans
+Acrylic	Acrílico	Acrylique
+Acrylic (blurred)	Acrílico (desenfocado)	Acrylique (flou)
+Active application	Aplicación activa	Application active
+Active theme	Tema activo	Thème actif
+Add to the memory	Sumar a la memoria	Ajouter à la mémoire
+Agent	Agente	Agent
+All at once	Todas a la vez	Toutes à la fois
+All the applications	Todas las aplicaciones	Toutes les applications
+Also read QR codes while taking pictures	Leer también códigos QR al hacer fotos	Lire aussi les codes QR pendant les photos
+Alt+Tab brings all the windows of the application	Alt+Tab trae todas las ventanas de la aplicación	Alt+Tab affiche toutes les fenêtres de l'application
+Alt+Tab on every monitor, and not only where the pointer is	Alt+Tab en todos los monitores, y no solo donde está el ratón	Alt+Tab sur tous les écrans, et pas seulement là où se trouve le pointeur
+Always the pages	Siempre las páginas	Toujours les pages
+An API key	Una clave de API	Une clé d'API
+Analog	Analógico	Analogique
+Another one	Otro	Un autre
+Antigravity	Antigravity	Antigravity
+Antigravity model	Modelo de Antigravity	Modèle d'Antigravity
+Application name in bold	Nombre de la aplicación en negrita	Nom de l'application en gras
+Application switcher (Alt+Tab)	Selector de aplicaciones (Alt+Tab)	Sélecteur d'applications (Alt+Tab)
+Arranging windows	Ordenar ventanas	Disposer les fenêtres
+As in Linux: user@computer:~$	Como en Linux: usuario@equipo:~$	Comme sous Linux : utilisateur@ordinateur:~$
+As in Windows	Como en Windows	Comme dans Windows
+As on screen	Como en pantalla	Comme à l'écran
+As set in each agent	Como diga cada agente	Comme défini par chaque agent
+As small pages, instead of a list	Como páginas pequeñas, en vez de una lista	Sous forme de petites pages, au lieu d'une liste
+As wide as the screen	Tan ancho como la pantalla	Aussi large que l'écran
+As wide as the window	El ancho de la ventana	La largeur de la fenêtre
+Ask an agent	Preguntar a un agente	Demander à un agent
+Ask before forcing something to close	Preguntar antes de forzar un cierre	Demander avant de forcer une fermeture
+Ask before pasting several lines, or closing something running	Preguntar antes de pegar varias líneas o cerrar algo en marcha	Demander avant de coller plusieurs lignes ou de fermer quelque chose en cours
+Ask me about a report	Preguntarme por el informe	Me demander avant d'envoyer un rapport
+Ask me every time	Preguntarme siempre	Me demander à chaque fois
+Asking for attention	Pide atención	Attire l'attention
+Back to where it was	Volver a donde estaba	Revenir à la position précédente
+Background	Fondo	Fond
+Balanced	Equilibrada	Équilibrée
+Bar	Barra	Barre
+Battery, if there is one	Batería, si la hay	Batterie, s'il y en a une
+Behaviour	Comportamiento	Comportement
+Behind the window	Detrás de la ventana	Derrière la fenêtre
+Binary	Binario	Binaire
+Black	Negro	Noir
+Block	Bloque	Bloc
+Blue	Azul	Bleu
+Bluetooth, if there is any	Bluetooth, si lo hay	Bluetooth, s'il y en a
+Blurred	Desenfocado	Flou
+Bookmark	Marcador	Signet
+Border of the selected one	Borde del seleccionado	Bordure de celle sélectionnée
+Both	Los dos	Les deux
+Brightness with every press	Brillo con cada pulsación	Luminosité à chaque pression
+Brightness, volume, music…	Brillo, volumen, música…	Luminosité, volume, musique…
+Button corner radius	Radio de las esquinas de los botones	Rayon des coins des boutons
+By type	Por tipo	Par type
+CPU	CPU	CPU
+Caps Lock	Bloq Mayús	Verr Maj
+Capture a part of the screen	Capturar una parte de la pantalla	Capturer une partie de l'écran
+Capture the whole screen	Capturar toda la pantalla	Capturer tout l'écran
+Captures	Capturas	Captures
+Catppuccin Mocha	Catppuccin Mocha	Catppuccin Mocha
+Centre	Centrar	Centrer
+Change files without asking	Cambiar archivos sin preguntar	Modifier les fichiers sans demander
+Change the sign	Cambiar el signo	Changer le signe
+Changes the language	Cambia el idioma	Change la langue
+Choose another part	Elegir otra parte	Choisir une autre partie
+Cities of the world clock	Ciudades de la hora mundial	Villes de l'horloge mondiale
+Claude Code	Claude Code	Claude Code
+Claude model	Modelo de Claude	Modèle de Claude
+Claude settings folder	Carpeta de configuración de Claude	Dossier de configuration de Claude
+Clear	Nítido	Net
+Clear the memory	Borrar la memoria	Effacer la mémoire
+Click the wallpaper to see the desktop	Clic en el fondo para ver el escritorio	Cliquer sur le fond d'écran pour voir le bureau
+Clicking the active application minimizes it	Un clic en la aplicación activa la minimiza	Un clic sur l'application active la réduit
+Close the application	Cerrar la aplicación	Fermer l'application
+Close the program	Cerrar el programa	Fermer le programme
+Closer	Acercar	Rapprocher
+Code background	Fondo del código	Fond du code
+Code font	Fuente del código	Police du code
+Codex	Codex	Codex
+Codex model	Modelo de Codex	Modèle de Codex
+Codex settings folder	Carpeta de configuración de Codex	Dossier de configuration de Codex
+Colour of each resource	Color de cada recurso	Couleur de chaque ressource
+Colour over the material	Color sobre el material	Couleur sur le matériau
+Colours of programs	Colores de los programas	Couleurs des programmes
+Columns	Columnas	Colonnes
+Command Prompt	Símbolo del sistema	Invite de commandes
+Command and Option with arrows and delete	Cmd y Option con flechas y borrar	Cmd et Option avec les flèches et supprimer
+Command on its own opens the applications	Cmd por sí sola abre las aplicaciones	Cmd seule ouvre les applications
+Command+1 to 6, Command+Shift+arrows and Control+arrows change desktop	Cmd+1 a 6, Cmd+Mayús+flechas y Control+flechas cambian de escritorio	Cmd+1 à 6, Cmd+Maj+flèches et Control+flèches changent de bureau
+Command+Q, M and H	Cmd+Q, M y H	Cmd+Q, M et H
+Command+Shift+3, 4 and 5	Cmd+Mayús+3, 4 y 5	Cmd+Maj+3, 4 et 5
+Command, or Windows	Cmd, o Windows	Cmd, ou Windows
+Compress with	Comprimir con	Compresser avec
+Compression	Compresión	Compression
+Content background	Fondo del contenido	Fond du contenu
+Control with A, E, K, D… moves through text	Control con A, E, K, D… se mueve por el texto	Control avec A, E, K, D… se déplace dans le texte
+Conversation	Conversación	Conversation
+Copy a part of the screen	Copiar una parte de la pantalla	Copier une partie de l'écran
+Copy and save	Copian y guardan	Copient et enregistrent
+Copy the path	Copiar la ruta	Copier le chemin
+Copy the whole screen	Copiar toda la pantalla	Copier tout l'écran
+Corner radius	Radio de las esquinas	Rayon des coins
+Corner that shows the desktop	Esquina que muestra el escritorio	Coin qui affiche le bureau
+Count down before starting	Cuenta atrás antes de empezar	Compte à rebours avant de commencer
+Cross	Cruz	Croix
+Ctrl+Alt and the arrows	Ctrl+Alt y las flechas	Ctrl+Alt et les flèches
+Ctrl+Alt+T opens it from anywhere	Ctrl+Alt+T la abre desde cualquier sitio	Ctrl+Alt+T l'ouvre de n'importe où
+Cursor	Cursor	Curseur
+Cyan	Cian	Cyan
+Darken what stays out	Oscurecer lo que queda fuera	Assombrir ce qui reste en dehors
+Date format	Formato de la fecha	Format de la date
+Decide when to ask	Decidir cuándo preguntar	Décider quand demander
+Decimal	Decimal	Décimal
+Default file explorer	Explorador de archivos predeterminado	Explorateur de fichiers par défaut
+Depends on the keyboard	Según el teclado	Selon le clavier
+Desktop 1	Escritorio 1	Bureau 1
+Desktop 2	Escritorio 2	Bureau 2
+Desktop 3	Escritorio 3	Bureau 3
+Desktop 4	Escritorio 4	Bureau 4
+Desktop 5	Escritorio 5	Bureau 5
+Desktop 6	Escritorio 6	Bureau 6
+Desktop font	Fuente del escritorio	Police du bureau
+Desktop icons	Iconos del escritorio	Icônes du bureau
+Desktops	Escritorios	Bureaux
+Digital	Digital	Numérique
+Disabled text	Texto deshabilitado	Texte désactivé
+Distance that calls them with a monitor at the left	Distancia que las llama con un monitor a la izquierda	Distance qui les appelle avec un écran à gauche
+Distance to the edge	Distancia al borde	Distance au bord
+Distance to the edges	Distancia a los bordes	Distance aux bords
+Do it as soon as the area is chosen, without writing on it	Hacerlo en cuanto se elige la zona, sin escribir encima	Le faire dès que la zone est choisie, sans rien écrire dessus
+Do not disturb: nothing appears until you turn it off	No molestar: no aparece nada hasta que lo quites	Ne pas déranger : rien n'apparaît tant que vous ne le désactivez pas
+Do not offer it	No ofrecerlo	Ne pas le proposer
+Do nothing	No hacer nada	Ne rien faire
+Downloads	Descargas	Téléchargements
+Dracula	Dracula	Dracula
+Drag them to an edge or a corner	Arrastrarlas a un borde o una esquina	Les faire glisser vers un bord ou un coin
+Each keyboard	Cada teclado	Chaque clavier
+Editing a capture	Al editar una captura	Lors de la modification d'une capture
+English	English	English
+Enter and double click	Enter y doble clic	Entrée et double-clic
+Escape	Escape	Échap
+Español	Español	Español
+Even out sizes	Igualar tamaños	Uniformiser les tailles
+Evenness	Uniformidad	Uniformité
+Every option	Todas las opciones	Toutes les options
+Everything but what needs an administrator	Todo, salvo lo de administrador	Tout, sauf ce qui exige un administrateur
+Everything it can do	Todo lo que puede hacer	Tout ce qu'il peut faire
+Everything, without asking	Todo, sin preguntar	Tout, sans demander
+Everywhere	En todas partes	Partout
+F1 to F12	De F1 a F12	De F1 à F12
+F1 to F12, or brightness and music	De F1 a F12, o brillo y música	De F1 à F12, ou luminosité et musique
+File lists	Listas de archivos	Listes de fichiers
+Filter the list	Filtrar la lista	Filtrer la liste
+Find the next one	Buscar el siguiente	Trouver le suivant
+Find the previous one	Buscar el anterior	Trouver le précédent
+Fit to the width	Ajustar al ancho	Ajuster à la largeur
+Five seconds	Cinco segundos	Cinq secondes
+Folder stacks	Carpetas del Dock	Piles de dossiers
+Folder where they work	Carpeta donde trabajan	Dossier de travail
+Folder; empty for that of Velora. In OneDrive they reach your other computers	Carpeta; vacía para la de Velora. En OneDrive llegan a tus otros equipos	Dossier ; vide pour celui de Velora. Dans OneDrive, ils arrivent sur vos autres PC
+Folder; empty for the camera roll of Windows	Carpeta; vacía para el álbum de cámara de Windows	Dossier ; vide pour la Pellicule de Windows
+Font	Fuente	Police
+Fonts and shape	Fuentes y forma	Polices et forme
+Further	Alejar	Éloigner
+Further in	Más adentro	Retrait supplémentaire
+Further out	Más afuera	Retrait en moins
+GPU	GPU	GPU
+Gemini	Gemini	Gemini
+Gemini model	Modelo de Gemini	Modèle de Gemini
+General	General	Général
+General colours	Colores generales	Couleurs générales
+Git Bash	Git Bash	Git Bash
+GitHub Dark	GitHub Dark	GitHub Dark
+GitHub Light	GitHub Light	GitHub Light
+Go back to the page where each document was left	Volver a la página donde se dejó cada documento	Reprendre à la page où chaque document a été laissé
+Go to the one of a window that comes to the front	Ir al de una ventana que pasa delante	Aller à celui d'une fenêtre qui passe au premier plan
+Golden ratio	Proporción áurea	Nombre d'or
+Greatest height	Altura máxima	Hauteur maximale
+Greatest: slower	Máximo: más lento	Maximum : plus lent
+Green	Verde	Vert
+Greyscale	Escala de grises	Niveaux de gris
+Group them by application	Agruparlos por aplicación	Les regrouper par application
+Gruvbox	Gruvbox	Gruvbox
+H.264: opens everywhere	H.264: se abre en todas partes	H.264 : s'ouvre partout
+H.265: smaller, for recent devices	H.265: pesa menos, para equipos recientes	H.265 : plus léger, pour les appareils récents
+Half a second	Medio segundo	Une demi-seconde
+Have it ready, to answer sooner	Tenerlo preparado, para que conteste antes	Le préparer pour répondre plus vite
+Height	Altura	Hauteur
+Height of each option	Alto de cada opción	Hauteur de chaque option
+Height of each result	Alto de cada resultado	Hauteur de chaque résultat
+Height of the text box	Alto del cuadro de texto	Hauteur de la zone de texte
+Height of the windows	Alto de las ventanas	Hauteur des fenêtres
+Hexadecimal	Hexadecimal	Hexadécimal
+Hidden	Oculta	Masquée
+Hidden files	Archivos ocultos	Fichiers cachés
+Hide	Ocultar	Masquer
+Hide the Dock, or leave it on screen	Ocultar el Dock, o dejarlo a la vista	Masquer le Dock, ou le laisser à l'écran
+Hide the application	Ocultar la aplicación	Masquer l'application
+Hide the other applications	Ocultar las demás aplicaciones	Masquer les autres applications
+High: hardly anything is lost	Alta: apenas se pierde nada	Haute : presque rien n'est perdu
+Horizontal spacing	Separación horizontal	Espacement horizontal
+How it fits	Cómo se ajusta	Mode d'affichage
+Icon colour	Color de los iconos	Couleur des icônes
+Icon size	Tamaño de los iconos	Taille des icônes
+Icon size in lists	Tamaño de los iconos en listas	Taille des icônes dans les listes
+Icon style	Estilo de los iconos	Style des icônes
+Icons	Iconos	Icônes
+Icons of other programs	Iconos de otros programas	Icônes des autres programmes
+Icons of the desktop	Iconos del escritorio	Icônes du bureau
+Icons start from	Los iconos empiezan por	Les icônes commencent à partir de
+Icons, when it is that wide	Iconos, cuando es así de ancho	Icônes, quand il est aussi large
+If something fails	Si algo falla	Si quelque chose échoue
+In dark mode	En modo oscuro	En mode sombre
+In groups: today, yesterday, this week…	En grupos: hoy, ayer, esta semana…	Par groupes : aujourd'hui, hier, cette semaine…
+In light mode	En modo claro	En mode clair
+In the panel of the clock	En el panel del reloj	Dans le panneau de l'horloge
+Include the pointer	Incluir el puntero	Inclure le pointeur
+Indicators	Indicadores	Indicateurs
+Information	Información	Informations
+Inner detail	Detalle interior	Détail intérieur
+Instructions it always follows	Instrucciones que sigue siempre	Instructions suivies en permanence
+Interaction	Interacción	Interaction
+Interface font	Fuente de la interfaz	Police de l'interface
+Item under the pointer	Elemento bajo el puntero	Élément sous le pointeur
+Its command line	Su línea de comandos	Sa ligne de commande
+JPG: smaller	JPG: pesa menos	JPG : plus léger
+Keep them under the calendar	Guardarlos bajo el calendario	Les garder sous le calendrier
+Keyboards	Teclados	Claviers
+Language of Velora	Idioma de Velora	Langue de Velora
+Language of the keyboard	Idioma del teclado	Langue du clavier
+Last changed	Última modificación	Dernière modification
+Left	Izquierda	Gauche
+Line at the bottom	Línea inferior	Ligne inférieure
+Line thickness	Grosor de las líneas	Épaisseur des lignes
+Lines and borders	Líneas y bordes	Lignes et bordures
+Lines over the picture	Líneas sobre la imagen	Lignes sur l'image
+Lines to remember	Líneas que recuerda	Lignes retenues
+Linux (WSL)	Linux (WSL)	Linux (WSL)
+Lock the screen	Bloquear la pantalla	Verrouiller l'écran
+Log out	Cerrar la sesión	Se déconnecter
+Logo	Logotipo	Logo
+Logo colour	Color del logotipo	Couleur du logo
+Logo size	Tamaño del logotipo	Taille du logo
+Look	Aspecto	Apparence
+Look at everything every	Mirarlo todo cada	Tout examiner toutes les
+Looking	Ver	Affichage
+Low: faster	Bajo: más rápido	Faible : plus rapide
+Magnifying glass while choosing	Lupa mientras se elige	Loupe pendant le choix
+Margin around the text	Margen alrededor del texto	Marge autour du texte
+Mark how each command ended	Marcar cómo acabó cada comando	Indiquer comment s'est terminée chaque commande
+Mark the line as done	Marcar la línea como hecha	Marquer la ligne comme faite
+Markup	Anotar	Annoter
+Material	Material	Matériau
+Maximizing a window hides them, and it shrinks when they come back	Al maximizar una ventana se esconden, y se encoge cuando vuelven	Maximiser une fenêtre les cache, et elles se réduisent quand elles reviennent
+Menus	Menús	Menus
+Mica	Mica	Mica
+Mica, stronger	Mica intensa	Mica renforcé
+Mine, from my profile	El mío, el de mi perfil	Le mien, celui de mon profil
+Minimum width	Ancho mínimo	Largeur minimale
+Monday	Lunes	Lundi
+Monokai	Monokai	Monokai
+More folders, separated by ;	Más carpetas, separadas por ;	Autres dossiers, séparés par ;
+More than one account	Más de una cuenta	Plus d'un compte
+Most recent first	Lo más reciente primero	Les plus récents d'abord
+Move the line down	Bajar la línea	Descendre la ligne
+Move the line up	Subir la línea	Monter la ligne
+My own	La que yo diga	Personnalisée
+My own: from 10, the best, to 45	La mía: de 10, la mejor, a 45	Personnalisée : de 10, la meilleure, à 45
+My subscription	Mi suscripción	Mon abonnement
+Name of the open application	Nombre de la aplicación abierta	Nom de l'application ouverte
+Name, such as Screen %Y-%m-%d %H%M%S	Nombre, como Pantalla %Y-%m-%d %H%M%S	Nom, par exemple Capture d'écran %Y-%m-%d %H%M%S
+New desktop	Escritorio nuevo	Nouveau bureau
+Next desktop	Escritorio siguiente	Bureau suivant
+Next file	Archivo siguiente	Fichier suivant
+Next filter	Filtro siguiente	Filtre suivant
+Next language of the keyboard	Idioma siguiente del teclado	Langue suivante du clavier
+Next mode	Modo siguiente	Mode suivant
+Next tab	Pestaña siguiente	Onglet suivant
+Next window of the application, or of the set in stage mode	Ventana siguiente de la aplicación, o del grupo en el modo escena	Fenêtre suivante de l'application, ou du groupe en mode scène
+Nord	Nord	Nord
+Not while something fills the screen or is being recorded	No mientras algo ocupa toda la pantalla o se está grabando	Pas pendant qu'une application occupe tout l'écran ou qu'un enregistrement est en cours
+Nothing: opaque	Nada: opaco	Rien : opaque
+Octal	Octal	Octal
+Offer what to put on the free side	Ofrecer qué poner en el lado libre	Proposer quoi mettre dans le côté libre
+On click, if there is more than one	Al hacer clic, si hay más de una	Au clic, s'il y en a plus d'une
+On every monitor	En todos los monitores	Sur chaque écran
+On hover, if there is any	Al pasar el ratón, si hay alguna	Au survol, s'il y en a une
+On hover, if there is more than one	Al pasar el ratón, si hay más de una	Au survol, s'il y en a plus d'une
+One Dark	One Dark	One Dark
+One after the other	Una tras otra	Une après l'autre
+One at a time	De una en una	Une par une
+One at a time	Una a una	Une par une
+One colour	Un solo color	Une seule couleur
+One page	Una página	Une page
+Only applications	Solo aplicaciones	Seulement les applications
+Only copy	Solo copian	Copient seulement
+Only files	Solo archivos	Seulement les fichiers
+Only look and propose	Solo mirar y proponer	Seulement regarder et proposer
+Only save	Solo guardan	Enregistrent seulement
+Open Files	Abrir Files	Ouvrir Files
+Open PDFs and pictures in Preview	Abrir los PDF y las imágenes en Preview	Ouvrir les PDF et les images dans Preview
+Open Settings	Abrir Configuración	Ouvrir Paramètres
+Open application	Aplicación abierta	Application ouverte
+Open as administrator	Abrir como administrador	Ouvrir en tant qu'administrateur
+Open in a new tab	Abrir en una pestaña nueva	Ouvrir dans un nouvel onglet
+Open the monitor	Abrir el monitor	Ouvrir le moniteur
+Open the terminal	Abrir la terminal	Ouvrir le terminal
+Opening	Abrir	Ouverture
+Opens in	Se abre en	S'ouvre dans
+Option types the symbols of macOS	Option escribe los símbolos de macOS	Option écrit les symboles de macOS
+Option under the pointer	Opción bajo el puntero	Option sous le pointeur
+Order inside folders	Orden dentro de las carpetas	Ordre dans les dossiers
+Order them by	Ordenarlas por	Les trier par
+Original colours	Colores originales	Couleurs d'origine
+Overview	Centro de control	Vue d'ensemble
+PNG: exact	PNG: exacto	PNG : exact
+Pages one after another	Páginas seguidas	Pages en continu
+Paste only the text	Pegar solo el texto	Coller uniquement le texte
+Pause the video	Pausar el vídeo	Mettre la vidéo en pause
+Pay with	Usar	Payer avec
+Permissions	Permisos	Autorisations
+Picture files	Archivos de imagen	Fichiers image
+Pictures of the windows of an application	Miniaturas de las ventanas de una aplicación	Miniatures des fenêtres d'une application
+Place	Lugar	Emplacement
+PowerShell with the commands of Linux	PowerShell con los comandos de Linux	PowerShell avec les commandes de Linux
+PowerShell, the newest there is	PowerShell, el más nuevo que haya	PowerShell, le plus récent
+Preferred agent	Agente preferido	Agent préféré
+Pressed	Pulsado	Enfoncé
+Previous desktop	Escritorio anterior	Bureau précédent
+Previous file	Archivo anterior	Fichier précédent
+Previous filter	Filtro anterior	Filtre précédent
+Previous mode	Modo anterior	Mode précédent
+Previous tab	Pestaña anterior	Onglet précédent
+Program	Programa	Programme
+Program icon size	Tamaño de los iconos de programas	Taille des icônes de programmes
+Program icon spacing	Separación de los iconos de programas	Espacement des icônes de programmes
+Programs that never appear, separated by commas	Programas que nunca aparecen, separados por comas	Programmes qui n'apparaissent jamais, séparés par des virgules
+Prompt	Indicador	Invite
+Purple	Morado	Violet
+Quality of JPG	Calidad de JPG	Qualité du JPG
+Quality of the JPG files it saves	Calidad de los JPG que guarda	Qualité des JPG enregistrés
+Quality of videos	Calidad de los vídeos	Qualité des vidéos
+Quick look	Vista rápida	Aperçu rapide
+Read the text of pictures and scanned pages	Leer el texto de imágenes y páginas escaneadas	Lire le texte des images et des pages numérisées
+Recall the memory	Recuperar la memoria	Rappeler la mémoire
+Record the screen, or stop	Grabar la pantalla, o parar	Enregistrer l'écran, ou arrêter
+Recording	Grabación	Enregistrement
+Red	Rojo	Rouge
+Remove a background	Quitar un fondo	Supprimer un fond
+Remove the desktop	Quitar el escritorio	Supprimer le bureau
+Rename	Cambiar el nombre	Renommer
+Repeat	Repetir	Répéter
+Right	Derecha	Droite
+Right Option of Apple keyboards	Option derecha de los teclados de Apple	Option droite des claviers Apple
+Rotate to the left	Girar a la izquierda	Pivoter vers la gauche
+Rotate to the right	Girar a la derecha	Pivoter vers la droite
+Row height	Alto de fila	Hauteur des lignes
+Rows	Filas	Lignes
+Rule of thirds	Regla de los tercios	Règle des tiers
+Run…	Ejecutar…	Exécuter…
+Same as the left one	Igual que la izquierda	Identique à la gauche
+Saturday	Sábado	Samedi
+Search box	Buscador	Recherche
+Search in every note	Buscar en todas las notas	Rechercher dans toutes les notes
+Search in the folder	Buscar en la carpeta	Rechercher dans le dossier
+Search only files	Buscar solo archivos	Rechercher uniquement des fichiers
+Search the web with	Buscar en la web con	Rechercher sur le web avec
+Second	Segundo	Seconde
+Secondary text	Texto secundario	Texte secondaire
+See yourself as in a mirror	Verte como en un espejo	Vous voir comme dans un miroir
+Selected	Seleccionado	Sélectionné
+Selected, under the pointer	Seleccionado, bajo el puntero	Sélectionné, sous le pointeur
+Selecting copies	Seleccionar copia	La sélection copie
+Selection	Selección	Sélection
+Send a report	Enviar un informe	Envoyer un rapport
+Separator width	Ancho del separador	Largeur du séparateur
+Settings of the terminal	Configuración de la terminal	Paramètres du terminal
+Settings shows	Configuración muestra	Paramètres affiche
+Shell	Intérprete	Interpréteur
+Short: ~ ❯	Corto: ~ ❯	Court : ~ ❯
+Shortcuts of macOS	Atajos de macOS	Raccourcis de macOS
+Show	Mostrar	Afficher
+Show icons	Mostrar iconos	Afficher les icônes
+Show it over the windows for a moment	Mostrarlo un momento sobre las ventanas	L'afficher un moment au-dessus des fenêtres
+Show it whole	Mostrarlo entero	Afficher en entier
+Show layouts when dragging to the top	Mostrar distribuciones al arrastrar arriba	Afficher les dispositions en faisant glisser vers le haut
+Show names	Mostrar los nombres	Afficher les noms
+Show or hide the options	Mostrar u ocultar las opciones	Afficher ou masquer les options
+Show seconds	Mostrar los segundos	Afficher les secondes
+Show the date	Mostrar la fecha	Afficher la date
+Show the desktop	Mostrar el escritorio	Afficher le bureau
+Show the logo	Mostrar el logotipo	Afficher le logo
+Show the processes of everybody, not only mine	Mostrar los procesos de todos, no solo los míos	Afficher les processus de tout le monde, pas seulement les miens
+Show the recent applications at the side	Mostrar las aplicaciones recientes a un lado	Afficher les applications récentes sur le côté
+Show the result in a corner	Mostrar el resultado en una esquina	Afficher le résultat dans un coin
+Show them as	Mostrarlas en	Les afficher en
+Show where it is	Mostrar dónde está	Afficher où il se trouve
+Side bar: bookmarks	Barra lateral: marcadores	Barre latérale : signets
+Side bar: contact sheet	Barra lateral: hoja de contactos	Barre latérale : planche-contact
+Side bar: notes	Barra lateral: notas	Barre latérale : notes
+Side bar: table of contents	Barra lateral: índice	Barre latérale : table des matières
+Side bar: thumbnails	Barra lateral: miniaturas	Barre latérale : vignettes
+Side panel icon size	Tamaño de los iconos del panel lateral	Taille des icônes du panneau latéral
+Side panel row height	Alto de fila del panel lateral	Hauteur des lignes du panneau latéral
+Size and spacing	Tamaño y espacios	Taille et espacements
+Size and text	Tamaño y texto	Taille et texte
+Size at first	Tamaño al abrir	Taille à l'ouverture
+Size of the text	Tamaño del texto	Taille du texte
+Size of what is typed	Tamaño de lo que se escribe	Taille de ce qui est écrit
+Slide from one to another	Deslizarse de uno a otro	Glisser de l'un à l'autre
+Slideshow: how long each one lasts	Presentación: lo que dura cada una	Diaporama : durée de chaque image
+Small: to send it	Ligera: para enviarlo	Légère : pour l'envoyer
+Smallest	Mínima: pesa lo menos posible	Minimale : la plus légère possible
+Solarized Dark	Solarized Dark	Solarized Dark
+Solarized Light	Solarized Light	Solarized Light
+Solid	Sólido	Plein
+Sound when it takes a picture	Sonido al hacer una foto	Son lors d'une photo
+Space above and below buttons	Espacio sobre y bajo los botones	Espace au-dessus et au-dessous des boutons
+Space around text	Espacio alrededor del texto	Espace autour du texte
+Space around the icons	Espacio alrededor de los iconos	Espace autour des icônes
+Space around the options	Espacio alrededor de las opciones	Espace autour des options
+Space at the ends	Espacio en los extremos	Espace aux extrémités
+Space between icons	Espacio entre iconos	Espace entre les icônes
+Space between large icons	Espacio entre iconos grandes	Espace entre les grandes icônes
+Space between lines	Espacio entre líneas	Espace entre les lignes
+Space between them	Espacio entre ellas	Espace entre elles
+Space per application	Espacio por aplicación	Espace par application
+Space per icon	Espacio por icono	Espace par icône
+Space per item	Espacio por elemento	Espace par élément
+Special keys	Teclas especiales	Touches spéciales
+Square	Cuadrado	Carré
+Stage mode: one application in the middle, the others at the side	Modo escena: una aplicación en el centro y las demás a un lado	Mode scène : une application au centre et les autres sur le côté
+Start Velora when signing in	Iniciar Velora al iniciar sesión	Lancer Velora à l'ouverture de session
+Start page	Página inicial	Page de démarrage
+Start with the area of the last time	Empezar con la zona de la última vez	Commencer avec la zone de la dernière fois
+Status icon size	Tamaño de los iconos de estado	Taille des icônes d'état
+Status icon spacing	Separación de los iconos de estado	Espacement des icônes d'état
+Stop recording	Parar de grabar	Arrêter l'enregistrement
+Store in the memory	Guardar en la memoria	Enregistrer en mémoire
+Stretch	Estirar	Étirer
+Strike the text	Tachar el texto	Barrer le texte
+Style	Estilo	Style
+Subtract from the memory	Restar de la memoria	Soustraire de la mémoire
+Suggest commands from the history	Sugerir comandos del historial	Suggérer des commandes de l'historique
+Sunday	Domingo	Dimanche
+Suspend these shortcuts, or go on	Suspender estos atajos, o seguir	Suspendre ces raccourcis, ou continuer
+Switch application	Cambiar de aplicación	Changer d'application
+Switch between Velora and Explorer	Cambiar entre Velora y el Explorador	Basculer entre Velora et l'Explorateur
+Symbol font	Fuente de símbolos	Police des symboles
+System shortcuts	Atajos del sistema	Raccourcis du système
+Take a colour from the screen	Tomar un color de la pantalla	Prendre une couleur à l'écran
+Take a window to the next one by holding it at the side of the screen	Llevar una ventana al de al lado sosteniéndola en el borde	Envoyer une fenêtre au bureau suivant en la maintenant sur le bord de l'écran
+Take the photo, or record	Hacer la foto, o grabar	Prendre la photo, ou enregistrer
+Take the window to the next desktop	Llevar la ventana al escritorio siguiente	Déplacer la fenêtre vers le bureau suivant
+Take the window to the previous desktop	Llevar la ventana al escritorio anterior	Déplacer la fenêtre vers le bureau précédent
+Taking pictures	Hacer fotos	Prise de photos
+Temperatures in	Temperaturas en	Températures en
+Terminal colours	Colores de la terminal	Couleurs du terminal
+Text and files	Texto y archivos	Texte et fichiers
+Text box	Cuadro de texto	Zone de texte
+Text boxes and controls	Cuadros de texto y controles	Zones de texte et commandes
+Text colour	Color del texto	Couleur du texte
+Text shadow	Sombra del texto	Ombre du texte
+Text size	Tamaño del texto	Taille du texte
+That of the active theme	El del tema activo	Celle du thème actif
+The Print Screen key opens it	La tecla Impr Pant la abre	La touche Impr écran l'ouvre
+The Windows key opens	La tecla Windows abre	La touche Windows ouvre
+The Xbox button of a controller offers to open Xbox on the Windows desktop	El botón de Xbox del mando ofrece abrir Xbox en el escritorio de Windows	Le bouton Xbox d'une manette propose d'ouvrir Xbox sur le bureau Windows
+The applications	Las aplicaciones	Les applications
+The arrows go through the pictures of the same folder	Las flechas pasan por las imágenes de la misma carpeta	Les flèches parcourent les images du même dossier
+The best for each one	El mejor para cada uno	Le meilleur pour chacune
+The cursor and the text glide	El cursor y el texto se deslizan	Le curseur et le texte glissent
+The cursor blinks	El cursor parpadea	Le curseur clignote
+The first one installed	El primero instalado	Le premier installé
+The graphics card, if it can	La tarjeta gráfica, si puede	La carte graphique, si elle le peut
+The left	La izquierda	La gauche
+The list	La lista	La liste
+The logo menu	El menú del logotipo	Le menu du logo
+The processor	El procesador	Le processeur
+The right	La derecha	La droite
+The same, bright	Los mismos, brillantes	Les mêmes, plus vives
+The space bar shows what is chosen, without opening it	La barra espaciadora muestra lo elegido, sin abrirlo	La barre d'espace affiche l'élément choisi, sans l'ouvrir
+The table of contents, if there is one	El índice, si lo tiene	La table des matières, s'il en a une
+The whole page	La página entera	La page entière
+Theme	Tema	Thème
+Thickness	Grosor	Épaisseur
+This PC	Este equipo	Ce PC
+Tile height	Alto de los mosaicos	Hauteur des vignettes
+Tile icon size	Tamaño de los iconos en mosaicos	Taille des icônes en vignettes
+Tile width	Ancho de los mosaicos	Largeur des vignettes
+Time format	Formato de la hora	Format de l'heure
+Tint	Tinte	Teinte
+Tint strength	Intensidad del tinte	Intensité de la teinte
+Titles of windows	Títulos de ventanas	Titres des fenêtres
+To the bottom	Abajo	Bas
+To the left half	A la mitad izquierda	Moitié gauche
+To the right half	A la mitad derecha	Moitié droite
+To the top	Arriba	Haut
+Tokyo Night	Tokyo Night	Tokyo Night
+Too hot	Demasiado caliente	Trop chaud
+Toolbars	Barras de herramientas	Barres d'outils
+Top row of Apple keyboards	Fila superior de los teclados de Apple	Rangée supérieure des claviers Apple
+Transparent	Transparente	Transparent
+Two at a time	De dos en dos	Deux par deux
+Two seconds	Dos segundos	Deux secondes
+Ubuntu	Ubuntu	Ubuntu
+Under the pointer	Bajo el puntero	Sous le pointeur
+Up to 1080 lines	Hasta 1080 líneas	Jusqu'à 1080 lignes
+Up to 1440 lines	Hasta 1440 líneas	Jusqu'à 1440 lignes
+Up to 720 lines	Hasta 720 líneas	Jusqu'à 720 lignes
+Velora windows	Ventanas de Velora	Fenêtres de Velora
+Vertical spacing	Separación vertical	Espacement vertical
+Videos with the sound of the microphone	Vídeos con el sonido del micrófono	Vidéos avec le son du micro
+Wait before taking it	Espera antes de hacerla	Attendre avant de la prendre
+Wallpaper	Fondo de pantalla	Fond d'écran
+Warm	Caliente	Chaud
+Warnings	Advertencias	Avertissements
+Week numbers	Números de semana	Numéros de semaine
+Weeks begin on	La semana empieza el	La semaine commence le
+What each agent has set up	Lo que tenga cada agente	Ce que chaque agent a configuré
+What it may do	Qué puede hacer	Ce qu'il peut faire
+What it shows	Qué muestra	Ce qu'il affiche
+What matters the most	Lo más importante	L'essentiel
+What you say	Lo que tú dices	Ce que vous dites
+When a program of Velora closes or stops answering	Cuando un programa de Velora se cierra o deja de responder	Quand un programme de Velora se ferme ou ne répond plus
+When a program tells something	Cuando un programa avisa de algo	Quand un programme signale quelque chose
+When there is a new version of Velora	Cuando haya una versión nueva de Velora	Quand une nouvelle version de Velora est disponible
+When there is more than one page	Cuando hay más de una página	Quand il y a plus d'une page
+When they were made	Cuándo se crearon	Date de création
+Where keys are left alone	Dónde no se tocan las teclas	Où ne pas toucher aux touches
+Where they are	Dónde están	Emplacement
+Where they are kept	Dónde se guardan	Emplacement d'enregistrement
+While you type	Mientras escribes	Pendant la saisie
+White	Blanco	Blanc
+Width, active application	Ancho, aplicación activa	Largeur, application active
+Width, open application	Ancho, aplicación abierta	Largeur, application ouverte
+Window material	Material de las ventanas	Matériau des fenêtres
+Windows	Ventanas	Fenêtres
+Windows PowerShell	Windows PowerShell	Windows PowerShell
+Windows of an application	Ventanas de una aplicación	Fenêtres d'une application
+With several monitors, on the one where the pointer is	Con varios monitores, en el que esté el ratón	Avec plusieurs écrans, sur celui où se trouve le pointeur
+Work	Trabajo	Travail
+Work out what ends in an equals sign	Calcular lo que termina en un signo igual	Calculer ce qui se termine par un signe égal
+Work with the shortcuts of	Usar los atajos de	Utiliser les raccourcis de
+Works as Fn and AltGr	Hace de Fn y AltGr	Fait office de Fn et d'AltGr
+Write the address	Escribir la dirección	Saisir l'adresse
+Writing	Escribir	Écriture
+Yellow	Amarillo	Jaune
+macOS	macOS	macOS
+Accent colour	Color de énfasis	Couleur d'accentuation
+As Windows	Como Windows	Comme Windows
+Colour of text and icons	Color del texto y los iconos	Couleur du texte et des icônes
+Corners	Esquinas	Coins
+Dark	Oscuro	Sombre
+Each thing on its own, in the advanced mode.	Cada cosa por separado, en el modo avanzado.	Chaque élément séparément, en mode avancé.
+Everything	Toda	Tout
+Everything	Todo	Tout
+Floating	Flotante	Flottant
+Font	Letra	Police
+From square to very round.	De rectas a muy redondas.	Des angles droits aux coins très arrondis.
+Grey	Gris	Gris
+Help to place them	Ayuda para colocarlas	Aide pour les placer
+How much it stands out.	Cuánto se distingue.	Son degré de mise en évidence.
+In the whole of Velora.	En todo Velora.	Dans tout Velora.
+Its height, text and icons.	Su altura, el texto y los iconos.	Sa hauteur, le texte et les icônes.
+Large	Mucho	Grand
+Light	Claro	Clair
+Mark of the open applications	Marca de las aplicaciones abiertas	Marque des applications ouvertes
+Minimal	Lo mínimo	Minimal
+None	Sin líneas	Aucun
+Normal	Normal	Normal
+Of the bar, the Dock, the menus, the search box and the windows.	De la barra, el Dock, los menús, el buscador y las ventanas.	De la barre, du Dock, des menus, de la recherche et des fenêtres.
+Only at the edges	Solo en los bordes	Seulement sur les bords
+Opaque	Opaco	Opaque
+Orange	Naranja	Orange
+Pink	Rosa	Rose
+Shadow of the names	Sombra de los nombres	Ombre des noms
+Shape	Forma	Forme
+Shape and text	Forma y texto	Forme et texte
+Size of everything	Tamaño de todo	Taille de tout
+Size of its folders	Tamaño de sus carpetas	Taille de ses dossiers
+Size of the Dock	Tamaño del Dock	Taille du Dock
+Size of the applications	Tamaño de las aplicaciones	Taille des applications
+Size of the bar	Tamaño de la barra	Taille de la barre
+Size of the icons	Tamaño de los iconos	Taille des icônes
+Size of the menus	Tamaño de los menús	Taille des menus
+Size of the search box	Tamaño del buscador	Taille de la recherche
+Size of what is in them	Tamaño de lo que tienen dentro	Taille de leur contenu
+Small	Poco	Petit
+Soft	Suave	Douce
+Space between the icons	Espacio entre los iconos	Espace entre les icônes
+Space between them	Espacio entre ellos	Espace entre elles
+Strong	Fuerte	Forte
+Teal	Turquesa	Turquoise
+Text, lists, icons and the side panel.	Texto, listas, iconos y panel lateral.	Texte, listes, icônes et panneau latéral.
+That of the theme	El del tema	Celle du thème
+The Dock	El Dock	Le Dock
+The Dock and everything in it.	El Dock y todo lo que tiene dentro.	Le Dock et tout ce qu'il contient.
+The bar	La barra	La barre
+The bar, the Dock, icons, menus, search box and windows.	Barra, Dock, iconos, menús, buscador y ventanas.	La barre, le Dock, les icônes, les menus, la recherche et les fenêtres.
+Their icons, their names and the window.	Sus iconos, sus nombres y la ventana.	Leurs icônes, leurs noms et la fenêtre.
+They come back with the mouse at the left edge.	Vuelven al llevar el ratón al borde izquierdo.	Elles reviennent quand la souris touche le bord gauche.
+Thick	Gruesas	Épaisses
+Thin	Finas	Fines
+To read them over any wallpaper.	Para leerlos sobre cualquier fondo.	Pour les lire sur n'importe quel fond.
+Transparency	Transparencia	Transparence
+Transparency of the menus	Transparencia de los menús	Transparence des menus
+What is chosen, on or in use.	Lo elegido, lo encendido y lo que está en uso.	Ce qui est choisi, activé ou en cours d'utilisation.
+What is under the pointer or chosen	Lo que está bajo el puntero o elegido	Ce qui est sous le pointeur ou choisi
+When they open.	Cuando se abren.	Quand ils s'ouvrent.
+Wide, icons in the centre	Ancho, iconos al centro	Large, icônes au centre
+Wide, icons on the left	Ancho, iconos a la izquierda	Large, icônes à gauche
+Wide, icons on the right	Ancho, iconos a la derecha	Large, icônes à droite
+With their names.	Con sus nombres.	Avec leurs noms.
+Without other programs	Sin otros programas	Sans les autres programmes
+Caribbean Wave	Caribbean Wave	Caribbean Wave
+Northern Tide	Marea Boreal	Marée boréale
+Reef	Arrecife	Récif
+Sunset	Atardecer	Coucher de soleil
+Connected	Conectada	Connecté
+Open	Abierta	Ouvert
+Secured	Segura	Sécurisé
+With an account	Con cuenta	Avec un compte
+Caribbean	Caribe	Caraïbes
+Cocoa	Cacao	Cacao
+Coral	Coral	Corail
+Graphite	Grafito	Graphite
+Lavender	Lavanda	Lavande
+Sand	Arena	Sable
+Velora Dark	Velora Dark	Velora Dark
+Velora Light	Velora Light	Velora Light
+Desktop	Escritorio	Bureau
+This set	Este grupo	Ce groupe
+Allow	Permitir	Autoriser
+It is one of the few that only start with Explorer. Ctrl+Alt+Shift+V brings Velora back.	Es de las pocas que solo arrancan con Explorer. Ctrl+Alt+Mayús+V te devuelve a Velora.	C'est l'une des rares qui ne démarrent qu'avec l'Explorateur. Ctrl+Alt+Maj+V vous ramène à Velora.
+It runs as administrator. Windows can let Velora in: it asks once, and they work everywhere.	Se ejecuta como administrador. Windows puede dar paso a Velora: pregunta una vez y funcionarán en todos.	Il s'exécute en tant qu'administrateur. Windows peut laisser passer Velora : il le demande une fois, et ensuite ils fonctionnent partout.
+Neither its app nor the Game Bar work without Explorer. Velora can change to it and open Xbox there. Ctrl+Alt+Shift+V brings Velora back.	Ni su aplicación ni la barra de juegos funcionan sin Explorer. Velora puede cambiar a él y abrir Xbox allí. Ctrl+Alt+Mayús+V te devuelve a Velora.	Ni son application ni la barre de jeu ne fonctionnent sans l'Explorateur. Velora peut passer à lui et y ouvrir Xbox. Ctrl+Alt+Maj+V vous ramène à Velora.
+Switch to Windows	Cambiar a Windows	Passer à Windows
+This app needs the Windows desktop	Esta aplicación necesita el escritorio de Windows	Cette application a besoin du bureau Windows
+Xbox needs the Windows desktop	Xbox necesita el escritorio de Windows	Xbox a besoin du bureau Windows
+Your shortcuts do not reach this program	Tus atajos no llegan a este programa	Vos raccourcis n'atteignent pas ce programme
+Applications	Aplicaciones	Applications
+Balance, left and right	Balance, izquierda y derecha	Balance, gauche et droite
+Fewer options	Menos opciones	Moins d'options
+Input	Entrada	Entrée
+Input devices	Dispositivos de entrada	Périphériques d'entrée
+More options	Más opciones	Plus d'options
+Output	Salida	Sortie
+Output devices	Dispositivos de salida	Périphériques de sortie
+Sound	Sonido	Son
+Stop trying it	Dejar de probarlo	Arrêter le test
+There is no microphone.	No hay ningún micrófono.	Il n'y a aucun microphone.
+There is nowhere to play sound.	No hay por dónde sonar.	Aucun endroit où faire entendre un son.
+Try the microphone	Probar el micrófono	Tester le micro
+Windows sounds	Sonidos de Windows	Sons de Windows
+Do not disturb for an hour	No molestar durante una hora	Ne pas déranger pendant une heure
+Do not disturb until I say so	No molestar hasta que lo quite	Ne pas déranger jusqu'à ce que je le désactive
+Do not show those of {}	No mostrar los de {}	Ne pas afficher celles de {}
+Notification settings	Ajustes de notificaciones	Paramètres des notifications
+now	ahora	maintenant
+All the windows of an application at once	Todas las ventanas de una aplicación a la vez	Toutes les fenêtres d'une application à la fois
+Click to update	Clic para actualizar	Cliquer pour mettre à jour
+Close {}	Cerrar {}	Fermer {}
+Desktop icons behind the windows	Iconos del escritorio detrás de las ventanas	Icônes du bureau derrière les fenêtres
+Desktop {} of {}	Escritorio {} de {}	Bureau {} sur {}
+Desktops and open windows	Escritorios y ventanas abiertas	Bureaux et fenêtres ouvertes
+Do not disturb · Click to turn it off	No molestar · Clic para quitarlo	Ne pas déranger · Clic pour désactiver
+Fill the screen	Llenar la pantalla	Remplir l'écran
+Hide the icons of other programs	Ocultar los iconos de otros programas	Masquer les icônes des autres programmes
+Left half	Mitad izquierda	Moitié gauche
+Maximize	Maximizar	Agrandir
+Maximized windows hide them	Las ventanas maximizadas las esconden	Les fenêtres maximisées les masquent
+Minimize	Minimizar	Réduire
+Move and resize	Mover y cambiar de tamaño	Déplacer et redimensionner
+One window at a time	Una ventana cada vez	Une fenêtre à la fois
+Recording · Click to stop	Grabando · Clic para detener	Enregistrement · Clic pour arrêter
+Restore	Restaurar	Restaurer
+Right half	Mitad derecha	Moitié droite
+Settings of stage mode…	Configuración del modo escena…	Paramètres du mode scène…
+Show the desktop, or bring the windows back	Mostrar el escritorio, o recuperar las ventanas	Afficher le bureau, ou restaurer les fenêtres
+Show the icons of other programs	Mostrar los iconos de otros programas	Afficher les icônes des autres programmes
+Show the recent applications	Mostrar las aplicaciones recientes	Afficher les applications récentes
+Stage mode	Modo escena	Mode scène
+Stage mode · Off	Modo escena · Desactivado	Mode scène · Désactivé
+Stage mode · On	Modo escena · Activado	Mode scène · Activé
+Balanced	Equilibrado	Équilibré
+Battery	Batería	Batterie
+Best performance	Máximo rendimiento	Performances maximales
+Charging	Cargando	En charge
+Charging · full in {}	Cargando · llena en {}	En charge · pleine dans {}
+Faster, and lasts less	Más rápido, y dura menos	Plus rapide, mais consomme davantage
+Lasts longer	Dura más	Dure plus longtemps
+Mode	Modo	Mode
+On battery	Con batería	Sur batterie
+On battery · about {} left	Con batería · quedan unas {}	Sur batterie · environ {} restantes
+Plan	Plan	Plan
+Plugged in · Full	Enchufada · Llena	Branchée · Pleine
+Plugged in · Not charging	Enchufada · Sin cargar	Branchée · Pas en charge
+Power settings	Configuración de energía	Paramètres d'alimentation
+Save battery	Ahorrar batería	Économiser la batterie
+What Windows recommends	Lo que recomienda Windows	Recommandé par Windows
+A moment…	Un momento…	Un instant…
+Add a device	Añadir un dispositivo	Ajouter un appareil
+Adding {}…	Añadiendo {}…	Ajout de {}…
+Bluetooth settings	Configuración de Bluetooth	Paramètres Bluetooth
+Bluetooth: nothing connected	Bluetooth: nada conectado	Bluetooth : aucun appareil connecté
+Bluetooth: off	Bluetooth: apagado	Bluetooth : désactivé
+Connect	Conectar	Connecter
+Disconnect	Desconectar	Déconnecter
+Does the device show {}?	¿El dispositivo muestra {}?	L'appareil affiche-t-il {} ?
+It connects on its own when it is used.	Se conecta solo al usarlo.	Il se connecte automatiquement lors de son utilisation.
+It did not work. Is it on and nearby?	No se pudo. ¿Está encendido y cerca?	Échec. Est-il allumé et à proximité ?
+Look again	Buscar otra vez	Rechercher à nouveau
+Look for it	Buscarlo	Le rechercher
+Looking for devices nearby…	Buscando dispositivos cerca…	Recherche d'appareils à proximité…
+No	No	Non
+Nothing can be connected while it is off.	Mientras esté apagado no se conecta nada.	Rien ne peut se connecter pendant qu'il est éteint.
+Put it first in pairing mode.	Ponlo antes en modo de emparejamiento.	Mettez-le d'abord en mode d'appairage.
+Remove	Quitar	Supprimer
+There is nothing added yet.	Todavía no hay nada añadido.	Rien n'est encore ajouté.
+There is nothing nearby in pairing mode.	No hay nada cerca en modo de emparejamiento.	Aucun appareil à proximité en mode d'appairage.
+To use it again it will have to be added.	Para volver a usarlo habrá que añadirlo otra vez.	Pour le réutiliser, il faudra l'ajouter de nouveau.
+Write this on the device:	Escribe esto en el dispositivo:	Saisissez ceci sur l'appareil :
+Yes	Sí	Oui
+Add a city to see what time it is there.	Añade una ciudad para ver qué hora es allí.	Ajoutez une ville pour voir l'heure qu'il est là-bas.
+City	Ciudad	Ville
+In {} day	Dentro de {} día	Dans {} jour
+In {} days	Dentro de {} días	Dans {} jours
+MMMM yyyy	MMMM 'de' yyyy	MMMM yyyy
+No city with that name.	Ninguna ciudad con ese nombre.	Aucune ville portant ce nom.
+Set date and time…	Ajustar fecha y hora…	Régler la date et l'heure…
+Today	Hoy	Aujourd'hui
+Tomorrow	Mañana	Demain
+Turn pages with the wheel, or drag them	Pasa las hojas con la rueda, o arrástralas	Tournez les pages avec la molette, ou faites-les glisser
+Week {} · day {}	Semana {} · día {}	Semaine {} · jour {}
+World clock	Hora mundial	Horloge mondiale
+Yesterday	Ayer	Hier
+dddd, MMMM d	dddd d 'de' MMMM	dddd d MMMM
+same time	misma hora	même heure
+week {}	semana {}	semaine {}
+{} day ago	Hace {} día	Il y a {} jour
+{} days ago	Hace {} días	Il y a {} jours
+Arrange icons	Organizar iconos	Organiser les icônes
+Change wallpaper…	Cambiar el fondo de pantalla…	Changer le fond d'écran…
+Large icons	Iconos grandes	Grandes icônes
+Medium icons	Iconos medianos	Icônes moyennes
+Open in Terminal	Abrir en Terminal	Ouvrir dans le Terminal
+Personalize Velora	Personalizar Velora	Personnaliser Velora
+Refresh	Actualizar	Actualiser
+Small icons	Iconos pequeños	Petites icônes
+Switch to the Windows desktop	Cambiar al escritorio de Windows	Passer au bureau Windows
+View	Ver	Affichage
+Keyboard	Teclado	Clavier
+Keyboard settings…	Configuración del teclado…	Paramètres du clavier…
+Mac shortcuts	Atajos de Mac	Raccourcis Mac
+A DNS address is not right.	Una dirección DNS no es correcta.	Une adresse DNS n'est pas correcte.
+Address	Dirección	Adresse
+Address. Empty to let the network give it.	Dirección. Vacía para que la dé la red.	Adresse. Vide pour que le réseau la fournisse.
+All the connections of Windows	Todas las conexiones de Windows	Toutes les connexions de Windows
+Apply	Aplicar	Appliquer
+Assigned	Asignación	Attribuée
+Automatic	Automática	Automatique
+Card	Tarjeta	Carte
+Cards	Tarjetas	Cartes
+Change…	Cambiar…	Modifier…
+Connecting…	Conectando…	Connexion…
+DNS, separated by commas. Empty for that of the network.	DNS, separados por comas. Vacío para el de la red.	DNS, séparés par des virgules. Vide pour celui du réseau.
+Fixed	Fija	Fixe
+Forget	Olvidar	Oublier
+Gateway	Puerta de enlace	Passerelle
+It needs an account that Windows has to set up.	Necesita una cuenta que debe preparar Windows.	Il a besoin d'un compte que Windows doit configurer.
+Looking for networks…	Buscando redes…	Recherche de réseaux…
+Mask and gateway	Máscara y puerta de enlace	Masque et passerelle
+Not connected	Sin conexión	Non connecté
+Password	Contraseña	Mot de passe
+Renew	Renovar	Renouveler
+The address is not right.	La dirección no es correcta.	L'adresse n'est pas correcte.
+The gateway is not right.	La puerta de enlace no es correcta.	La passerelle n'est pas correcte.
+The mask is not right.	La máscara no es correcta.	Le masque n'est pas correct.
+The password has at least 8 characters.	La contraseña tiene al menos 8 caracteres.	Le mot de passe comporte au moins 8 caractères.
+Turn it on in Settings > Privacy > Location.	Enciéndela en Configuración > Privacidad > Ubicación.	Activez-la dans Paramètres > Confidentialité > Localisation.
+Turn off	Desactivar	Désactiver
+Turn on	Activar	Activer
+Windows does not answer about it.	Windows no contesta sobre ella.	Windows ne répond pas à ce sujet.
+Windows hides the networks while location is off.	Windows esconde las redes con la ubicación apagada.	Windows masque les réseaux quand la localisation est désactivée.
+Without an address	Sin dirección	Sans adresse
+Clear all	Borrar todo	Tout effacer
+Do not disturb: they only arrive here.	No molestar: solo llegan aquí.	Ne pas déranger : elles n'arrivent qu'ici.
+Notifications	Notificaciones	Notifications
+Show all	Ver todas	Tout afficher
+Show less	Ver menos	Voir moins
+There is nothing new.	No hay nada nuevo.	Rien de nouveau.
+Windows does not let them be seen.	Windows no deja verlas.	Windows ne permet pas de les afficher.
+yesterday	ayer	hier
+ (plugged in)	 (conectada)	(branché)
+Internet access	Acceso a Internet	Accès à Internet
+No Internet	Sin Internet	Pas d'Internet
+Volume	Volumen	Volume
+Volume: muted	Volumen: silenciado	Volume : coupé
+Quit Velora	Salir de Velora	Quitter Velora
+Switch to Velora\tCtrl+Alt+Shift+V	Cambiar a Velora\tCtrl+Alt+Mayús+V	Passer à Velora\tCtrl+Alt+Maj+V
+Velora Desktop: click to switch back	Velora Desktop: clic para volver	Velora Desktop : clic pour revenir
+About This PC	Acerca de este PC	À propos de ce PC
+Clear Menu	Vaciar menú	Vider le menu
+Documents	Documentos	Documents
+Force Quit	Forzar cierre	Forcer à quitter
+Force quit {}?	¿Forzar el cierre de {}?	Forcer la fermeture de {} ?
+Lock Screen	Bloquear pantalla	Verrouiller l'écran
+Log Out	Cerrar sesión	Se déconnecter
+Log Out {}…	Cerrar sesión de {}…	Se déconnecter de {}…
+Log out now?	¿Cerrar la sesión ahora?	Fermer la session maintenant ?
+Programs with unsaved work will ask you before closing.	Los programas con trabajo sin guardar te preguntarán antes de cerrarse.	Les programmes avec un travail non enregistré vous demanderont confirmation avant de se fermer.
+Recent Items	Elementos recientes	Éléments récents
+Restart	Reiniciar	Redémarrer
+Restart this PC?	¿Reiniciar este PC?	Redémarrer ce PC ?
+Restart…	Reiniciar…	Redémarrer…
+Shut Down	Apagar	Arrêter
+Shut Down…	Apagar…	Arrêter…
+Shut down this PC?	¿Apagar este PC?	Arrêter ce PC ?
+Sleep	Suspender	Veille
+Store…	Store…	Store…
+System Settings…	Configuración del sistema…	Paramètres système…
+Task Manager	Administrador de tareas	Gestionnaire des tâches
+You will lose any unsaved changes.	Perderás los cambios que no hayas guardado.	Les modifications non enregistrées seront perdues.
+Accept and continue	Aceptar y continuar	Accepter et continuer
+Do not accept	No aceptar	Ne pas accepter
+I have read the terms of use and I accept them	He leído las condiciones de uso y las acepto	J'ai lu les conditions d'utilisation et je les accepte
+Only to diagnose the failure, and deleted when it is no longer needed. Without it, Velora asks each time.	Solo para diagnosticar el fallo, y se borra cuando ya no hace falta. Si no, Velora pregunta cada vez.	Seulement pour diagnostiquer la panne, et supprimé dès qu'il n'est plus utile. Sinon, Velora demande à chaque fois.
+Send a report on its own when something fails	Enviar un informe automáticamente cuando algo falle	Envoyer automatiquement un rapport quand quelque chose échoue
+Terms of use	Condiciones de uso	Conditions d'utilisation
+Velora has not changed anything yet. It begins once you accept them.	Velora todavía no ha cambiado nada. Empezará cuando las aceptes. El texto está en inglés.	Velora n'a encore rien modifié. Il commencera une fois que vous les aurez acceptées. Le texte est en anglais.
+Abu Dhabi	Abu Dabi	Abou Dabi
+Accra	Acra	Accra
+Addis Ababa	Adís Abeba	Addis-Abeba
+Algiers	Argel	Alger
+Amsterdam	Ámsterdam	Amsterdam
+Anchorage	Anchorage	Anchorage
+Ankara	Ankara	Ankara
+Asunción	Asunción	Asunción
+Athens	Atenas	Athènes
+Atlanta	Atlanta	Atlanta
+Auckland	Auckland	Auckland
+Baghdad	Bagdad	Bagdad
+Bangkok	Bangkok	Bangkok
+Barcelona	Barcelona	Barcelone
+Beijing	Pekín	Pékin
+Beirut	Beirut	Beyrouth
+Belgrade	Belgrado	Belgrade
+Berlin	Berlín	Berlin
+Bogotá	Bogotá	Bogota
+Boston	Boston	Boston
+Brasília	Brasilia	Brasília
+Brisbane	Brisbane	Brisbane
+Brussels	Bruselas	Bruxelles
+Bucharest	Bucarest	Bucarest
+Budapest	Budapest	Budapest
+Buenos Aires	Buenos Aires	Buenos Aires
+Cairo	El Cairo	Le Caire
+Calgary	Calgary	Calgary
+Cancún	Cancún	Cancún
+Cape Town	Ciudad del Cabo	Le Cap
+Caracas	Caracas	Caracas
+Casablanca	Casablanca	Casablanca
+Chicago	Chicago	Chicago
+Copenhagen	Copenhague	Copenhague
+Dallas	Dallas	Dallas
+Delhi	Delhi	Delhi
+Denver	Denver	Denver
+Dhaka	Daca	Dacca
+Doha	Doha	Doha
+Dubai	Dubái	Dubaï
+Dublin	Dublín	Dublin
+Edinburgh	Edimburgo	Édimbourg
+Frankfurt	Fráncfort	Francfort
+Geneva	Ginebra	Genève
+Guadalajara	Guadalajara	Guadalajara
+Guatemala City	Ciudad de Guatemala	Guatemala
+Guayaquil	Guayaquil	Guayaquil
+Halifax	Halifax	Halifax
+Hanoi	Hanói	Hanoï
+Havana	La Habana	La Havane
+Helsinki	Helsinki	Helsinki
+Hong Kong	Hong Kong	Hong Kong
+Honolulu	Honolulú	Honolulu
+Houston	Houston	Houston
+Istanbul	Estambul	Istanbul
+Jakarta	Yakarta	Djakarta
+Jerusalem	Jerusalén	Jérusalem
+Johannesburg	Johannesburgo	Johannesburg
+Karachi	Karachi	Karachi
+Kathmandu	Katmandú	Katmandou
+Kinshasa	Kinshasa	Kinshasa
+Kuala Lumpur	Kuala Lumpur	Kuala Lumpur
+Kyiv	Kiev	Kiev
+La Paz	La Paz	La Paz
+Lagos	Lagos	Lagos
+Las Palmas	Las Palmas de Gran Canaria	Las Palmas
+Las Vegas	Las Vegas	Las Vegas
+Lima	Lima	Lima
+Lisbon	Lisboa	Lisbonne
+London	Londres	Londres
+Los Angeles	Los Ángeles	Los Angeles
+Madrid	Madrid	Madrid
+Managua	Managua	Managua
+Manila	Manila	Manille
+Marrakesh	Marrakech	Marrakech
+Medellín	Medellín	Medellín
+Melbourne	Melbourne	Melbourne
+Mexico City	Ciudad de México	Mexico
+Miami	Miami	Miami
+Milan	Milán	Milan
+Monterrey	Monterrey	Monterrey
+Montevideo	Montevideo	Montevideo
+Montreal	Montreal	Montréal
+Moscow	Moscú	Moscou
+Mumbai	Bombay	Bombay
+Munich	Múnich	Munich
+Nairobi	Nairobi	Nairobi
+New York	Nueva York	New York
+Oslo	Oslo	Oslo
+Panama City	Ciudad de Panamá	Panama
+Paris	París	Paris
+Perth	Perth	Perth
+Philadelphia	Filadelfia	Philadelphie
+Phoenix	Phoenix	Phoenix
+Prague	Praga	Prague
+Quito	Quito	Quito
+Reykjavik	Reikiavik	Reykjavik
+Rio de Janeiro	Río de Janeiro	Rio de Janeiro
+Riyadh	Riad	Riyad
+Rome	Roma	Rome
+San Francisco	San Francisco	San Francisco
+San José	San José	San José
+San Juan	San Juan	San Juan
+San Pedro Sula	San Pedro Sula	San Pedro Sula
+San Salvador	San Salvador	San Salvador
+Santiago	Santiago de Chile	Santiago
+Santo Domingo	Santo Domingo	Saint-Domingue
+Seattle	Seattle	Seattle
+Seoul	Seúl	Séoul
+Seville	Sevilla	Séville
+Shanghai	Shanghái	Shanghai
+Singapore	Singapur	Singapour
+Sofia	Sofía	Sofia
+Stockholm	Estocolmo	Stockholm
+Sydney	Sídney	Sydney
+São Paulo	São Paulo	São Paulo
+Taipei	Taipéi	Taipei
+Tegucigalpa	Tegucigalpa	Tegucigalpa
+Tehran	Teherán	Téhéran
+Tel Aviv	Tel Aviv	Tel-Aviv
+Tijuana	Tijuana	Tijuana
+Tokyo	Tokio	Tokyo
+Toronto	Toronto	Toronto
+Tunis	Túnez	Tunis
+UTC	UTC	UTC
+Valencia	Valencia	Valence
+Vancouver	Vancouver	Vancouver
+Vienna	Viena	Vienne
+Warsaw	Varsovia	Varsovie
+Washington	Washington	Washington
+Zurich	Zúrich	Zurich
+Dock settings	Configuración del Dock	Paramètres du Dock
+Empty Recycle Bin	Vaciar papelera de reciclaje	Vider la Corbeille
+Hide when a window covers it	Ocultar cuando una ventana lo tape	Masquer quand une fenêtre le recouvre
+Keep in Dock	Mantener en el Dock	Garder dans le Dock
+New window	Nueva ventana	Nouvelle fenêtre
+Open file location	Abrir ubicación del archivo	Ouvrir l'emplacement du fichier
+Open in Files	Abrir en Files	Ouvrir dans Files
+Quit {}	Salir de {}	Quitter {}
+Recycle Bin	Papelera de reciclaje	Corbeille
+Remove from Dock	Quitar del Dock	Retirer du Dock
+Windows File Explorer	Explorador de archivos de Windows	Explorateur de fichiers Windows
+This folder is empty.	Esta carpeta está vacía.	Ce dossier est vide.
+Home	Inicio	Accueil
+Search	Buscar	Rechercher
+Back	Atrás	Précédent
+Date modified	Fecha de modificación	Date de modification
+Folders above	Carpetas de arriba	Dossiers parents
+Forward	Adelante	Suivant
+Location	Ubicación	Emplacement
+Name	Nombre	Nom
+New tab	Pestaña nueva	Nouvel onglet
+No items match your search.	Ningún elemento coincide con la búsqueda.	Aucun élément ne correspond à votre recherche.
+Size	Tamaño	Taille
+Type	Tipo	Type
+Up one folder	Subir una carpeta	Dossier parent
+Working on it…	En proceso…	Traitement en cours…
+item	elemento	élément
+items	elementos	éléments
+{} free of {}	{} libres de {}	{} libres sur {}
+{} selected	{} seleccionado	{} sélectionné
+{} selected	{} seleccionados	{} sélectionnés
+Devices and drives	Dispositivos y unidades	Périphériques et lecteurs
+Quick access	Acceso rápido	Accès rapide
+Recent	Recientes	Récents
+Ascending	Ascendente	Croissant
+Copy path	Copiar ruta	Copier le chemin
+Descending	Descendente	Décroissant
+Details	Detalles	Détails
+Empty Recycle Bin	Vaciar papelera	Vider la Corbeille
+Extra large icons	Iconos muy grandes	Très grandes icônes
+Folder	Carpeta	Dossier
+New	Nuevo	Nouveau
+New folder	Nueva carpeta	Nouveau dossier
+New text document	Nuevo documento de texto	Nouveau document texte
+Open in Windows File Explorer	Abrir en el Explorador de Windows	Ouvrir dans l'Explorateur de fichiers Windows
+Open in new tab	Abrir en una pestaña nueva	Ouvrir dans un nouvel onglet
+Open in new window	Abrir en una ventana nueva	Ouvrir dans une nouvelle fenêtre
+Pin to the sidebar	Anclar al menú lateral	Épingler au menu latéral
+Properties	Propiedades	Propriétés
+Select all	Seleccionar todo	Tout sélectionner
+Sort	Ordenar	Trier
+Sort by	Ordenar por	Trier par
+Text document	Documento de texto	Document texte
+Unpin from the sidebar	Desanclar del menú lateral	Détacher du menu latéral
+It closed without answering.	Se cerró sin contestar.	Elle s'est fermée sans répondre.
+it is not installed.	no está instalado.	n'est pas installé.
+Something in Windows did not let the installer open.	Algo en Windows no dejó abrirse al instalador.	Un élément de Windows n'a pas permis d'ouvrir le programme d'installation.
+Velora could not be installed	No se pudo instalar Velora	Impossible d'installer Velora
+Velora needs Windows 11, or an up to date Windows 10.	Velora necesita Windows 11, o Windows 10 actualizado.	Velora nécessite Windows 11, ou Windows 10 à jour.
+Activity	Actividad	Activité
+All	Todos	Tous
+Available	Disponible	Disponible
+Base speed	Velocidad base	Vitesse de base
+Committed	Confirmada	Validée
+Compressed	Comprimida	Compressée
+Computing	Cálculo	Calcul
+Copying	Copias	Copies
+Cores	Núcleos	Cœurs
+Disk	Disco	Disque
+Each core	Por núcleo	Par cœur
+Fan	Ventilador	Ventilateur
+Free	Libre	Libre
+GPU memory	Mem. GPU	Mém. GPU
+Group by application	Agrupar por aplicación	Grouper par application
+Handles	Identificadores	Handles
+In use	En uso	Utilisée
+Kept by the system	Del sistema	Réservée au système
+Kept in case	Guardada por si acaso	Conservée au cas où
+Kind	Tipo	Type
+L3 cache	Caché L3	Cache L3
+Memory speed	Velocidad de la memoria	Vitesse de la mémoire
+Mine	Míos	Les miens
+Nothing matches.	Nada coincide.	Rien ne correspond.
+On for	Encendido	Actif depuis
+Playing video	Ver vídeo	Lecture vidéo
+Power	Consumo	Consommation
+Processes	Procesos	Processus
+Read and written	Lectura y escritura	Lecture et écriture
+Reading	Lectura	Lecture
+Recording video	Grabar vídeo	Enregistrement vidéo
+Shared memory	Memoria compartida	Mémoire partagée
+Slots used	Ranuras usadas	Emplacements utilisés
+Speed	Velocidad	Vitesse
+Summary	Resumen	Résumé
+Temperature	Temperatura	Température
+Temperatures	Temperaturas	Températures
+The temperature comes from {}.	La temperatura viene de {}.	La température provient de {}.
+There is no graphics card to look at.	No hay ninguna tarjeta gráfica que mirar.	Il n'y a aucune carte graphique à afficher.
+Threads	Hilos	Threads
+Use	Uso	Utilisation
+Using the most	Lo que más consume	Les plus gourmands
+Whole	Total	Total
+Windows does not give it	Windows no la da	Windows ne la fournit pas
+Windows does not give the temperature of this processor. With HWiNFO (shared memory) or Core Temp open, it shows here.	Windows no da la temperatura de este procesador. Con HWiNFO (memoria compartida) o Core Temp abierto, aparece aquí.	Windows ne fournit pas la température de ce processeur. Avec HWiNFO (mémoire partagée) ou Core Temp ouvert, elle s'affiche ici.
+Writing	Escritura	Écriture
+Your modules are made for {} MHz and run at {}. It is turned on in the BIOS, as XMP or DOCP.	Tus módulos son de {} MHz y van a {}. Se activa en la BIOS, con el nombre de XMP o DOCP.	Vos modules sont prévus pour {} MHz et fonctionnent à {}. Cela s'active dans le BIOS, sous le nom XMP ou DOCP.
+threads	hilos	threads
+Compressed memory	Memoria comprimida	Mémoire compressée
+System	Sistema	Système
+Continue	Continuar	Continuer
+Copy its details	Copiar sus datos	Copier ses données
+Everything at a glance	Todo de un vistazo	Tout en un coup d'œil
+Find a process	Buscar un proceso	Rechercher un processus
+Find out what it is	Averiguar qué es	Savoir ce que c'est
+Force it	Forzar cierre	Forcer la fermeture
+Force it and all it started	Forzar el cierre de todo lo que abrió	Forcer la fermeture de tout ce qu'il a lancé
+Force to close	Forzar cierre	Forcer la fermeture
+Force {} to close?	¿Forzar el cierre de {}?	Forcer la fermeture de {} ?
+It is {} process.	Es {} proceso.	C'est {} processus.
+It is {} processes.	Son {} procesos.	Ce sont {} processus.
+Monitor	Monitor	Monitor
+Open file location	Abrir la ubicación del archivo	Ouvrir l'emplacement du fichier
+What is not saved will be lost.	Se perderá lo que no esté guardado.	Ce qui n'est pas enregistré sera perdu.
+Windows can close it as an administrator, once you allow it.	Windows puede cerrarlo como administrador, si se lo permites.	Windows peut le fermer en tant qu'administrateur, si vous l'autorisez.
+{} has more rights than you	{} tiene más permisos que tú	{} a plus de droits que vous
+# Welcome to Notes\n\nThe first line is the title. Everything is saved as you write.\n\n## Try it\n\n- [x] Open Notes\n- [ ] Write `[]` and a space for a list like this one\n- [ ] Write #something to give a note a tag\n- [ ] Paste a picture, or drop a file here\n- [ ] Write 12*3= and see what happens\n\n> The Aa button has titles, lists, quotes and the highlighter.	# Te damos la bienvenida a Notes\n\nLa primera línea es el título. Todo se guarda mientras escribes.\n\n## Pruébalo\n\n- [x] Abrir Notes\n- [ ] Escribir `[]` y un espacio para una lista como esta\n- [ ] Escribir #algo para ponerle una etiqueta a una nota\n- [ ] Pegar una imagen o soltar aquí un archivo\n- [ ] Escribir 12*3= y ver qué pasa\n\n> El botón Aa tiene títulos, listas, citas y el resaltador.	# Bienvenue dans Notes\n\nLa première ligne est le titre. Tout est enregistré au fur et à mesure que vous écrivez.\n\n## Essayez\n\n- [x] Ouvrir Notes\n- [ ] Écrivez `[]` puis un espace pour une liste comme celle-ci\n- [ ] Écrivez #quelque-chose pour donner une étiquette à une note\n- [ ] Collez une image ou déposez un fichier ici\n- [ ] Écrivez 12*3= et voyez ce qui se passe\n\n> Le bouton Aa propose les titres, les listes, les citations et le surligneur.
+A note…	Una nota…	Une note…
+A password for your locked notes	Una contraseña para tus notas bloqueadas	Un mot de passe pour vos notes verrouillées
+Accept	Aceptar	Accepter
+Address of the link	Dirección del enlace	Adresse du lien
+All notes	Todas las notas	Toutes les notes
+As a list	Como lista	En liste
+As pages	Como páginas	En pages
+Block quote	Cita	Citation
+Body	Cuerpo	Corps de texte
+Bulleted list	Lista con viñetas	Liste à puces
+By their title	Por título	Par titre
+By when they changed	Por fecha de cambio	Par date de modification
+By when they were written	Por fecha de creación	Par date de création
+Checklist	Lista de tareas	Liste de tâches
+Choose a note, or write a new one.	Elige una nota o escribe una nueva.	Choisissez une note ou écrivez-en une nouvelle.
+Close the locked notes	Cerrar las notas bloqueadas	Fermer les notes verrouillées
+Column at the left	Columna a la izquierda	Colonne à gauche
+Column at the right	Columna a la derecha	Colonne à droite
+Copy the link	Copiar el enlace	Copier le lien
+Cut	Cortar	Couper
+Dashed list	Lista con guiones	Liste à tirets
+Delete	Eliminar	Supprimer
+Delete all these notes for ever?	¿Eliminar todas estas notas para siempre?	Supprimer définitivement toutes ces notes ?
+Delete for ever	Eliminar para siempre	Supprimer définitivement
+Delete the column	Eliminar la columna	Supprimer la colonne
+Delete the folder “{}”?	¿Eliminar la carpeta «{}»?	Supprimer le dossier « {} » ?
+Delete the row	Eliminar la fila	Supprimer la ligne
+Delete this note for ever?	¿Eliminar esta nota para siempre?	Supprimer définitivement cette note ?
+Duplicate	Duplicar	Dupliquer
+Empty it	Vaciar	Vider
+Export as	Exportar como	Exporter en
+Find in the note	Buscar en la nota	Rechercher dans la note
+Folders	Carpetas	Dossiers
+Format	Formato	Format
+Heading	Encabezado	Titre
+Highlight	Resaltar	Surligner
+Hint, if you want one	Pista, si quieres	Indice, si vous voulez
+Hint:	Pista:	Indice :
+In groups by date	Agrupar por fecha	Grouper par date
+It cannot be recovered afterwards.	Después no se podrá recuperar.	Elle ne pourra plus être restaurée ensuite.
+It could not be exported	No se pudo exportar	Impossible d'exporter
+It is not there	No está	Introuvable
+It is the same for all. If you forget it, nobody can open them.	Es la misma para todas. Si la olvidas, nadie podrá abrirlas.	C'est le même pour toutes. Si vous l'oubliez, personne ne pourra les ouvrir.
+It may be among those recently deleted.	Puede que esté entre las eliminadas recientemente.	Elle se trouve peut-être parmi les notes supprimées récemment.
+It needs at least four characters.	Necesita al menos cuatro caracteres.	Il faut au moins quatre caractères.
+Its notes go with those recently deleted, where they stay for 30 days.	Sus notas pasan a las eliminadas recientemente, donde se quedan 30 días.	Ses notes passent dans les notes supprimées récemment, où elles restent 30 jours.
+Large	Grande	Grande
+Link to a note	Enlazar con una nota	Lier à une note
+Link…	Enlace…	Lien…
+Lock	Bloquear	Verrouiller
+Lock with a password	Bloquear con contraseña	Verrouiller avec un mot de passe
+Locked	Bloqueada	Verrouillée
+Locked notes only have text	Las notas bloqueadas solo llevan texto	Les notes verrouillées ne contiennent que du texte
+Markdown	md	md
+Medium	Mediana	Moyenne
+Microsoft Edge is needed to make a PDF.	Hace falta Microsoft Edge para crear un PDF.	Microsoft Edge est nécessaire pour créer un PDF.
+Mint	Menta	Menthe
+Monospaced	Monoespaciado	Chasse fixe
+More	Más	Plus
+Move those done to the end	Mover las hechas al final	Déplacer les terminées à la fin
+Move to	Mover a	Déplacer vers
+New folder	Carpeta nueva	Nouveau dossier
+New folder inside	Nueva carpeta dentro	Nouveau dossier dans
+New note	Nota nueva	Nouvelle note
+Next	Siguiente	Suivant
+No additional text	Sin texto adicional	Aucun texte supplémentaire
+None	Ninguno	Aucune
+Note	Nota	Note
+Notes	Notas	Notes
+Nothing was found.	No se encontró nada.	Aucun résultat.
+Numbered list	Lista numerada	Liste numérotée
+Open the link	Abrir el enlace	Ouvrir le lien
+Order	Orden	Ordre
+PDF	pdf	pdf
+Paste without format	Pegar sin formato	Coller sans mise en forme
+Picture or file	Imagen o archivo	Image ou fichier
+Pictures and files would be left where anybody can open them.	Las imágenes y los archivos quedarían donde cualquiera puede abrirlos.	Les images et les fichiers resteraient accessibles à tous.
+Pin	Fijar	Épingler
+Pinned	Fijadas	Épinglées
+Previous	Anterior	Précédent
+Previous 30 days	30 días anteriores	30 jours précédents
+Previous 7 days	7 días anteriores	7 jours précédents
+Recently deleted	Eliminadas recientemente	Supprimées récemment
+Recover	Recuperar	Restaurer
+Rename	Cambiar nombre	Renommer
+Replace all	Reemplazar todo	Tout remplacer
+Replace with	Reemplazar por	Remplacer par
+Row above	Fila encima	Ligne au-dessus
+Row below	Fila debajo	Ligne en dessous
+Save as…	Guardar como…	Enregistrer sous…
+Search	Búsqueda	Recherche
+Show in its folder	Mostrar en su carpeta	Afficher dans son dossier
+Small	Pequeña	Petite
+Strikethrough	Tachado	Barré
+Subheading	Subtítulo	Sous-titre
+Table	Tabla	Tableau
+Tags	Etiquetas	Étiquettes
+Take it out	Sacarla	La sortir
+Take the link out	Quitar el enlace	Retirer le lien
+Take the lock out	Quitar el bloqueo	Retirer le verrou
+Take the lock out of this one	Quitar el bloqueo de esta	Retirer le verrou de celle-ci
+That is not the password.	Esa no es la contraseña.	Ce n'est pas le mot de passe.
+That note is not there any more	Esa nota ya no está	Cette note n'existe plus
+The same again	Otra vez la misma	Encore le même
+There are no notes here.	Aquí no hay notas.	Il n'y a aucune note ici.
+They are not the same.	No son iguales.	Ils ne sont pas identiques.
+They cannot be recovered afterwards.	Después no se podrán recuperar.	Elles ne pourront plus être restaurées ensuite.
+This note is locked	Esta nota está bloqueada	Cette note est verrouillée
+Title	Título	Titre
+Turn into text	Convertir en texto	Convertir en texte
+Underline	Subrayado	Souligné
+Unpin	Dejar de fijar	Désépingler
+Web page	Página web	Page web
+{} day left	Queda {} día	Il reste {} jour
+{} days left	Quedan {} días	Il reste {} jours
+Author	Autor	Auteur
+Auto levels	Niveles automáticos	Niveaux automatiques
+Changed	Modificado	Modifié le
+Colour inside	Color de relleno	Couleur de remplissage
+Colour of lines	Color de las líneas	Couleur des traits
+Colour of the highlighter	Color del resaltador	Couleur du surligneur
+Copy the address	Copiar la dirección	Copier l'adresse
+Create a signature…	Crear una firma…	Créer une signature…
+Created	Creado	Créé le
+Dashed	Discontinua	Pointillé
+Drop a PDF or some pictures here	Suelta aquí un PDF o unas imágenes	Déposez ici un PDF ou des images
+Edited	Editado	Modifié
+Find	Buscar	Rechercher
+Go	Ir	Aller
+How text is written	Cómo se escribe el texto	Style du texte
+Keywords	Palabras clave	Mots-clés
+Looking…	Buscando…	Recherche…
+Made with	Creado con	Créé avec
+Only for pictures	Solo para imágenes	Seulement pour les images
+Opacity	Opacidad	Opacité
+Open…	Abrir…	Ouvrir…
+PDF made by	PDF hecho por	PDF créé par
+Page {}	Página {}	Page {}
+Page {} of {}	Página {} de {}	Page {} sur {}
+Pages	Páginas	Pages
+Picture {} of {}	Imagen {} de {}	Image {} sur {}
+Press on a colour and drag to take more of what looks like it	Pulsa sobre un color y arrastra para abarcar más parecidos	Cliquez sur une couleur puis faites glisser pour inclure des teintes proches
+Reset all	Restablecer todo	Tout réinitialiser
+Search the web	Buscar en la web	Rechercher sur le web
+Shapes	Formas	Formes
+Sign	Firmar	Signer
+Subject	Asunto	Objet
+Thickness of lines	Grosor de las líneas	Épaisseur des traits
+What the side bar shows	Qué muestra la barra lateral	Ce qu'affiche la barre latérale
+What you highlight and the notes you write will be here.	Aquí estará lo que resaltes y las notas que escribas.	Ce que vous surlignez et les notes que vous écrivez apparaîtront ici.
+page {}	página {}	page {}
+result	resultado	résultat
+results	resultados	résultats
+the colour	el color	la couleur
+{} puts a bookmark on the page that is seen.	{} pone un marcador en la página que se ve.	{} place un marque-page sur la page affichée.
+Adjust	Ajustar	Ajuster
+Adjust size	Ajustar tamaño	Ajuster la taille
+All the pages	Todas las páginas	Toutes les pages
+Clear	Borrar	Effacer
+Do not save	No guardar	Ne pas enregistrer
+Done	Listo	Terminé
+Draw your signature	Dibuja tu firma	Dessinez votre signature
+Export	Exportar	Exporter
+Export…	Exportar…	Exporter…
+From 1 to 16384 pixels on each side.	De 1 a 16384 píxeles por cada lado.	De 1 à 16384 pixels de chaque côté.
+Go to page	Ir a la página	Aller à la page
+Height	Alto	Hauteur
+If you do not save them, they will be lost.	Si no los guardas, se perderán.	Si vous ne les enregistrez pas, elles seront perdues.
+In percentage	En porcentaje	En pourcentage
+Keep the proportions	Mantener las proporciones	Conserver les proportions
+Now:	Ahora:	Actuelle :
+OK	Aceptar	OK
+Resolution	Resolución	Résolution
+Save the changes?	¿Guardar los cambios?	Enregistrer les modifications ?
+That is not it.	No es esa.	Ce n'est pas le bon.
+That size cannot be	Ese tamaño no es posible	Cette taille n'est pas possible
+This document has a password	Este documento tiene contraseña	Ce document est protégé par un mot de passe
+What is written on the pages can still be changed later.	Lo que está escrito en las páginas se podrá cambiar después.	Ce qui est écrit sur les pages pourra encore être modifié plus tard.
+Width	Ancho	Largeur
+pixels	píxeles	pixels
+the size	el tamaño	la taille
+Allowed	Permitido	Autorisé
+Changing it	Cambiarlo	Modification
+Copying	Copiar	Copie
+Document	Documento	Document
+Exporting…	Exportando…	Exportation…
+Hide it for good?	¿Ocultarlo para siempre?	Le masquer définitivement ?
+If you save your changes, the signature will not be valid any more. You can save a copy instead.	Si guardas los cambios, la firma dejará de ser válida. También puedes guardar una copia.	Si vous enregistrez vos modifications, la signature ne sera plus valide. Vous pouvez plutôt enregistrer une copie.
+It cannot be copied	No se puede copiar	Impossible de copier
+It could not be copied	No se pudo copiar	Impossible de copier
+It could not be inserted	No se pudo insertar	Impossible d'insérer
+It could not be printed	No se pudo imprimir	Impossible d'imprimer
+It could not be saved	No se pudo guardar	Impossible d'enregistrer
+It has a password.	Tiene contraseña.	Protégé par un mot de passe.
+It has one	Tiene	Il en a une
+It is not a PDF, or it is damaged.	No es un PDF o está dañado.	Ce n'est pas un PDF, ou il est endommagé.
+It is signed. Saving changes will break the signature.	Está firmado. Si guardas cambios, la firma dejará de valer.	Il est signé. L'enregistrement des modifications rendra la signature invalide.
+None	Ninguna	Aucune
+Not allowed	No permitido	Non autorisé
+PDFs and pictures	PDF e imágenes	PDF et images
+Pictures	Imágenes	Images
+Printing…	Imprimiendo…	Impression…
+Save anyway	Guardar igualmente	Enregistrer quand même
+Signature	Firma	Signature
+Size of this page	Tamaño de esta página	Taille de cette page
+The PDF engine is missing: velora-pdfium.dll.	Falta el motor de PDF: velora-pdfium.dll.	Le moteur PDF est absent : velora-pdfium.dll.
+The pages with something hidden will be saved as pictures. What is below cannot be recovered, not even here, and the rest of their text cannot be selected.	Las páginas con algo oculto se guardarán como imágenes. Lo que hay debajo no se podrá recuperar y el resto de su texto no se podrá seleccionar.	Les pages qui contiennent du contenu masqué seront enregistrées sous forme d'images. Ce qui se trouve dessous ne pourra pas être récupéré, pas même ici, et le reste de leur texte ne pourra pas être sélectionné.
+This document is signed	Este documento está firmado	Ce document est signé
+Where	Ubicación	Emplacement
+Whoever made this document does not allow it.	Quien hizo este documento no lo permite.	La personne qui a créé ce document ne l'autorise pas.
+page	página	page
+pages	páginas	pages
+the cut	el corte	la coupe
+the insertion	la inserción	l'insertion
+It has a password	Tiene contraseña	Protégé par un mot de passe
+Open with {}	Abrir con {}	Ouvrir avec {}
+Hexagon	Hexágono	Hexagone
+Highlight	Resaltado	Surlignage
+Oval	Óvalo	Ovale
+Rectangle	Rectángulo	Rectangle
+Redaction	Censura	Caviardage
+Rounded rectangle	Rectángulo redondeado	Rectangle arrondi
+Sketch	Dibujo	Croquis
+Speech bubble	Bocadillo	Bulle de dialogue
+Star	Estrella	Étoile
+Actual size	Tamaño real	Taille réelle
+Adjust colour	Ajustar color	Ajuster les couleurs
+Adjust size…	Ajustar tamaño…	Redimensionner…
+Bookmark this page	Poner un marcador	Ajouter un signet à cette page
+Bookmarks	Marcadores	Signets
+Contact sheet	Hoja de contactos	Planche-contact
+Continuous	Desplazamiento continuo	Défilement continu
+Copy the file	Copiar el archivo	Copier le fichier
+Crop	Recortar	Recadrer
+Find next	Buscar siguiente	Rechercher le suivant
+Find previous	Buscar anterior	Rechercher le précédent
+First page	Primera página	Première page
+Fit in the window	Ajustar a la ventana	Ajuster à la fenêtre
+Fit the width	Ajustar al ancho	Ajuster à la largeur
+Flip horizontally	Voltear en horizontal	Retourner horizontalement
+Flip vertically	Voltear en vertical	Retourner verticalement
+Full screen	Pantalla completa	Plein écran
+Go to page…	Ir a la página…	Aller à la page…
+Hide the side bar	Ocultar la barra lateral	Masquer la barre latérale
+Highlight the text	Resaltar el texto	Surligner le texte
+Highlighter	Resaltador	Surligneur
+Highlights and notes	Resaltados y notas	Surlignages et notes
+Insert a blank page	Insertar una página en blanco	Insérer une page vierge
+Insert pages from a file…	Insertar páginas de un archivo…	Insérer des pages d'un fichier…
+Inspector	Información	Inspecteur
+Last page	Última página	Dernière page
+Magnifier	Lupa	Loupe
+Make a colour see-through	Hacer transparente un color	Rendre une couleur transparente
+Markup tools	Herramientas de marcación	Outils d'annotation
+Move to the Recycle Bin	Mover a la papelera	Déplacer vers la Corbeille
+Next page	Página siguiente	Page suivante
+Next picture	Imagen siguiente	Image suivante
+Open with	Abrir con	Ouvrir avec
+Preview settings	Ajustes de Preview	Réglages de Preview
+Previous page	Página anterior	Page précédente
+Previous picture	Imagen anterior	Image précédente
+Print…	Imprimir…	Imprimer…
+Redact: hide for good	Censurar: ocultar para siempre	Caviarder : masquer définitivement
+Rotate left	Girar a la izquierda	Pivoter vers la gauche
+Rotate right	Girar a la derecha	Pivoter vers la droite
+Save these pages in another PDF…	Guardar estas páginas en otro PDF…	Enregistrer ces pages dans un autre PDF…
+Select an area	Seleccionar una zona	Sélectionner une zone
+Select text	Seleccionar texto	Sélectionner du texte
+Show in Files	Mostrar en Files	Afficher dans Files
+Side bar	Barra lateral	Barre latérale
+Single page	Una página	Une page
+Sketch	Dibujar	Dessiner
+Slideshow	Presentación	Diaporama
+Strike the text through	Tachar el texto	Barrer le texte
+Table of contents	Índice	Table des matières
+Two pages	Dos páginas	Deux pages
+Underline the text	Subrayar el texto	Souligner le texte
+What was found	Lo encontrado	Résultats trouvés
+Zoom in	Acercar	Zoom avant
+Zoom out	Alejar	Zoom arrière
+Zoom to the selection	Ampliar la selección	Agrandir la sélection
+The picture is too large to be changed: at most, 16384 pixels on a side.	La imagen es demasiado grande para cambiarla: como mucho, 16384 píxeles de lado.	L'image est trop grande pour être modifiée : 16384 pixels de côté au maximum.
+The printer does not answer.	La impresora no responde.	L'imprimante ne répond pas.
+The printer stopped.	La impresora se ha detenido.	L'imprimante s'est arrêtée.
+The file is damaged.	El archivo está dañado.	Le fichier est endommagé.
+Windows needs an extension from its store to open this kind of picture.	Windows necesita una extensión de su tienda para abrir este tipo de imagen.	Windows a besoin d'une extension de son Store pour ouvrir ce type d'image.
+Highlights	Luces	Hautes lumières
+Saturation	Saturación	Saturation
+Sepia	Sepia	Sépia
+Shadows	Sombras	Ombres
+Sharpness	Nitidez	Netteté
+Tint	Matiz	Teinte
+Preview	Preview	Preview
+the crop	el recorte	le recadrage
+the deletion	la eliminación	la suppression
+the erasing	el borrado	l'effacement
+the flip	el volteo	le retournement
+the move	el movimiento	le déplacement
+the style	el estilo	le style
+the turn	el giro	la rotation
+the typing	lo escrito	la saisie
+Creativity	Creatividad	Créativité
+Development	Desarrollo	Développement
+Entertainment	Entretenimiento	Divertissement
+Games	Juegos	Jeux
+Other	Otras	Autres
+Productivity	Productividad	Productivité
+Social	Social	Social
+Utilities	Utilidades	Utilitaires
+All	Todas	Toutes
+Archives	Comprimidos	Archives
+Ask {}, or give it the task	Preguntar o encargar a {}	Demander à {} ou lui confier une tâche
+Audio	Audio	Audio
+Best match	Mejor resultado	Meilleur résultat
+Code	Código	Code
+Earlier	Anteriores	Plus anciennes
+Enter to copy	Intro para copiar	Entrée pour copier
+Files and folders	Archivos y carpetas	Fichiers et dossiers
+It could not finish	No pudo terminar	Impossible de terminer
+It needs your permission	Necesita tu permiso	Il a besoin de votre autorisation
+It needs your permission:	Necesita tu permiso:	Il a besoin de votre autorisation :
+Other	Otros	Autres
+Programs	Programas	Programmes
+Result	Resultado	Résultat
+Search the web for “{}”	Buscar «{}» en la web	Rechercher « {} » sur le web
+Shift+Enter: leave it working and go on	Mayús+Intro: dejarla trabajando y seguir	Maj+Enter : la laisser travailler et continuer
+Stopped	Detenida	Arrêtée
+Suggested	Sugeridas	Suggérées
+Tasks	Tareas	Tâches
+Thinking…	Pensando…	Réflexion…
+Videos	Vídeos	Vidéos
+{} ago	hace {}	il y a {}
+Allow in this conversation	Permitir en esta conversación	Autoriser dans cette conversation
+Could not:	No pudo:	N'a pas pu :
+Do not allow	No permitir	Ne pas autoriser
+Edited	Modificó	A modifié
+Editing	Modificando	Modification en cours
+It could not finish.	No pudo terminar.	Impossible de terminer.
+Looked for	Buscó	A cherché
+Looked up:	Consultó en la web:	A consulté sur le web :
+Looking for	Buscando	Recherche de
+Looking up:	Consultando en la web:	Consultation sur le web :
+Not allowed:	No permitido:	Non autorisé :
+Ran:	Ejecutó:	A exécuté :
+Read	Leyó	A lu
+Reading	Leyendo	Lecture en cours
+Running:	Ejecutando:	Exécution :
+Stopped	Detenido	Arrêté
+Used	Usó	A utilisé
+Using	Usando	Utilisation de
+With another agent:	Con otro agente:	Avec un autre agent :
+step	paso	étape
+steps	pasos	étapes
+{} wants help from another agent	{} quiere ayuda de otro agente	{} demande l'aide d'un autre agent
+{} wants to change a file	{} quiere modificar un archivo	{} veut modifier un fichier
+{} wants to look something up on the web	{} quiere consultar la web	{} veut consulter le web
+{} wants to read	{} quiere leer	{} veut lire
+{} wants to run a command	{} quiere ejecutar un comando	{} veut exécuter une commande
+{} wants to search	{} quiere buscar	{} veut rechercher
+{} wants to use a tool	{} quiere usar una herramienta	{} veut utiliser un outil
+All	Todo	Tout
+Another folder…	Otra carpeta…	Un autre dossier…
+As it is set	El que tenga puesto	Tel que défini
+Ask {} or give it a task	Pregunta o encarga algo a {}	Demandez à {} ou confiez-lui une tâche
+By category	Por categoría	Par catégorie
+By name	Por nombre	Par nom
+Category	Categoría	Catégorie
+Effort	Esfuerzo	Effort
+Failed	Falló	Échec
+Greatest	Máximo	Maximum
+Grid	Cuadrícula	Grille
+High	Alto	Élevé
+Its model	Su modelo	Son modèle
+List	Lista	Liste
+Low	Bajo	Faible
+Medium	Medio	Moyen
+Model	Modelo	Modèle
+No agent is installed	No hay ningún agente instalado	Aucun agent n'est installé
+Only asks for administrator	Solo pregunta si es de administrador	Demande seulement si l'administrateur est requis
+Reading your files for the first time…	Leyendo tus archivos por primera vez…	Lecture de vos fichiers pour la première fois…
+Ready	Lista	Prêt
+Remove from the list	Quitar de la lista	Retirer de la liste
+Run as administrator	Ejecutar como administrador	Exécuter en tant qu'administrateur
+Search applications	Buscar aplicaciones	Rechercher des applications
+Search files and folders	Buscar archivos y carpetas	Rechercher des fichiers et des dossiers
+Settings…	Configuración…	Paramètres…
+Stop	Detener	Arrêter
+Switch	Cambiar	Basculer
+Tell {} more	Dile algo más a {}	Dites-en davantage à {}
+The one it has set	El que tenga puesto	Celui qui est défini
+Very high	Muy alto	Très élevé
+Waiting for you	Te espera	En attente de vous
+Without asking	Sin preguntar	Sans demander
+Working	Trabajando	En cours
+You can switch now and come back with Ctrl+Alt+Shift+V.	Puedes cambiar ahora y volver con Ctrl+Alt+Mayús+V.	Vous pouvez basculer maintenant et revenir avec Ctrl+Alt+Maj+V.
+{} needs the Windows desktop	{} necesita el escritorio de Windows	{} a besoin du bureau Windows
+Advanced	Avanzado	Avancé
+My own	A mi manera	Personnalisé
+Simple	Simple	Simple
+Windows has its transparency effects off, so nothing is transparent.	Windows tiene apagados los efectos de transparencia, así que nada se verá transparente.	Windows a désactivé les effets de transparence, donc rien ne sera transparent.
+A bar at the top, a Dock at the bottom, and everything else a key away.	Una barra arriba, un Dock abajo y lo demás a una tecla.	Une barre en haut, un Dock en bas, et le reste à portée de touche.
+All your windows and desktops. Drag a window onto one of the desktops to send it there.	Todas tus ventanas y escritorios. Arrastra una ventana a uno de los escritorios para enviarla allí.	Toutes vos fenêtres et tous vos bureaux. Faites glisser une fenêtre sur l'un des bureaux pour l'y envoyer.
+Also for programmers, with graphs, dates, currencies and units.	También para programadores, con gráficas, fechas, monedas y unidades.	Aussi pour les programmeurs, avec des graphiques, des dates, des devises et des unités.
+Apps that come with it	Las aplicaciones que incluye	Applications incluses
+Back to Windows	Volver a Windows	Retour à Windows
+Clock and notifications	Reloj y notificaciones	Horloge et notifications
+Drag a window to a side for half of the screen, to a corner for a quarter, or to the top for more layouts.	Arrastra una ventana a un lado para que ocupe media pantalla, a una esquina para un cuarto, o arriba para más formas.	Faites glisser une fenêtre sur un côté pour occuper la moitié de l'écran, dans un coin pour un quart, ou vers le haut pour d'autres dispositions.
+Each one has its own windows. These keys go to the next one, and with ← to the one before.	Cada uno tiene sus ventanas. Estas teclas llevan al siguiente, y con ← al anterior.	Chacun a ses propres fenêtres. Ces touches mènent au suivant, et avec ← au précédent.
+Every app you have, sorted by kind. It is also the first icon of the Dock.	Todas tus aplicaciones, ordenadas por tipo. También es el primer icono del Dock.	Toutes vos applications, classées par type. C'est aussi la première icône du Dock.
+Everything at once	Todo a la vista	Tout voir d'un coup
+Finds apps and files, calculates and converts units. Press Tab in it to ask an AI agent.	Encuentra aplicaciones y archivos, calcula y convierte unidades. Con Tab le preguntas a un agente de IA.	Trouve des applications et des fichiers, calcule et convertit les unités. Appuyez sur Tab pour demander à un agent IA.
+First, choose how it looks. You can change it later in Settings.	Primero, elige cómo se ve. Puedes cambiarlo después en Configuración.	Commencez par choisir l'apparence. Vous pourrez la changer plus tard dans Paramètres.
+Folders in tabs, with your usual right-click menu.	Carpetas en pestañas, con tu menú de clic derecho de siempre.	Dossiers en onglets, avec votre menu clic droit habituel.
+Folders, checklists, tables and pictures, saved as you write.	Carpetas, listas de tareas, tablas e imágenes, guardadas mientras escribes.	Dossiers, listes de tâches, tableaux et images, enregistrés au fil de l'écriture.
+From app to app	De una aplicación a otra	D'une application à l'autre
+Go from one to another with the keyboard or with the mouse.	Pasa de unos a otros con el teclado o con el ratón.	Passez de l'un à l'autre avec le clavier ou la souris.
+Goes through them one by one, with the key above Tab. Keep it down to see them all.	Las recorre una a una, con la tecla que está sobre Tab. Mantenla para verlas todas.	Les parcourt une à une, avec la touche située au-dessus de Tab. Maintenez-la pour toutes les voir.
+Goes to the desktop of Windows, and comes back, whenever you want.	Va al escritorio de Windows, y vuelve, cuando quieras.	Accède au bureau de Windows, et revient quand vous voulez.
+Hold it against the edge of the screen for a moment, and it goes with you to the next desktop.	Sostenla un momento contra el borde de la pantalla y pasa contigo al escritorio siguiente.	Maintenez-la un instant contre le bord de l'écran, et elle vous suit sur le bureau suivant.
+Launcher	Lanzador	Lanceur
+Light or dark, as Windows	Claro u oscuro, como Windows	Clair ou sombre, comme Windows
+One icon for each app. Keep the first key down and press ↓ to see the windows of the chosen one.	Un icono por aplicación. Sin soltar la primera tecla, pulsa ↓ para ver las ventanas de la elegida.	Une icône par application. Gardez la première touche enfoncée et appuyez sur ↓ pour voir les fenêtres de celle choisie.
+Out of the way	Todo a un lado	Tout mettre de côté
+PDFs and pictures: read them, mark them, sign them.	PDF e imágenes: para leerlos, marcarlos y firmarlos.	PDF et images : pour les lire, les annoter et les signer.
+Photos, videos and QR codes.	Fotos, vídeos y códigos QR.	Photos, vidéos et codes QR.
+Pictures of the screen to draw on, and video.	Imágenes de la pantalla para dibujar encima, y vídeo.	Captures d'écran à dessiner dessus, et vidéo.
+PowerShell with the look of Linux, in tabs and panes.	PowerShell con el aspecto de Linux, en pestañas y paneles.	PowerShell avec l'aspect de Linux, en onglets et en volets.
+Several desktops	Varios escritorios	Plusieurs bureaux
+Side by side	Una al lado de otra	Côte à côte
+Skip	Saltar	Passer
+Start using Velora	Empezar a usar Velora	Commencer à utiliser Velora
+Take a window with you	Llévate una ventana	Emportez une fenêtre avec vous
+Tasks for the AI agents you have installed. Press Tab in the search.	Tareas para los agentes de IA que tengas instalados. Pulsa Tab en el buscador.	Tâches pour les agents IA que vous avez installés. Appuyez sur Tab dans la recherche.
+The app in front, and the sound, network, Bluetooth, battery and keyboard. Click one to open its panel. The small arrow hides the icons of other programs.	La aplicación de delante, y el sonido, la red, Bluetooth, la batería y el teclado. Un clic en cada uno abre su panel. La flecha pequeña esconde los iconos de otros programas.	L'application au premier plan, ainsi que le son, le réseau, Bluetooth, la batterie et le clavier. Cliquez sur l'un d'eux pour ouvrir son panneau. La petite flèche masque les icônes des autres programmes.
+The apps of the Microsoft Store: find them, install them and keep them up to date.	Las aplicaciones de la Microsoft Store: para buscarlas, instalarlas y tenerlas al día.	Les applications du Microsoft Store : pour les chercher, les installer et les garder à jour.
+The thin strip at the right end of the bar hides every window. Press it again and they come back.	La franja fina del extremo derecho de la barra esconde todas las ventanas. Púlsala otra vez y vuelven.	La fine bande à l'extrémité droite de la barre masque toutes les fenêtres. Appuyez à nouveau pour les faire revenir.
+The windows of one app	Las ventanas de una aplicación	Les fenêtres d'une application
+Themes, keyboard and updates, and the settings of Windows.	Temas, teclado y actualizaciones, y los ajustes de Windows.	Thèmes, clavier et mises à jour, et les paramètres de Windows.
+They share the look of the desktop. All of them are in the launcher.	Comparten el aspecto del escritorio. Están todas en el lanzador.	Elles partagent l'apparence du bureau. Toutes se trouvent dans le lanceur.
+Welcome to Velora	Te damos la bienvenida a Velora	Bienvenue dans Velora
+What programs tell appears under the clock for a moment. Click the clock to see the calendar and all of it, and the bell to silence it.	Lo que avisan los programas aparece un momento bajo el reloj. Haz clic en él para ver el calendario y todos los avisos, y en la campana para silenciarlos.	Ce que signalent les programmes apparaît un instant sous l'horloge. Cliquez sur l'horloge pour voir le calendrier et tous les avis, et sur la cloche pour les rendre silencieux.
+What the processor, memory, graphics and disk are doing.	Qué hacen el procesador, la memoria, la gráfica y el disco.	Ce que font le processeur, la mémoire, la carte graphique et le disque.
+Win	Cmd	Win
+Windows and desktops	Ventanas y escritorios	Fenêtres et bureaux
+Your apps, Downloads and the recycle bin. Drag them to change their order, right-click for more, and rest the mouse on one to see its windows.	Tus aplicaciones, Descargas y la papelera. Arrástralas para ordenarlas, usa el clic derecho para ver más y deja el ratón encima de una para ver sus ventanas.	Vos applications, Téléchargements et la Corbeille. Faites-les glisser pour changer leur ordre, faites un clic droit pour plus d'options, et posez la souris sur une application pour voir ses fenêtres.
+Your desktop	Tu escritorio	Votre bureau
+A theme is a JSON file. Velora applies your edits as soon as you save it.	Un tema es un archivo JSON. Velora aplica tus cambios en cuanto lo guardas.	Un thème est un fichier JSON. Velora applique vos modifications dès que vous l'enregistrez.
+Accent	Énfasis	Accent
+Add a language…	Añadir un idioma…	Ajouter une langue…
+Another…	Otro…	Autre…
+Answer now	Contestar ahora	Répondre maintenant
+Appearance in the theme	Apariencia en el tema	Apparence dans le thème
+Apple keyboard	Teclado de Apple	Clavier Apple
+As on a Mac: Alt is Command	Como en un Mac: Alt es Cmd	Comme sur un Mac : Alt fait office de Cmd
+As printed: Windows is Command	Lo impreso: Windows es Cmd	Comme imprimé : Windows fait office de Cmd
+Asking each agent for its account…	Preguntando a cada agente por su cuenta…	Demande à chaque agent son compte…
+Built-in keyboard	Teclado integrado	Clavier intégré
+Change account	Cambiar de cuenta	Changer de compte
+Choose a picture…	Elegir una imagen…	Choisir une image…
+Click on some keys and press the new ones. The plus adds others for the same thing, and Esc leaves it as it was.	Haz clic en unas teclas y pulsa las nuevas. El más añade otras para lo mismo, y Esc lo deja como estaba.	Cliquez sur certaines touches puis appuyez sur les nouvelles. Le plus ajoute d'autres touches pour la même action, et Échap laisse les choses comme elles étaient.
+Close MagicKey	Cerrar MagicKey	Fermer MagicKey
+Command is Alt, Option is Windows	Cmd es Alt, Option es Windows	Cmd est Alt, Option est Windows
+Command is Windows, Option is Alt	Cmd es Windows, Option es Alt	Cmd est Windows, Option est Alt
+Configure	Configurar	Configurer
+Connected keyboards	Teclados conectados	Claviers connectés
+Ctrl · Command · Option · space	Ctrl · Cmd · Option · espacio	Ctrl · Cmd · Option · espace
+Ctrl · Option · Command · space · AltGr	Ctrl · Option · Cmd · espacio · AltGr	Ctrl · Option · Cmd · espace · AltGr
+Ctrl · Option · Command · space · Command · Option. What AltGr typed, Option types.	Ctrl · Option · Cmd · espacio · Cmd · Option. Lo que escribía AltGr lo escribe Option.	Ctrl · Option · Cmd · espace · Cmd · Option. Ce qu'AltGr tapait, Option le tape.
+Ctrl+Alt+Shift+V switches between Velora and the Windows desktop at any time.	Ctrl+Alt+Mayús+V cambia entre Velora y el escritorio de Windows en cualquier momento.	Ctrl+Alt+Maj+V bascule entre Velora et le bureau Windows à tout moment.
+Dark	Oscuros	Sombres
+Delete them	Borrarlos	Les supprimer
+Detected	Detectado	Détecté
+Edit config.json	Editar config.json	Modifier config.json
+GNU GPL 3.0 or later, without any warranty	GNU GPL 3.0 o posterior, sin ninguna garantía	GNU GPL 3.0 ou ultérieure, sans aucune garantie
+Import…	Importar…	Importer…
+In programs that run as administrator	En los programas que se ejecutan como administrador	Dans les programmes qui s'exécutent en tant qu'administrateur
+Installed	Instalados	Installés
+It can delete files and run any command without asking you. Undo is not always possible.	Puede borrar archivos y ejecutar cualquier comando sin preguntarte. No siempre se podrá deshacer.	Il peut supprimer des fichiers et exécuter n'importe quelle commande sans vous demander. Annuler n'est pas toujours possible.
+It looks, writes and runs things without asking, and only asks for what needs an administrator.	Busca, escribe y ejecuta sin preguntar, y solo pide permiso para lo que necesita administrador.	Il cherche, écrit et exécute sans demander, et ne demande que ce qui nécessite un administrateur.
+It only says its account in its own window	Solo dice su cuenta en su propia ventana	Il n'affiche son compte que dans sa propre fenêtre
+Keys beside the space bar	Teclas junto a la barra espaciadora	Touches à côté de la barre d'espace
+Keys held down	Teclas mantenidas	Touches maintenues
+Languages and layouts	Idiomas y distribuciones	Langues et dispositions
+Layout of its keys	Distribución de sus teclas	Disposition de ses touches
+Licence	Licencia	Licence
+Licences	Licencias	Licences
+Light	Claros	Clairs
+New theme	Tema nuevo	Nouveau thème
+Not signed in	Sin iniciar sesión	Non connecté
+On every keyboard. On Windows ones, Alt is Command: Alt+C copies, Alt+Space searches.	En todos los teclados. En los de Windows, Alt es Cmd: Alt+C copia, Alt+Espacio busca.	Sur tous les claviers. Sur ceux de Windows, Alt fait office de Cmd : Alt+C copie, Alt+Espace recherche.
+On every keyboard: Ctrl+C copies, Alt+Tab changes application, Alt+F4 closes.	En todos los teclados: Ctrl+C copia, Alt+Tab cambia de aplicación, Alt+F4 cierra.	Sur tous les claviers : Ctrl+C copie, Alt+Tab change d'application, Alt+F4 ferme.
+On the keyboards that work like those of a Mac. Cmd is the key next to the space bar.	En los teclados que funcionan como los de Mac. Cmd es la tecla que está junto al espacio.	Sur les claviers qui fonctionnent comme ceux d'un Mac. Cmd est la touche située à côté de la barre d'espace.
+Only on the left; AltGr stays	Solo a la izquierda; AltGr sigue	Seulement à gauche ; AltGr reste
+Only one can run at a time. It will no longer start with Windows.	Solo puede haber uno en marcha. Dejará de abrirse con Windows.	Un seul peut être en cours d'exécution à la fois. Il ne démarrera plus avec Windows.
+Open settings folder	Abrir la carpeta de ajustes	Ouvrir le dossier des paramètres
+Open their folder	Abrir su carpeta	Ouvrir leur dossier
+Open themes folder	Abrir la carpeta de temas	Ouvrir le dossier des thèmes
+Press any key and the one you are typing on lights up. Each one keeps its own choices.	Pulsa una tecla y se marca en cuál escribes. Cada uno guarda lo que elijas para él.	Appuyez sur une touche et celle avec laquelle vous tapez s'allume. Chaque clavier garde ses propres choix.
+Press the keys…	Pulsa las teclas…	Appuyez sur les touches…
+Put them all back	Restablecer todos	Tout rétablir
+Repeating speed	Velocidad de repetición	Vitesse de répétition
+Reports kept in this computer: {}. Sent: {}. Not answered: {}. They are used only to correct failures.	Informes guardados en este equipo: {}. Enviados: {}. Sin contestar: {}. Solo se usan para corregir fallos.	Rapports gardés sur cet ordinateur : {}. Envoyés : {}. Sans réponse : {}. Ils ne servent qu'à corriger les erreurs.
+Same as Windows	Igual que Windows	Identique à Windows
+Save as a theme	Guardar como tema	Enregistrer comme thème
+Search results	Resultados de la búsqueda	Résultats de la recherche
+See the introduction	Ver la introducción	Voir l'introduction
+Sign in	Iniciar sesión	Se connecter
+That of the terminal is off, in its own page.	El de la terminal está apagado, en su propia página.	Celui du terminal est désactivé, dans sa propre page.
+The Print Screen key on its own is off, in Captures and videos.	La tecla Imprimir pantalla sola está apagada, en Capturas y vídeos.	La touche Impr écran seule est désactivée, dans Captures et vidéos.
+The keys above Tab and beside Z are swapped	Las teclas sobre Tab y junto a la Z salen cambiadas	Les touches situées au-dessus de Tab et à côté de Z sont inversées
+The language in use	La del idioma en uso	La langue utilisée
+The one of Windows	El de Windows	Celle de Windows
+There are no reports: nothing has failed.	No hay ningún informe: nada ha fallado.	Aucun rapport : rien n'a échoué.
+There is a newer version of this part.	Hay una versión más nueva de esta parte.	Une version plus récente de cette partie est disponible.
+There is none. Install Claude Code, Codex, Gemini or Antigravity.	No hay ninguno. Instala Claude Code, Codex, Gemini o Antigravity.	Il n'y en a aucun. Installez Claude Code, Codex, Gemini ou Antigravity.
+They are off: Keyboard has the shortcuts of Windows on.	Están apagados: en Teclado están elegidos los de Windows.	Ils sont désactivés : dans Clavier, les raccourcis de Windows sont activés.
+Those of macOS on Apple keyboards, and those of Windows on the rest.	Los de macOS en los teclados de Apple, y los de Windows en los demás.	Ceux de macOS sur les claviers Apple, et ceux de Windows sur les autres.
+Those that move windows are off, in Desktops and windows.	Los que mueven ventanas están apagados, en Escritorios y ventanas.	Ceux qui déplacent les fenêtres sont désactivés, dans Bureaux et fenêtres.
+Update	Actualizar	Mettre à jour
+Use	Usar	Utiliser
+Velora already does what MagicKey did	Velora ya hace lo que hacía MagicKey	Velora fait déjà ce que faisait MagicKey
+Version	Versión	Version
+Wait before repeating	Espera antes de repetir	Attente avant répétition
+What the Windows key does on its own is in System.	Lo que hace la tecla Windows sola se elige en Sistema.	Ce que fait seule la touche Windows se règle dans Système.
+Windows	Windows	Windows
+Windows asks for permission once.	Windows pide permiso una sola vez.	Windows demande l'autorisation une seule fois.
+Windows keyboard	Teclado de Windows	Clavier Windows
+Windows shortcuts	atajos de Windows	raccourcis Windows
+You changed {} option of the built-in themes.	Has cambiado {} opción de los temas incluidos.	Vous avez modifié {} option des thèmes intégrés.
+You changed {} options of the built-in themes.	Has cambiado {} opciones de los temas incluidos.	Vous avez modifié {} options des thèmes intégrés.
+Your shortcuts work in every program.	Tus atajos funcionan en todos los programas.	Vos raccourcis fonctionnent dans tous les programmes.
+Your themes	Tus temas	Vos thèmes
+macOS shortcuts	atajos de macOS	raccourcis macOS
+the language in use	el idioma en uso	la langue utilisée
+Graphics	Gráficos	Graphiques
+Processor	Procesador	Processeur
+System disk	Disco del sistema	Disque système
+Follow the accent colour	Seguir el color de énfasis	Suivre la couleur d'accent
+Use the Windows accent	Usar el énfasis de Windows	Utiliser l'accent de Windows
+Do not send	No enviar	Ne pas envoyer
+Do you want to send a report so that it can be fixed? It says what failed and where, the version of Velora and of Windows, the graphics card, the screens and the last lines of its log.	¿Quieres enviar un informe para que se pueda arreglar? Dice qué falló y dónde, la versión de Velora y la de Windows, la tarjeta gráfica, las pantallas y las últimas líneas de su registro.	Voulez-vous envoyer un rapport pour qu'il puisse être corrigé ? Il indique ce qui a échoué et où, la version de Velora et de Windows, la carte graphique, les écrans et les dernières lignes de son journal.
+Hide the report	Ocultar el informe	Masquer le rapport
+Names of files, of people and of this computer are taken out. It is used only to correct the failure, and it is deleted within 90 days. Nothing is sent unless you say so.	Se quitan los nombres de archivos, de personas y de este equipo. Solo se usa para corregir el fallo, y se borra antes de 90 días. No se envía nada si no lo dices tú.	Les noms de fichiers, de personnes et de cet ordinateur sont retirés. Il ne sert qu'à corriger l'erreur, et il est supprimé sous 90 jours. Rien n'est envoyé sans que vous le disiez.
+See the whole report	Ver el informe entero	Voir le rapport entier
+Send the report	Enviar el informe	Envoyer le rapport
+Something failed	Algo ha fallado	Une erreur est survenue
+Thank you	Gracias	Merci
+The report leaves when you close this window, and it helps to correct what failed. If there is no connection, it is sent the next time Velora starts. A copy stays in this folder.	El informe sale al cerrar esta ventana, y ayuda a corregir lo que falló. Si no hay conexión, se envía la próxima vez que arranque Velora. En esta carpeta queda una copia.	Le rapport est envoyé à la fermeture de cette fenêtre, et aide à corriger ce qui a échoué. Sans connexion, il est envoyé au prochain démarrage de Velora. Une copie reste dans ce dossier.
+There are {} more after this	Hay {} más después de este	Il y en a {} de plus après celui-ci
+There is another one after this	Hay otro después de este	Il y en a un autre après celui-ci
+What	Qué	Quoi
+Where	Dónde	Où
+{} closed because of an error	{}: se cerró por un error	{} s'est fermé à cause d'une erreur
+{} stopped answering	{}: dejó de responder	{} ne répond plus
+Asking Windows…	Preguntando a Windows…	Demande à Windows…
+Can you see everything well?	¿Lo ves todo bien?	Voyez-vous tout correctement ?
+Go back	Volver	Revenir
+Keep it	Mantenerlo	Le garder
+Otherwise it goes back in {} s	Si no contestas, vuelve a como estaba en {} s	Sinon, il revient à l'état précédent dans {} s
+Settings of Windows	Ajustes de Windows	Paramètres de Windows
+Animations of windows	Animaciones de las ventanas	Animations des fenêtres
+Beep with Caps Lock and Num Lock	Pitido con Bloq Mayús y Bloq Num	Bip avec Verr Maj et Verr Num
+Few colours, very different from each other. It takes a moment.	Pocos colores, muy distintos entre sí. Tarda un momento.	Peu de couleurs, très différentes les unes des autres. Cela prend un moment.
+Filter keys	Teclas filtro	Touches filtrées
+Flash the window when there is a warning sound	Hacer parpadear la ventana cuando suena un aviso	Faire clignoter la fenêtre quand un son d'alerte retentit
+For typing with the mouse or by touch.	Para escribir con el ratón o tocando.	Pour saisir à la souris ou au toucher.
+Hearing	Oído	Audition
+High contrast	Contraste alto	Contraste élevé
+Ignore keys pressed too briefly or repeated.	Ignorar pulsaciones muy breves o repetidas.	Ignorer les pressions trop brèves ou répétées.
+Keyboard on screen	Teclado en pantalla	Clavier à l'écran
+Narrator	Narrador	Narrateur
+Offer them when Shift is pressed five times	Ofrecerlas al pulsar Mayús cinco veces	Les proposer en appuyant cinq fois sur Maj
+Press the keys of a shortcut one after another.	Pulsar las teclas de un atajo una tras otra.	Appuyer sur les touches d'un raccourci l'une après l'autre.
+Programs that are open take it when they open again.	Los programas abiertos lo toman al volver a abrirse.	Les programmes ouverts le prennent en compte à leur prochaine ouverture.
+Reads aloud what is on screen.	Lee en voz alta lo que hay en pantalla.	Lit à voix haute ce qui est affiché à l'écran.
+Seeing	Vista	Vision
+Shadow under the pointer	Sombra bajo el puntero	Ombre sous le pointeur
+Size of the pointer	Tamaño del puntero	Taille du pointeur
+Sticky keys	Teclas especiales	Touches rémanentes
+The same sound on both sides	El mismo sonido por los dos lados	Le même son des deux côtés
+Typing	Escritura	Saisie
+Width of the text cursor	Grosor del cursor de texto	Épaisseur du curseur de texte
+Windows key and + opens it too.	La tecla Windows y + también la abre.	La touche Windows et + l'ouvrent aussi.
+Add an account	Añadir una cuenta	Ajouter un compte
+Administrator	Administrador	Administrateur
+Ask for the password when it wakes up	Pedir la contraseña al despertar	Demander le mot de passe au réveil
+Change	Cambiar	Modifier
+Change the password	Cambiar la contraseña	Changer le mot de passe
+It changes when it restarts. Letters, digits and hyphens.	Cambia al reiniciar. Letras, números y guiones.	Il change au redémarrage. Lettres, chiffres et tirets.
+It is too short, or like others you have used.	Es demasiado corta o se parece a otras que ya usaste.	Elle est trop courte, ou ressemble à d'autres que vous avez déjà utilisées.
+Make it administrator	Hacerla administradora	Le rendre administrateur
+Make it standard	Hacerla estándar	Le rendre standard
+Only letters, digits and hyphens, up to fifteen.	Solo letras, números y guiones, hasta quince.	Lettres, chiffres et tirets uniquement, jusqu'à quinze caractères.
+Others	Otras personas	Autres personnes
+Remove the account “{}”? Its files stay on the disk.	¿Quitar la cuenta «{}»? Sus archivos se quedan en el disco.	Retirer le compte « {} » ? Ses fichiers restent sur le disque.
+That name cannot be used.	Ese nombre no se puede usar.	Ce nom ne peut pas être utilisé.
+The new one	La nueva	Le nouveau
+The new one again	La nueva otra vez	Le nouveau, de nouveau
+The new ones are not the same.	Las nuevas no coinciden.	Les nouveaux ne sont pas identiques.
+The one you have	La que tienes	Celui que vous avez
+The one you have is not that.	La que tienes no es esa.	Celle que vous avez n'est pas celle-là.
+The password is that of your Microsoft account. It is changed on its web site.	La contraseña es la de tu cuenta de Microsoft. Se cambia en su sitio web.	Le mot de passe est celui de votre compte Microsoft. Il se modifie sur son site web.
+This computer	Este equipo	Cet ordinateur
+Whoever it is chooses the password when signing in for the first time.	Quien la use elige la contraseña al entrar por primera vez.	La personne qui l'utilisera choisit le mot de passe à sa première connexion.
+Windows did not accept it.	Windows no lo aceptó.	Windows ne l'a pas acceptée.
+Windows did not accept it. Error	Windows no la aceptó. Error	Windows ne l'a pas acceptée. Erreur
+Windows did not create it.	Windows no la creó.	Windows ne l'a pas créée.
+Windows did not remove it. Error	Windows no la quitó. Error	Windows ne l'a pas supprimée. Erreur
+Write it	Escríbela	Saisissez-le
+You	Tú	Vous
+Your password	Tu contraseña	Votre mot de passe
+Accounts that sign in	Cuentas que inician sesión	Comptes de connexion
+Activation	Activación	Activation
+All its settings	Todos sus ajustes	Tous ses paramètres
+Backups	Copias de seguridad	Sauvegardes
+Certificates	Certificados	Certificats
+Colours of the screen	Colores de la pantalla	Couleurs de l'écran
+Control Panel	Panel de control	Panneau de configuration
+Date and time	Fecha y hora	Date et heure
+Device manager	Administrador de dispositivos	Gestionnaire de périphériques
+DirectX and graphics	DirectX y gráficos	DirectX et graphismes
+Disks and partitions	Discos y particiones	Disques et partitions
+Encrypted disks (BitLocker)	Discos cifrados (BitLocker)	Disques chiffrés (BitLocker)
+Event viewer	Visor de eventos	Observateur d'événements
+Everything it has, as a folder.	Todo lo que tiene, como una carpeta.	Tout ce qu'il contient, sous forme de dossier.
+Firewall	Cortafuegos	Pare-feu
+Fonts	Fuentes	Polices
+Game controllers	Mandos de juego	Manettes de jeu
+Go back to a restore point	Volver a un punto de restauración	Revenir à un point de restauration
+Group policy	Directivas de grupo	Stratégie de groupe
+How Windows starts	Cómo arranca Windows	Démarrage de Windows
+Internet options	Opciones de Internet	Options Internet
+Languages of Windows	Idiomas de Windows	Langues de Windows
+Letters of the screen	Letras de la pantalla	Caractères de l'écran
+Local security	Seguridad local	Sécurité locale
+Memory, effects and variables	Memoria, efectos y variables	Mémoire, effets et variables
+Mouse	Ratón	Souris
+Network cards	Tarjetas de red	Cartes réseau
+Night light	Luz nocturna	Éclairage nocturne
+PIN, face and fingerprint	PIN, cara y huella	Code PIN, visage et empreinte
+Parts of Windows	Características de Windows	Fonctionnalités de Windows
+Performance	Rendimiento	Performances
+Power	Energía	Alimentation
+Programs and features	Programas y características	Programmes et fonctionnalités
+Region	Región	Région
+Registry	Registro	Registre
+Remote desktop and assistance	Escritorio remoto y asistencia	Bureau à distance et assistance
+Reset this computer	Restablecer este equipo	Réinitialiser ce PC
+Restore points	Puntos de restauración	Points de restauration
+Saved passwords	Contraseñas guardadas	Mots de passe enregistrés
+Services	Servicios	Services
+Settings of Windows	Configuración de Windows	Paramètres de Windows
+Task scheduler	Programador de tareas	Planificateur de tâches
+The classic ones	Los clásicos	Les classiques
+The computer	El equipo	L'ordinateur
+The system	El sistema	Le système
+These windows are of Windows, and look like it.	Estas ventanas son de Windows, y se nota.	Ces fenêtres sont celles de Windows, et cela se voit.
+They only open with the Windows desktop. Velora offers to change to it, and comes back with Ctrl+Alt+Shift+V.	Solo se abren con el escritorio de Windows. Velora ofrece cambiar a él, y se vuelve con Ctrl+Alt+Mayús+V.	Elles ne s'ouvrent qu'avec le bureau Windows. Velora propose d'y passer, et l'on revient avec Ctrl+Alt+Maj+V.
+What this computer has	Qué tiene este equipo	Ce que contient cet ordinateur
+Windows could not open it.	Windows no pudo abrirlo.	Windows n'a pas pu l'ouvrir.
+Find one	Buscar una	En trouver une
+From now on, this kind of file opens here.	A partir de ahora, este tipo de archivo se abre aquí.	À partir de maintenant, ce type de fichier s'ouvre ici.
+In the Startup folder	En la carpeta Inicio	Dans le dossier Démarrage
+Installed	Instaladas	Installées
+Its uninstaller could not be opened.	No se pudo abrir su desinstalador.	Son désinstallateur n'a pas pu être ouvert.
+Nothing	Nada	Rien
+Start with Windows	Se abren al iniciar sesión	Se lancent à l'ouverture de session
+The fewer there are, the sooner the computer is ready.	Cuantas menos haya, antes estará listo el equipo.	Moins il y en a, plus vite l'ordinateur est prêt.
+Uninstall	Desinstalar	Désinstaller
+Uninstall “{}”?	¿Desinstalar «{}»?	Désinstaller « {} » ?
+What opens each thing	Con qué se abre cada cosa	Avec quoi s'ouvre chaque chose
+application	aplicación	application
+applications	aplicaciones	applications
+Add	Añadir	Ajouter
+It could not be added	No se pudo añadir	Impossible de l'ajouter
+Remove “{}”?	¿Quitar «{}»?	Retirer « {} » ?
+There is nothing nearby	No hay nada cerca	Rien à proximité
+A whole page	Una página entera	Une page entière
+Add a printer	Añadir una impresora	Ajouter une imprimante
+Add…	Añadir…	Ajouter…
+Each turn of the wheel moves	Cada giro de la rueda mueve	Chaque cran de la molette fait défiler
+Even if another one is in use.	Aunque se esté usando otra.	Même si une autre est utilisée.
+Go faster when moved quickly	Ir más rápido al moverlo deprisa	Aller plus vite quand on le déplace rapidement
+Leave it on with a mouse	Dejarlo activo con un ratón	Le laisser actif avec une souris
+Pinch to zoom	Pellizcar para ampliar	Pincer pour zoomer
+Pointer speed	Velocidad del puntero	Vitesse du pointeur
+Printers	Impresoras	Imprimantes
+Queue	Cola	File d'attente
+Scroll the other way	Desplazar al revés	Faire défiler dans l'autre sens
+Scroll with two fingers	Desplazar con dos dedos	Faire défiler avec deux doigts
+Tap to click	Tocar para hacer clic	Toucher pour cliquer
+Tap with two fingers for the other button	Tocar con dos dedos para el otro botón	Toucher avec deux doigts pour l'autre bouton
+The main button is the right one	El botón principal es el derecho	Le bouton principal est le droit
+The one used by default	La que se usa si no eliges otra	Celle utilisée si vous n'en choisissez pas d'autre
+The wheel moves the window under the pointer	La rueda mueve la ventana bajo el puntero	La molette fait défiler la fenêtre sous le pointeur
+Time for a double click	Tiempo para el doble clic	Délai du double-clic
+Touchpad	Panel táctil	Pavé tactile
+Use by default	Usar siempre	Utiliser par défaut
+Windows calls it enhance pointer precision. In games it is better off.	Windows lo llama mejorar la precisión del puntero. En juegos es mejor apagarlo.	Windows appelle cela améliorer la précision du pointeur. Dans les jeux, mieux vaut le désactiver.
+document waiting	documento en espera	document en attente
+documents waiting	documentos en espera	documents en attente
+line	línea	ligne
+lines	líneas	lignes
+Above	Encima	Au-dessus
+Below	Debajo	En dessous
+Brighter colours in films and games that have them.	Colores más vivos en películas y juegos que los tengan.	Couleurs plus vives dans les films et les jeux qui en proposent.
+Built-in screen	Pantalla integrada	Écran intégré
+It will work after restarting.	Funcionará después de reiniciar.	Cela fonctionnera après un redémarrage.
+Landscape	Horizontal	Paysage
+Landscape, upside down	Horizontal, invertida	Paysage, à l'envers
+Main screen	Pantalla principal	Écran principal
+Make it the main one	Hacerla principal	En faire l'écran principal
+One after another	Una a continuación de otra	Les unes après les autres
+Only the first one	Solo la primera	Seulement le premier
+Only the second one	Solo la segunda	Seulement le deuxième
+Orientation	Orientación	Orientation
+Portrait	Vertical	Portrait
+Portrait, upside down	Vertical, invertida	Portrait, à l'envers
+Refresh rate	Frecuencia	Fréquence de rafraîchissement
+Several screens	Varias pantallas	Plusieurs écrans
+Size of text and applications	Tamaño del texto y las aplicaciones	Taille du texte et des applications
+The same in all of them	Lo mismo en todas	Identique sur tous
+The screen does not accept it.	La pantalla no lo acepta.	L'écran ne l'accepte pas.
+To the left	A la izquierda	À gauche
+To the right	A la derecha	À droite
+What they show	Qué muestran	Ce qu'ils affichent
+Where it is from the main one	Dónde está respecto a la principal	Où il se trouve par rapport à l'écran principal
+Where the bar and the Dock are.	Donde están la barra y el Dock.	Là où se trouvent la barre et le Dock.
+Windows could not place the screens.	Windows no pudo colocar las pantallas.	Windows n'a pas pu placer les écrans.
+Windows does not say which screens there are.	Windows no dice qué pantallas hay.	Windows ne dit pas quels écrans sont présents.
+main	principal	principal
+recommended	recomendada	recommandée
+It closed before finishing.	Se cerró antes de terminar.	Il s'est fermé avant la fin.
+Windows needs permission to do this.	Windows necesita permiso para hacer esto.	Windows a besoin d'une autorisation pour faire cela.
+Address of a set-up script	Dirección de un script de configuración	Adresse d'un script de configuration
+By hand	A mano	Manuellement
+Could not connect to {}	No se pudo conectar a {}	Impossible de se connecter à {}
+Except for	Excepto para	Sauf pour
+Forget the addresses of names	Olvidar las direcciones de los nombres	Oublier les adresses des noms
+From the network	Los de la red	Ceux du réseau
+If something does not load	Si algo no carga	Si quelque chose ne se charge pas
+Networks you trust	Redes de confianza	Réseaux de confiance
+New address	Pedir dirección	Demander une adresse
+Other computers in it can find this one. Only for home or work.	Los otros equipos de la red pueden encontrar este. Solo para casa o el trabajo.	Les autres ordinateurs du réseau peuvent trouver celui-ci. Uniquement pour la maison ou le travail.
+Separated by semicolons.	Separados por punto y coma.	Séparés par des points-virgules.
+Server	Servidor	Serveur
+That is not an address.	Eso no es una dirección.	Ce n'est pas une adresse.
+Turn off	Apagar	Désactiver
+Use a proxy	Usar un proxy	Utiliser un proxy
+Useful when a site has moved and does not open here.	Útil si un sitio cambió de servidor y aquí no abre.	Utile quand un site a changé d'adresse et ne s'ouvre pas ici.
+Who turns names into addresses.	Quién convierte los nombres en direcciones.	Qui convertit les noms en adresses.
+Windows hides the networks while location is off. It is in Privacy and security.	Windows oculta las redes mientras la ubicación está apagada. Está en Privacidad y seguridad.	Windows masque les réseaux tant que la localisation est désactivée. Cela se trouve dans Confidentialité et sécurité.
+With the length of its mask, such as /24.	Con la longitud de su máscara, como /24.	Avec la longueur de son masque, comme /24.
+Closing the lid	Al cerrar la tapa	Fermer le capot
+Disks, USB, processor and the rest.	Discos, USB, procesador y lo demás.	Disques, USB, processeur et le reste.
+Does nothing	No hace nada	Ne fait rien
+Everything a plan has	Todo lo que tiene un plan	Tout ce qu'un plan contient
+Hibernate after	Hibernar después de	Hiberner après
+Hibernates it	Lo hiberna	Le met en hibernation
+How much it uses, against how fast it goes.	Cuánto gasta frente a lo rápido que va.	Ce qu'il consomme par rapport à sa vitesse.
+Left:	Quedan:	Restant :
+Never	Nunca	Jamais
+Plugged in	Enchufado	Branché
+Puts it to sleep	Lo suspende	Le met en veille
+Shuts it down	Lo apaga	L'éteint
+Sleep after	Suspender después de	Mettre en veille après
+The power button	El botón de encendido	Le bouton d'alimentation
+Turn off the screen after	Apagar la pantalla después de	Éteindre l'écran après
+When nobody uses it	Cuando nadie lo usa	Quand personne ne l'utilise
+hour	hora	heure
+hours	horas	heures
+minute	minuto	minute
+minutes	minutos	minutes
+Check now	Buscar ahora	Rechercher maintenant
+Do not look	No buscar	Ne pas rechercher
+Downloading the new version	Descargando la versión nueva	Téléchargement de la nouvelle version
+Install it on its own	Instalarla sola	L'installer tout seul
+It is the last version.	Es la última versión.	C'est la dernière version.
+It was made from its source, so it does not look for new versions.	Se hizo a partir de su código, así que no busca versiones nuevas.	Il a été compilé à partir de son code source, il ne recherche donc pas de nouvelles versions.
+Looking for a new version…	Buscando una versión nueva…	Recherche d'une nouvelle version…
+On its own means when you are not using the computer.	Sola quiere decir cuando no estés usando el equipo.	« Tout seul » signifie quand vous n'utilisez pas l'ordinateur.
+Only tell me	Solo avisarme	Me prévenir seulement
+Read on GitHub	Leer en GitHub	Lire sur GitHub
+The last time it failed	La última vez falló	La dernière fois, la mise à jour a échoué
+Velora	Velora	Velora
+Velora closes and opens again on its own at the end.	Al final, Velora se cierra y se abre solo.	À la fin, Velora se ferme et se rouvre tout seul.
+What is new	Qué hay de nuevo	Nouveautés
+When there is a new version	Cuando haya una versión nueva	Quand une nouvelle version est disponible
+Antivirus	Antivirus	Antivirus
+Asking before changing the computer	Preguntar antes de cambiar el equipo	Demander avant de modifier l'ordinateur
+Calendar	Calendario	Calendrier
+Contacts	Contactos	Contacts
+How often…	Cuándo…	Quand…
+It found something and dealt with it.	Encontró algo y se ocupó de ello.	Quelque chose a été trouvé et traité.
+It is off for everybody. Turning it on asks for permission.	Está apagado para todos. Encenderlo pide permiso.	Désactivé pour tout le monde. L'activer demande une autorisation.
+It went well. It found nothing.	Fue bien. No encontró nada.	Tout s'est bien passé. Rien n'a été trouvé.
+Let Microsoft suggest things from how I use the computer	Dejar que Microsoft sugiera cosas según cómo uso el equipo	Autoriser Microsoft à me faire des suggestions d'après mon utilisation de l'ordinateur
+Let Windows install applications it recommends	Dejar que Windows instale aplicaciones que recomienda	Autoriser Windows à installer les applications qu'il recommande
+Let applications tell me apart for their advertising	Dejar que las aplicaciones me identifiquen para su publicidad	Autoriser les applications à me cibler pour leur publicité
+Look now	Analizar	Analyser
+Looking where trouble usually hides…	Mirando donde suelen esconderse los problemas…	Recherche des endroits où se cachent habituellement les problèmes…
+Needs attention	Necesita atención	Attention requise
+Paused	En pausa	En pause
+Protection	Protección	Protection
+Remember what I copy	Recordar lo que copio	Mémoriser ce que je copie
+Rules…	Reglas…	Règles…
+Suggestions and advertising in Windows	Sugerencias y publicidad en Windows	Suggestions et publicité dans Windows
+Those that are not of the Store.	Los que no son de la Tienda.	Ceux qui ne viennent pas du Store.
+Update it	Actualizarlo	Le mettre à jour
+Updating what it knows…	Actualizando lo que sabe…	Mise à jour de ses connaissances…
+What Windows does with what I do	Qué hace Windows con lo que hago	Ce que fait Windows de ce que je fais
+What applications may use	Qué pueden usar las aplicaciones	Ce que les applications peuvent utiliser
+Windows does not watch it	Windows no lo vigila	Windows ne le surveille pas
+Working	Funcionando	En cours
+in other programs	en los demás programas	dans les autres programmes
+Balance	Balance	Balance
+Centre	Centro	Centre
+It is in the sound icon of the bar.	Está en el icono de sonido de la barra.	Il se trouve dans l'icône de son de la barre.
+L	I	G
+Mute	Silenciar	Muet
+R	D	D
+Sounds of Windows, formats and effects	Sonidos de Windows, formatos y efectos	Sons de Windows, formats et effets
+There is no microphone.	No hay micrófono.	Aucun microphone.
+There is nothing to play sound with.	No hay por dónde sonar.	Il n'y a aucun moyen de faire entendre un son.
+Turn on	Encender	Activer
+Volume of each application	Volumen de cada aplicación	Volume de chaque application
+Check it	Revisar	Vérifier
+Clean on its own when space runs low	Limpiar solo cuando falte espacio	Nettoyer seul quand l'espace vient à manquer
+Clean…	Limpiar…	Nettoyer…
+Delete	Borrar	Supprimer
+Delete {}?	¿Borrar {}?	Supprimer {} ?
+Disc	Disco óptico	Disque optique
+Disks	Discos	Disques
+Empty	Vacía	Vider
+Files of Windows itself	Archivos del propio Windows	Fichiers de Windows lui-même
+Local disk	Disco local	Disque local
+Old updates, previous versions and logs. Windows asks what to delete.	Actualizaciones viejas, versiones anteriores y registros. Windows pregunta qué borrar.	Anciennes mises à jour, versions précédentes et journaux. Windows demande ce qu'il faut supprimer.
+Optimize	Optimizar	Optimiser
+Recycle Bin	Papelera	Corbeille
+Removable	Extraíble	Amovible
+Temporary files of more than a day	Archivos temporales de más de un día	Fichiers temporaires de plus d'un jour
+There are {}. Delete them for good?	Hay {}. ¿Borrarlos para siempre?	Il y en a {}. Les supprimer définitivement ?
+What can go	Lo que sobra	Ce qui peut être supprimé
+today at {}	hoy a las {}	aujourd'hui à {}
+American	Americanas	Américaines
+Asks the clock of the Internet.	Pregunta al reloj de Internet.	Interroge l'horloge d'Internet.
+Change it on its own when travelling	Cambiarla sola al viajar	Le changer automatiquement en voyage
+Changes all of these at once.	Cambia todo esto de una vez.	Modifie tout cela d'un coup.
+Clock	Reloj	Horloge
+Dates	Fechas	Dates
+Decimals	Decimales	Décimales
+How things are written	Cómo se escriben las cosas	Comment les choses s'écrivent
+Keep it right on its own	Mantenerlo en hora solo	La garder à l'heure automatiquement
+Measures	Medidas	Unités de mesure
+Metric	Métricas	Métriques
+Needs location to be on.	Necesita que la ubicación esté encendida.	Nécessite que la localisation soit activée.
+Programs that are open take it when they open again. Languages are in Keyboard.	Los programas abiertos lo toman al volver a abrirse. Los idiomas están en Teclado.	Les programmes ouverts en tiennent compte à leur prochaine ouverture. Les langues se trouvent dans Clavier.
+Set it right	Poner en hora	Régler l'heure
+That is not a date or an hour.	Eso no es una fecha o una hora.	Ce n'est pas une date ni une heure.
+The clock of the Internet did not answer.	El reloj de Internet no contestó.	L'horloge d'Internet n'a pas répondu.
+The week begins on	La semana empieza el	La semaine commence le
+Time	Hora	Heure
+Time zone	Zona horaria	Fuseau horaire
+Year, month and day.	Año, mes y día.	Année, mois et jour.
+Also update Office and other Microsoft products	Actualizar también Office y otros productos de Microsoft	Mettre à jour aussi Office et les autres produits Microsoft
+Check again	Buscar otra vez	Vérifier à nouveau
+Downloading	Descargando	Téléchargement
+Driver	Controlador	Pilote
+Error	Error	Erreur
+Five weeks	Cinco semanas	Cinq semaines
+How Windows updates itself	Cómo se actualiza Windows	Comment Windows se met à jour
+I start using it at	Empiezo a usarlo a las	Je commence à l'utiliser à
+I stop using it at	Dejo de usarlo a las	J'arrête de l'utiliser à
+Install	Instalar	Installer
+Install all	Instalar todo	Tout installer
+Installed	Instalada	Installée
+Installing	Instalando	Installation
+Installing updates	Instalando actualizaciones	Installation des mises à jour
+It failed	Falló	Échec
+Last checked:	Última búsqueda:	Dernière recherche :
+Looking for updates…	Buscando actualizaciones…	Recherche de mises à jour…
+Not paused	Sin pausa	Sans pause
+One week	Una semana	Une semaine
+Optional	Opcionales	Facultatives
+Pause updates	Pausar las actualizaciones	Suspendre les mises à jour
+Preparing…	Preparando…	Préparation…
+Ready to install	Listas para instalar	Prêtes à installer
+Restart now	Reiniciar ahora	Redémarrer maintenant
+Restart now? Save your work first.	¿Reiniciar ahora? Guarda antes tu trabajo.	Redémarrer maintenant ? Enregistrez d'abord votre travail.
+Restart to finish	Reinicia para terminar	Redémarrez pour terminer
+Something else is being installed. Try again in a while.	Se está instalando otra cosa. Inténtalo en un rato.	Une autre installation est en cours. Réessayez dans un moment.
+The update service could not be reached. Check the connection.	No se pudo llegar al servicio de actualizaciones. Revisa la conexión.	Impossible de joindre le service de mise à jour. Vérifiez la connexion.
+The update service is turned off.	El servicio de actualizaciones está desactivado.	Le service de mise à jour est désactivé.
+There is not enough room on the disk.	No hay espacio suficiente en el disco.	Il n'y a pas assez d'espace sur le disque.
+They are not there any more. Look for updates again.	Ya no están. Busca actualizaciones de nuevo.	Ils ne sont plus là. Recherchez de nouveau les mises à jour.
+They can be at most 18 hours.	Pueden ser 18 horas como mucho.	Elles peuvent durer 18 heures au maximum.
+Two weeks	Dos semanas	Deux semaines
+Until	Hasta el	Jusqu'au
+Waiting for permission…	Esperando el permiso…	En attente de l'autorisation…
+What was installed starts working then.	Lo instalado empezará a funcionar entonces.	Ce qui a été installé fonctionnera à ce moment-là.
+When it restarts	Al reiniciar	Au redémarrage
+Windows asks for permission to change these.	Windows pide permiso para cambiarlos.	Windows demande l'autorisation pour les modifier.
+Windows could not check	Windows no pudo comprobarlo	Windows n'a pas pu vérifier
+Windows did not give permission.	Windows no dio permiso.	Windows n'a pas donné l'autorisation.
+Windows does not need them. Install them if something does not work well.	Windows no las necesita. Instálalas si algo no va bien.	Windows n'en a pas besoin. Installez-les si quelque chose ne fonctionne pas bien.
+Windows does not restart on its own between these hours	Windows no se reinicia solo entre estas horas	Windows ne redémarre pas tout seul entre ces heures
+Windows is up to date	Windows está al día	Windows est à jour
+Windows stopped it before it finished.	Windows lo detuvo antes de terminar.	Windows l'a arrêté avant la fin.
+downloaded	descargada	téléchargé
+needs a restart	necesita reiniciar	nécessite un redémarrage
+update for Windows	actualización de Windows	mise à jour de Windows
+updates for Windows	actualizaciones de Windows	mises à jour de Windows
+Delete every report of a failure?	¿Borrar todos los informes de fallos?	Supprimer tous les rapports d'erreur ?
+Delete the theme “{}”?	¿Eliminar el tema «{}»?	Supprimer le thème « {} » ?
+Edit JSON	Editar JSON	Modifier le JSON
+Find a setting	Buscar un ajuste	Rechercher un réglage
+My theme	Mi tema	Mon thème
+Put every shortcut back to its first keys?	¿Devolver todos los atajos a sus teclas de fábrica?	Rétablir tous les raccourcis à leurs premières touches ?
+Show problems	Ver los problemas	Voir les problèmes
+The theme works, but some options were ignored:	El tema funciona, pero se ignoraron algunas opciones:	Le thème fonctionne, mais certaines options ont été ignorées :
+This is not a theme.	Esto no es un tema.	Ce n'est pas un thème.
+This picture cannot be used.	No se puede usar esta imagen.	Cette image ne peut pas être utilisée.
+Those keys bring Velora back. Choose others for that first.	Esas teclas sirven para volver a Velora. Elige antes otras para eso.	Ces touches servent à revenir à Velora. Choisissez-en d'abord d'autres pour cela.
+Use this theme	Usar este tema	Utiliser ce thème
+Velora theme (*.json)	Tema de Velora (*.json)	Thème Velora (*.json)
+{} already belongs to “{}” ({}).\n\nUse it here and take it away from there?	{} ya es de «{}» ({}).\n\n¿Usarla aquí y quitarla de allí?	{} appartient déjà à « {} » ({}).\n\nL'utiliser ici et la retirer de là-bas ?
+Some programs are still open.	Todavía hay programas abiertos.	Des programmes sont encore ouverts.
+Switch to the Velora desktop	Cambiar al escritorio de Velora	Passer au bureau Velora
+The installer is damaged. Download it again.	El instalador está dañado. Descárgalo de nuevo.	Le programme d'installation est endommagé. Téléchargez-le de nouveau.
+The programs could not be copied.	No se pudieron copiar los programas.	Les programmes n'ont pas pu être copiés.
+Velora is installed, but it could not start.	Velora está instalado, pero no pudo arrancar.	Velora est installé, mais n'a pas pu démarrer.
+Velora is not there any more.	Velora ya no está ahí.	Velora n'est plus là.
+Velora could not be removed	No se pudo quitar Velora	Velora n'a pas pu être supprimé
+Nothing is open here	Aquí no hay nada abierto	Rien n'est ouvert ici
+Apps	Aplicaciones	Applications
+Asking the store…	Preguntando a la tienda…	Consultation du Store…
+Back	Volver	Retour
+Buy on the web of the store	Comprar en la web de la tienda	Acheter sur le site du Store
+Can be tried	Se puede probar	Peut être essayé
+Description	Descripción	Description
+Discover	Descubrir	Découvrir
+Everything is up to date.	Todo está al día.	Tout est à jour.
+Free	Gratis	Gratuit
+Installing it means that you accept the terms of its author and of the Microsoft Store.	Al instalarla aceptas las condiciones de su autor y de la Microsoft Store.	En l'installant, vous acceptez les conditions de son auteur et du Microsoft Store.
+It could not be done.	No se pudo hacer.	Impossible de le faire.
+It is installed.	Está instalada.	Elle est installée.
+It takes a few minutes, and nothing else changes.	Tarda unos minutos y no cambia nada más.	Cela prend quelques minutes, et rien d'autre ne change.
+Look again	Buscar de nuevo	Chercher à nouveau
+Looking for new versions. It takes a few seconds…	Buscando versiones nuevas. Tarda unos segundos…	Recherche de nouvelles versions. Cela prend quelques secondes…
+Most downloaded	Las más descargadas	Les plus téléchargées
+New	Nuevas	Nouveautés
+New and popular	Nuevas y populares	Nouveautés et populaires
+New in this version	Novedades de esta versión	Nouveautés de cette version
+On this computer	En este equipo	Sur cet ordinateur
+One application has a newer version.	Una aplicación tiene una versión más nueva.	Une application a une version plus récente.
+Open the web of the store	Abrir la web de la tienda	Ouvrir le site du Store
+Paid	De pago	Payant
+Read more	Leer más	Lire la suite
+See all	Ver todo	Voir tout
+Similar	Parecidas	Similaires
+The Microsoft Store needs an update	La Microsoft Store necesita una actualización	Le Microsoft Store doit être mis à jour
+The store has nothing with those words.	La tienda no tiene nada con esas palabras.	Le Store n'a rien avec ces mots.
+There is no Microsoft Store	No hay Microsoft Store	Pas de Microsoft Store
+Update all	Actualizar todo	Tout mettre à jour
+Update available	Actualización disponible	Mise à jour disponible
+Update the Microsoft Store	Actualizar la Microsoft Store	Mettre à jour le Microsoft Store
+Updates	Actualizaciones	Mises à jour
+Updating	Actualizando	Mise à jour en cours
+Velora Store works through it, and the one of this Windows is too old.	La Velora Store funciona a través de ella, y la de este Windows es demasiado antigua.	Velora Store passe par lui, et celui de ce Windows est trop ancien.
+Velora Store works through it, and this Windows does not have it.	La Velora Store funciona a través de ella, y este Windows no la tiene.	Velora Store passe par lui, et ce Windows ne l'a pas.
+{} applications have a newer version.	{} aplicaciones tienen una versión más nueva.	{} applications ont une version plus récente.
+Find in the store	Buscar en la tienda	Rechercher dans le Store
+Store	Store	Store
+Action and adventure	Acción y aventura	Action et aventure
+Books	Libros y consulta	Livres et référence
+Business	Negocios	Affaires
+Cards and boards	Cartas y tablero	Cartes et plateaux
+Classics	Clásicos	Classiques
+Design	Diseño	Design
+Developer tools	Desarrollo	Outils de développement
+Education	Educación	Éducation
+Family and kids	Familia y niños	Famille et enfants
+Fighting	Lucha	Combat
+Finance	Finanzas	Finance
+Food	Cocina	Cuisine
+Health and fitness	Salud y ejercicio	Santé et forme
+Kids and family	Niños y familia	Enfants et famille
+Lifestyle	Estilo de vida	Style de vie
+Maps	Mapas	Cartes
+Music	Música	Musique
+News and weather	Noticias y tiempo	Actualités et météo
+Personalization	Personalización	Personnalisation
+Photo and video	Foto y vídeo	Photo et vidéo
+Platforms	Plataformas	Plateformes
+Puzzles	Puzles y preguntas	Puzzles et quiz
+Racing and flying	Carreras y vuelo	Course et vol
+Role playing	Rol	Jeux de rôle
+Security	Seguridad	Sécurité
+Shooters	Disparos	Tir
+Shopping	Compras	Shopping
+Simulation	Simulación	Simulation
+Social	Redes sociales	Réseaux sociaux
+Sports	Deportes	Sport
+Strategy	Estrategia	Stratégie
+The Microsoft Store of this Windows has to be updated first.	Antes hay que actualizar la Microsoft Store de este Windows.	Il faut d'abord mettre à jour le Microsoft Store de ce Windows.
+The store did not say why.	La tienda no dijo por qué.	Le Store n'a pas dit pourquoi.
+The store of this Windows has no way to be used from outside.	La tienda de este Windows no se puede usar desde fuera.	Le Store de ce Windows ne peut pas être utilisé depuis l'extérieur.
+The store said:	La tienda dijo:	Le Store a dit :
+The store took too long to answer.	La tienda tardó demasiado en contestar.	Le Store a mis trop de temps à répondre.
+There is no connection to the store.	No hay conexión con la tienda.	Pas de connexion au Store.
+Travel	Viajes	Voyage
+Words	Palabras	Mots
+Bigger text	Texto más grande	Texte plus grand
+Clear	Limpiar	Effacer
+Close the tab	Cerrar la pestaña	Fermer l'onglet
+Close this pane	Cerrar este panel	Fermer ce panneau
+Colours	Colores	Couleurs
+Copy what the last command wrote	Copiar lo que escribió el último comando	Copier ce qu'a écrit la dernière commande
+Go to the next command	Ir al comando siguiente	Aller à la commande suivante
+Go to the next pane	Ir al panel siguiente	Aller au panneau suivant
+Go to the previous command	Ir al comando anterior	Aller à la commande précédente
+More opaque	Más opaco	Plus opaque
+More transparent	Más transparente	Plus transparent
+New tab with	Pestaña nueva con	Nouvel onglet avec
+New window	Ventana nueva	Nouvelle fenêtre
+Normal text size	Tamaño normal del texto	Taille de texte normale
+Open this folder in Files	Abrir esta carpeta en Files	Ouvrir ce dossier dans Files
+Smaller text	Texto más pequeño	Texte plus petit
+Split downwards	Dividir hacia abajo	Diviser vers le bas
+Split to the right	Dividir a la derecha	Diviser à droite
+Terminal settings	Configuración de la terminal	Paramètres du terminal
+Close anyway	Cerrar de todos modos	Fermer quand même
+Closing now will stop it.	Si cierras ahora, se detendrá.	Si vous fermez maintenant, cela s'arrêtera.
+Each one may run as soon as it is pasted.	Cada una puede ejecutarse nada más pegarla.	Chacune peut s'exécuter dès qu'elle est collée.
+Everything else…	Todo lo demás…	Tout le reste…
+Paste {} line?	¿Pegar {} línea?	Coller {} ligne ?
+Paste {} lines?	¿Pegar {} líneas?	Coller {} lignes ?
+Something is still running	Todavía hay algo en marcha	Quelque chose est encore en cours d'exécution
+Terminal	Terminal	Terminal
+What do you want to do?	¿Qué quieres hacer?	Que voulez-vous faire ?

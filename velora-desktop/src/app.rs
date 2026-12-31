@@ -426,6 +426,7 @@ impl App {
         self.start_spaces();
         self.introduce();
         if !self.preview() {
+            place::fit_all(&self.scene().monitors, |m| self.work_area(m));
             place::uncover_all(&self.scene().monitors, |m| self.work_area(m));
             // Now that Explorer is not there to have its keys.
             self.keyboard_changed();
@@ -958,6 +959,9 @@ impl App {
                 log!("work area: {e}");
             }
         }
+        if self.mode.get() == Mode::Velora {
+            place::fit_all(&monitors, |m| self.work_area(m));
+        }
     }
 
     fn reserve(&self, dock: HWND, room: Room) {
@@ -1067,8 +1071,8 @@ impl App {
             if self.settling.get() == 1 {
                 self.watch.begin();
             }
-            // What failed the last time, if nobody has answered about it.
-            if self.settling.get() == 25 && !reports::waiting().is_empty() {
+            // What failed the last time, if nobody has answered about it or it could not be sent.
+            if self.settling.get() == 25 && reports::is_pending() {
                 reports::offer();
             }
             if self.settling.get() < 15 || self.settling.get().is_multiple_of(5) {

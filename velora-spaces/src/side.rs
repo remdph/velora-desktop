@@ -5,7 +5,7 @@ use crate::model::Id;
 use crate::scene::Slot;
 use crate::sheet::{Card, Pose, Poses, Sheet, share_of_side};
 use crate::stage::{pictured, sets_the_pace};
-use crate::windows_now::{hwnd as window, rect_of};
+use crate::windows_now::{has_painted, hwnd as window, rect_of};
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::rc::Rc;
@@ -22,7 +22,7 @@ use velora_core::shadow::{self, Cast};
 use velora_core::{ipc, log};
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
 use windows::Win32::Graphics::Dwm::DwmFlush;
-use windows::Win32::Graphics::Gdi::{CombineRgn, CreateRectRgn, DeleteObject, InvalidateRect, RGN_OR, SetWindowRgn, ValidateRect};
+use windows::Win32::Graphics::Gdi::{CombineRgn, CreateRectRgn, DeleteObject, InvalidateRect, RGN_OR, SetWindowRgn};
 use windows::Win32::UI::Controls::WM_MOUSELEAVE;
 use windows::Win32::UI::Input::KeyboardAndMouse::*;
 use windows::Win32::UI::WindowsAndMessaging::*;
@@ -731,7 +731,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) ->
         };
         match msg {
             WM_PAINT => {
-                let _ = ValidateRect(Some(hwnd), None);
+                has_painted(hwnd);
                 if hwnd == side.hwnd {
                     side.paint();
                 }

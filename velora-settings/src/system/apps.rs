@@ -210,9 +210,9 @@ fn read() -> Shown {
     });
     let start = starters().into_iter().map(|s| Row::new(format!("start:{}", s.key), s.name, Control::Switch(s.on)).detail(s.detail));
     let wanted = filter.to_lowercase();
-    let mut rows = vec![Row::new("filter", text::count(all.len(), tr("application", "aplicación"), tr("applications", "aplicaciones")), Control::Field { text: filter, hint: tr("Find one", "Buscar una").into() })];
+    let mut rows = vec![Row::new("filter", velora_core::i18n::counted(all.len() as u64, ("application", "aplicación"), ("applications", "aplicaciones")), Control::Field { text: filter, hint: tr("Find one", "Buscar una").into() })];
     for p in all.iter().filter(|p| wanted.is_empty() || format!("{} {}", p.name, p.detail).to_lowercase().contains(&wanted)) {
-        let question = format!("{} «{}»?", tr("Uninstall", "¿Desinstalar"), p.name);
+        let question = velora_core::i18n::fill(tr("Uninstall “{}”?", "¿Desinstalar «{}»?"), &[&p.name]);
         rows.push(Row::new(format!("app:{}", p.key), &p.name, careful(tr("Uninstall", "Desinstalar"), question)).detail(&p.detail));
     }
     vec![

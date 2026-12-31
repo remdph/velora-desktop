@@ -461,6 +461,7 @@ impl Gfx {
     /// A single-line font: vertically centred, no wrapping, trimmed with an ellipsis.
     pub fn font(&self, family: &str, px: f32, weight: DWRITE_FONT_WEIGHT) -> Result<Font> {
         unsafe {
+            // Some characters of Chinese and Japanese are the same, and each language draws them in its own way.
             let font = self.dwrite.CreateTextFormat(
                 &HSTRING::from(self.installed(family)),
                 None,
@@ -468,7 +469,7 @@ impl Gfx {
                 DWRITE_FONT_STYLE_NORMAL,
                 DWRITE_FONT_STRETCH_NORMAL,
                 px,
-                w!(""),
+                &HSTRING::from(crate::i18n::tag()),
             )?;
             font.SetWordWrapping(DWRITE_WORD_WRAPPING_NO_WRAP)?;
             font.SetParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER)?;
@@ -511,6 +512,16 @@ impl Gfx {
             font.SetWordWrapping(DWRITE_WORD_WRAPPING_WRAP)?;
             font.SetParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_NEAR)?;
             font.SetTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER)?;
+        }
+        Ok(font)
+    }
+
+    /// For what is read: it goes on in the next line, from the left.
+    pub fn paragraph_font(&self, family: &str, px: f32, weight: DWRITE_FONT_WEIGHT) -> Result<Font> {
+        let font = self.font(family, px, weight)?;
+        unsafe {
+            font.SetWordWrapping(DWRITE_WORD_WRAPPING_WRAP)?;
+            font.SetParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_NEAR)?;
         }
         Ok(font)
     }

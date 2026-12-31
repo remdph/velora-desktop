@@ -22,7 +22,7 @@ use velora_core::dialog::{self, Question};
 use velora_core::field::{Field, Look};
 use velora_core::flyout::Flyout;
 use velora_core::gfx::{self, Bitmap, Canvas, Font, Gfx, RectF, Surface, bitmap_size, contains, measure, rect};
-use velora_core::i18n::{spanish, tr};
+use velora_core::i18n::{fill, tr};
 use velora_core::ipc::{self, Command, SearchMode};
 use velora_core::material::{self, Applied, Material, Shape};
 use velora_core::shell::images::ImageLoader;
@@ -782,7 +782,7 @@ impl Window {
 
     fn needs_windows(&self, app: &App) {
         let Some((gfx, theme, monitor)) = self.scene() else { return };
-        let title = if spanish() { format!("{} necesita el escritorio de Windows", app.name) } else { format!("{} needs the Windows desktop", app.name) };
+        let title = fill(tr("{} needs the Windows desktop", "{} necesita el escritorio de Windows"), &[&app.name]);
         let question = Question {
             glyph: '\u{E7F4}',
             title: &title,
@@ -1412,12 +1412,11 @@ impl Window {
         let hint = match (mode, &agent) {
             (SearchMode::Ai, _) if partner.is_some() => {
                 let name = partner.filter(|n| !n.is_empty()).or(agent.as_ref().map(|a| a.name.to_owned())).unwrap_or_default();
-                if spanish() { format!("Dile algo más a {name}") } else { format!("Tell {name} more") }
+                fill(tr("Tell {} more", "Dile algo más a {}"), &[&name])
             }
             (SearchMode::Apps, _) => tr("Search applications", "Buscar aplicaciones").to_owned(),
             (SearchMode::Files, _) => tr("Search files and folders", "Buscar archivos y carpetas").to_owned(),
-            (SearchMode::Ai, Some(agent)) if spanish() => format!("Pregunta o encarga algo a {}", agent.name),
-            (SearchMode::Ai, Some(agent)) => format!("Ask {} or give it a task", agent.name),
+            (SearchMode::Ai, Some(agent)) => fill(tr("Ask {} or give it a task", "Pregunta o encarga algo a {}"), &[agent.name]),
             (SearchMode::Ai, None) => tr("No agent is installed", "No hay ningún agente instalado").to_owned(),
             _ => tr("Search", "Buscar").to_owned(),
         };

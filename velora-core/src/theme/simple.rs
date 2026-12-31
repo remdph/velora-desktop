@@ -647,7 +647,7 @@ impl Simple {
     pub fn reading(&self, at: f64) -> String {
         match self.way {
             Way::Clear { .. } if at < 0.02 => tr("Opaque", "Opaco").into(),
-            Way::Clear { .. } | Way::Strength(_) if (at - 0.5).abs() < 0.03 => "Normal".into(),
+            Way::Clear { .. } | Way::Strength(_) if (at - 0.5).abs() < 0.03 => crate::i18n::tr("Normal", "Normal").into(),
             Way::Terminal if at < 0.02 => tr("Opaque", "Opaco").into(),
             Way::Clear { .. } | Way::Strength(_) | Way::Terminal => format!("{:.0} %", at * 100.0),
             Way::Size { least, most, .. } => format!("{:.0} %", factor(at, least, most) * 100.0),

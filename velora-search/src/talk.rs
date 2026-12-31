@@ -6,7 +6,7 @@ use std::ops::Range;
 use std::rc::Rc;
 use velora_core::agents::{Action, Conversation, Item, State, Step, Task};
 use velora_core::gfx::{self, Canvas, Font, Gfx, RectF, TextLayout, contains, measure, rect};
-use velora_core::i18n::{spanish, tr};
+use velora_core::i18n::tr;
 use velora_core::theme::{Color, Theme};
 use windows::Win32::Graphics::DirectWrite::*;
 use windows::core::{HSTRING, Result};
@@ -110,36 +110,29 @@ fn describe_end(step: &Step, ok: Option<bool>) -> String {
 
 pub fn describe(step: &Step, done: bool) -> String {
     let d = &step.detail;
-    let (now, past) = match (step.action, spanish()) {
-        (Action::Read, true) => ("Leyendo", "Leyó"),
-        (Action::Edit, true) => ("Modificando", "Modificó"),
-        (Action::Run, true) => ("Ejecutando:", "Ejecutó:"),
-        (Action::Find, true) => ("Buscando", "Buscó"),
-        (Action::Web, true) => ("Consultando en la web:", "Consultó en la web:"),
-        (Action::Delegate, true) => ("Con otro agente:", "Con otro agente:"),
-        (Action::Other, true) => ("Usando", "Usó"),
-        (Action::Read, false) => ("Reading", "Read"),
-        (Action::Edit, false) => ("Editing", "Edited"),
-        (Action::Run, false) => ("Running:", "Ran:"),
-        (Action::Find, false) => ("Looking for", "Looked for"),
-        (Action::Web, false) => ("Looking up:", "Looked up:"),
-        (Action::Delegate, false) => ("With another agent:", "With another agent:"),
-        (Action::Other, false) => ("Using", "Used"),
+    let (now, past) = match step.action {
+        Action::Read => (tr("Reading", "Leyendo"), tr("Read", "Leyó")),
+        Action::Edit => (tr("Editing", "Modificando"), tr("Edited", "Modificó")),
+        Action::Run => (tr("Running:", "Ejecutando:"), tr("Ran:", "Ejecutó:")),
+        Action::Find => (tr("Looking for", "Buscando"), tr("Looked for", "Buscó")),
+        Action::Web => (tr("Looking up:", "Consultando en la web:"), tr("Looked up:", "Consultó en la web:")),
+        Action::Delegate => (tr("With another agent:", "Con otro agente:"), tr("With another agent:", "Con otro agente:")),
+        Action::Other => (tr("Using", "Usando"), tr("Used", "Usó")),
     };
     format!("{} {d}", if done { past } else { now })
 }
 
 fn wants(step: &Step, agent: &str) -> String {
     let what = match step.action {
-        Action::Read => tr("wants to read", "quiere leer"),
-        Action::Edit => tr("wants to change a file", "quiere modificar un archivo"),
-        Action::Run => tr("wants to run a command", "quiere ejecutar un comando"),
-        Action::Find => tr("wants to search", "quiere buscar"),
-        Action::Web => tr("wants to look something up on the web", "quiere consultar la web"),
-        Action::Delegate => tr("wants help from another agent", "quiere ayuda de otro agente"),
-        Action::Other => tr("wants to use a tool", "quiere usar una herramienta"),
+        Action::Read => tr("{} wants to read", "{} quiere leer"),
+        Action::Edit => tr("{} wants to change a file", "{} quiere modificar un archivo"),
+        Action::Run => tr("{} wants to run a command", "{} quiere ejecutar un comando"),
+        Action::Find => tr("{} wants to search", "{} quiere buscar"),
+        Action::Web => tr("{} wants to look something up on the web", "{} quiere consultar la web"),
+        Action::Delegate => tr("{} wants help from another agent", "{} quiere ayuda de otro agente"),
+        Action::Other => tr("{} wants to use a tool", "{} quiere usar una herramienta"),
     };
-    format!("{agent} {what}")
+    velora_core::i18n::fill(what, &[agent])
 }
 
 /// Everything an item needs to be laid out.
@@ -454,7 +447,7 @@ impl Talk {
                         m.note(Some(sign), &describe_end(&one.step, one.ok), Tone::Faint, 0.0)?;
                     } else {
                         let top = m.y;
-                        let text = if spanish() { format!("{} pasos", steps.len()) } else { format!("{} steps", steps.len()) };
+                        let text = velora_core::i18n::counted(steps.len() as u64, ("step", "paso"), ("steps", "pasos"));
                         m.note(Some(if open { '\u{E70D}' } else { '\u{E76C}' }), &text, Tone::Faint, 0.0)?;
                         m.parts.push(Part::Hot(rect(0.0, top, 160.0 * s, m.y - top), Hit::Steps(i)));
                         if open {

@@ -561,6 +561,7 @@ impl Paper {
         drop(seats);
         if ink.focused && ink.lit && !chosen {
             let r = self.caret(gfx, document, document.span.head);
+            velora_core::ime::follow(at.0 + r.left, at.1 + r.top, r.bottom - r.top);
             c.fill(RectF { left: at.0 + r.left, top: at.1 + r.top, right: at.0 + r.right, bottom: at.1 + r.bottom }, colors.text);
         }
     }

@@ -2,6 +2,29 @@
 
 What changes in each version of Velora Desktop. The newest one is first.
 
+## 0.7.0 — 2026-12-31
+
+### Added
+
+- **Velora speaks eleven languages:** English, Spanish, French, Italian, German, Portuguese, Japanese, Chinese (simplified and traditional), Korean and Russian. It takes that of Windows, and *Settings → System → Language of Velora* changes every application at once. Dates, amounts and the search in Settings follow it too. [How to correct a translation](docs/languages.md).
+- **Writing in Japanese, Chinese or Korean:** the characters to choose from appear next to the text cursor.
+- **Terms of use,** the first time that Velora starts. Until they are accepted nothing changes, and Windows keeps its own desktop.
+- **Reports of failures can be sent.** A box next to the terms of use decides it: with it, a report leaves on its own when a program fails; without it, Velora asks each time, and shows all of it first. They serve only to diagnose the failure, and they are deleted within 90 days. *Settings → System* changes it. [What they say](https://velora-desktop.dev/privacy).
+- **A site of its own:** [velora-desktop.dev](https://velora-desktop.dev).
+
+### Changed
+
+- **Stage mode, closing what is in the middle** goes back to what you were using before, instead of leaving the desktop there.
+- **Settings** gives each label all the room there is, instead of cutting it short.
+
+### Fixed
+
+- **Stage mode took a whole processor all the time,** since 0.6.3, and many times nothing that had to happen later did: windows that open did not join the sets, the miniatures stayed over a maximized window, or did not come when the mouse reached the edge.
+- **Windows 10, maximized windows** take the room there is for them when it changes. Those that were open when Velora began stayed under the bar, with a gap below, and one that had the whole screen was taken for a game: the Dock did not come.
+- **Ending a program of Velora from PowerShell** is not taken for a failure any more.
+- **Stage mode, a window that something else moves** while it waits at the side is no longer seen twice.
+- **Stage mode, a window that takes a while to open** is noticed as soon as it is ready. On slow computers, or with programs that name their window late, it stayed on the screen without being one of the sets, and going to it with `Alt+Tab` played the movement behind it.
+
 ## 0.6.4 — 2026-12-30
 
 ### Changed

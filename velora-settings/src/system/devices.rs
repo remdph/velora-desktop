@@ -25,7 +25,7 @@ fn mouse() -> Group {
     let lines = spi::get::<u32>(SPI_GETWHEELSCROLLLINES, 0);
     let swapped = unsafe { GetSystemMetrics(SM_SWAPBUTTON) } != 0;
     let wheel = [1u32, 2, 3, 5, 7, 10, 15];
-    let mut options: Vec<String> = wheel.iter().map(|n| super::text::count(*n as usize, tr("line", "línea"), tr("lines", "líneas"))).collect();
+    let mut options: Vec<String> = wheel.iter().map(|n| velora_core::i18n::counted(*n as u64, ("line", "línea"), ("lines", "líneas"))).collect();
     options.push(tr("A whole page", "Una página entera").into());
     let at = if lines == u32::MAX { Some(wheel.len()) } else { wheel.iter().position(|n| *n == lines) };
     let double = unsafe { GetDoubleClickTime() };
@@ -107,7 +107,7 @@ fn printing() -> Group {
             both.push(Button { label: tr("Use by default", "Usar siempre").into(), primary: false, question: None });
         }
         let state = if is_chosen { tr("The one used by default", "La que se usa si no eliges otra").to_owned() } else { String::new() };
-        let waiting = (jobs > 0).then(|| super::text::count(jobs as usize, tr("document waiting", "documento en espera"), tr("documents waiting", "documentos en espera")));
+        let waiting = (jobs > 0).then(|| velora_core::i18n::counted(jobs as u64, ("document waiting", "documento en espera"), ("documents waiting", "documentos en espera")));
         let detail: Vec<String> = [Some(state), waiting].into_iter().flatten().filter(|t| !t.is_empty()).collect();
         rows.push(Row::new(format!("printer:{name}"), &name, Control::Buttons(both)).detail(detail.join(" · ")).glyph('\u{E749}'));
     }

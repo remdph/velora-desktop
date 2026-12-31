@@ -16,7 +16,7 @@ use velora_core::dates::{self, Day};
 use velora_core::field::{Change, Field, Look};
 use velora_core::flyout::Flyout;
 use velora_core::gfx::{self, Font, RectF, rect};
-use velora_core::i18n::{locale, tr};
+use velora_core::i18n::{fill, locale, tr};
 use velora_core::theme::Color;
 use velora_core::ui::{Align, Ui, height, id, inset, on, width};
 use velora_core::win::{from_wide, key_down};
@@ -269,9 +269,8 @@ fn between(from: Day, to: Day) -> [i32; 4] {
     [months / 12, months % 12, rest / 7, rest % 7]
 }
 
-fn several(n: i32, one: (&str, &str), many: (&str, &str)) -> String {
-    let name = if n == 1 { one } else { many };
-    format!("{n} {}", if velora_core::i18n::spanish() { name.1 } else { name.0 })
+fn several(n: i32, one: (&'static str, &'static str), many: (&'static str, &'static str)) -> String {
+    velora_core::i18n::counted(n.unsigned_abs() as u64, one, many)
 }
 
 fn file() -> std::path::PathBuf {
@@ -983,7 +982,7 @@ impl Calculator {
                     let rate = rates.between(a, b).unwrap_or(0.0);
                     let digits = if rate < 0.1 { 6 } else { 4 };
                     note(&format!("1 {a} = {} {b}", style.typed(&format!("{rate:.digits$}"))), y, colors.text_secondary);
-                    note(&format!("{} {}", tr("Rates of", "Tasas del"), rates.day), y + 19.0 * s, colors.text_secondary);
+                    note(&fill(tr("Rates of {}", "Tasas del {}"), &[&rates.day.to_string()]), y + 19.0 * s, colors.text_secondary);
                 }
                 None => note(if self.bringing.get() { tr("Bringing the rates of today…", "Trayendo las tasas de hoy…") } else { tr("The rates could not be brought.", "No se pudieron traer las tasas.") }, y, colors.text_secondary),
             }

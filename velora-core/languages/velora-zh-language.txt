@@ -1,0 +1,2619 @@
+# Velora Desktop in Chinese (Simplified). Each line: English, Spanish and Chinese (Simplified), with a tab between them.
+About equal to	Es más o menos	约等于
+Add	Sumar	加
+Add or subtract days	Sumar o restar días	加减天数
+Another function	Otra función	另一个函数
+Arithmetic shift	Desplazamiento aritmético	算术移位
+Bit shift	Desplazar bits	位移
+Bitwise	Bit a bit	按位
+Bringing the rates of today…	Trayendo las tasas de hoy…	正在获取今天的汇率…
+Calculator	Calculadora	计算器
+Cannot divide by zero	No se puede dividir entre cero	不能除以零
+Converter	Convertidor	转换器
+Copy	Copiar	复制
+Currency	Moneda	货币
+Date	Fecha	日期
+Date calculation	Cálculo de fechas	日期计算
+Days	Días	天
+Difference	Diferencia	差
+Difference between dates	Diferencia entre fechas	日期之差
+From	Desde	从
+Functions	Funciones	函数
+Graphing	Gráficos	图形
+History	Historial	历史记录
+Hyperbolic	Hiperbólica	双曲
+Invalid input	Entrada no válida	输入无效
+Inverse	Inversa	反函数
+Logical shift	Desplazamiento lógico	逻辑移位
+Maximum	Máximo	最大值
+Memory	Memoria	内存
+Minimum	Mínimo	最小值
+Months	Meses	月
+Overflow	Desbordamiento	溢出
+Paste	Pegar	粘贴
+Programmer	Programador	程序员
+Rates of {}	Tasas del {}	{}的汇率
+Result is undefined	Resultado indefinido	结果未定义
+Rotate circular shift	Rotación circular	循环移位
+Rotate through carry	Rotación con acarreo	带进位循环移位
+Same dates	Las mismas fechas	相同日期
+Scientific	Científica	科学型
+Standard	Estándar	标准
+Subtract	Restar	减
+The rates could not be brought.	No se pudieron traer las tasas.	无法获取汇率。
+There is nothing here yet.	Todavía no hay nada aquí.	这里还没有内容。
+There is nothing in the memory.	No hay nada en la memoria.	内存中没有任何内容。
+To	Hasta	到
+Trigonometry	Trigonometría	三角函数
+Update the rates	Actualizar las tasas	更新汇率
+Y axis	Corte con Y	与 Y 轴的交点
+Years	Años	年
+Zero	Corte con X	与 X 轴的交点
+day	día	天
+days	días	天
+month	mes	月
+months	meses	月
+week	semana	周
+weeks	semanas	周
+year	año	年
+years	años	年
+Argentina - Peso	Argentina - Peso	阿根廷 - 比索
+Australia - Dollar	Australia - Dólar	澳大利亚 - 澳元
+Belize - Dollar	Belice - Dólar	伯利兹 - 伯利兹元
+Bolivia - Boliviano	Bolivia - Boliviano	玻利维亚 - 玻利维亚诺
+Brazil - Real	Brasil - Real	巴西 - 巴西雷亚尔
+Bulgaria - Lev	Bulgaria - Lev	保加利亚 - 列弗
+Canada - Dollar	Canadá - Dólar	加拿大 - 加元
+Chile - Peso	Chile - Peso	智利 - 智利比索
+China - Yuan	China - Yuan	中国 - 人民币
+Colombia - Peso	Colombia - Peso	哥伦比亚 - 哥伦比亚比索
+Costa Rica - Colón	Costa Rica - Colón	哥斯达黎加 - 哥斯达黎加科朗
+Cuba - Peso	Cuba - Peso	古巴 - 古巴比索
+Czech Republic - Koruna	República Checa - Corona	捷克 - 捷克克朗
+Denmark - Krone	Dinamarca - Corona	丹麦 - 丹麦克朗
+Dominican Republic - Peso	República Dominicana - Peso	多米尼加共和国 - 多米尼加比索
+Egypt - Pound	Egipto - Libra	埃及 - 埃及镑
+Europe - Euro	Europa - Euro	欧洲 - 欧元
+Guatemala - Quetzal	Guatemala - Quetzal	危地马拉 - 格查尔
+Haiti - Gourde	Haití - Gourde	海地 - 古德
+Honduras - Lempira	Honduras - Lempira	洪都拉斯 - 伦皮拉
+Hong Kong - Dollar	Hong Kong - Dólar	中国香港 - 港元
+Hungary - Forint	Hungría - Forinto	匈牙利 - 福林
+Iceland - Króna	Islandia - Corona	冰岛 - 冰岛克朗
+India - Rupee	India - Rupia	印度 - 印度卢比
+Indonesia - Rupiah	Indonesia - Rupia	印度尼西亚 - 印尼盾
+Israel - Shekel	Israel - Séquel	以色列 - 新谢克尔
+Jamaica - Dollar	Jamaica - Dólar	牙买加 - 牙买加元
+Japan - Yen	Japón - Yen	日本 - 日元
+Malaysia - Ringgit	Malasia - Ringgit	马来西亚 - 林吉特
+Mexico - Peso	México - Peso	墨西哥 - 墨西哥比索
+Morocco - Dirham	Marruecos - Dírham	摩洛哥 - 迪拉姆
+New Zealand - Dollar	Nueva Zelanda - Dólar	新西兰 - 新西兰元
+Nicaragua - Córdoba	Nicaragua - Córdoba	尼加拉瓜 - 科多巴
+Nigeria - Naira	Nigeria - Naira	尼日利亚 - 奈拉
+Norway - Krone	Noruega - Corona	挪威 - 挪威克朗
+Pakistan - Rupee	Pakistán - Rupia	巴基斯坦 - 巴基斯坦卢比
+Panama - Balboa	Panamá - Balboa	巴拿马 - 巴波亚
+Paraguay - Guaraní	Paraguay - Guaraní	巴拉圭 - 瓜拉尼
+Peru - Sol	Perú - Sol	秘鲁 - 索尔
+Philippines - Peso	Filipinas - Peso	菲律宾 - 菲律宾比索
+Poland - Złoty	Polonia - Esloti	波兰 - 兹罗提
+Romania - Leu	Rumanía - Leu	罗马尼亚 - 列伊
+Russia - Ruble	Rusia - Rublo	俄罗斯 - 卢布
+Saudi Arabia - Riyal	Arabia Saudí - Riyal	沙特阿拉伯 - 里亚尔
+Serbia - Dinar	Serbia - Dinar	塞尔维亚 - 第纳尔
+Singapore - Dollar	Singapur - Dólar	新加坡 - 新加坡元
+South Africa - Rand	Sudáfrica - Rand	南非 - 兰特
+South Korea - Won	Corea del Sur - Won	韩国 - 韩元
+Sweden - Krona	Suecia - Corona	瑞典 - 瑞典克朗
+Switzerland - Franc	Suiza - Franco	瑞士 - 瑞士法郎
+Taiwan - Dollar	Taiwán - Dólar	中国台湾 - 新台币
+Thailand - Baht	Tailandia - Baht	泰国 - 泰铢
+Trinidad and Tobago - Dollar	Trinidad y Tobago - Dólar	特立尼达和多巴哥 - 特立尼达和多巴哥元
+Turkey - Lira	Turquía - Lira	土耳其 - 里拉
+Ukraine - Hryvnia	Ucrania - Grivna	乌克兰 - 格里夫纳
+United Arab Emirates - Dirham	Emiratos Árabes Unidos - Dírham	阿拉伯联合酋长国 - 迪拉姆
+United Kingdom - Pound	Reino Unido - Libra	英国 - 英镑
+United States - Dollar	Estados Unidos - Dólar	美国 - 美元
+Uruguay - Peso	Uruguay - Peso	乌拉圭 - 乌拉圭比索
+Venezuela - Bolívar	Venezuela - Bolívar	委内瑞拉 - 玻利瓦尔
+Vietnam - Dong	Vietnam - Dong	越南 - 越南盾
+Acres	Acres	英亩
+Angle	Ángulo	角度
+Area	Área	面积
+Atmospheres	Atmósferas	大气压
+BTUs/minute	BTU por minuto	英热单位每分钟
+Bars	Bares	巴
+Bits	Bits	位
+British thermal units	Unidades térmicas británicas	英热单位
+Bytes	Bytes	字节
+CDs	CD	张光盘
+Carats	Quilates	克拉
+Celsius	Celsius	摄氏度
+Centigrams	Centigramos	厘克
+Centimetres	Centímetros	厘米
+Centimetres per second	Centímetros por segundo	厘米每秒
+Cubic centimetres	Centímetros cúbicos	立方厘米
+Cubic feet	Pies cúbicos	立方英尺
+Cubic inches	Pulgadas cúbicas	立方英寸
+Cubic metres	Metros cúbicos	立方米
+Cubic yards	Yardas cúbicas	立方码
+Cups (US)	Tazas (EE. UU.)	杯（美制）
+DVDs	DVD	张 DVD
+Data	Datos	数据
+Decagrams	Decagramos	十克
+Decigrams	Decigramos	分克
+Degrees	Grados	度
+Electron volts	Electronvoltios	电子伏特
+Energy	Energía	能量
+Fahrenheit	Fahrenheit	华氏度
+Feet	Pies	英尺
+Feet per second	Pies por segundo	英尺每秒
+Fluid ounces (UK)	Onzas líquidas (R. U.)	液盎司（英制）
+Fluid ounces (US)	Onzas líquidas (EE. UU.)	液盎司（美制）
+Food calories	Kilocalorías	千卡
+Foot-pounds	Pies-libra	英尺磅
+Foot-pounds/minute	Pies-libra por minuto	英尺磅每分钟
+Gallons (UK)	Galones (R. U.)	加仑（英制）
+Gallons (US)	Galones (EE. UU.)	加仑（美制）
+Gibibits	Gibibits	吉二进制位
+Gibibytes	Gibibytes	吉二进制字节
+Gigabits	Gigabits	吉位
+Gigabytes	Gigabytes	吉字节
+Gradians	Gradianes	百分度
+Grams	Gramos	克
+Hectares	Hectáreas	公顷
+Hectograms	Hectogramos	百克
+Horsepower (US)	Caballos de fuerza (EE. UU.)	马力（美制）
+Hours	Horas	小时
+Inches	Pulgadas	英寸
+Joules	Julios	焦耳
+Kelvin	Kelvin	开尔文
+Kibibits	Kibibits	千二进制位
+Kibibytes	Kibibytes	千二进制字节
+Kilobits	Kilobits	千位
+Kilobytes	Kilobytes	千字节
+Kilograms	Kilogramos	千克
+Kilojoules	Kilojulios	千焦
+Kilometres	Kilómetros	千米
+Kilometres per hour	Kilómetros por hora	千米每小时
+Kilopascals	Kilopascales	千帕
+Kilowatt hours	Kilovatios hora	千瓦时
+Kilowatts	Kilovatios	千瓦
+Knots	Nudos	节
+Length	Longitud	长度
+Litres	Litros	升
+Long tons (UK)	Toneladas largas (R. U.)	长吨（英制）
+Mach	Mach	马赫
+Manzanas (Central America)	Manzanas (Centroamérica)	曼萨纳（中美洲）
+Mebibits	Mebibits	兆二进制位
+Mebibytes	Mebibytes	兆二进制字节
+Megabits	Megabits	兆位
+Megabytes	Megabytes	兆字节
+Metres	Metros	米
+Metres per second	Metros por segundo	米每秒
+Metric horsepower	Caballos de vapor	公制马力
+Metric tonnes	Toneladas métricas	公吨
+Microns	Micras	微米
+Microseconds	Microsegundos	微秒
+Miles	Millas	英里
+Miles per hour	Millas por hora	英里每小时
+Milligrams	Miligramos	毫克
+Millilitres	Mililitros	毫升
+Millimetres	Milímetros	毫米
+Millimetres of mercury	Milímetros de mercurio	毫米汞柱
+Milliseconds	Milisegundos	毫秒
+Minutes	Minutos	分钟
+Nanometres	Nanómetros	纳米
+Nautical miles	Millas náuticas	海里
+Ounces	Onzas	盎司
+Pascals	Pascales	帕
+Pebibytes	Pebibytes	拍二进制字节
+Petabytes	Petabytes	拍字节
+Pints (UK)	Pintas (R. U.)	品脱（英制）
+Pints (US)	Pintas (EE. UU.)	品脱（美制）
+Pounds	Libras	磅
+Pounds per square inch	Libras por pulgada cuadrada	磅每平方英寸
+Power	Potencia	功率
+Pressure	Presión	压力
+Quarts (UK)	Cuartos (R. U.)	夸脱（英制）
+Quarts (US)	Cuartos (EE. UU.)	夸脱（美制）
+Radians	Radianes	弧度
+Seconds	Segundos	秒
+Short tons (US)	Toneladas cortas (EE. UU.)	短吨（美制）
+Square centimetres	Centímetros cuadrados	平方厘米
+Square feet	Pies cuadrados	平方英尺
+Square inches	Pulgadas cuadradas	平方英寸
+Square kilometres	Kilómetros cuadrados	平方千米
+Square metres	Metros cuadrados	平方米
+Square miles	Millas cuadradas	平方英里
+Square millimetres	Milímetros cuadrados	平方毫米
+Square yards	Yardas cuadradas	平方码
+Stone	Stones	英石
+Tablespoons (UK)	Cucharadas (R. U.)	汤匙（英制）
+Tablespoons (US)	Cucharadas (EE. UU.)	汤匙（美制）
+Teaspoons (UK)	Cucharaditas (R. U.)	茶匙（英制）
+Teaspoons (US)	Cucharaditas (EE. UU.)	茶匙（美制）
+Tebibits	Tebibits	太二进制位
+Tebibytes	Tebibytes	太二进制字节
+Terabits	Terabits	太位
+Terabytes	Terabytes	太字节
+Thermal calories	Calorías	卡路里
+Time	Tiempo	时间
+Watts	Vatios	瓦
+Weeks	Semanas	周
+Weight and mass	Peso y masa	重量和质量
+Yards	Yardas	码
+bananas	plátanos	根香蕉
+bathtubs	bañeras	个浴缸
+batteries	pilas	节电池
+castles	castillos	座城堡
+coffee cups	tazas de café	杯咖啡
+elephants	elefantes	头大象
+floppy disks	disquetes	张软盘
+hands	manos	只手
+horses	caballos	匹马
+jets	aviones	架飞机
+jumbo jets	aviones jumbo	架大型客机
+light bulbs	bombillas	个灯泡
+paperclips	clips	个回形针
+sheets of paper	hojas de papel	张纸
+slices of cake	porciones de tarta	块蛋糕
+snowflakes	copos de nieve	片雪花
+soccer balls	balones de fútbol	个足球
+soccer fields	campos de fútbol	个足球场
+swimming pools	piscinas	个游泳池
+train engines	locomotoras	台火车头
+turtles	tortugas	只乌龟
+whales	ballenas	头鲸鱼
+Another program is using the camera	Otro programa está usando la cámara	另一个程序正在使用相机
+As in a mirror	Como en un espejo	与镜像一致
+As it was	Como estaba	保持原样
+As others see you	Como te ven los demás	与他人看到的一致
+Automatic	Automático	自动
+Camera	Cámara	相机
+Cameras	Cámaras	相机
+Change camera	Cambiar de cámara	切换相机
+Connect one and it will be here.	Conecta una y aparecerá aquí.	连接一个相机后，它会出现在这里。
+Copied	Copiado	已复制
+Copy password	Copiar contraseña	复制密码
+It can be allowed in its privacy settings.	Se puede permitir en su configuración de privacidad.	可以在隐私设置中允许。
+It could not be saved.	No se pudo guardar.	无法保存。
+It will start here as soon as that one lets it go.	Empezará aquí en cuanto ese la suelte.	该程序释放相机后，这里会立即启动。
+Lines: cross	Líneas: cruz	参考线：十字
+Lines: golden ratio	Líneas: proporción áurea	参考线：黄金分割
+Lines: none	Líneas: ninguna	参考线：无
+Lines: square	Líneas: cuadrado	参考线：方形
+Lines: thirds	Líneas: tercios	参考线：三分线
+Looking for cameras…	Buscando cámaras…	正在查找相机…
+Microphone: off	Micrófono: no	麦克风：关
+Microphone: on	Micrófono: sí	麦克风：开
+One moment…	Un momento…	请稍候…
+Open	Abrir	打开
+Open privacy	Abrir privacidad	打开隐私设置
+Put the code in the middle	Pon el código en el centro	把代码放在中间
+Quality	Calidad	质量
+Quality:	Calidad:	质量：
+Read a code	Leer un código	读取二维码
+Record a video	Grabar un vídeo	录制视频
+Settings	Configuración	设置
+Starting the camera…	Iniciando la cámara…	正在启动相机…
+Take a photo	Hacer una foto	拍照
+The camera does not start	La cámara no arranca	相机无法启动
+The camera is not there any more	La cámara ya no está	相机已不存在
+The last one	La última	上一个
+There is no camera	No hay ninguna cámara	没有相机
+Timer:	Temporizador:	计时器：
+Timer: off	Temporizador: no	计时器：关
+Try again	Reintentar	重试
+Windows does not let programs use the camera	Windows no deja que los programas usen la cámara	Windows 不允许程序使用相机
+With a password	Con contraseña	有密码
+Without a password	Sin contraseña	无密码
+Zoom and adjustments	Zoom y ajustes	缩放和调整
+paused	en pausa	已暂停
+velora-ffmpeg.exe is missing: videos cannot be recorded	Falta velora-ffmpeg.exe: no se pueden grabar vídeos	缺少 velora-ffmpeg.exe：无法录制视频
+Link	Enlace	链接
+Network	Red	网络
+Text	Texto	文本
+Brightness	Brillo	亮度
+Colour	Color	颜色
+Contrast	Contraste	对比度
+Exposure	Exposición	曝光
+Focus	Enfoque	对焦
+White balance	Balance de blancos	白平衡
+Camera Roll	Álbum de cámara	相机胶卷
+The camera went off.	La cámara se apagó.	相机已关闭。
+Another colour	Otro color	其他颜色
+Blur	Desenfocar	模糊
+Bold	Negrita	加粗
+Choose what to record: drag, click a window, or Enter for the whole screen	Elige qué grabar: arrastra, clic en una ventana, o Enter para toda la pantalla	选择要录制的内容：拖动、点击窗口，或按 Enter 录制整个屏幕
+Close	Cerrar	关闭
+Colour and thickness · Space	Color y grosor · Espacio	颜色和粗细 · 空格
+Drag to choose an area · Click a window · Enter for the whole screen	Arrastra para elegir una zona · Clic en una ventana · Enter para toda la pantalla	拖动选择区域 · 点击窗口 · 按 Enter 选择整个屏幕
+Frames per second	Fotogramas por segundo	帧率
+In 3 seconds, to catch an open menu	En 3 segundos, para capturar un menú abierto	3 秒后截取，以便捕获打开的菜单
+Italic	Cursiva	斜体
+Mark the clicks	Marcar los clics	标记点击
+Microphone	Micrófono	麦克风
+On a background	Sobre un fondo	带底色
+Open the folder	Abrir la carpeta	打开文件夹
+Open with…	Abrir con…	打开方式…
+Picture	Imagen	图片
+Pin over everything	Fijar encima de todo	固定在最上层
+Pixelate	Pixelar	像素化
+Pointer	Puntero	指针
+Quality of the MP4	Calidad del MP4	MP4 质量
+Record	Grabar	录制
+Record this area	Grabar esta zona	录制此区域
+Record · Enter	Grabar · Enter	录制 · Enter
+Redo	Rehacer	重做
+Save	Guardar	保存
+Sound of the computer	Sonido del equipo	电脑声音
+Take a picture instead	Mejor una imagen	改为截图
+Take it from the screen · G	Tomarlo de la pantalla · G	从屏幕取色 · G
+The whole screen	Toda la pantalla	整个屏幕
+Thickness · Wheel	Grosor · Rueda	粗细 · 滚轮
+Undo	Deshacer	撤销
+Video	Vídeo	视频
+off	no	关
+on	sí	开
+Compressing	Comprimiendo	正在压缩
+Copied	Copiada	已复制
+Copied and saved	Copiada y guardada	已复制并保存
+Discard	Descartar	放弃
+Discard the recording?	¿Descartar la grabación?	放弃此录制？
+It could not be compressed	No se pudo comprimir	无法压缩
+It could not be opened	No se pudo abrir	无法打开
+It will not be saved.	No se guardará.	不会保存。
+No program opens pictures	Ningún programa abre imágenes	没有程序可以打开图片
+Saved	Guardada	已保存
+Smaller copy	Copia más ligera	压缩副本
+The picture could not be copied	No se pudo copiar la imagen	无法复制图片
+The picture could not be made	No se pudo crear la imagen	无法创建图片
+The picture could not be pinned	No se pudo fijar la imagen	无法固定图片
+The picture could not be saved	No se pudo guardar la imagen	无法保存图片
+The recording failed	Falló la grabación	录制失败
+Video saved	Vídeo guardado	视频已保存
+Videos cannot be recorded	No se pueden grabar vídeos	无法录制视频
+small	ligera	小
+velora-ffmpeg.exe is missing	Falta velora-ffmpeg.exe	缺少 velora-ffmpeg.exe
+Esc: cancel	Esc: cancelar	Esc：取消
+Recording	Grabando	录制中
+Saving…	Guardando…	正在保存…
+Arrow	Flecha	箭头
+Circle	Círculo	圆形
+Filled rectangle	Rectángulo relleno	实心矩形
+Frame	Marco	矩形框
+Highlighter	Marcador	荧光笔
+Invert colours	Invertir colores	反色
+Line	Línea	直线
+Move	Mover	移动
+Numbers	Números	编号
+Pencil	Lápiz	铅笔
+Pixelate or blur	Pixelar o desenfocar	像素化或模糊
+It is as small as it gets	Ya es lo más ligera posible	已经是最小了
+Make a smaller copy	Hacer una copia más ligera	生成压缩副本
+Small	Ligera	小
+Smallest	Mínima	最小
+Opaque	Opaca	不透明
+Pinned picture	Imagen fijada	已固定的图片
+Real size	Tamaño real	实际大小
+See-through	Traslúcida	半透明
+Turn	Girar	旋转
+Recording %F %H%M%S	Grabación %F %H%M%S	录制 %F %H%M%S
+Screen Recordings	Grabaciones de pantalla	屏幕录制
+Screenshot %F %H%M%S	Captura %F %H%M%S	截图 %F %H%M%S
+Connected	Conectado	已连接
+It did not answer, or did not accept. Put it in pairing mode and try again.	No contestó o no aceptó. Ponlo en modo de emparejamiento e inténtalo otra vez.	它没有响应或未接受。请将其设为配对模式后重试。
+Not connected	No conectado	未连接
+Capture	Capturas	截图
+Control	Control	控制
+Files	Files	Files
+Flow	Flow	Flow
+Intelligence	Inteligencia	智能
+Search	Buscador	搜索
+Spaces	Escritorios	空间
+Cancel	Cancelar	取消
+Capture	Captura	截图
+GitHub answered something unexpected.	GitHub contestó algo inesperado.	GitHub 返回了意外内容。
+GitHub answered with the error	GitHub contestó con el error	GitHub 返回错误
+GitHub asks to wait a while before trying again.	GitHub pide esperar un rato antes de intentarlo otra vez.	GitHub 要求稍等片刻后再试。
+GitHub could not be reached. Check the connection.	No se pudo llegar a GitHub. Revisa la conexión.	无法连接 GitHub。请检查网络连接。
+The download could not be kept.	No se pudo guardar la descarga.	无法保存下载内容。
+The download was damaged. Try again.	La descarga llegó dañada. Inténtalo de nuevo.	下载的文件已损坏，请重试。
+This installer is too old for the last version. Download it again.	Este instalador es demasiado antiguo para la última versión. Descárgalo de nuevo.	此安装程序对最新版本来说太旧了。请重新下载。
+This version has to be downloaded from its page.	Esta versión hay que descargarla desde su página.	此版本需从其页面下载。
+the Dock	el Dock	Dock
+the desktop	el escritorio	桌面
+the installer	el instalador	安装程序
+the keyboard shortcuts	los atajos de teclado	键盘快捷键
+About	Acerca de	关于
+Accessibility	Accesibilidad	辅助功能
+Accounts	Cuentas	账户
+Archives (.zip)	Archivos comprimidos (.zip)	压缩包 (.zip)
+Bluetooth	Bluetooth	蓝牙
+Bluetooth and devices	Bluetooth y dispositivos	蓝牙和设备
+Captures and videos	Capturas y vídeos	截图和视频
+Colours and fonts	Colores y fuentes	颜色和字体
+DNS	DNS	DNS
+Date and region	Fecha y región	日期和区域
+Desktops and windows	Escritorios y ventanas	桌面和窗口
+Display	Pantalla	显示
+Dock	Dock	Dock
+Files and windows	Archivos y ventanas	文件和窗口
+HDR	HDR	HDR
+IPv4	IPv4	IPv4
+Keyboard shortcuts	Atajos de teclado	键盘快捷键
+MAC	MAC	MAC
+Mail	Correo	邮件
+Music (.mp3)	Música (.mp3)	音乐 (.mp3)
+Network and Internet	Red e Internet	网络和 Internet
+PDF	PDF	PDF
+Pictures (.jpg)	Imágenes (.jpg)	图片 (.jpg)
+Pictures (.png)	Imágenes (.png)	图片 (.png)
+Privacy and security	Privacidad y seguridad	隐私和安全性
+Search and applications	Buscador y aplicaciones	搜索和应用
+Status bar	Barra de estado	状态栏
+Storage	Almacenamiento	存储
+Text (.txt)	Texto (.txt)	文本 (.txt)
+Themes	Temas	主题
+VPN	VPN	VPN
+Videos (.mp4)	Vídeos (.mp4)	视频 (.mp4)
+Web pages	Páginas web	网页
+Wi-Fi	Wi-Fi	Wi-Fi
+Open in Preview	Abrir en Preview	在 Preview 中打开
+Open in Windows Terminal	Abrir en Windows Terminal	在 Windows 终端中打开
+  or  	  o  	或
+Backspace	Retroceso	Backspace
+Del	Supr	Delete
+End	Fin	End
+Enter	Intro	Enter
+Hold Cmd, Control or Option too.	Mantén también Cmd, Control u Option.	也要按住 Cmd、Control 或 Option。
+Home [key]	Inicio	Home
+It needs Alt, Ctrl or Windows, to hold it while choosing.	Necesita Alt, Ctrl o Windows, para mantenerla mientras eliges.	选择时需要按住 Alt、Ctrl 或 Windows 键。
+It works everywhere, so it needs Ctrl, Alt or Windows.	Funciona en todas partes, así que necesita Ctrl, Alt o Windows.	它在所有地方都有效，因此需要 Ctrl、Alt 或 Windows 键。
+Pause	Pausa	暂停
+PgDn	AvPág	PgDn
+PgUp	RePág	PgUp
+PrtSc	ImprPant	PrtSc
+Shift	Mayús	Shift
+Space	Espacio	空格
+That key is for writing. Hold Ctrl or Alt too.	Esa tecla es para escribir. Mantén también Ctrl o Alt.	该键用于输入。也要按住 Ctrl 或 Alt。
+Those with the Windows key are only for what works everywhere.	Las de la tecla Windows son solo para lo que funciona en todas partes.	带 Windows 键的快捷键只用于在所有地方都有效的功能。
+Windows keeps those keys for itself.	Windows se reserva esas teclas.	Windows 自己保留这些按键。
+10 seconds	10 segundos	10 秒
+12 hours	12 horas	12 小时制
+2 seconds	2 segundos	2 秒
+24 hours	24 horas	24 小时制
+3 seconds	3 segundos	3 秒
+5 seconds	5 segundos	5 秒
+A part of the screen	Una parte de la pantalla	屏幕的一部分
+A part, in three seconds	Una parte, dentro de tres segundos	一部分，3 秒后
+Across every monitor	A lo largo de todos los monitores	跨所有显示器
+Acrylic	Acrílico	亚克力
+Acrylic (blurred)	Acrílico (desenfocado)	亚克力（模糊）
+Active application	Aplicación activa	活动应用
+Active theme	Tema activo	当前主题
+Add to the memory	Sumar a la memoria	加到内存
+Agent	Agente	代理
+All at once	Todas a la vez	一次全部
+All the applications	Todas las aplicaciones	所有应用
+Also read QR codes while taking pictures	Leer también códigos QR al hacer fotos	拍照时同时识别二维码
+Alt+Tab brings all the windows of the application	Alt+Tab trae todas las ventanas de la aplicación	Alt+Tab 显示该应用的所有窗口
+Alt+Tab on every monitor, and not only where the pointer is	Alt+Tab en todos los monitores, y no solo donde está el ratón	Alt+Tab 在所有显示器上生效，而不仅限于指针所在的显示器
+Always the pages	Siempre las páginas	始终显示页面
+An API key	Una clave de API	API 密钥
+Analog	Analógico	模拟
+Another one	Otro	其他
+Antigravity	Antigravity	Antigravity
+Antigravity model	Modelo de Antigravity	Antigravity 模型
+Application name in bold	Nombre de la aplicación en negrita	应用名称加粗
+Application switcher (Alt+Tab)	Selector de aplicaciones (Alt+Tab)	应用切换器 (Alt+Tab)
+Arranging windows	Ordenar ventanas	排列窗口
+As in Linux: user@computer:~$	Como en Linux: usuario@equipo:~$	与 Linux 相同：user@computer:~$
+As in Windows	Como en Windows	与 Windows 一致
+As on screen	Como en pantalla	与屏幕一致
+As set in each agent	Como diga cada agente	按各代理的设置
+As small pages, instead of a list	Como páginas pequeñas, en vez de una lista	以小页面显示，而非列表
+As wide as the screen	Tan ancho como la pantalla	与屏幕同宽
+As wide as the window	El ancho de la ventana	与窗口同宽
+Ask an agent	Preguntar a un agente	询问代理
+Ask before forcing something to close	Preguntar antes de forzar un cierre	强制关闭前询问
+Ask before pasting several lines, or closing something running	Preguntar antes de pegar varias líneas o cerrar algo en marcha	粘贴多行或关闭正在运行的内容前询问
+Ask me about a report	Preguntarme por el informe	询问我是否发送报告
+Ask me every time	Preguntarme siempre	每次都询问我
+Asking for attention	Pide atención	请求注意
+Back to where it was	Volver a donde estaba	恢复原位
+Background	Fondo	背景
+Balanced	Equilibrada	均衡
+Bar	Barra	条形
+Battery, if there is one	Batería, si la hay	电池（如有）
+Behaviour	Comportamiento	行为
+Behind the window	Detrás de la ventana	窗口后方
+Binary	Binario	二进制
+Black	Negro	黑色
+Block	Bloque	块状
+Blue	Azul	蓝色
+Bluetooth, if there is any	Bluetooth, si lo hay	蓝牙（如有）
+Blurred	Desenfocado	模糊
+Bookmark	Marcador	书签
+Border of the selected one	Borde del seleccionado	选中窗口的边框
+Both	Los dos	两者
+Brightness with every press	Brillo con cada pulsación	每次按下调节亮度
+Brightness, volume, music…	Brillo, volumen, música…	亮度、音量、音乐…
+Button corner radius	Radio de las esquinas de los botones	按钮圆角半径
+By type	Por tipo	按类型
+CPU	CPU	CPU
+Caps Lock	Bloq Mayús	Caps Lock
+Capture a part of the screen	Capturar una parte de la pantalla	截取屏幕的一部分
+Capture the whole screen	Capturar toda la pantalla	截取整个屏幕
+Captures	Capturas	截图
+Catppuccin Mocha	Catppuccin Mocha	Catppuccin Mocha
+Centre	Centrar	居中
+Change files without asking	Cambiar archivos sin preguntar	无需询问即可更改文件
+Change the sign	Cambiar el signo	更改符号
+Changes the language	Cambia el idioma	切换语言
+Choose another part	Elegir otra parte	选择其他区域
+Cities of the world clock	Ciudades de la hora mundial	世界时钟城市
+Claude Code	Claude Code	Claude Code
+Claude model	Modelo de Claude	Claude 模型
+Claude settings folder	Carpeta de configuración de Claude	Claude 设置文件夹
+Clear	Nítido	清晰
+Clear the memory	Borrar la memoria	清除内存
+Click the wallpaper to see the desktop	Clic en el fondo para ver el escritorio	点击壁纸即可查看桌面
+Clicking the active application minimizes it	Un clic en la aplicación activa la minimiza	点击活动应用可将其最小化
+Close the application	Cerrar la aplicación	关闭应用
+Close the program	Cerrar el programa	关闭程序
+Closer	Acercar	放大
+Code background	Fondo del código	代码背景
+Code font	Fuente del código	代码字体
+Codex	Codex	Codex
+Codex model	Modelo de Codex	Codex 模型
+Codex settings folder	Carpeta de configuración de Codex	Codex 设置文件夹
+Colour of each resource	Color de cada recurso	每种资源的颜色
+Colour over the material	Color sobre el material	材质上的颜色
+Colours of programs	Colores de los programas	程序颜色
+Columns	Columnas	列
+Command Prompt	Símbolo del sistema	命令提示符
+Command and Option with arrows and delete	Cmd y Option con flechas y borrar	Cmd 和 Option 配合方向键和删除键
+Command on its own opens the applications	Cmd por sí sola abre las aplicaciones	单独按 Cmd 打开应用
+Command+1 to 6, Command+Shift+arrows and Control+arrows change desktop	Cmd+1 a 6, Cmd+Mayús+flechas y Control+flechas cambian de escritorio	Cmd+1 至 6、Cmd+Shift+arrows 和 Control+arrows 切换桌面
+Command+Q, M and H	Cmd+Q, M y H	Cmd+Q、M 和 H
+Command+Shift+3, 4 and 5	Cmd+Mayús+3, 4 y 5	Cmd+Shift+3、4 和 5
+Command, or Windows	Cmd, o Windows	Cmd 或 Windows 键
+Compress with	Comprimir con	压缩方式
+Compression	Compresión	压缩
+Content background	Fondo del contenido	内容背景
+Control with A, E, K, D… moves through text	Control con A, E, K, D… se mueve por el texto	按住 Control 加 A、E、K、D… 在文本中移动
+Conversation	Conversación	对话
+Copy a part of the screen	Copiar una parte de la pantalla	复制屏幕的一部分
+Copy and save	Copian y guardan	复制并保存
+Copy the path	Copiar la ruta	复制路径
+Copy the whole screen	Copiar toda la pantalla	复制整个屏幕
+Corner radius	Radio de las esquinas	圆角半径
+Corner that shows the desktop	Esquina que muestra el escritorio	显示桌面的角落
+Count down before starting	Cuenta atrás antes de empezar	开始前倒计时
+Cross	Cruz	十字
+Ctrl+Alt and the arrows	Ctrl+Alt y las flechas	Ctrl+Alt 和方向键
+Ctrl+Alt+T opens it from anywhere	Ctrl+Alt+T la abre desde cualquier sitio	Ctrl+Alt+T 可在任何位置打开
+Cursor	Cursor	光标
+Cyan	Cian	青色
+Darken what stays out	Oscurecer lo que queda fuera	使选区外变暗
+Date format	Formato de la fecha	日期格式
+Decide when to ask	Decidir cuándo preguntar	由其决定何时询问
+Decimal	Decimal	十进制
+Default file explorer	Explorador de archivos predeterminado	默认文件管理器
+Depends on the keyboard	Según el teclado	取决于键盘
+Desktop 1	Escritorio 1	桌面 1
+Desktop 2	Escritorio 2	桌面 2
+Desktop 3	Escritorio 3	桌面 3
+Desktop 4	Escritorio 4	桌面 4
+Desktop 5	Escritorio 5	桌面 5
+Desktop 6	Escritorio 6	桌面 6
+Desktop font	Fuente del escritorio	桌面字体
+Desktop icons	Iconos del escritorio	桌面图标
+Desktops	Escritorios	桌面
+Digital	Digital	数字
+Disabled text	Texto deshabilitado	禁用文本
+Distance that calls them with a monitor at the left	Distancia que las llama con un monitor a la izquierda	在左侧有显示器时唤出它们的距离
+Distance to the edge	Distancia al borde	距边缘的距离
+Distance to the edges	Distancia a los bordes	距边缘的距离
+Do it as soon as the area is chosen, without writing on it	Hacerlo en cuanto se elige la zona, sin escribir encima	选定区域后立即执行，不在其上书写
+Do not disturb: nothing appears until you turn it off	No molestar: no aparece nada hasta que lo quites	勿扰：关闭前不显示任何内容
+Do not offer it	No ofrecerlo	不提供
+Do nothing	No hacer nada	不做任何操作
+Downloads	Descargas	下载
+Dracula	Dracula	Dracula
+Drag them to an edge or a corner	Arrastrarlas a un borde o una esquina	拖到边缘或角落
+Each keyboard	Cada teclado	每个键盘
+Editing a capture	Al editar una captura	编辑截图时
+English	English	English
+Enter and double click	Enter y doble clic	Enter 和双击
+Escape	Escape	Esc
+Español	Español	Español
+Even out sizes	Igualar tamaños	统一大小
+Evenness	Uniformidad	均匀度
+Every option	Todas las opciones	所有选项
+Everything but what needs an administrator	Todo, salvo lo de administrador	除需要管理员权限的操作外全部允许
+Everything it can do	Todo lo que puede hacer	其所有功能
+Everything, without asking	Todo, sin preguntar	全部允许，无需询问
+Everywhere	En todas partes	所有位置
+F1 to F12	De F1 a F12	F1 至 F12
+F1 to F12, or brightness and music	De F1 a F12, o brillo y música	F1 至 F12，或亮度和音乐
+File lists	Listas de archivos	文件列表
+Filter the list	Filtrar la lista	筛选列表
+Find the next one	Buscar el siguiente	查找下一个
+Find the previous one	Buscar el anterior	查找上一个
+Fit to the width	Ajustar al ancho	适应宽度
+Five seconds	Cinco segundos	5 秒
+Folder stacks	Carpetas del Dock	Dock 文件夹堆叠
+Folder where they work	Carpeta donde trabajan	工作文件夹
+Folder; empty for that of Velora. In OneDrive they reach your other computers	Carpeta; vacía para la de Velora. En OneDrive llegan a tus otros equipos	文件夹；留空则使用 Velora 的默认位置。保存到 OneDrive 中时，可同步到你的其他电脑
+Folder; empty for the camera roll of Windows	Carpeta; vacía para el álbum de cámara de Windows	文件夹；留空则使用 Windows 的相机胶卷
+Font	Fuente	字体
+Fonts and shape	Fuentes y forma	字体和形状
+Further	Alejar	缩小
+Further in	Más adentro	增加缩进
+Further out	Más afuera	减少缩进
+GPU	GPU	GPU
+Gemini	Gemini	Gemini
+Gemini model	Modelo de Gemini	Gemini 模型
+General	General	常规
+General colours	Colores generales	常规颜色
+Git Bash	Git Bash	Git Bash
+GitHub Dark	GitHub Dark	GitHub Dark
+GitHub Light	GitHub Light	GitHub Light
+Go back to the page where each document was left	Volver a la página donde se dejó cada documento	返回每个文档上次离开的页面
+Go to the one of a window that comes to the front	Ir al de una ventana que pasa delante	切换到将置于前面的窗口所在的桌面
+Golden ratio	Proporción áurea	黄金分割
+Greatest height	Altura máxima	最大高度
+Greatest: slower	Máximo: más lento	最高：更慢
+Green	Verde	绿色
+Greyscale	Escala de grises	灰度
+Group them by application	Agruparlos por aplicación	按应用分组
+Gruvbox	Gruvbox	Gruvbox
+H.264: opens everywhere	H.264: se abre en todas partes	H.264：可在所有设备上打开
+H.265: smaller, for recent devices	H.265: pesa menos, para equipos recientes	H.265：更小，适用于较新的设备
+Half a second	Medio segundo	半秒
+Have it ready, to answer sooner	Tenerlo preparado, para que conteste antes	预先准备好，以便更快响应
+Height	Altura	高度
+Height of each option	Alto de cada opción	每个选项的高度
+Height of each result	Alto de cada resultado	每个结果的高度
+Height of the text box	Alto del cuadro de texto	文本框高度
+Height of the windows	Alto de las ventanas	窗口高度
+Hexadecimal	Hexadecimal	十六进制
+Hidden	Oculta	隐藏
+Hidden files	Archivos ocultos	隐藏文件
+Hide	Ocultar	隐藏
+Hide the Dock, or leave it on screen	Ocultar el Dock, o dejarlo a la vista	隐藏 Dock，或让它保持显示
+Hide the application	Ocultar la aplicación	隐藏应用
+Hide the other applications	Ocultar las demás aplicaciones	隐藏其他应用
+High: hardly anything is lost	Alta: apenas se pierde nada	高：几乎不损失画质
+Horizontal spacing	Separación horizontal	水平间距
+How it fits	Cómo se ajusta	填充方式
+Icon colour	Color de los iconos	图标颜色
+Icon size	Tamaño de los iconos	图标大小
+Icon size in lists	Tamaño de los iconos en listas	列表中的图标大小
+Icon style	Estilo de los iconos	图标样式
+Icons	Iconos	图标
+Icons of other programs	Iconos de otros programas	其他程序的图标
+Icons of the desktop	Iconos del escritorio	桌面图标
+Icons start from	Los iconos empiezan por	图标起始位置
+Icons, when it is that wide	Iconos, cuando es así de ancho	图标，在此宽度时
+If something fails	Si algo falla	出现故障时
+In dark mode	En modo oscuro	深色模式下
+In groups: today, yesterday, this week…	En grupos: hoy, ayer, esta semana…	分组显示：今天、昨天、本周…
+In light mode	En modo claro	浅色模式下
+In the panel of the clock	En el panel del reloj	在时钟面板中
+Include the pointer	Incluir el puntero	包含指针
+Indicators	Indicadores	指示器
+Information	Información	信息
+Inner detail	Detalle interior	内部细节
+Instructions it always follows	Instrucciones que sigue siempre	始终遵循的说明
+Interaction	Interacción	交互
+Interface font	Fuente de la interfaz	界面字体
+Item under the pointer	Elemento bajo el puntero	指针下方的项目
+Its command line	Su línea de comandos	其命令行
+JPG: smaller	JPG: pesa menos	JPG：更小
+Keep them under the calendar	Guardarlos bajo el calendario	收起到日历下方
+Keyboards	Teclados	键盘
+Language of Velora	Idioma de Velora	Velora 语言
+Language of the keyboard	Idioma del teclado	键盘语言
+Last changed	Última modificación	最近修改
+Left	Izquierda	左侧
+Line at the bottom	Línea inferior	底部线条
+Line thickness	Grosor de las líneas	线条粗细
+Lines and borders	Líneas y bordes	线条和边框
+Lines over the picture	Líneas sobre la imagen	画面上的参考线
+Lines to remember	Líneas que recuerda	保留的行数
+Linux (WSL)	Linux (WSL)	Linux (WSL)
+Lock the screen	Bloquear la pantalla	锁定屏幕
+Log out	Cerrar la sesión	注销
+Logo	Logotipo	徽标
+Logo colour	Color del logotipo	徽标颜色
+Logo size	Tamaño del logotipo	徽标大小
+Look	Aspecto	外观
+Look at everything every	Mirarlo todo cada	每隔
+Looking	Ver	查看
+Low: faster	Bajo: más rápido	低：更快
+Magnifying glass while choosing	Lupa mientras se elige	选择时显示放大镜
+Margin around the text	Margen alrededor del texto	文本周围的边距
+Mark how each command ended	Marcar cómo acabó cada comando	标记每条命令的结束状态
+Mark the line as done	Marcar la línea como hecha	将此行标记为已完成
+Markup	Anotar	标记
+Material	Material	材质
+Maximizing a window hides them, and it shrinks when they come back	Al maximizar una ventana se esconden, y se encoge cuando vuelven	最大化窗口会隐藏它们，它们返回时会缩小
+Menus	Menús	菜单
+Mica	Mica	Mica
+Mica, stronger	Mica intensa	Mica（较强）
+Mine, from my profile	El mío, el de mi perfil	我的，来自我的配置文件
+Minimum width	Ancho mínimo	最小宽度
+Monday	Lunes	星期一
+Monokai	Monokai	Monokai
+More folders, separated by ;	Más carpetas, separadas por ;	更多文件夹，用 ; 分隔
+More than one account	Más de una cuenta	多个账户
+Most recent first	Lo más reciente primero	最近的在前
+Move the line down	Bajar la línea	下移此行
+Move the line up	Subir la línea	上移此行
+My own	La que yo diga	自定义
+My own: from 10, the best, to 45	La mía: de 10, la mejor, a 45	自定义：从 10（最佳）到 45
+My subscription	Mi suscripción	我的订阅
+Name of the open application	Nombre de la aplicación abierta	已打开应用的名称
+Name, such as Screen %Y-%m-%d %H%M%S	Nombre, como Pantalla %Y-%m-%d %H%M%S	名称，例如 截图 %Y-%m-%d %H%M%S
+New desktop	Escritorio nuevo	新建桌面
+Next desktop	Escritorio siguiente	下一个桌面
+Next file	Archivo siguiente	下一个文件
+Next filter	Filtro siguiente	下一个筛选器
+Next language of the keyboard	Idioma siguiente del teclado	切换到下一个键盘语言
+Next mode	Modo siguiente	下一模式
+Next tab	Pestaña siguiente	下一个标签页
+Next window of the application, or of the set in stage mode	Ventana siguiente de la aplicación, o del grupo en el modo escena	应用的下一个窗口，舞台模式下为组内窗口
+Nord	Nord	Nord
+Not while something fills the screen or is being recorded	No mientras algo ocupa toda la pantalla o se está grabando	全屏显示内容或正在录制时不显示
+Nothing: opaque	Nada: opaco	无：不透明
+Octal	Octal	八进制
+Offer what to put on the free side	Ofrecer qué poner en el lado libre	提供可放在空白一侧的内容
+On click, if there is more than one	Al hacer clic, si hay más de una	点击时（如有多个）
+On every monitor	En todos los monitores	每个显示器上
+On hover, if there is any	Al pasar el ratón, si hay alguna	悬停时（如有）
+On hover, if there is more than one	Al pasar el ratón, si hay más de una	悬停时（如有多个）
+One Dark	One Dark	One Dark
+One after the other	Una tras otra	依次排列
+One at a time	De una en una	逐个
+One at a time	Una a una	逐个
+One colour	Un solo color	单色
+One page	Una página	单页
+Only applications	Solo aplicaciones	仅应用
+Only copy	Solo copian	仅复制
+Only files	Solo archivos	仅文件
+Only look and propose	Solo mirar y proponer	仅查看并提出建议
+Only save	Solo guardan	仅保存
+Open Files	Abrir Files	打开 Files
+Open PDFs and pictures in Preview	Abrir los PDF y las imágenes en Preview	在 Preview 中打开 PDF 和图片
+Open Settings	Abrir Configuración	打开设置
+Open application	Aplicación abierta	已打开的应用
+Open as administrator	Abrir como administrador	以管理员身份打开
+Open in a new tab	Abrir en una pestaña nueva	在新标签页中打开
+Open the monitor	Abrir el monitor	打开监视器
+Open the terminal	Abrir la terminal	打开终端
+Opening	Abrir	打开
+Opens in	Se abre en	打开位置
+Option types the symbols of macOS	Option escribe los símbolos de macOS	Option 键输入 macOS 符号
+Option under the pointer	Opción bajo el puntero	指针下方的选项
+Order inside folders	Orden dentro de las carpetas	文件夹内排序
+Order them by	Ordenarlas por	排序方式
+Original colours	Colores originales	原始颜色
+Overview	Centro de control	任务视图
+PNG: exact	PNG: exacto	PNG：无损
+Pages one after another	Páginas seguidas	连续页面
+Paste only the text	Pegar solo el texto	仅粘贴文本
+Pause the video	Pausar el vídeo	暂停视频
+Pay with	Usar	使用方式
+Permissions	Permisos	权限
+Picture files	Archivos de imagen	图片文件
+Pictures of the windows of an application	Miniaturas de las ventanas de una aplicación	应用窗口的缩略图
+Place	Lugar	位置
+PowerShell with the commands of Linux	PowerShell con los comandos de Linux	使用 Linux 命令的 PowerShell
+PowerShell, the newest there is	PowerShell, el más nuevo que haya	PowerShell（最新版）
+Preferred agent	Agente preferido	首选代理
+Pressed	Pulsado	按下
+Previous desktop	Escritorio anterior	上一个桌面
+Previous file	Archivo anterior	上一个文件
+Previous filter	Filtro anterior	上一个筛选器
+Previous mode	Modo anterior	上一模式
+Previous tab	Pestaña anterior	上一个标签页
+Program	Programa	程序
+Program icon size	Tamaño de los iconos de programas	程序图标大小
+Program icon spacing	Separación de los iconos de programas	程序图标间距
+Programs that never appear, separated by commas	Programas que nunca aparecen, separados por comas	永不显示的程序，用逗号分隔
+Prompt	Indicador	提示符
+Purple	Morado	紫色
+Quality of JPG	Calidad de JPG	JPG 质量
+Quality of the JPG files it saves	Calidad de los JPG que guarda	保存的 JPG 文件质量
+Quality of videos	Calidad de los vídeos	视频质量
+Quick look	Vista rápida	快速查看
+Read the text of pictures and scanned pages	Leer el texto de imágenes y páginas escaneadas	读取图片和扫描页面中的文字
+Recall the memory	Recuperar la memoria	调用内存
+Record the screen, or stop	Grabar la pantalla, o parar	录制屏幕，或停止
+Recording	Grabación	录制
+Red	Rojo	红色
+Remove a background	Quitar un fondo	去除底色
+Remove the desktop	Quitar el escritorio	删除桌面
+Rename	Cambiar el nombre	重命名
+Repeat	Repetir	平铺
+Right	Derecha	右侧
+Right Option of Apple keyboards	Option derecha de los teclados de Apple	Apple 键盘的右侧 Option 键
+Rotate to the left	Girar a la izquierda	向左旋转
+Rotate to the right	Girar a la derecha	向右旋转
+Row height	Alto de fila	行高
+Rows	Filas	行
+Rule of thirds	Regla de los tercios	三分法
+Run…	Ejecutar…	运行…
+Same as the left one	Igual que la izquierda	与左侧相同
+Saturday	Sábado	星期六
+Search box	Buscador	搜索框
+Search in every note	Buscar en todas las notas	在所有笔记中搜索
+Search in the folder	Buscar en la carpeta	在文件夹中搜索
+Search only files	Buscar solo archivos	仅搜索文件
+Search the web with	Buscar en la web con	网页搜索使用
+Second	Segundo	1 秒
+Secondary text	Texto secundario	次要文本
+See yourself as in a mirror	Verte como en un espejo	像照镜子一样预览自己
+Selected	Seleccionado	已选中
+Selected, under the pointer	Seleccionado, bajo el puntero	已选中，指针下方
+Selecting copies	Seleccionar copia	选中即复制
+Selection	Selección	选择
+Send a report	Enviar un informe	发送报告
+Separator width	Ancho del separador	分隔线宽度
+Settings of the terminal	Configuración de la terminal	终端设置
+Settings shows	Configuración muestra	设置显示
+Shell	Intérprete	Shell
+Short: ~ ❯	Corto: ~ ❯	简短：~ ❯
+Shortcuts of macOS	Atajos de macOS	macOS 快捷键
+Show	Mostrar	显示
+Show icons	Mostrar iconos	显示图标
+Show it over the windows for a moment	Mostrarlo un momento sobre las ventanas	短暂显示在窗口上方
+Show it whole	Mostrarlo entero	完整显示
+Show layouts when dragging to the top	Mostrar distribuciones al arrastrar arriba	拖到顶部时显示布局
+Show names	Mostrar los nombres	显示名称
+Show or hide the options	Mostrar u ocultar las opciones	显示或隐藏选项
+Show seconds	Mostrar los segundos	显示秒
+Show the date	Mostrar la fecha	显示日期
+Show the desktop	Mostrar el escritorio	显示桌面
+Show the logo	Mostrar el logotipo	显示徽标
+Show the processes of everybody, not only mine	Mostrar los procesos de todos, no solo los míos	显示所有用户的进程，而不仅是我的
+Show the recent applications at the side	Mostrar las aplicaciones recientes a un lado	在一侧显示最近使用的应用
+Show the result in a corner	Mostrar el resultado en una esquina	在角落显示结果
+Show them as	Mostrarlas en	显示方式
+Show where it is	Mostrar dónde está	显示位置
+Side bar: bookmarks	Barra lateral: marcadores	侧边栏：书签
+Side bar: contact sheet	Barra lateral: hoja de contactos	侧边栏：缩略图总览
+Side bar: notes	Barra lateral: notas	侧边栏：批注
+Side bar: table of contents	Barra lateral: índice	侧边栏：目录
+Side bar: thumbnails	Barra lateral: miniaturas	侧边栏：缩略图
+Side panel icon size	Tamaño de los iconos del panel lateral	侧边栏图标大小
+Side panel row height	Alto de fila del panel lateral	侧边栏行高
+Size and spacing	Tamaño y espacios	大小和间距
+Size and text	Tamaño y texto	大小和文本
+Size at first	Tamaño al abrir	初始大小
+Size of the text	Tamaño del texto	文字大小
+Size of what is typed	Tamaño de lo que se escribe	输入内容的大小
+Slide from one to another	Deslizarse de uno a otro	在桌面之间滑动
+Slideshow: how long each one lasts	Presentación: lo que dura cada una	幻灯片：每张停留时长
+Small: to send it	Ligera: para enviarlo	小：便于发送
+Smallest	Mínima: pesa lo menos posible	最小：文件尽可能小
+Solarized Dark	Solarized Dark	Solarized Dark
+Solarized Light	Solarized Light	Solarized Light
+Solid	Sólido	实色
+Sound when it takes a picture	Sonido al hacer una foto	拍照时发出声音
+Space above and below buttons	Espacio sobre y bajo los botones	按钮上下的间距
+Space around text	Espacio alrededor del texto	文字周围的间距
+Space around the icons	Espacio alrededor de los iconos	图标周围的间距
+Space around the options	Espacio alrededor de las opciones	选项周围的间距
+Space at the ends	Espacio en los extremos	两端的间距
+Space between icons	Espacio entre iconos	图标之间的间距
+Space between large icons	Espacio entre iconos grandes	大图标之间的间距
+Space between lines	Espacio entre líneas	行间距
+Space between them	Espacio entre ellas	它们之间的间距
+Space per application	Espacio por aplicación	每个应用的间距
+Space per icon	Espacio por icono	每个图标的间距
+Space per item	Espacio por elemento	每项的间距
+Special keys	Teclas especiales	特殊按键
+Square	Cuadrado	方形
+Stage mode: one application in the middle, the others at the side	Modo escena: una aplicación en el centro y las demás a un lado	舞台模式：一个应用居中，其他应用在一侧
+Start Velora when signing in	Iniciar Velora al iniciar sesión	登录时启动 Velora
+Start page	Página inicial	起始页
+Start with the area of the last time	Empezar con la zona de la última vez	从上次的区域开始
+Status icon size	Tamaño de los iconos de estado	状态图标大小
+Status icon spacing	Separación de los iconos de estado	状态图标间距
+Stop recording	Parar de grabar	停止录制
+Store in the memory	Guardar en la memoria	存入内存
+Stretch	Estirar	拉伸
+Strike the text	Tachar el texto	删除线
+Style	Estilo	样式
+Subtract from the memory	Restar de la memoria	从内存减去
+Suggest commands from the history	Sugerir comandos del historial	根据历史记录推荐命令
+Sunday	Domingo	星期日
+Suspend these shortcuts, or go on	Suspender estos atajos, o seguir	暂停这些快捷键，或继续
+Switch application	Cambiar de aplicación	切换应用
+Switch between Velora and Explorer	Cambiar entre Velora y el Explorador	在 Velora 与资源管理器之间切换
+Symbol font	Fuente de símbolos	符号字体
+System shortcuts	Atajos del sistema	系统快捷键
+Take a colour from the screen	Tomar un color de la pantalla	从屏幕取色
+Take a window to the next one by holding it at the side of the screen	Llevar una ventana al de al lado sosteniéndola en el borde	按住窗口靠屏幕边缘，将其移到下一个桌面
+Take the photo, or record	Hacer la foto, o grabar	拍照，或录制
+Take the window to the next desktop	Llevar la ventana al escritorio siguiente	将窗口移至下一个桌面
+Take the window to the previous desktop	Llevar la ventana al escritorio anterior	将窗口移至上一个桌面
+Taking pictures	Hacer fotos	拍照
+Temperatures in	Temperaturas en	温度单位
+Terminal colours	Colores de la terminal	终端颜色
+Text and files	Texto y archivos	文本和文件
+Text box	Cuadro de texto	文本框
+Text boxes and controls	Cuadros de texto y controles	文本框和控件
+Text colour	Color del texto	文字颜色
+Text shadow	Sombra del texto	文字阴影
+Text size	Tamaño del texto	文字大小
+That of the active theme	El del tema activo	与当前主题相同
+The Print Screen key opens it	La tecla Impr Pant la abre	按 Print Screen 键打开
+The Windows key opens	La tecla Windows abre	Windows 键打开
+The Xbox button of a controller offers to open Xbox on the Windows desktop	El botón de Xbox del mando ofrece abrir Xbox en el escritorio de Windows	手柄的 Xbox 按钮会提供在 Windows 桌面上打开 Xbox 的选项
+The applications	Las aplicaciones	应用
+The arrows go through the pictures of the same folder	Las flechas pasan por las imágenes de la misma carpeta	方向键浏览同一文件夹中的图片
+The best for each one	El mejor para cada uno	每个文件各自最佳
+The cursor and the text glide	El cursor y el texto se deslizan	光标和文本平滑滑动
+The cursor blinks	El cursor parpadea	光标闪烁
+The first one installed	El primero instalado	第一个安装的
+The graphics card, if it can	La tarjeta gráfica, si puede	如可用，使用显卡
+The left	La izquierda	左侧
+The list	La lista	列表
+The logo menu	El menú del logotipo	徽标菜单
+The processor	El procesador	处理器
+The right	La derecha	右侧
+The same, bright	Los mismos, brillantes	相同颜色，亮色
+The space bar shows what is chosen, without opening it	La barra espaciadora muestra lo elegido, sin abrirlo	空格键预览所选内容，但不打开
+The table of contents, if there is one	El índice, si lo tiene	目录（如有）
+The whole page	La página entera	整页
+Theme	Tema	主题
+Thickness	Grosor	粗细
+This PC	Este equipo	此电脑
+Tile height	Alto de los mosaicos	磁贴高度
+Tile icon size	Tamaño de los iconos en mosaicos	磁贴图标大小
+Tile width	Ancho de los mosaicos	磁贴宽度
+Time format	Formato de la hora	时间格式
+Tint	Tinte	色调
+Tint strength	Intensidad del tinte	色调强度
+Titles of windows	Títulos de ventanas	窗口标题
+To the bottom	Abajo	移至底部
+To the left half	A la mitad izquierda	移至左半边
+To the right half	A la mitad derecha	移至右半边
+To the top	Arriba	移至顶部
+Tokyo Night	Tokyo Night	Tokyo Night
+Too hot	Demasiado caliente	过热
+Toolbars	Barras de herramientas	工具栏
+Top row of Apple keyboards	Fila superior de los teclados de Apple	Apple 键盘的顶排按键
+Transparent	Transparente	透明
+Two at a time	De dos en dos	两个两个
+Two seconds	Dos segundos	2 秒
+Ubuntu	Ubuntu	Ubuntu
+Under the pointer	Bajo el puntero	指针下方
+Up to 1080 lines	Hasta 1080 líneas	最高 1080 行
+Up to 1440 lines	Hasta 1440 líneas	最高 1440 行
+Up to 720 lines	Hasta 720 líneas	最高 720 行
+Velora windows	Ventanas de Velora	Velora 窗口
+Vertical spacing	Separación vertical	垂直间距
+Videos with the sound of the microphone	Vídeos con el sonido del micrófono	视频录制麦克风声音
+Wait before taking it	Espera antes de hacerla	拍摄前等待
+Wallpaper	Fondo de pantalla	壁纸
+Warm	Caliente	暖色
+Warnings	Advertencias	警告
+Week numbers	Números de semana	周数
+Weeks begin on	La semana empieza el	每周起始日
+What each agent has set up	Lo que tenga cada agente	各代理已配置的内容
+What it may do	Qué puede hacer	可执行的操作
+What it shows	Qué muestra	显示内容
+What matters the most	Lo más importante	最重要的内容
+What you say	Lo que tú dices	你说的内容
+When a program of Velora closes or stops answering	Cuando un programa de Velora se cierra o deja de responder	Velora 中的程序关闭或无响应时
+When a program tells something	Cuando un programa avisa de algo	程序发出通知时
+When there is a new version of Velora	Cuando haya una versión nueva de Velora	有新版本 Velora 时
+When there is more than one page	Cuando hay más de una página	有多页时
+When they were made	Cuándo se crearon	创建时间
+Where keys are left alone	Dónde no se tocan las teclas	保持按键原样的位置
+Where they are	Dónde están	位置
+Where they are kept	Dónde se guardan	保存位置
+While you type	Mientras escribes	输入时
+White	Blanco	白色
+Width, active application	Ancho, aplicación activa	活动应用的宽度
+Width, open application	Ancho, aplicación abierta	已打开应用的宽度
+Window material	Material de las ventanas	窗口材质
+Windows	Ventanas	窗口
+Windows PowerShell	Windows PowerShell	Windows PowerShell
+Windows of an application	Ventanas de una aplicación	应用的窗口
+With several monitors, on the one where the pointer is	Con varios monitores, en el que esté el ratón	有多个显示器时，显示在指针所在的显示器上
+Work	Trabajo	工作
+Work out what ends in an equals sign	Calcular lo que termina en un signo igual	计算以等号结尾的内容
+Work with the shortcuts of	Usar los atajos de	使用以下快捷键
+Works as Fn and AltGr	Hace de Fn y AltGr	作为 Fn 和 AltGr 使用
+Write the address	Escribir la dirección	输入地址
+Writing	Escribir	书写
+Yellow	Amarillo	黄色
+macOS	macOS	macOS
+Accent colour	Color de énfasis	强调色
+As Windows	Como Windows	与 Windows 相同
+Colour of text and icons	Color del texto y los iconos	文字和图标颜色
+Corners	Esquinas	圆角
+Dark	Oscuro	深色
+Each thing on its own, in the advanced mode.	Cada cosa por separado, en el modo avanzado.	高级模式下分别设置每一项。
+Everything	Toda	全部
+Everything	Todo	全部
+Floating	Flotante	悬浮
+Font	Letra	字体
+From square to very round.	De rectas a muy redondas.	从直角到非常圆润。
+Grey	Gris	灰色
+Help to place them	Ayuda para colocarlas	辅助放置
+How much it stands out.	Cuánto se distingue.	突出程度。
+In the whole of Velora.	En todo Velora.	适用于整个 Velora。
+Its height, text and icons.	Su altura, el texto y los iconos.	其高度、文字和图标。
+Large	Mucho	多
+Light	Claro	浅色
+Mark of the open applications	Marca de las aplicaciones abiertas	已打开应用的标记
+Minimal	Lo mínimo	最简
+None	Sin líneas	无
+Normal	Normal	普通
+Of the bar, the Dock, the menus, the search box and the windows.	De la barra, el Dock, los menús, el buscador y las ventanas.	适用于栏、Dock、菜单、搜索框和窗口。
+Only at the edges	Solo en los bordes	仅在边缘
+Opaque	Opaco	不透明
+Orange	Naranja	橙色
+Pink	Rosa	粉色
+Shadow of the names	Sombra de los nombres	名称阴影
+Shape	Forma	形状
+Shape and text	Forma y texto	形状和文字
+Size of everything	Tamaño de todo	全部大小
+Size of its folders	Tamaño de sus carpetas	其文件夹大小
+Size of the Dock	Tamaño del Dock	Dock 大小
+Size of the applications	Tamaño de las aplicaciones	应用大小
+Size of the bar	Tamaño de la barra	栏的大小
+Size of the icons	Tamaño de los iconos	图标大小
+Size of the menus	Tamaño de los menús	菜单大小
+Size of the search box	Tamaño del buscador	搜索框大小
+Size of what is in them	Tamaño de lo que tienen dentro	其中内容的大小
+Small	Poco	少
+Soft	Suave	柔和
+Space between the icons	Espacio entre los iconos	图标之间的间距
+Space between them	Espacio entre ellos	它们之间的间距
+Strong	Fuerte	强烈
+Teal	Turquesa	蓝绿色
+Text, lists, icons and the side panel.	Texto, listas, iconos y panel lateral.	文本、列表、图标和侧边栏。
+That of the theme	El del tema	与主题相同
+The Dock	El Dock	Dock
+The Dock and everything in it.	El Dock y todo lo que tiene dentro.	Dock 及其中的所有内容。
+The bar	La barra	栏
+The bar, the Dock, icons, menus, search box and windows.	Barra, Dock, iconos, menús, buscador y ventanas.	栏、Dock、图标、菜单、搜索框和窗口。
+Their icons, their names and the window.	Sus iconos, sus nombres y la ventana.	它们的图标、名称和窗口。
+They come back with the mouse at the left edge.	Vuelven al llevar el ratón al borde izquierdo.	鼠标移到左边缘时它们会重新出现。
+Thick	Gruesas	粗
+Thin	Finas	细
+To read them over any wallpaper.	Para leerlos sobre cualquier fondo.	便于在任何壁纸上阅读。
+Transparency	Transparencia	透明度
+Transparency of the menus	Transparencia de los menús	菜单透明度
+What is chosen, on or in use.	Lo elegido, lo encendido y lo que está en uso.	已选择、已开启或正在使用的内容。
+What is under the pointer or chosen	Lo que está bajo el puntero o elegido	指针下方或已选中的内容
+When they open.	Cuando se abren.	打开时。
+Wide, icons in the centre	Ancho, iconos al centro	宽，图标居中
+Wide, icons on the left	Ancho, iconos a la izquierda	宽，图标靠左
+Wide, icons on the right	Ancho, iconos a la derecha	宽，图标靠右
+With their names.	Con sus nombres.	显示名称。
+Without other programs	Sin otros programas	不含其他程序
+Caribbean Wave	Caribbean Wave	Caribbean Wave
+Northern Tide	Marea Boreal	北方潮汐
+Reef	Arrecife	礁石
+Sunset	Atardecer	日落
+Connected	Conectada	已连接
+Open	Abierta	开放
+Secured	Segura	已保护
+With an account	Con cuenta	有账户
+Caribbean	Caribe	加勒比
+Cocoa	Cacao	可可
+Coral	Coral	珊瑚
+Graphite	Grafito	石墨
+Lavender	Lavanda	薰衣草
+Sand	Arena	沙
+Velora Dark	Velora Dark	Velora Dark
+Velora Light	Velora Light	Velora Light
+Desktop	Escritorio	桌面
+This set	Este grupo	此组
+Allow	Permitir	允许
+It is one of the few that only start with Explorer. Ctrl+Alt+Shift+V brings Velora back.	Es de las pocas que solo arrancan con Explorer. Ctrl+Alt+Mayús+V te devuelve a Velora.	它是少数只能随资源管理器启动的程序之一。Ctrl+Alt+Shift+V 可切回 Velora。
+It runs as administrator. Windows can let Velora in: it asks once, and they work everywhere.	Se ejecuta como administrador. Windows puede dar paso a Velora: pregunta una vez y funcionarán en todos.	它以管理员身份运行。Windows 可以允许 Velora 访问：只会询问一次，之后快捷键即可在所有位置生效。
+Neither its app nor the Game Bar work without Explorer. Velora can change to it and open Xbox there. Ctrl+Alt+Shift+V brings Velora back.	Ni su aplicación ni la barra de juegos funcionan sin Explorer. Velora puede cambiar a él y abrir Xbox allí. Ctrl+Alt+Mayús+V te devuelve a Velora.	没有资源管理器，其应用和游戏栏都无法运行。Velora 可以切换到它并在那里打开 Xbox。Ctrl+Alt+Shift+V 可切回 Velora。
+Switch to Windows	Cambiar a Windows	切换到 Windows
+This app needs the Windows desktop	Esta aplicación necesita el escritorio de Windows	此应用需要 Windows 桌面
+Xbox needs the Windows desktop	Xbox necesita el escritorio de Windows	Xbox 需要 Windows 桌面
+Your shortcuts do not reach this program	Tus atajos no llegan a este programa	你的快捷键无法作用于此程序
+Applications	Aplicaciones	应用
+Balance, left and right	Balance, izquierda y derecha	平衡，左和右
+Fewer options	Menos opciones	较少选项
+Input	Entrada	输入
+Input devices	Dispositivos de entrada	输入设备
+More options	Más opciones	更多选项
+Output	Salida	输出
+Output devices	Dispositivos de salida	输出设备
+Sound	Sonido	声音
+Stop trying it	Dejar de probarlo	停止试听
+There is no microphone.	No hay ningún micrófono.	没有麦克风。
+There is nowhere to play sound.	No hay por dónde sonar.	没有可用的播放设备。
+Try the microphone	Probar el micrófono	测试麦克风
+Windows sounds	Sonidos de Windows	Windows 声音
+Do not disturb for an hour	No molestar durante una hora	勿扰一小时
+Do not disturb until I say so	No molestar hasta que lo quite	勿扰直到我关闭
+Do not show those of {}	No mostrar los de {}	不显示 {} 的通知
+Notification settings	Ajustes de notificaciones	通知设置
+now	ahora	现在
+All the windows of an application at once	Todas las ventanas de una aplicación a la vez	同时显示应用的所有窗口
+Click to update	Clic para actualizar	点击更新
+Close {}	Cerrar {}	关闭 {}
+Desktop icons behind the windows	Iconos del escritorio detrás de las ventanas	窗口后的桌面图标
+Desktop {} of {}	Escritorio {} de {}	桌面 {} / {}
+Desktops and open windows	Escritorios y ventanas abiertas	桌面和打开的窗口
+Do not disturb · Click to turn it off	No molestar · Clic para quitarlo	勿扰 · 点击关闭
+Fill the screen	Llenar la pantalla	填满屏幕
+Hide the icons of other programs	Ocultar los iconos de otros programas	隐藏其他程序的图标
+Left half	Mitad izquierda	左半边
+Maximize	Maximizar	最大化
+Maximized windows hide them	Las ventanas maximizadas las esconden	最大化窗口会将其隐藏
+Minimize	Minimizar	最小化
+Move and resize	Mover y cambiar de tamaño	移动和调整大小
+One window at a time	Una ventana cada vez	一次显示一个窗口
+Recording · Click to stop	Grabando · Clic para detener	录制中 · 点击停止
+Restore	Restaurar	还原
+Right half	Mitad derecha	右半边
+Settings of stage mode…	Configuración del modo escena…	舞台模式设置…
+Show the desktop, or bring the windows back	Mostrar el escritorio, o recuperar las ventanas	显示桌面，或恢复窗口
+Show the icons of other programs	Mostrar los iconos de otros programas	显示其他程序的图标
+Show the recent applications	Mostrar las aplicaciones recientes	显示最近使用的应用
+Stage mode	Modo escena	舞台模式
+Stage mode · Off	Modo escena · Desactivado	舞台模式 · 关
+Stage mode · On	Modo escena · Activado	舞台模式 · 开
+Balanced	Equilibrado	平衡
+Battery	Batería	电池
+Best performance	Máximo rendimiento	最佳性能
+Charging	Cargando	充电中
+Charging · full in {}	Cargando · llena en {}	充电中 · {} 后充满
+Faster, and lasts less	Más rápido, y dura menos	更快，但续航更短
+Lasts longer	Dura más	续航更长
+Mode	Modo	模式
+On battery	Con batería	使用电池
+On battery · about {} left	Con batería · quedan unas {}	电池供电 · 约剩 {}
+Plan	Plan	计划
+Plugged in · Full	Enchufada · Llena	已接通电源 · 已充满
+Plugged in · Not charging	Enchufada · Sin cargar	已接通电源 · 未充电
+Power settings	Configuración de energía	电源设置
+Save battery	Ahorrar batería	省电
+What Windows recommends	Lo que recomienda Windows	Windows 推荐的设置
+A moment…	Un momento…	请稍候…
+Add a device	Añadir un dispositivo	添加设备
+Adding {}…	Añadiendo {}…	正在添加 {}…
+Bluetooth settings	Configuración de Bluetooth	蓝牙设置
+Bluetooth: nothing connected	Bluetooth: nada conectado	蓝牙：未连接任何设备
+Bluetooth: off	Bluetooth: apagado	蓝牙：关
+Connect	Conectar	连接
+Disconnect	Desconectar	断开连接
+Does the device show {}?	¿El dispositivo muestra {}?	设备是否显示 {}？
+It connects on its own when it is used.	Se conecta solo al usarlo.	使用时会自动连接。
+It did not work. Is it on and nearby?	No se pudo. ¿Está encendido y cerca?	操作未成功。它是否已开启并在附近？
+Look again	Buscar otra vez	重新搜索
+Look for it	Buscarlo	搜索它
+Looking for devices nearby…	Buscando dispositivos cerca…	正在搜索附近的设备…
+No	No	否
+Nothing can be connected while it is off.	Mientras esté apagado no se conecta nada.	关闭时无法连接任何设备。
+Put it first in pairing mode.	Ponlo antes en modo de emparejamiento.	请先将其设为配对模式。
+Remove	Quitar	删除
+There is nothing added yet.	Todavía no hay nada añadido.	尚未添加任何内容。
+There is nothing nearby in pairing mode.	No hay nada cerca en modo de emparejamiento.	附近没有处于配对模式的设备。
+To use it again it will have to be added.	Para volver a usarlo habrá que añadirlo otra vez.	若要再次使用，需要重新添加。
+Write this on the device:	Escribe esto en el dispositivo:	在设备上输入：
+Yes	Sí	是
+Add a city to see what time it is there.	Añade una ciudad para ver qué hora es allí.	添加城市以查看那里的时间。
+City	Ciudad	城市
+In {} day	Dentro de {} día	{} 天后
+In {} days	Dentro de {} días	{} 天后
+MMMM yyyy	MMMM 'de' yyyy	yyyy'年'M'月'
+No city with that name.	Ninguna ciudad con ese nombre.	没有该名称的城市。
+Set date and time…	Ajustar fecha y hora…	设置日期和时间…
+Today	Hoy	今天
+Tomorrow	Mañana	明天
+Turn pages with the wheel, or drag them	Pasa las hojas con la rueda, o arrástralas	用滚轮翻页，或拖动页面
+Week {} · day {}	Semana {} · día {}	第 {} 周 · 第 {} 天
+World clock	Hora mundial	世界时钟
+Yesterday	Ayer	昨天
+dddd, MMMM d	dddd d 'de' MMMM	M'月'd'日' dddd
+same time	misma hora	同一时间
+week {}	semana {}	第 {} 周
+{} day ago	Hace {} día	{} 天前
+{} days ago	Hace {} días	{} 天前
+Arrange icons	Organizar iconos	排列图标
+Change wallpaper…	Cambiar el fondo de pantalla…	更换壁纸…
+Large icons	Iconos grandes	大图标
+Medium icons	Iconos medianos	中等图标
+Open in Terminal	Abrir en Terminal	在终端中打开
+Personalize Velora	Personalizar Velora	个性化 Velora
+Refresh	Actualizar	刷新
+Small icons	Iconos pequeños	小图标
+Switch to the Windows desktop	Cambiar al escritorio de Windows	切换到 Windows 桌面
+View	Ver	查看
+Keyboard	Teclado	键盘
+Keyboard settings…	Configuración del teclado…	键盘设置…
+Mac shortcuts	Atajos de Mac	Mac 快捷键
+A DNS address is not right.	Una dirección DNS no es correcta.	DNS 地址不正确。
+Address	Dirección	地址
+Address. Empty to let the network give it.	Dirección. Vacía para que la dé la red.	地址。留空则由网络分配。
+All the connections of Windows	Todas las conexiones de Windows	Windows 的所有连接
+Apply	Aplicar	应用
+Assigned	Asignación	已分配
+Automatic	Automática	自动
+Card	Tarjeta	网卡
+Cards	Tarjetas	网卡
+Change…	Cambiar…	更改…
+Connecting…	Conectando…	正在连接…
+DNS, separated by commas. Empty for that of the network.	DNS, separados por comas. Vacío para el de la red.	DNS，用逗号分隔。留空则使用网络的 DNS。
+Fixed	Fija	手动
+Forget	Olvidar	忘记
+Gateway	Puerta de enlace	网关
+It needs an account that Windows has to set up.	Necesita una cuenta que debe preparar Windows.	需要 Windows 设置的账户。
+Looking for networks…	Buscando redes…	正在搜索网络…
+Mask and gateway	Máscara y puerta de enlace	子网掩码和网关
+Not connected	Sin conexión	未连接
+Password	Contraseña	密码
+Renew	Renovar	续订
+The address is not right.	La dirección no es correcta.	地址不正确。
+The gateway is not right.	La puerta de enlace no es correcta.	网关不正确。
+The mask is not right.	La máscara no es correcta.	子网掩码不正确。
+The password has at least 8 characters.	La contraseña tiene al menos 8 caracteres.	密码至少需要 8 个字符。
+Turn it on in Settings > Privacy > Location.	Enciéndela en Configuración > Privacidad > Ubicación.	请在"设置 > 隐私和安全性 > 位置"中开启。
+Turn off	Desactivar	关闭
+Turn on	Activar	开启
+Windows does not answer about it.	Windows no contesta sobre ella.	Windows 未提供相关信息。
+Windows hides the networks while location is off.	Windows esconde las redes con la ubicación apagada.	位置关闭时，Windows 会隐藏网络。
+Without an address	Sin dirección	无地址
+Clear all	Borrar todo	全部清除
+Do not disturb: they only arrive here.	No molestar: solo llegan aquí.	勿扰：通知仅显示在这里。
+Notifications	Notificaciones	通知
+Show all	Ver todas	全部显示
+Show less	Ver menos	收起
+There is nothing new.	No hay nada nuevo.	没有新内容。
+Windows does not let them be seen.	Windows no deja verlas.	Windows 不允许显示它们。
+yesterday	ayer	昨天
+ (plugged in)	 (conectada)	（已插电）
+Internet access	Acceso a Internet	互联网访问
+No Internet	Sin Internet	无 Internet 连接
+Volume	Volumen	音量
+Volume: muted	Volumen: silenciado	音量：已静音
+Quit Velora	Salir de Velora	退出 Velora
+Switch to Velora\tCtrl+Alt+Shift+V	Cambiar a Velora\tCtrl+Alt+Mayús+V	切换到 Velora\tCtrl+Alt+Shift+V
+Velora Desktop: click to switch back	Velora Desktop: clic para volver	Velora Desktop：点击切回
+About This PC	Acerca de este PC	关于此电脑
+Clear Menu	Vaciar menú	清除菜单
+Documents	Documentos	文档
+Force Quit	Forzar cierre	强制退出
+Force quit {}?	¿Forzar el cierre de {}?	强制退出 {}？
+Lock Screen	Bloquear pantalla	锁定屏幕
+Log Out	Cerrar sesión	注销
+Log Out {}…	Cerrar sesión de {}…	注销 {}…
+Log out now?	¿Cerrar la sesión ahora?	立即注销？
+Programs with unsaved work will ask you before closing.	Los programas con trabajo sin guardar te preguntarán antes de cerrarse.	有未保存内容的程序在关闭前会询问你。
+Recent Items	Elementos recientes	最近使用的项目
+Restart	Reiniciar	重新启动
+Restart this PC?	¿Reiniciar este PC?	要重新启动此电脑吗？
+Restart…	Reiniciar…	重新启动…
+Shut Down	Apagar	关机
+Shut Down…	Apagar…	关机…
+Shut down this PC?	¿Apagar este PC?	要关闭此电脑吗？
+Sleep	Suspender	睡眠
+Store…	Store…	应用商店…
+System Settings…	Configuración del sistema…	系统设置…
+Task Manager	Administrador de tareas	任务管理器
+You will lose any unsaved changes.	Perderás los cambios que no hayas guardado.	未保存的更改将会丢失。
+Accept and continue	Aceptar y continuar	接受并继续
+Do not accept	No aceptar	不接受
+I have read the terms of use and I accept them	He leído las condiciones de uso y las acepto	我已阅读使用条款并接受
+Only to diagnose the failure, and deleted when it is no longer needed. Without it, Velora asks each time.	Solo para diagnosticar el fallo, y se borra cuando ya no hace falta. Si no, Velora pregunta cada vez.	仅用于诊断故障，不再需要时即删除。若不勾选，Velora 每次都会询问。
+Send a report on its own when something fails	Enviar un informe automáticamente cuando algo falle	出现故障时自动发送报告
+Terms of use	Condiciones de uso	使用条款
+Velora has not changed anything yet. It begins once you accept them.	Velora todavía no ha cambiado nada. Empezará cuando las aceptes. El texto está en inglés.	Velora 尚未更改任何内容。接受后即开始生效。
+Abu Dhabi	Abu Dabi	阿布扎比
+Accra	Acra	阿克拉
+Addis Ababa	Adís Abeba	亚的斯亚贝巴
+Algiers	Argel	阿尔及尔
+Amsterdam	Ámsterdam	阿姆斯特丹
+Anchorage	Anchorage	安克雷奇
+Ankara	Ankara	安卡拉
+Asunción	Asunción	亚松森
+Athens	Atenas	雅典
+Atlanta	Atlanta	亚特兰大
+Auckland	Auckland	奥克兰
+Baghdad	Bagdad	巴格达
+Bangkok	Bangkok	曼谷
+Barcelona	Barcelona	巴塞罗那
+Beijing	Pekín	北京
+Beirut	Beirut	贝鲁特
+Belgrade	Belgrado	贝尔格莱德
+Berlin	Berlín	柏林
+Bogotá	Bogotá	波哥大
+Boston	Boston	波士顿
+Brasília	Brasilia	巴西利亚
+Brisbane	Brisbane	布里斯班
+Brussels	Bruselas	布鲁塞尔
+Bucharest	Bucarest	布加勒斯特
+Budapest	Budapest	布达佩斯
+Buenos Aires	Buenos Aires	布宜诺斯艾利斯
+Cairo	El Cairo	开罗
+Calgary	Calgary	卡尔加里
+Cancún	Cancún	坎昆
+Cape Town	Ciudad del Cabo	开普敦
+Caracas	Caracas	加拉加斯
+Casablanca	Casablanca	卡萨布兰卡
+Chicago	Chicago	芝加哥
+Copenhagen	Copenhague	哥本哈根
+Dallas	Dallas	达拉斯
+Delhi	Delhi	德里
+Denver	Denver	丹佛
+Dhaka	Daca	达卡
+Doha	Doha	多哈
+Dubai	Dubái	迪拜
+Dublin	Dublín	都柏林
+Edinburgh	Edimburgo	爱丁堡
+Frankfurt	Fráncfort	法兰克福
+Geneva	Ginebra	日内瓦
+Guadalajara	Guadalajara	瓜达拉哈拉
+Guatemala City	Ciudad de Guatemala	危地马拉城
+Guayaquil	Guayaquil	瓜亚基尔
+Halifax	Halifax	哈利法克斯
+Hanoi	Hanói	河内
+Havana	La Habana	哈瓦那
+Helsinki	Helsinki	赫尔辛基
+Hong Kong	Hong Kong	香港
+Honolulu	Honolulú	檀香山
+Houston	Houston	休斯顿
+Istanbul	Estambul	伊斯坦布尔
+Jakarta	Yakarta	雅加达
+Jerusalem	Jerusalén	耶路撒冷
+Johannesburg	Johannesburgo	约翰内斯堡
+Karachi	Karachi	卡拉奇
+Kathmandu	Katmandú	加德满都
+Kinshasa	Kinshasa	金沙萨
+Kuala Lumpur	Kuala Lumpur	吉隆坡
+Kyiv	Kiev	基辅
+La Paz	La Paz	拉巴斯
+Lagos	Lagos	拉各斯
+Las Palmas	Las Palmas de Gran Canaria	拉斯帕尔马斯
+Las Vegas	Las Vegas	拉斯维加斯
+Lima	Lima	利马
+Lisbon	Lisboa	里斯本
+London	Londres	伦敦
+Los Angeles	Los Ángeles	洛杉矶
+Madrid	Madrid	马德里
+Managua	Managua	马那瓜
+Manila	Manila	马尼拉
+Marrakesh	Marrakech	马拉喀什
+Medellín	Medellín	麦德林
+Melbourne	Melbourne	墨尔本
+Mexico City	Ciudad de México	墨西哥城
+Miami	Miami	迈阿密
+Milan	Milán	米兰
+Monterrey	Monterrey	蒙特雷
+Montevideo	Montevideo	蒙得维的亚
+Montreal	Montreal	蒙特利尔
+Moscow	Moscú	莫斯科
+Mumbai	Bombay	孟买
+Munich	Múnich	慕尼黑
+Nairobi	Nairobi	内罗毕
+New York	Nueva York	纽约
+Oslo	Oslo	奥斯陆
+Panama City	Ciudad de Panamá	巴拿马城
+Paris	París	巴黎
+Perth	Perth	珀斯
+Philadelphia	Filadelfia	费城
+Phoenix	Phoenix	凤凰城
+Prague	Praga	布拉格
+Quito	Quito	基多
+Reykjavik	Reikiavik	雷克雅未克
+Rio de Janeiro	Río de Janeiro	里约热内卢
+Riyadh	Riad	利雅得
+Rome	Roma	罗马
+San Francisco	San Francisco	旧金山
+San José	San José	圣何塞
+San Juan	San Juan	圣胡安
+San Pedro Sula	San Pedro Sula	圣佩德罗苏拉
+San Salvador	San Salvador	圣萨尔瓦多
+Santiago	Santiago de Chile	圣地亚哥
+Santo Domingo	Santo Domingo	圣多明各
+Seattle	Seattle	西雅图
+Seoul	Seúl	首尔
+Seville	Sevilla	塞维利亚
+Shanghai	Shanghái	上海
+Singapore	Singapur	新加坡
+Sofia	Sofía	索非亚
+Stockholm	Estocolmo	斯德哥尔摩
+Sydney	Sídney	悉尼
+São Paulo	São Paulo	圣保罗
+Taipei	Taipéi	台北
+Tegucigalpa	Tegucigalpa	特古西加尔巴
+Tehran	Teherán	德黑兰
+Tel Aviv	Tel Aviv	特拉维夫
+Tijuana	Tijuana	蒂华纳
+Tokyo	Tokio	东京
+Toronto	Toronto	多伦多
+Tunis	Túnez	突尼斯
+UTC	UTC	UTC
+Valencia	Valencia	巴伦西亚
+Vancouver	Vancouver	温哥华
+Vienna	Viena	维也纳
+Warsaw	Varsovia	华沙
+Washington	Washington	华盛顿
+Zurich	Zúrich	苏黎世
+Dock settings	Configuración del Dock	Dock 设置
+Empty Recycle Bin	Vaciar papelera de reciclaje	清空回收站
+Hide when a window covers it	Ocultar cuando una ventana lo tape	被窗口遮挡时隐藏
+Keep in Dock	Mantener en el Dock	保留在 Dock 中
+New window	Nueva ventana	新建窗口
+Open file location	Abrir ubicación del archivo	打开文件位置
+Open in Files	Abrir en Files	在 Files 中打开
+Quit {}	Salir de {}	退出 {}
+Recycle Bin	Papelera de reciclaje	回收站
+Remove from Dock	Quitar del Dock	从 Dock 中删除
+Windows File Explorer	Explorador de archivos de Windows	文件资源管理器
+This folder is empty.	Esta carpeta está vacía.	此文件夹为空。
+Home	Inicio	主文件夹
+Search	Buscar	搜索
+Back	Atrás	后退
+Date modified	Fecha de modificación	修改日期
+Folders above	Carpetas de arriba	上级文件夹
+Forward	Adelante	前进
+Location	Ubicación	位置
+Name	Nombre	名称
+New tab	Pestaña nueva	新建标签页
+No items match your search.	Ningún elemento coincide con la búsqueda.	没有符合搜索条件的项目。
+Size	Tamaño	大小
+Type	Tipo	类型
+Up one folder	Subir una carpeta	上一级
+Working on it…	En proceso…	正在处理…
+item	elemento	项
+items	elementos	项
+{} free of {}	{} libres de {}	{} 可用，共 {}
+{} selected	{} seleccionado	已选择 {} 项
+{} selected	{} seleccionados	已选择 {} 项
+Devices and drives	Dispositivos y unidades	设备和驱动器
+Quick access	Acceso rápido	快速访问
+Recent	Recientes	最近使用
+Ascending	Ascendente	升序
+Copy path	Copiar ruta	复制路径
+Descending	Descendente	降序
+Details	Detalles	详细信息
+Empty Recycle Bin	Vaciar papelera	清空回收站
+Extra large icons	Iconos muy grandes	超大图标
+Folder	Carpeta	文件夹
+New	Nuevo	新建
+New folder	Nueva carpeta	新建文件夹
+New text document	Nuevo documento de texto	新建文本文档
+Open in Windows File Explorer	Abrir en el Explorador de Windows	在 Windows 文件资源管理器中打开
+Open in new tab	Abrir en una pestaña nueva	在新标签页中打开
+Open in new window	Abrir en una ventana nueva	在新窗口中打开
+Pin to the sidebar	Anclar al menú lateral	固定到侧边栏
+Properties	Propiedades	属性
+Select all	Seleccionar todo	全选
+Sort	Ordenar	排序
+Sort by	Ordenar por	排序方式
+Text document	Documento de texto	文本文档
+Unpin from the sidebar	Desanclar del menú lateral	从侧边栏取消固定
+It closed without answering.	Se cerró sin contestar.	它在没有回应的情况下关闭了。
+it is not installed.	no está instalado.	未安装。
+Something in Windows did not let the installer open.	Algo en Windows no dejó abrirse al instalador.	Windows 中的某些内容阻止了安装程序打开。
+Velora could not be installed	No se pudo instalar Velora	无法安装 Velora
+Velora needs Windows 11, or an up to date Windows 10.	Velora necesita Windows 11, o Windows 10 actualizado.	Velora 需要 Windows 11，或已更新的 Windows 10。
+Activity	Actividad	活动
+All	Todos	全部
+Available	Disponible	可用
+Base speed	Velocidad base	基准速度
+Committed	Confirmada	已提交
+Compressed	Comprimida	已压缩
+Computing	Cálculo	计算
+Copying	Copias	复制
+Cores	Núcleos	内核
+Disk	Disco	磁盘
+Each core	Por núcleo	各内核
+Fan	Ventilador	风扇
+Free	Libre	空闲
+GPU memory	Mem. GPU	GPU 内存
+Group by application	Agrupar por aplicación	按应用分组
+Handles	Identificadores	句柄
+In use	En uso	已使用
+Kept by the system	Del sistema	系统占用
+Kept in case	Guardada por si acaso	备用
+Kind	Tipo	类型
+L3 cache	Caché L3	L3 缓存
+Memory speed	Velocidad de la memoria	内存速度
+Mine	Míos	我的
+Nothing matches.	Nada coincide.	没有匹配项。
+On for	Encendido	已开启时长
+Playing video	Ver vídeo	视频播放
+Power	Consumo	功耗
+Processes	Procesos	进程
+Read and written	Lectura y escritura	读取和写入
+Reading	Lectura	读取
+Recording video	Grabar vídeo	视频录制
+Shared memory	Memoria compartida	共享内存
+Slots used	Ranuras usadas	已用插槽
+Speed	Velocidad	速度
+Summary	Resumen	摘要
+Temperature	Temperatura	温度
+Temperatures	Temperaturas	温度
+The temperature comes from {}.	La temperatura viene de {}.	温度来源：{}。
+There is no graphics card to look at.	No hay ninguna tarjeta gráfica que mirar.	没有可查看的显卡。
+Threads	Hilos	线程
+Use	Uso	使用率
+Using the most	Lo que más consume	占用最多
+Whole	Total	整体
+Windows does not give it	Windows no la da	Windows 未提供此数据
+Windows does not give the temperature of this processor. With HWiNFO (shared memory) or Core Temp open, it shows here.	Windows no da la temperatura de este procesador. Con HWiNFO (memoria compartida) o Core Temp abierto, aparece aquí.	Windows 不提供此处理器的温度。打开 HWiNFO（共享内存）或 Core Temp 后，会显示在此处。
+Writing	Escritura	写入
+Your modules are made for {} MHz and run at {}. It is turned on in the BIOS, as XMP or DOCP.	Tus módulos son de {} MHz y van a {}. Se activa en la BIOS, con el nombre de XMP o DOCP.	你的内存模块额定为 {} MHz，实际运行在 {}。需要在 BIOS 中开启，名称为 XMP 或 DOCP。
+threads	hilos	线程
+Compressed memory	Memoria comprimida	压缩内存
+System	Sistema	系统
+Continue	Continuar	继续
+Copy its details	Copiar sus datos	复制详细信息
+Everything at a glance	Todo de un vistazo	一目了然
+Find a process	Buscar un proceso	查找进程
+Find out what it is	Averiguar qué es	了解它是什么
+Force it	Forzar cierre	强制关闭
+Force it and all it started	Forzar el cierre de todo lo que abrió	强制关闭它及其启动的所有进程
+Force to close	Forzar cierre	强制关闭
+Force {} to close?	¿Forzar el cierre de {}?	强制关闭 {}？
+It is {} process.	Es {} proceso.	这是 {} 个进程。
+It is {} processes.	Son {} procesos.	这是 {} 个进程。
+Monitor	Monitor	监视器
+Open file location	Abrir la ubicación del archivo	打开文件位置
+What is not saved will be lost.	Se perderá lo que no esté guardado.	未保存的内容将会丢失。
+Windows can close it as an administrator, once you allow it.	Windows puede cerrarlo como administrador, si se lo permites.	若你允许，Windows 可以以管理员身份关闭它。
+{} has more rights than you	{} tiene más permisos que tú	{} 拥有比你更高的权限
+# Welcome to Notes\n\nThe first line is the title. Everything is saved as you write.\n\n## Try it\n\n- [x] Open Notes\n- [ ] Write `[]` and a space for a list like this one\n- [ ] Write #something to give a note a tag\n- [ ] Paste a picture, or drop a file here\n- [ ] Write 12*3= and see what happens\n\n> The Aa button has titles, lists, quotes and the highlighter.	# Te damos la bienvenida a Notes\n\nLa primera línea es el título. Todo se guarda mientras escribes.\n\n## Pruébalo\n\n- [x] Abrir Notes\n- [ ] Escribir `[]` y un espacio para una lista como esta\n- [ ] Escribir #algo para ponerle una etiqueta a una nota\n- [ ] Pegar una imagen o soltar aquí un archivo\n- [ ] Escribir 12*3= y ver qué pasa\n\n> El botón Aa tiene títulos, listas, citas y el resaltador.	# 欢迎使用 Notes\n\n第一行是标题。你写的内容都会自动保存。\n\n## 试一试\n\n- [x] 打开 Notes\n- [ ] 输入 `[]` 加一个空格，即可像这样创建列表\n- [ ] 输入 #某内容 为笔记添加标签\n- [ ] 粘贴图片，或将文件拖到这里\n- [ ] 输入 12*3= 看看会发生什么\n\n> “Aa”按钮提供标题、列表、引用和荧光笔。
+A note…	Una nota…	一条笔记…
+A password for your locked notes	Una contraseña para tus notas bloqueadas	锁定笔记所用的密码
+Accept	Aceptar	接受
+Address of the link	Dirección del enlace	链接地址
+All notes	Todas las notas	所有笔记
+As a list	Como lista	列表
+As pages	Como páginas	页面
+Block quote	Cita	引用
+Body	Cuerpo	正文
+Bulleted list	Lista con viñetas	项目符号列表
+By their title	Por título	按标题
+By when they changed	Por fecha de cambio	按修改时间
+By when they were written	Por fecha de creación	按创建时间
+Checklist	Lista de tareas	清单
+Choose a note, or write a new one.	Elige una nota o escribe una nueva.	选择一条笔记，或新建一条。
+Close the locked notes	Cerrar las notas bloqueadas	关闭锁定的笔记
+Column at the left	Columna a la izquierda	左侧插入列
+Column at the right	Columna a la derecha	右侧插入列
+Copy the link	Copiar el enlace	复制链接
+Cut	Cortar	剪切
+Dashed list	Lista con guiones	短横线列表
+Delete	Eliminar	删除
+Delete all these notes for ever?	¿Eliminar todas estas notas para siempre?	永久删除这些笔记？
+Delete for ever	Eliminar para siempre	永久删除
+Delete the column	Eliminar la columna	删除列
+Delete the folder “{}”?	¿Eliminar la carpeta «{}»?	删除文件夹“{}”？
+Delete the row	Eliminar la fila	删除行
+Delete this note for ever?	¿Eliminar esta nota para siempre?	永久删除此笔记？
+Duplicate	Duplicar	复制
+Empty it	Vaciar	清空
+Export as	Exportar como	导出为
+Find in the note	Buscar en la nota	在笔记中查找
+Folders	Carpetas	文件夹
+Format	Formato	格式
+Heading	Encabezado	标题
+Highlight	Resaltar	高亮
+Hint, if you want one	Pista, si quieres	提示（可选）
+Hint:	Pista:	提示：
+In groups by date	Agrupar por fecha	按日期分组
+It cannot be recovered afterwards.	Después no se podrá recuperar.	之后将无法恢复。
+It could not be exported	No se pudo exportar	无法导出
+It is not there	No está	不存在
+It is the same for all. If you forget it, nobody can open them.	Es la misma para todas. Si la olvidas, nadie podrá abrirlas.	所有锁定笔记使用同一密码。若忘记，任何人都无法打开它们。
+It may be among those recently deleted.	Puede que esté entre las eliminadas recientemente.	它可能在最近删除的项目中。
+It needs at least four characters.	Necesita al menos cuatro caracteres.	至少需要四个字符。
+Its notes go with those recently deleted, where they stay for 30 days.	Sus notas pasan a las eliminadas recientemente, donde se quedan 30 días.	其中的笔记会移至最近删除，并保留 30 天。
+Large	Grande	大
+Link to a note	Enlazar con una nota	链接到笔记
+Link…	Enlace…	链接…
+Lock	Bloquear	锁定
+Lock with a password	Bloquear con contraseña	使用密码锁定
+Locked	Bloqueada	已锁定
+Locked notes only have text	Las notas bloqueadas solo llevan texto	锁定的笔记只能包含文本
+Markdown	md	md
+Medium	Mediana	中
+Microsoft Edge is needed to make a PDF.	Hace falta Microsoft Edge para crear un PDF.	创建 PDF 需要 Microsoft Edge。
+Mint	Menta	薄荷绿
+Monospaced	Monoespaciado	等宽
+More	Más	更多
+Move those done to the end	Mover las hechas al final	将已完成的移至末尾
+Move to	Mover a	移至
+New folder	Carpeta nueva	新建文件夹
+New folder inside	Nueva carpeta dentro	在其中新建文件夹
+New note	Nota nueva	新建笔记
+Next	Siguiente	下一个
+No additional text	Sin texto adicional	无附加文字
+None	Ninguno	无
+Note	Nota	笔记
+Notes	Notas	笔记
+Nothing was found.	No se encontró nada.	未找到任何内容。
+Numbered list	Lista numerada	编号列表
+Open the link	Abrir el enlace	打开链接
+Order	Orden	排序
+PDF	pdf	pdf
+Paste without format	Pegar sin formato	无格式粘贴
+Picture or file	Imagen o archivo	图片或文件
+Pictures and files would be left where anybody can open them.	Las imágenes y los archivos quedarían donde cualquiera puede abrirlos.	图片和文件将保留在任何人都能打开的位置。
+Pin	Fijar	固定
+Pinned	Fijadas	已固定
+Previous	Anterior	上一个
+Previous 30 days	30 días anteriores	前 30 天
+Previous 7 days	7 días anteriores	前 7 天
+Recently deleted	Eliminadas recientemente	最近删除
+Recover	Recuperar	恢复
+Rename	Cambiar nombre	重命名
+Replace all	Reemplazar todo	全部替换
+Replace with	Reemplazar por	替换为
+Row above	Fila encima	上方插入行
+Row below	Fila debajo	下方插入行
+Save as…	Guardar como…	另存为…
+Search	Búsqueda	搜索
+Show in its folder	Mostrar en su carpeta	在其文件夹中显示
+Small	Pequeña	小
+Strikethrough	Tachado	删除线
+Subheading	Subtítulo	副标题
+Table	Tabla	表格
+Tags	Etiquetas	标签
+Take it out	Sacarla	移出
+Take the link out	Quitar el enlace	移除链接
+Take the lock out	Quitar el bloqueo	解除锁定
+Take the lock out of this one	Quitar el bloqueo de esta	解除此笔记的锁定
+That is not the password.	Esa no es la contraseña.	密码不正确。
+That note is not there any more	Esa nota ya no está	该笔记已不存在
+The same again	Otra vez la misma	再次输入相同内容
+There are no notes here.	Aquí no hay notas.	此处没有笔记。
+They are not the same.	No son iguales.	两次输入不一致。
+They cannot be recovered afterwards.	Después no se podrán recuperar.	之后将无法恢复。
+This note is locked	Esta nota está bloqueada	此笔记已锁定
+Title	Título	标题
+Turn into text	Convertir en texto	转换为文本
+Underline	Subrayado	下划线
+Unpin	Dejar de fijar	取消固定
+Web page	Página web	网页
+{} day left	Queda {} día	剩余 {} 天
+{} days left	Quedan {} días	剩余 {} 天
+Author	Autor	作者
+Auto levels	Niveles automáticos	自动色阶
+Changed	Modificado	修改时间
+Colour inside	Color de relleno	内部颜色
+Colour of lines	Color de las líneas	线条颜色
+Colour of the highlighter	Color del resaltador	荧光笔颜色
+Copy the address	Copiar la dirección	复制地址
+Create a signature…	Crear una firma…	创建签名…
+Created	Creado	创建时间
+Dashed	Discontinua	虚线
+Drop a PDF or some pictures here	Suelta aquí un PDF o unas imágenes	将 PDF 或图片拖放到此处
+Edited	Editado	已编辑
+Find	Buscar	查找
+Go	Ir	前往
+How text is written	Cómo se escribe el texto	文字书写方式
+Keywords	Palabras clave	关键字
+Looking…	Buscando…	正在查找…
+Made with	Creado con	创建工具
+Only for pictures	Solo para imágenes	仅用于图片
+Opacity	Opacidad	不透明度
+Open…	Abrir…	打开…
+PDF made by	PDF hecho por	PDF 创建者
+Page {}	Página {}	第 {} 页
+Page {} of {}	Página {} de {}	第 {} 页，共 {} 页
+Pages	Páginas	页
+Picture {} of {}	Imagen {} de {}	第 {} 张图片，共 {} 张
+Press on a colour and drag to take more of what looks like it	Pulsa sobre un color y arrastra para abarcar más parecidos	按住某种颜色并拖动，以选取更多相近颜色
+Reset all	Restablecer todo	全部重置
+Search the web	Buscar en la web	网页搜索
+Shapes	Formas	形状
+Sign	Firmar	签名
+Subject	Asunto	主题
+Thickness of lines	Grosor de las líneas	线条粗细
+What the side bar shows	Qué muestra la barra lateral	侧边栏显示内容
+What you highlight and the notes you write will be here.	Aquí estará lo que resaltes y las notas que escribas.	你添加的高亮和笔记会显示在这里。
+page {}	página {}	第 {} 页
+result	resultado	个结果
+results	resultados	个结果
+the colour	el color	颜色
+{} puts a bookmark on the page that is seen.	{} pone un marcador en la página que se ve.	{} 正在为当前可见的页面添加书签。
+Adjust	Ajustar	调整
+Adjust size	Ajustar tamaño	调整大小
+All the pages	Todas las páginas	所有页面
+Clear	Borrar	清除
+Do not save	No guardar	不保存
+Done	Listo	完成
+Draw your signature	Dibuja tu firma	绘制你的签名
+Export	Exportar	导出
+Export…	Exportar…	导出…
+From 1 to 16384 pixels on each side.	De 1 a 16384 píxeles por cada lado.	每边从 1 到 16384 像素。
+Go to page	Ir a la página	转到页面
+Height	Alto	高度
+If you do not save them, they will be lost.	Si no los guardas, se perderán.	如果不保存，将会丢失。
+In percentage	En porcentaje	按百分比
+Keep the proportions	Mantener las proporciones	保持比例
+Now:	Ahora:	当前：
+OK	Aceptar	确定
+Resolution	Resolución	分辨率
+Save the changes?	¿Guardar los cambios?	保存更改？
+That is not it.	No es esa.	密码不正确。
+That size cannot be	Ese tamaño no es posible	该大小不可用
+This document has a password	Este documento tiene contraseña	此文档有密码
+What is written on the pages can still be changed later.	Lo que está escrito en las páginas se podrá cambiar después.	页面中的内容之后仍可修改。
+Width	Ancho	宽度
+pixels	píxeles	像素
+the size	el tamaño	大小
+Allowed	Permitido	允许
+Changing it	Cambiarlo	修改它
+Copying	Copiar	复制
+Document	Documento	文档
+Exporting…	Exportando…	正在导出…
+Hide it for good?	¿Ocultarlo para siempre?	永久隐藏？
+If you save your changes, the signature will not be valid any more. You can save a copy instead.	Si guardas los cambios, la firma dejará de ser válida. También puedes guardar una copia.	保存更改后，签名将不再有效。你也可以改为保存副本。
+It cannot be copied	No se puede copiar	无法复制
+It could not be copied	No se pudo copiar	无法复制
+It could not be inserted	No se pudo insertar	无法插入
+It could not be printed	No se pudo imprimir	无法打印
+It could not be saved	No se pudo guardar	无法保存
+It has a password.	Tiene contraseña.	有密码。
+It has one	Tiene	有
+It is not a PDF, or it is damaged.	No es un PDF o está dañado.	这不是 PDF，或文件已损坏。
+It is signed. Saving changes will break the signature.	Está firmado. Si guardas cambios, la firma dejará de valer.	此文档已签名。保存更改将使签名失效。
+None	Ninguna	无
+Not allowed	No permitido	不允许
+PDFs and pictures	PDF e imágenes	PDF 和图片
+Pictures	Imágenes	图片
+Printing…	Imprimiendo…	正在打印…
+Save anyway	Guardar igualmente	仍然保存
+Signature	Firma	签名
+Size of this page	Tamaño de esta página	此页面的大小
+The PDF engine is missing: velora-pdfium.dll.	Falta el motor de PDF: velora-pdfium.dll.	缺少 PDF 引擎：velora-pdfium.dll。
+The pages with something hidden will be saved as pictures. What is below cannot be recovered, not even here, and the rest of their text cannot be selected.	Las páginas con algo oculto se guardarán como imágenes. Lo que hay debajo no se podrá recuperar y el resto de su texto no se podrá seleccionar.	包含隐藏内容的页面将以图片形式保存。隐藏的内容无法恢复，包括在此处，其余文字也将无法选择。
+This document is signed	Este documento está firmado	此文档已签名
+Where	Ubicación	位置
+Whoever made this document does not allow it.	Quien hizo este documento no lo permite.	此文档的作者不允许复制。
+page	página	页
+pages	páginas	页
+the cut	el corte	剪切
+the insertion	la inserción	插入
+It has a password	Tiene contraseña	有密码
+Open with {}	Abrir con {}	用 {} 打开
+Hexagon	Hexágono	六边形
+Highlight	Resaltado	高亮
+Oval	Óvalo	椭圆
+Rectangle	Rectángulo	矩形
+Redaction	Censura	涂黑
+Rounded rectangle	Rectángulo redondeado	圆角矩形
+Sketch	Dibujo	草图
+Speech bubble	Bocadillo	对话气泡
+Star	Estrella	星形
+Actual size	Tamaño real	实际大小
+Adjust colour	Ajustar color	调整颜色
+Adjust size…	Ajustar tamaño…	调整大小…
+Bookmark this page	Poner un marcador	为此页添加书签
+Bookmarks	Marcadores	书签
+Contact sheet	Hoja de contactos	缩略图总览
+Continuous	Desplazamiento continuo	连续滚动
+Copy the file	Copiar el archivo	复制文件
+Crop	Recortar	裁剪
+Find next	Buscar siguiente	查找下一个
+Find previous	Buscar anterior	查找上一个
+First page	Primera página	首页
+Fit in the window	Ajustar a la ventana	适应窗口
+Fit the width	Ajustar al ancho	适应宽度
+Flip horizontally	Voltear en horizontal	水平翻转
+Flip vertically	Voltear en vertical	垂直翻转
+Full screen	Pantalla completa	全屏
+Go to page…	Ir a la página…	转到页面…
+Hide the side bar	Ocultar la barra lateral	隐藏侧边栏
+Highlight the text	Resaltar el texto	突出显示文本
+Highlighter	Resaltador	荧光笔
+Highlights and notes	Resaltados y notas	高亮和批注
+Insert a blank page	Insertar una página en blanco	插入空白页
+Insert pages from a file…	Insertar páginas de un archivo…	从文件插入页面…
+Inspector	Información	检查器
+Last page	Última página	末页
+Magnifier	Lupa	放大镜
+Make a colour see-through	Hacer transparente un color	使颜色透明
+Markup tools	Herramientas de marcación	标记工具
+Move to the Recycle Bin	Mover a la papelera	移至回收站
+Next page	Página siguiente	下一页
+Next picture	Imagen siguiente	下一张图片
+Open with	Abrir con	打开方式
+Preview settings	Ajustes de Preview	Preview 设置
+Previous page	Página anterior	上一页
+Previous picture	Imagen anterior	上一张图片
+Print…	Imprimir…	打印…
+Redact: hide for good	Censurar: ocultar para siempre	涂黑：永久隐藏
+Rotate left	Girar a la izquierda	向左旋转
+Rotate right	Girar a la derecha	向右旋转
+Save these pages in another PDF…	Guardar estas páginas en otro PDF…	将这些页面保存到另一个 PDF…
+Select an area	Seleccionar una zona	选择区域
+Select text	Seleccionar texto	选择文本
+Show in Files	Mostrar en Files	在 Files 中显示
+Side bar	Barra lateral	侧边栏
+Single page	Una página	单页
+Sketch	Dibujar	绘制
+Slideshow	Presentación	幻灯片放映
+Strike the text through	Tachar el texto	为文本添加删除线
+Table of contents	Índice	目录
+Two pages	Dos páginas	双页
+Underline the text	Subrayar el texto	为文本添加下划线
+What was found	Lo encontrado	查找结果
+Zoom in	Acercar	放大
+Zoom out	Alejar	缩小
+Zoom to the selection	Ampliar la selección	放大所选内容
+The picture is too large to be changed: at most, 16384 pixels on a side.	La imagen es demasiado grande para cambiarla: como mucho, 16384 píxeles de lado.	图片过大，无法更改：每边最多 16384 像素。
+The printer does not answer.	La impresora no responde.	打印机无响应。
+The printer stopped.	La impresora se ha detenido.	打印机已停止。
+The file is damaged.	El archivo está dañado.	文件已损坏。
+Windows needs an extension from its store to open this kind of picture.	Windows necesita una extensión de su tienda para abrir este tipo de imagen.	Windows 需要其应用商店中的扩展才能打开此类图片。
+Highlights	Luces	高光
+Saturation	Saturación	饱和度
+Sepia	Sepia	褐色
+Shadows	Sombras	阴影
+Sharpness	Nitidez	锐度
+Tint	Matiz	色调
+Preview	Preview	预览
+the crop	el recorte	裁剪
+the deletion	la eliminación	删除
+the erasing	el borrado	擦除
+the flip	el volteo	翻转
+the move	el movimiento	移动
+the style	el estilo	样式
+the turn	el giro	旋转
+the typing	lo escrito	输入内容
+Creativity	Creatividad	创意
+Development	Desarrollo	开发
+Entertainment	Entretenimiento	娱乐
+Games	Juegos	游戏
+Other	Otras	其他
+Productivity	Productividad	生产力
+Social	Social	社交
+Utilities	Utilidades	实用工具
+All	Todas	全部
+Archives	Comprimidos	压缩包
+Ask {}, or give it the task	Preguntar o encargar a {}	询问 {}，或交给它任务
+Audio	Audio	音频
+Best match	Mejor resultado	最佳匹配
+Code	Código	代码
+Earlier	Anteriores	更早
+Enter to copy	Intro para copiar	按 Enter 复制
+Files and folders	Archivos y carpetas	文件和文件夹
+It could not finish	No pudo terminar	无法完成
+It needs your permission	Necesita tu permiso	需要你的许可
+It needs your permission:	Necesita tu permiso:	需要你的许可：
+Other	Otros	其他
+Programs	Programas	程序
+Result	Resultado	结果
+Search the web for “{}”	Buscar «{}» en la web	在网络上搜索“{}”
+Shift+Enter: leave it working and go on	Mayús+Intro: dejarla trabajando y seguir	Shift+Enter：让它在后台继续，并继续操作
+Stopped	Detenida	已停止
+Suggested	Sugeridas	推荐
+Tasks	Tareas	任务
+Thinking…	Pensando…	正在思考…
+Videos	Vídeos	视频
+{} ago	hace {}	{} 前
+Allow in this conversation	Permitir en esta conversación	在此对话中允许
+Could not:	No pudo:	无法：
+Do not allow	No permitir	不允许
+Edited	Modificó	已修改
+Editing	Modificando	正在修改
+It could not finish.	No pudo terminar.	无法完成。
+Looked for	Buscó	已查找
+Looked up:	Consultó en la web:	已在网上查询：
+Looking for	Buscando	正在查找
+Looking up:	Consultando en la web:	正在网上查询：
+Not allowed:	No permitido:	不允许：
+Ran:	Ejecutó:	已运行：
+Read	Leyó	已读取
+Reading	Leyendo	正在读取
+Running:	Ejecutando:	正在运行：
+Stopped	Detenido	已停止
+Used	Usó	已使用
+Using	Usando	正在使用
+With another agent:	Con otro agente:	与其他代理：
+step	paso	步
+steps	pasos	步
+{} wants help from another agent	{} quiere ayuda de otro agente	{} 想请另一个代理协助
+{} wants to change a file	{} quiere modificar un archivo	{} 想要修改文件
+{} wants to look something up on the web	{} quiere consultar la web	{} 想要在网上查询信息
+{} wants to read	{} quiere leer	{} 想要读取
+{} wants to run a command	{} quiere ejecutar un comando	{} 想要运行一个命令
+{} wants to search	{} quiere buscar	{} 想要搜索
+{} wants to use a tool	{} quiere usar una herramienta	{} 想要使用一个工具
+All	Todo	全部
+Another folder…	Otra carpeta…	其他文件夹…
+As it is set	El que tenga puesto	按已设置的
+Ask {} or give it a task	Pregunta o encarga algo a {}	询问 {} 或交给它任务
+By category	Por categoría	按类别
+By name	Por nombre	按名称
+Category	Categoría	类别
+Effort	Esfuerzo	投入程度
+Failed	Falló	失败
+Greatest	Máximo	最高
+Grid	Cuadrícula	网格
+High	Alto	高
+Its model	Su modelo	其模型
+List	Lista	列表
+Low	Bajo	低
+Medium	Medio	中
+Model	Modelo	模型
+No agent is installed	No hay ningún agente instalado	未安装任何代理
+Only asks for administrator	Solo pregunta si es de administrador	仅在需要管理员权限时询问
+Reading your files for the first time…	Leyendo tus archivos por primera vez…	正在首次读取你的文件…
+Ready	Lista	就绪
+Remove from the list	Quitar de la lista	从列表中移除
+Run as administrator	Ejecutar como administrador	以管理员身份运行
+Search applications	Buscar aplicaciones	搜索应用
+Search files and folders	Buscar archivos y carpetas	搜索文件和文件夹
+Settings…	Configuración…	设置…
+Stop	Detener	停止
+Switch	Cambiar	切换
+Tell {} more	Dile algo más a {}	再告诉 {} 一些细节
+The one it has set	El que tenga puesto	已设置的模型
+Very high	Muy alto	很高
+Waiting for you	Te espera	等待你
+Without asking	Sin preguntar	无需询问
+Working	Trabajando	工作中
+You can switch now and come back with Ctrl+Alt+Shift+V.	Puedes cambiar ahora y volver con Ctrl+Alt+Mayús+V.	你现在可以切换，并按 Ctrl+Alt+Shift+V 返回。
+{} needs the Windows desktop	{} necesita el escritorio de Windows	{} 需要 Windows 桌面
+Advanced	Avanzado	高级
+My own	A mi manera	自定义
+Simple	Simple	简单
+Windows has its transparency effects off, so nothing is transparent.	Windows tiene apagados los efectos de transparencia, así que nada se verá transparente.	Windows 已关闭透明效果，因此没有任何内容是透明的。
+A bar at the top, a Dock at the bottom, and everything else a key away.	Una barra arriba, un Dock abajo y lo demás a una tecla.	顶部是栏，底部是 Dock，其他一切只需一个按键即可访问。
+All your windows and desktops. Drag a window onto one of the desktops to send it there.	Todas tus ventanas y escritorios. Arrastra una ventana a uno de los escritorios para enviarla allí.	你所有的窗口和桌面。将窗口拖到某个桌面即可移至该桌面。
+Also for programmers, with graphs, dates, currencies and units.	También para programadores, con gráficas, fechas, monedas y unidades.	同样适用于程序员，包含图形、日期、货币和单位。
+Apps that come with it	Las aplicaciones que incluye	随附的应用
+Back to Windows	Volver a Windows	返回 Windows
+Clock and notifications	Reloj y notificaciones	时钟和通知
+Drag a window to a side for half of the screen, to a corner for a quarter, or to the top for more layouts.	Arrastra una ventana a un lado para que ocupe media pantalla, a una esquina para un cuarto, o arriba para más formas.	将窗口拖到一侧可占据半个屏幕，拖到角落可占四分之一，拖到顶部可选择更多布局。
+Each one has its own windows. These keys go to the next one, and with ← to the one before.	Cada uno tiene sus ventanas. Estas teclas llevan al siguiente, y con ← al anterior.	每个桌面都有自己的窗口。这些按键切换到下一个桌面，配合 ← 则切换到上一个。
+Every app you have, sorted by kind. It is also the first icon of the Dock.	Todas tus aplicaciones, ordenadas por tipo. También es el primer icono del Dock.	你所有的应用，按类型排序。它也是 Dock 的第一个图标。
+Everything at once	Todo a la vista	全部一览
+Finds apps and files, calculates and converts units. Press Tab in it to ask an AI agent.	Encuentra aplicaciones y archivos, calcula y convierte unidades. Con Tab le preguntas a un agente de IA.	查找应用和文件，计算并转换单位。在其中按 Tab 可询问 AI 代理。
+First, choose how it looks. You can change it later in Settings.	Primero, elige cómo se ve. Puedes cambiarlo después en Configuración.	首先，选择外观。你之后可以在设置中更改。
+Folders in tabs, with your usual right-click menu.	Carpetas en pestañas, con tu menú de clic derecho de siempre.	以标签页显示文件夹，并保留你习惯的右键菜单。
+Folders, checklists, tables and pictures, saved as you write.	Carpetas, listas de tareas, tablas e imágenes, guardadas mientras escribes.	文件夹、清单、表格和图片，边写边保存。
+From app to app	De una aplicación a otra	在应用之间切换
+Go from one to another with the keyboard or with the mouse.	Pasa de unos a otros con el teclado o con el ratón.	使用键盘或鼠标在它们之间切换。
+Goes through them one by one, with the key above Tab. Keep it down to see them all.	Las recorre una a una, con la tecla que está sobre Tab. Mantenla para verlas todas.	按 Tab 上方的键逐个切换。按住该键可查看全部窗口。
+Goes to the desktop of Windows, and comes back, whenever you want.	Va al escritorio de Windows, y vuelve, cuando quieras.	随时切换到 Windows 桌面，并可返回。
+Hold it against the edge of the screen for a moment, and it goes with you to the next desktop.	Sostenla un momento contra el borde de la pantalla y pasa contigo al escritorio siguiente.	将窗口靠住屏幕边缘停留片刻，它就会随你一起移到下一个桌面。
+Launcher	Lanzador	启动器
+Light or dark, as Windows	Claro u oscuro, como Windows	浅色或深色，与 Windows 相同
+One icon for each app. Keep the first key down and press ↓ to see the windows of the chosen one.	Un icono por aplicación. Sin soltar la primera tecla, pulsa ↓ para ver las ventanas de la elegida.	每个应用一个图标。按住第一个键并按 ↓，即可查看所选应用的窗口。
+Out of the way	Todo a un lado	收到一边
+PDFs and pictures: read them, mark them, sign them.	PDF e imágenes: para leerlos, marcarlos y firmarlos.	PDF 和图片：阅读、标记和签名。
+Photos, videos and QR codes.	Fotos, vídeos y códigos QR.	照片、视频和二维码。
+Pictures of the screen to draw on, and video.	Imágenes de la pantalla para dibujar encima, y vídeo.	可在上面绘制的屏幕截图，以及视频。
+PowerShell with the look of Linux, in tabs and panes.	PowerShell con el aspecto de Linux, en pestañas y paneles.	外观类似 Linux 的 PowerShell，支持标签页和窗格。
+Several desktops	Varios escritorios	多个桌面
+Side by side	Una al lado de otra	并排
+Skip	Saltar	跳过
+Start using Velora	Empezar a usar Velora	开始使用 Velora
+Take a window with you	Llévate una ventana	带上一个窗口
+Tasks for the AI agents you have installed. Press Tab in the search.	Tareas para los agentes de IA que tengas instalados. Pulsa Tab en el buscador.	为你已安装的 AI 代理分配任务。在搜索框中按 Tab。
+The app in front, and the sound, network, Bluetooth, battery and keyboard. Click one to open its panel. The small arrow hides the icons of other programs.	La aplicación de delante, y el sonido, la red, Bluetooth, la batería y el teclado. Un clic en cada uno abre su panel. La flecha pequeña esconde los iconos de otros programas.	前台应用，以及声音、网络、蓝牙、电池和键盘。点击任一项即可打开其面板。小箭头可隐藏其他程序的图标。
+The apps of the Microsoft Store: find them, install them and keep them up to date.	Las aplicaciones de la Microsoft Store: para buscarlas, instalarlas y tenerlas al día.	Microsoft Store 中的应用：用于查找、安装和保持更新。
+The thin strip at the right end of the bar hides every window. Press it again and they come back.	La franja fina del extremo derecho de la barra esconde todas las ventanas. Púlsala otra vez y vuelven.	栏右端的细条可隐藏所有窗口。再次点击即可恢复。
+The windows of one app	Las ventanas de una aplicación	同一应用的多个窗口
+Themes, keyboard and updates, and the settings of Windows.	Temas, teclado y actualizaciones, y los ajustes de Windows.	主题、键盘和更新，以及 Windows 设置。
+They share the look of the desktop. All of them are in the launcher.	Comparten el aspecto del escritorio. Están todas en el lanzador.	它们与桌面外观一致。全部都在启动器中。
+Welcome to Velora	Te damos la bienvenida a Velora	欢迎使用 Velora
+What programs tell appears under the clock for a moment. Click the clock to see the calendar and all of it, and the bell to silence it.	Lo que avisan los programas aparece un momento bajo el reloj. Haz clic en él para ver el calendario y todos los avisos, y en la campana para silenciarlos.	程序发出的通知会在时钟下方短暂显示。点击时钟可查看日历及全部通知，点击铃铛可静音。
+What the processor, memory, graphics and disk are doing.	Qué hacen el procesador, la memoria, la gráfica y el disco.	查看处理器、内存、显卡和磁盘的运行情况。
+Win	Cmd	Win
+Windows and desktops	Ventanas y escritorios	窗口和桌面
+Your apps, Downloads and the recycle bin. Drag them to change their order, right-click for more, and rest the mouse on one to see its windows.	Tus aplicaciones, Descargas y la papelera. Arrástralas para ordenarlas, usa el clic derecho para ver más y deja el ratón encima de una para ver sus ventanas.	你的应用、下载和回收站。拖动可更改顺序，右键可查看更多选项，将鼠标停留在某一项上即可查看其窗口。
+Your desktop	Tu escritorio	你的桌面
+A theme is a JSON file. Velora applies your edits as soon as you save it.	Un tema es un archivo JSON. Velora aplica tus cambios en cuanto lo guardas.	主题是一个 JSON 文件。保存后，Velora 会立即应用你的修改。
+Accent	Énfasis	强调色
+Add a language…	Añadir un idioma…	添加语言…
+Another…	Otro…	其他…
+Answer now	Contestar ahora	立即回复
+Appearance in the theme	Apariencia en el tema	主题中的外观
+Apple keyboard	Teclado de Apple	Apple 键盘
+As on a Mac: Alt is Command	Como en un Mac: Alt es Cmd	与 Mac 相同：Alt 即 Cmd
+As printed: Windows is Command	Lo impreso: Windows es Cmd	与键帽标示相同：Windows 即 Cmd
+Asking each agent for its account…	Preguntando a cada agente por su cuenta…	正在向每个代理查询其账户…
+Built-in keyboard	Teclado integrado	内置键盘
+Change account	Cambiar de cuenta	更换账户
+Choose a picture…	Elegir una imagen…	选择图片…
+Click on some keys and press the new ones. The plus adds others for the same thing, and Esc leaves it as it was.	Haz clic en unas teclas y pulsa las nuevas. El más añade otras para lo mismo, y Esc lo deja como estaba.	点击某些按键，然后按下新按键。“+”按钮可为同一操作添加其他按键，按 Esc 则保持原样。
+Close MagicKey	Cerrar MagicKey	关闭 MagicKey
+Command is Alt, Option is Windows	Cmd es Alt, Option es Windows	Cmd 即 Alt，Option 即 Windows
+Command is Windows, Option is Alt	Cmd es Windows, Option es Alt	Cmd 即 Windows，Option 即 Alt
+Configure	Configurar	配置
+Connected keyboards	Teclados conectados	已连接的键盘
+Ctrl · Command · Option · space	Ctrl · Cmd · Option · espacio	Ctrl · Cmd · Option · 空格
+Ctrl · Option · Command · space · AltGr	Ctrl · Option · Cmd · espacio · AltGr	Ctrl · Option · Cmd · 空格 · AltGr
+Ctrl · Option · Command · space · Command · Option. What AltGr typed, Option types.	Ctrl · Option · Cmd · espacio · Cmd · Option. Lo que escribía AltGr lo escribe Option.	Ctrl · Option · Cmd · 空格 · Cmd · Option。AltGr 原本输入的内容，由 Option 输入。
+Ctrl+Alt+Shift+V switches between Velora and the Windows desktop at any time.	Ctrl+Alt+Mayús+V cambia entre Velora y el escritorio de Windows en cualquier momento.	Ctrl+Alt+Shift+V 可随时在 Velora 与 Windows 桌面之间切换。
+Dark	Oscuros	深色
+Delete them	Borrarlos	删除它们
+Detected	Detectado	已检测到
+Edit config.json	Editar config.json	编辑 config.json
+GNU GPL 3.0 or later, without any warranty	GNU GPL 3.0 o posterior, sin ninguna garantía	GNU GPL 3.0 或更高版本，不提供任何担保
+Import…	Importar…	导入…
+In programs that run as administrator	En los programas que se ejecutan como administrador	在以管理员身份运行的程序中
+Installed	Instalados	已安装
+It can delete files and run any command without asking you. Undo is not always possible.	Puede borrar archivos y ejecutar cualquier comando sin preguntarte. No siempre se podrá deshacer.	它可以在不询问你的情况下删除文件并运行任何命令。并非总能撤销。
+It looks, writes and runs things without asking, and only asks for what needs an administrator.	Busca, escribe y ejecuta sin preguntar, y solo pide permiso para lo que necesita administrador.	它会在不询问的情况下查看、写入和运行内容，仅在需要管理员权限时才询问。
+It only says its account in its own window	Solo dice su cuenta en su propia ventana	仅在其自己的窗口中显示账户
+Keys beside the space bar	Teclas junto a la barra espaciadora	空格键旁边的按键
+Keys held down	Teclas mantenidas	按键长按
+Languages and layouts	Idiomas y distribuciones	语言和布局
+Layout of its keys	Distribución de sus teclas	按键布局
+Licence	Licencia	许可证
+Licences	Licencias	许可证
+Light	Claros	浅色
+New theme	Tema nuevo	新建主题
+Not signed in	Sin iniciar sesión	未登录
+On every keyboard. On Windows ones, Alt is Command: Alt+C copies, Alt+Space searches.	En todos los teclados. En los de Windows, Alt es Cmd: Alt+C copia, Alt+Espacio busca.	在所有键盘上。在 Windows 键盘上，Alt 即 Cmd：Alt+C 复制，Alt+Space 搜索。
+On every keyboard: Ctrl+C copies, Alt+Tab changes application, Alt+F4 closes.	En todos los teclados: Ctrl+C copia, Alt+Tab cambia de aplicación, Alt+F4 cierra.	在所有键盘上：Ctrl+C 复制，Alt+Tab 切换应用，Alt+F4 关闭。
+On the keyboards that work like those of a Mac. Cmd is the key next to the space bar.	En los teclados que funcionan como los de Mac. Cmd es la tecla que está junto al espacio.	在按 Mac 方式工作的键盘上。Cmd 是位于空格键旁边的键。
+Only on the left; AltGr stays	Solo a la izquierda; AltGr sigue	仅左侧；AltGr 保持不变
+Only one can run at a time. It will no longer start with Windows.	Solo puede haber uno en marcha. Dejará de abrirse con Windows.	同时只能运行一个。它将不再随 Windows 启动。
+Open settings folder	Abrir la carpeta de ajustes	打开设置文件夹
+Open their folder	Abrir su carpeta	打开其文件夹
+Open themes folder	Abrir la carpeta de temas	打开主题文件夹
+Press any key and the one you are typing on lights up. Each one keeps its own choices.	Pulsa una tecla y se marca en cuál escribes. Cada uno guarda lo que elijas para él.	按下任意键，正在使用的键盘会高亮显示。每个键盘都保存各自的设置。
+Press the keys…	Pulsa las teclas…	按下按键…
+Put them all back	Restablecer todos	全部恢复默认
+Repeating speed	Velocidad de repetición	重复速度
+Reports kept in this computer: {}. Sent: {}. Not answered: {}. They are used only to correct failures.	Informes guardados en este equipo: {}. Enviados: {}. Sin contestar: {}. Solo se usan para corregir fallos.	此电脑上保存的报告：{}。已发送：{}。未答复：{}。仅用于修复故障。
+Same as Windows	Igual que Windows	与 Windows 相同
+Save as a theme	Guardar como tema	另存为主题
+Search results	Resultados de la búsqueda	搜索结果
+See the introduction	Ver la introducción	查看简介
+Sign in	Iniciar sesión	登录
+That of the terminal is off, in its own page.	El de la terminal está apagado, en su propia página.	终端的快捷键已关闭，位于其单独的页面中。
+The Print Screen key on its own is off, in Captures and videos.	La tecla Imprimir pantalla sola está apagada, en Capturas y vídeos.	单独按 Print Screen 键的功能已关闭，位于“截图和视频”中。
+The keys above Tab and beside Z are swapped	Las teclas sobre Tab y junto a la Z salen cambiadas	Tab 上方与 Z 旁边的按键互换位置
+The language in use	La del idioma en uso	当前使用的语言
+The one of Windows	El de Windows	与 Windows 相同
+There are no reports: nothing has failed.	No hay ningún informe: nada ha fallado.	没有报告：没有任何故障。
+There is a newer version of this part.	Hay una versión más nueva de esta parte.	此组件有更新版本。
+There is none. Install Claude Code, Codex, Gemini or Antigravity.	No hay ninguno. Instala Claude Code, Codex, Gemini o Antigravity.	没有。请安装 Claude Code、Codex、Gemini 或 Antigravity。
+They are off: Keyboard has the shortcuts of Windows on.	Están apagados: en Teclado están elegidos los de Windows.	已关闭：键盘已启用 Windows 快捷键。
+Those of macOS on Apple keyboards, and those of Windows on the rest.	Los de macOS en los teclados de Apple, y los de Windows en los demás.	Apple 键盘使用 macOS 快捷键，其余键盘使用 Windows 快捷键。
+Those that move windows are off, in Desktops and windows.	Los que mueven ventanas están apagados, en Escritorios y ventanas.	用于移动窗口的快捷键已关闭，位于“桌面和窗口”中。
+Update	Actualizar	更新
+Use	Usar	使用
+Velora already does what MagicKey did	Velora ya hace lo que hacía MagicKey	Velora 已具备 MagicKey 的功能
+Version	Versión	版本
+Wait before repeating	Espera antes de repetir	重复前等待
+What the Windows key does on its own is in System.	Lo que hace la tecla Windows sola se elige en Sistema.	Windows 键单独按下时的功能位于“系统”中。
+Windows	Windows	Windows
+Windows asks for permission once.	Windows pide permiso una sola vez.	Windows 只会询问一次许可。
+Windows keyboard	Teclado de Windows	Windows 键盘
+Windows shortcuts	atajos de Windows	Windows 快捷键
+You changed {} option of the built-in themes.	Has cambiado {} opción de los temas incluidos.	你已更改内置主题的 {} 个选项。
+You changed {} options of the built-in themes.	Has cambiado {} opciones de los temas incluidos.	你已更改内置主题的 {} 个选项。
+Your shortcuts work in every program.	Tus atajos funcionan en todos los programas.	你的快捷键适用于所有程序。
+Your themes	Tus temas	你的主题
+macOS shortcuts	atajos de macOS	macOS 快捷键
+the language in use	el idioma en uso	当前使用的语言
+Graphics	Gráficos	图形
+Processor	Procesador	处理器
+System disk	Disco del sistema	系统磁盘
+Follow the accent colour	Seguir el color de énfasis	跟随强调色
+Use the Windows accent	Usar el énfasis de Windows	使用 Windows 的强调色
+Do not send	No enviar	不发送
+Do you want to send a report so that it can be fixed? It says what failed and where, the version of Velora and of Windows, the graphics card, the screens and the last lines of its log.	¿Quieres enviar un informe para que se pueda arreglar? Dice qué falló y dónde, la versión de Velora y la de Windows, la tarjeta gráfica, las pantallas y las últimas líneas de su registro.	要发送报告以便修复问题吗？报告包含出错的内容和位置、Velora 与 Windows 的版本、显卡、屏幕以及日志的最后几行。
+Hide the report	Ocultar el informe	隐藏报告
+Names of files, of people and of this computer are taken out. It is used only to correct the failure, and it is deleted within 90 days. Nothing is sent unless you say so.	Se quitan los nombres de archivos, de personas y de este equipo. Solo se usa para corregir el fallo, y se borra antes de 90 días. No se envía nada si no lo dices tú.	文件名、人名和本电脑的名称会被移除。仅用于修复故障，并会在 90 天内删除。未经您同意，不会发送任何内容。
+See the whole report	Ver el informe entero	查看完整报告
+Send the report	Enviar el informe	发送报告
+Something failed	Algo ha fallado	出现故障
+Thank you	Gracias	谢谢
+The report leaves when you close this window, and it helps to correct what failed. If there is no connection, it is sent the next time Velora starts. A copy stays in this folder.	El informe sale al cerrar esta ventana, y ayuda a corregir lo que falló. Si no hay conexión, se envía la próxima vez que arranque Velora. En esta carpeta queda una copia.	关闭此窗口时会发送报告，这有助于修复故障。如果没有连接，将在下次启动 Velora 时发送。此文件夹中会保留一份副本。
+There are {} more after this	Hay {} más después de este	之后还有 {} 个
+There is another one after this	Hay otro después de este	之后还有一个
+What	Qué	内容
+Where	Dónde	位置
+{} closed because of an error	{}: se cerró por un error	{} 因错误而关闭
+{} stopped answering	{}: dejó de responder	{} 停止响应
+Asking Windows…	Preguntando a Windows…	正在询问 Windows…
+Can you see everything well?	¿Lo ves todo bien?	你能看清所有内容吗？
+Go back	Volver	返回
+Keep it	Mantenerlo	保留
+Otherwise it goes back in {} s	Si no contestas, vuelve a como estaba en {} s	否则 {} 秒后将恢复原状
+Settings of Windows	Ajustes de Windows	Windows 设置
+Animations of windows	Animaciones de las ventanas	窗口动画
+Beep with Caps Lock and Num Lock	Pitido con Bloq Mayús y Bloq Num	按 Caps Lock 和 Num Lock 时发出提示音
+Few colours, very different from each other. It takes a moment.	Pocos colores, muy distintos entre sí. Tarda un momento.	颜色较少，彼此差异很大。需要片刻时间。
+Filter keys	Teclas filtro	筛选键
+Flash the window when there is a warning sound	Hacer parpadear la ventana cuando suena un aviso	播放提示音时闪烁窗口
+For typing with the mouse or by touch.	Para escribir con el ratón o tocando.	用于通过鼠标或触摸输入。
+Hearing	Oído	听觉
+High contrast	Contraste alto	高对比度
+Ignore keys pressed too briefly or repeated.	Ignorar pulsaciones muy breves o repetidas.	忽略按压过短或重复的按键。
+Keyboard on screen	Teclado en pantalla	屏幕键盘
+Narrator	Narrador	讲述人
+Offer them when Shift is pressed five times	Ofrecerlas al pulsar Mayús cinco veces	连续按五次 Shift 时提供此功能
+Press the keys of a shortcut one after another.	Pulsar las teclas de un atajo una tras otra.	依次按下快捷键的各个按键。
+Programs that are open take it when they open again.	Los programas abiertos lo toman al volver a abrirse.	已打开的程序在重新打开时才会生效。
+Reads aloud what is on screen.	Lee en voz alta lo que hay en pantalla.	朗读屏幕上的内容。
+Seeing	Vista	视觉
+Shadow under the pointer	Sombra bajo el puntero	指针下方的阴影
+Size of the pointer	Tamaño del puntero	指针大小
+Sticky keys	Teclas especiales	粘滞键
+The same sound on both sides	El mismo sonido por los dos lados	两侧播放相同的声音
+Typing	Escritura	输入
+Width of the text cursor	Grosor del cursor de texto	文本光标宽度
+Windows key and + opens it too.	La tecla Windows y + también la abre.	Windows 键和 + 也可以打开它。
+Add an account	Añadir una cuenta	添加账户
+Administrator	Administrador	管理员
+Ask for the password when it wakes up	Pedir la contraseña al despertar	唤醒时要求输入密码
+Change	Cambiar	更改
+Change the password	Cambiar la contraseña	更改密码
+It changes when it restarts. Letters, digits and hyphens.	Cambia al reiniciar. Letras, números y guiones.	重新启动时更改。可使用字母、数字和连字符。
+It is too short, or like others you have used.	Es demasiado corta o se parece a otras que ya usaste.	太短，或与你用过的其他密码相似。
+Make it administrator	Hacerla administradora	设为管理员
+Make it standard	Hacerla estándar	设为标准用户
+Only letters, digits and hyphens, up to fifteen.	Solo letras, números y guiones, hasta quince.	仅限字母、数字和连字符，最多十五个字符。
+Others	Otras personas	其他人
+Remove the account “{}”? Its files stay on the disk.	¿Quitar la cuenta «{}»? Sus archivos se quedan en el disco.	要移除账户“{}”吗？其文件将保留在磁盘上。
+That name cannot be used.	Ese nombre no se puede usar.	无法使用该名称。
+The new one	La nueva	新密码
+The new one again	La nueva otra vez	再次输入新密码
+The new ones are not the same.	Las nuevas no coinciden.	两次输入的新密码不一致。
+The one you have	La que tienes	当前密码
+The one you have is not that.	La que tienes no es esa.	你现有的密码不正确。
+The password is that of your Microsoft account. It is changed on its web site.	La contraseña es la de tu cuenta de Microsoft. Se cambia en su sitio web.	此密码为你的 Microsoft 账户密码，需在其网站上更改。
+This computer	Este equipo	此电脑
+Whoever it is chooses the password when signing in for the first time.	Quien la use elige la contraseña al entrar por primera vez.	使用者在首次登录时自行选择密码。
+Windows did not accept it.	Windows no lo aceptó.	Windows 未接受。
+Windows did not accept it. Error	Windows no la aceptó. Error	Windows 未接受。错误
+Windows did not create it.	Windows no la creó.	Windows 未能创建它。
+Windows did not remove it. Error	Windows no la quitó. Error	Windows 未能删除它。错误
+Write it	Escríbela	写下它
+You	Tú	你
+Your password	Tu contraseña	你的密码
+Accounts that sign in	Cuentas que inician sesión	登录账户
+Activation	Activación	激活
+All its settings	Todos sus ajustes	其所有设置
+Backups	Copias de seguridad	备份
+Certificates	Certificados	证书
+Colours of the screen	Colores de la pantalla	屏幕颜色
+Control Panel	Panel de control	控制面板
+Date and time	Fecha y hora	日期和时间
+Device manager	Administrador de dispositivos	设备管理器
+DirectX and graphics	DirectX y gráficos	DirectX 和图形
+Disks and partitions	Discos y particiones	磁盘和分区
+Encrypted disks (BitLocker)	Discos cifrados (BitLocker)	加密磁盘 (BitLocker)
+Event viewer	Visor de eventos	事件查看器
+Everything it has, as a folder.	Todo lo que tiene, como una carpeta.	其包含的全部内容，以文件夹形式呈现。
+Firewall	Cortafuegos	防火墙
+Fonts	Fuentes	字体
+Game controllers	Mandos de juego	游戏控制器
+Go back to a restore point	Volver a un punto de restauración	还原到还原点
+Group policy	Directivas de grupo	组策略
+How Windows starts	Cómo arranca Windows	Windows 启动方式
+Internet options	Opciones de Internet	Internet 选项
+Languages of Windows	Idiomas de Windows	Windows 语言
+Letters of the screen	Letras de la pantalla	屏幕文字
+Local security	Seguridad local	本地安全策略
+Memory, effects and variables	Memoria, efectos y variables	内存、效果和变量
+Mouse	Ratón	鼠标
+Network cards	Tarjetas de red	网络适配器
+Night light	Luz nocturna	夜间模式
+PIN, face and fingerprint	PIN, cara y huella	PIN、面部和指纹
+Parts of Windows	Características de Windows	Windows 功能
+Performance	Rendimiento	性能
+Power	Energía	电源
+Programs and features	Programas y características	程序和功能
+Region	Región	区域
+Registry	Registro	注册表
+Remote desktop and assistance	Escritorio remoto y asistencia	远程桌面和远程协助
+Reset this computer	Restablecer este equipo	重置此电脑
+Restore points	Puntos de restauración	还原点
+Saved passwords	Contraseñas guardadas	保存的密码
+Services	Servicios	服务
+Settings of Windows	Configuración de Windows	Windows 设置
+Task scheduler	Programador de tareas	任务计划程序
+The classic ones	Los clásicos	经典工具
+The computer	El equipo	计算机
+The system	El sistema	系统
+These windows are of Windows, and look like it.	Estas ventanas son de Windows, y se nota.	这些窗口属于 Windows，外观也如此。
+They only open with the Windows desktop. Velora offers to change to it, and comes back with Ctrl+Alt+Shift+V.	Solo se abren con el escritorio de Windows. Velora ofrece cambiar a él, y se vuelve con Ctrl+Alt+Mayús+V.	这些功能只能在 Windows 桌面中打开。Velora 可以切换到它，并通过 Ctrl+Alt+Shift+V 返回。
+What this computer has	Qué tiene este equipo	此计算机的配置
+Windows could not open it.	Windows no pudo abrirlo.	Windows 无法打开它。
+Find one	Buscar una	查找一个
+From now on, this kind of file opens here.	A partir de ahora, este tipo de archivo se abre aquí.	此后，此类文件将在此处打开。
+In the Startup folder	En la carpeta Inicio	在启动文件夹中
+Installed	Instaladas	已安装
+Its uninstaller could not be opened.	No se pudo abrir su desinstalador.	无法打开其卸载程序。
+Nothing	Nada	无
+Start with Windows	Se abren al iniciar sesión	随 Windows 启动
+The fewer there are, the sooner the computer is ready.	Cuantas menos haya, antes estará listo el equipo.	数量越少，计算机就绪得越快。
+Uninstall	Desinstalar	卸载
+Uninstall “{}”?	¿Desinstalar «{}»?	卸载“{}”？
+What opens each thing	Con qué se abre cada cosa	各项的打开方式
+application	aplicación	应用
+applications	aplicaciones	应用
+Add	Añadir	添加
+It could not be added	No se pudo añadir	无法添加
+Remove “{}”?	¿Quitar «{}»?	移除“{}”？
+There is nothing nearby	No hay nada cerca	附近没有任何设备
+A whole page	Una página entera	整页
+Add a printer	Añadir una impresora	添加打印机
+Add…	Añadir…	添加…
+Each turn of the wheel moves	Cada giro de la rueda mueve	滚轮每转动一格滚动
+Even if another one is in use.	Aunque se esté usando otra.	即使其他窗口正在使用中。
+Go faster when moved quickly	Ir más rápido al moverlo deprisa	快速移动时加快指针
+Leave it on with a mouse	Dejarlo activo con un ratón	连接鼠标时保持开启
+Pinch to zoom	Pellizcar para ampliar	捏合缩放
+Pointer speed	Velocidad del puntero	指针速度
+Printers	Impresoras	打印机
+Queue	Cola	队列
+Scroll the other way	Desplazar al revés	反向滚动
+Scroll with two fingers	Desplazar con dos dedos	双指滚动
+Tap to click	Tocar para hacer clic	点击触摸板即可单击
+Tap with two fingers for the other button	Tocar con dos dedos para el otro botón	双指轻触可用于右键
+The main button is the right one	El botón principal es el derecho	主按钮为右键
+The one used by default	La que se usa si no eliges otra	默认使用的那个
+The wheel moves the window under the pointer	La rueda mueve la ventana bajo el puntero	滚轮滚动指针下的窗口
+Time for a double click	Tiempo para el doble clic	双击速度
+Touchpad	Panel táctil	触摸板
+Use by default	Usar siempre	默认使用
+Windows calls it enhance pointer precision. In games it is better off.	Windows lo llama mejorar la precisión del puntero. En juegos es mejor apagarlo.	Windows 将其称为“提高指针精确度”。在游戏中最好关闭。
+document waiting	documento en espera	等待中的文档
+documents waiting	documentos en espera	等待中的文档
+line	línea	行
+lines	líneas	行
+Above	Encima	上方
+Below	Debajo	下方
+Brighter colours in films and games that have them.	Colores más vivos en películas y juegos que los tengan.	在支持的影片和游戏中显示更鲜艳的色彩。
+Built-in screen	Pantalla integrada	内置屏幕
+It will work after restarting.	Funcionará después de reiniciar.	重启后生效。
+Landscape	Horizontal	横向
+Landscape, upside down	Horizontal, invertida	横向（倒置）
+Main screen	Pantalla principal	主屏幕
+Make it the main one	Hacerla principal	设为主屏幕
+One after another	Una a continuación de otra	依次显示
+Only the first one	Solo la primera	仅第一个
+Only the second one	Solo la segunda	仅第二个
+Orientation	Orientación	方向
+Portrait	Vertical	纵向
+Portrait, upside down	Vertical, invertida	纵向（倒置）
+Refresh rate	Frecuencia	刷新率
+Several screens	Varias pantallas	多个屏幕
+Size of text and applications	Tamaño del texto y las aplicaciones	文本和应用大小
+The same in all of them	Lo mismo en todas	所有屏幕显示相同内容
+The screen does not accept it.	La pantalla no lo acepta.	屏幕不接受此设置。
+To the left	A la izquierda	左侧
+To the right	A la derecha	右侧
+What they show	Qué muestran	显示内容
+Where it is from the main one	Dónde está respecto a la principal	相对于主屏幕的位置
+Where the bar and the Dock are.	Donde están la barra y el Dock.	栏和 Dock 所在的位置。
+Windows could not place the screens.	Windows no pudo colocar las pantallas.	Windows 无法排列屏幕。
+Windows does not say which screens there are.	Windows no dice qué pantallas hay.	Windows 未说明存在哪些屏幕。
+main	principal	主要
+recommended	recomendada	推荐
+It closed before finishing.	Se cerró antes de terminar.	它在完成前已关闭。
+Windows needs permission to do this.	Windows necesita permiso para hacer esto.	Windows 需要许可才能执行此操作。
+Address of a set-up script	Dirección de un script de configuración	设置脚本地址
+By hand	A mano	手动
+Could not connect to {}	No se pudo conectar a {}	无法连接到 {}
+Except for	Excepto para	例外
+Forget the addresses of names	Olvidar las direcciones de los nombres	清除域名地址
+From the network	Los de la red	来自网络
+If something does not load	Si algo no carga	如果某些内容无法加载
+Networks you trust	Redes de confianza	受信任的网络
+New address	Pedir dirección	获取新地址
+Other computers in it can find this one. Only for home or work.	Los otros equipos de la red pueden encontrar este. Solo para casa o el trabajo.	网络中的其他计算机可以找到此计算机。仅适用于家庭或工作网络。
+Separated by semicolons.	Separados por punto y coma.	用分号分隔。
+Server	Servidor	服务器
+That is not an address.	Eso no es una dirección.	这不是有效地址。
+Turn off	Apagar	关闭
+Use a proxy	Usar un proxy	使用代理
+Useful when a site has moved and does not open here.	Útil si un sitio cambió de servidor y aquí no abre.	当网站已迁移且在此无法打开时很有用。
+Who turns names into addresses.	Quién convierte los nombres en direcciones.	负责将域名转换为地址。
+Windows hides the networks while location is off. It is in Privacy and security.	Windows oculta las redes mientras la ubicación está apagada. Está en Privacidad y seguridad.	位置服务关闭时，Windows 会隐藏网络。该设置位于“隐私和安全性”中。
+With the length of its mask, such as /24.	Con la longitud de su máscara, como /24.	使用其子网掩码的长度，例如 /24。
+Closing the lid	Al cerrar la tapa	合上盖子
+Disks, USB, processor and the rest.	Discos, USB, procesador y lo demás.	磁盘、USB、处理器等其余设置。
+Does nothing	No hace nada	不执行任何操作
+Everything a plan has	Todo lo que tiene un plan	计划的全部设置
+Hibernate after	Hibernar después de	休眠时间
+Hibernates it	Lo hiberna	使其休眠
+How much it uses, against how fast it goes.	Cuánto gasta frente a lo rápido que va.	耗电量与运行速度之间的平衡。
+Left:	Quedan:	剩余：
+Never	Nunca	从不
+Plugged in	Enchufado	已接通电源
+Puts it to sleep	Lo suspende	使其睡眠
+Shuts it down	Lo apaga	使其关机
+Sleep after	Suspender después de	睡眠时间
+The power button	El botón de encendido	电源按钮
+Turn off the screen after	Apagar la pantalla después de	屏幕关闭时间
+When nobody uses it	Cuando nadie lo usa	无人使用时
+hour	hora	小时
+hours	horas	小时
+minute	minuto	分钟
+minutes	minutos	分钟
+Check now	Buscar ahora	立即检查
+Do not look	No buscar	不检查
+Downloading the new version	Descargando la versión nueva	正在下载新版本
+Install it on its own	Instalarla sola	自行安装
+It is the last version.	Es la última versión.	已是最新版本。
+It was made from its source, so it does not look for new versions.	Se hizo a partir de su código, así que no busca versiones nuevas.	它由源代码构建，因此不会检查新版本。
+Looking for a new version…	Buscando una versión nueva…	正在查找新版本…
+On its own means when you are not using the computer.	Sola quiere decir cuando no estés usando el equipo.	“自行”指你不使用计算机的时候。
+Only tell me	Solo avisarme	仅通知我
+Read on GitHub	Leer en GitHub	在 GitHub 上阅读
+The last time it failed	La última vez falló	上次失败
+Velora	Velora	Velora
+Velora closes and opens again on its own at the end.	Al final, Velora se cierra y se abre solo.	最后，Velora 会自动关闭并重新打开。
+What is new	Qué hay de nuevo	新增内容
+When there is a new version	Cuando haya una versión nueva	有新版本时
+Antivirus	Antivirus	防病毒
+Asking before changing the computer	Preguntar antes de cambiar el equipo	更改计算机前询问
+Calendar	Calendario	日历
+Contacts	Contactos	联系人
+How often…	Cuándo…	频率…
+It found something and dealt with it.	Encontró algo y se ocupó de ello.	发现问题并已处理。
+It is off for everybody. Turning it on asks for permission.	Está apagado para todos. Encenderlo pide permiso.	对所有人均已关闭。开启时需获得许可。
+It went well. It found nothing.	Fue bien. No encontró nada.	一切正常，未发现任何问题。
+Let Microsoft suggest things from how I use the computer	Dejar que Microsoft sugiera cosas según cómo uso el equipo	允许 Microsoft 根据我的使用习惯提供建议
+Let Windows install applications it recommends	Dejar que Windows instale aplicaciones que recomienda	允许 Windows 安装其推荐的应用
+Let applications tell me apart for their advertising	Dejar que las aplicaciones me identifiquen para su publicidad	允许应用为投放广告而识别我
+Look now	Analizar	立即扫描
+Looking where trouble usually hides…	Mirando donde suelen esconderse los problemas…	正在检查常见问题所在位置…
+Needs attention	Necesita atención	需要关注
+Paused	En pausa	已暂停
+Protection	Protección	保护
+Remember what I copy	Recordar lo que copio	记住我复制的内容
+Rules…	Reglas…	规则…
+Suggestions and advertising in Windows	Sugerencias y publicidad en Windows	Windows 中的建议和广告
+Those that are not of the Store.	Los que no son de la Tienda.	非应用商店的程序。
+Update it	Actualizarlo	更新它
+Updating what it knows…	Actualizando lo que sabe…	正在更新其已知信息…
+What Windows does with what I do	Qué hace Windows con lo que hago	Windows 如何处理我的操作
+What applications may use	Qué pueden usar las aplicaciones	允许应用使用的内容
+Windows does not watch it	Windows no lo vigila	Windows 不监控它
+Working	Funcionando	运行中
+in other programs	en los demás programas	在其他程序中
+Balance	Balance	平衡
+Centre	Centro	居中
+It is in the sound icon of the bar.	Está en el icono de sonido de la barra.	位于栏中的声音图标处。
+L	I	左
+Mute	Silenciar	静音
+R	D	右
+Sounds of Windows, formats and effects	Sonidos de Windows, formatos y efectos	Windows 声音、格式和效果
+There is no microphone.	No hay micrófono.	没有麦克风。
+There is nothing to play sound with.	No hay por dónde sonar.	没有可用的播放设备。
+Turn on	Encender	开启
+Volume of each application	Volumen de cada aplicación	各应用音量
+Check it	Revisar	检查
+Clean on its own when space runs low	Limpiar solo cuando falte espacio	空间不足时自动清理
+Clean…	Limpiar…	清理…
+Delete	Borrar	删除
+Delete {}?	¿Borrar {}?	删除 {}？
+Disc	Disco óptico	光盘
+Disks	Discos	磁盘
+Empty	Vacía	清空
+Files of Windows itself	Archivos del propio Windows	Windows 自身的文件
+Local disk	Disco local	本地磁盘
+Old updates, previous versions and logs. Windows asks what to delete.	Actualizaciones viejas, versiones anteriores y registros. Windows pregunta qué borrar.	旧更新、以前的版本和日志。Windows 会询问要删除哪些内容。
+Optimize	Optimizar	优化
+Recycle Bin	Papelera	回收站
+Removable	Extraíble	可移动
+Temporary files of more than a day	Archivos temporales de más de un día	超过一天的临时文件
+There are {}. Delete them for good?	Hay {}. ¿Borrarlos para siempre?	共 {} 个。要永久删除吗？
+What can go	Lo que sobra	可删除的内容
+today at {}	hoy a las {}	今天 {}
+American	Americanas	美制
+Asks the clock of the Internet.	Pregunta al reloj de Internet.	从 Internet 时间服务器获取时间。
+Change it on its own when travelling	Cambiarla sola al viajar	旅行时自动更改
+Changes all of these at once.	Cambia todo esto de una vez.	一次更改全部设置。
+Clock	Reloj	时钟
+Dates	Fechas	日期
+Decimals	Decimales	小数
+How things are written	Cómo se escriben las cosas	格式
+Keep it right on its own	Mantenerlo en hora solo	自动保持准确
+Measures	Medidas	度量单位
+Metric	Métricas	公制
+Needs location to be on.	Necesita que la ubicación esté encendida.	需要开启位置服务。
+Programs that are open take it when they open again. Languages are in Keyboard.	Los programas abiertos lo toman al volver a abrirse. Los idiomas están en Teclado.	已打开的程序在重新打开时才会生效。语言位于“键盘”中。
+Set it right	Poner en hora	校正
+That is not a date or an hour.	Eso no es una fecha o una hora.	这不是有效的日期或时间。
+The clock of the Internet did not answer.	El reloj de Internet no contestó.	Internet 时间服务器未响应。
+The week begins on	La semana empieza el	每周起始日为
+Time	Hora	时间
+Time zone	Zona horaria	时区
+Year, month and day.	Año, mes y día.	年、月、日。
+Also update Office and other Microsoft products	Actualizar también Office y otros productos de Microsoft	同时更新 Office 和其他 Microsoft 产品
+Check again	Buscar otra vez	再次检查
+Downloading	Descargando	正在下载
+Driver	Controlador	驱动程序
+Error	Error	错误
+Five weeks	Cinco semanas	五周
+How Windows updates itself	Cómo se actualiza Windows	Windows 更新方式
+I start using it at	Empiezo a usarlo a las	我开始使用的时间
+I stop using it at	Dejo de usarlo a las	我结束使用的时间
+Install	Instalar	安装
+Install all	Instalar todo	全部安装
+Installed	Instalada	已安装
+Installing	Instalando	正在安装
+Installing updates	Instalando actualizaciones	正在安装更新
+It failed	Falló	失败
+Last checked:	Última búsqueda:	上次检查：
+Looking for updates…	Buscando actualizaciones…	正在检查更新…
+Not paused	Sin pausa	未暂停
+One week	Una semana	一周
+Optional	Opcionales	可选
+Pause updates	Pausar las actualizaciones	暂停更新
+Preparing…	Preparando…	准备中…
+Ready to install	Listas para instalar	可安装
+Restart now	Reiniciar ahora	立即重启
+Restart now? Save your work first.	¿Reiniciar ahora? Guarda antes tu trabajo.	立即重启？请先保存工作内容。
+Restart to finish	Reinicia para terminar	重启以完成
+Something else is being installed. Try again in a while.	Se está instalando otra cosa. Inténtalo en un rato.	其他内容正在安装。请稍后重试。
+The update service could not be reached. Check the connection.	No se pudo llegar al servicio de actualizaciones. Revisa la conexión.	无法连接更新服务。请检查网络连接。
+The update service is turned off.	El servicio de actualizaciones está desactivado.	更新服务已关闭。
+There is not enough room on the disk.	No hay espacio suficiente en el disco.	磁盘空间不足。
+They are not there any more. Look for updates again.	Ya no están. Busca actualizaciones de nuevo.	它们已不存在。请重新检查更新。
+They can be at most 18 hours.	Pueden ser 18 horas como mucho.	最长 18 小时。
+Two weeks	Dos semanas	两周
+Until	Hasta el	截至
+Waiting for permission…	Esperando el permiso…	正在等待许可…
+What was installed starts working then.	Lo instalado empezará a funcionar entonces.	安装的内容将在那时开始生效。
+When it restarts	Al reiniciar	重启时
+Windows asks for permission to change these.	Windows pide permiso para cambiarlos.	更改这些设置需要 Windows 的许可。
+Windows could not check	Windows no pudo comprobarlo	Windows 无法检查
+Windows did not give permission.	Windows no dio permiso.	Windows 未授予许可。
+Windows does not need them. Install them if something does not work well.	Windows no las necesita. Instálalas si algo no va bien.	Windows 不需要它们。如果某些功能运行不正常，请安装。
+Windows does not restart on its own between these hours	Windows no se reinicia solo entre estas horas	在这些时段内，Windows 不会自动重启
+Windows is up to date	Windows está al día	Windows 已是最新版本
+Windows stopped it before it finished.	Windows lo detuvo antes de terminar.	Windows 在完成前已将其停止。
+downloaded	descargada	已下载
+needs a restart	necesita reiniciar	需要重启
+update for Windows	actualización de Windows	Windows 更新
+updates for Windows	actualizaciones de Windows	Windows 更新
+Delete every report of a failure?	¿Borrar todos los informes de fallos?	删除所有故障报告？
+Delete the theme “{}”?	¿Eliminar el tema «{}»?	删除主题“{}”？
+Edit JSON	Editar JSON	编辑 JSON
+Find a setting	Buscar un ajuste	查找设置
+My theme	Mi tema	我的主题
+Put every shortcut back to its first keys?	¿Devolver todos los atajos a sus teclas de fábrica?	将所有快捷键恢复为默认按键？
+Show problems	Ver los problemas	显示问题
+The theme works, but some options were ignored:	El tema funciona, pero se ignoraron algunas opciones:	主题可以使用，但部分选项已被忽略：
+This is not a theme.	Esto no es un tema.	这不是主题。
+This picture cannot be used.	No se puede usar esta imagen.	无法使用此图片。
+Those keys bring Velora back. Choose others for that first.	Esas teclas sirven para volver a Velora. Elige antes otras para eso.	这些按键用于切换回 Velora。请先为其选择其他按键。
+Use this theme	Usar este tema	使用此主题
+Velora theme (*.json)	Tema de Velora (*.json)	Velora 主题 (*.json)
+{} already belongs to “{}” ({}).\n\nUse it here and take it away from there?	{} ya es de «{}» ({}).\n\n¿Usarla aquí y quitarla de allí?	{} 已属于“{}”（{}）。\n\n要在此处使用并从那里移除吗？
+Some programs are still open.	Todavía hay programas abiertos.	仍有程序处于打开状态。
+Switch to the Velora desktop	Cambiar al escritorio de Velora	切换到 Velora 桌面
+The installer is damaged. Download it again.	El instalador está dañado. Descárgalo de nuevo.	安装程序已损坏。请重新下载。
+The programs could not be copied.	No se pudieron copiar los programas.	无法复制程序。
+Velora is installed, but it could not start.	Velora está instalado, pero no pudo arrancar.	Velora 已安装，但无法启动。
+Velora is not there any more.	Velora ya no está ahí.	Velora 已不存在。
+Velora could not be removed	No se pudo quitar Velora	无法删除 Velora
+Nothing is open here	Aquí no hay nada abierto	此处没有打开任何内容
+Apps	Aplicaciones	应用
+Asking the store…	Preguntando a la tienda…	正在向商店查询…
+Back	Volver	返回
+Buy on the web of the store	Comprar en la web de la tienda	在商店网站上购买
+Can be tried	Se puede probar	可试用
+Description	Descripción	说明
+Discover	Descubrir	发现
+Everything is up to date.	Todo está al día.	全部已是最新。
+Free	Gratis	免费
+Installing it means that you accept the terms of its author and of the Microsoft Store.	Al instalarla aceptas las condiciones de su autor y de la Microsoft Store.	安装即表示你接受其作者及 Microsoft Store 的条款。
+It could not be done.	No se pudo hacer.	无法完成。
+It is installed.	Está instalada.	已安装。
+It takes a few minutes, and nothing else changes.	Tarda unos minutos y no cambia nada más.	需要几分钟，不会改变其他内容。
+Look again	Buscar de nuevo	重新查找
+Looking for new versions. It takes a few seconds…	Buscando versiones nuevas. Tarda unos segundos…	正在查找新版本，需要几秒钟…
+Most downloaded	Las más descargadas	下载最多
+New	Nuevas	新品
+New and popular	Nuevas y populares	最新和热门
+New in this version	Novedades de esta versión	此版本新增内容
+On this computer	En este equipo	在此电脑上
+One application has a newer version.	Una aplicación tiene una versión más nueva.	有一个应用有较新版本。
+Open the web of the store	Abrir la web de la tienda	打开商店网站
+Paid	De pago	付费
+Read more	Leer más	阅读更多
+See all	Ver todo	查看全部
+Similar	Parecidas	类似应用
+The Microsoft Store needs an update	La Microsoft Store necesita una actualización	Microsoft Store 需要更新
+The store has nothing with those words.	La tienda no tiene nada con esas palabras.	商店中没有与这些词相关的内容。
+There is no Microsoft Store	No hay Microsoft Store	没有 Microsoft Store
+Update all	Actualizar todo	全部更新
+Update available	Actualización disponible	有可用更新
+Update the Microsoft Store	Actualizar la Microsoft Store	更新 Microsoft Store
+Updates	Actualizaciones	更新
+Updating	Actualizando	正在更新
+Velora Store works through it, and the one of this Windows is too old.	La Velora Store funciona a través de ella, y la de este Windows es demasiado antigua.	Velora Store 通过它运行，而此 Windows 中的版本太旧。
+Velora Store works through it, and this Windows does not have it.	La Velora Store funciona a través de ella, y este Windows no la tiene.	Velora Store 通过它运行，而此 Windows 没有它。
+{} applications have a newer version.	{} aplicaciones tienen una versión más nueva.	{} 个应用有较新的版本。
+Find in the store	Buscar en la tienda	在商店中查找
+Store	Store	应用商店
+Action and adventure	Acción y aventura	动作和冒险
+Books	Libros y consulta	图书和参考
+Business	Negocios	商务
+Cards and boards	Cartas y tablero	卡牌和棋盘
+Classics	Clásicos	经典
+Design	Diseño	设计
+Developer tools	Desarrollo	开发者工具
+Education	Educación	教育
+Family and kids	Familia y niños	家庭和儿童
+Fighting	Lucha	格斗
+Finance	Finanzas	财务
+Food	Cocina	美食
+Health and fitness	Salud y ejercicio	健康和健身
+Kids and family	Niños y familia	儿童和家庭
+Lifestyle	Estilo de vida	生活方式
+Maps	Mapas	地图导航
+Music	Música	音乐
+News and weather	Noticias y tiempo	新闻和天气
+Personalization	Personalización	个性化
+Photo and video	Foto y vídeo	照片和视频
+Platforms	Plataformas	平台
+Puzzles	Puzles y preguntas	益智
+Racing and flying	Carreras y vuelo	竞速和飞行
+Role playing	Rol	角色扮演
+Security	Seguridad	安全
+Shooters	Disparos	射击
+Shopping	Compras	购物
+Simulation	Simulación	模拟
+Social	Redes sociales	社交
+Sports	Deportes	体育
+Strategy	Estrategia	策略
+The Microsoft Store of this Windows has to be updated first.	Antes hay que actualizar la Microsoft Store de este Windows.	需先更新此 Windows 的 Microsoft Store。
+The store did not say why.	La tienda no dijo por qué.	商店未说明原因。
+The store of this Windows has no way to be used from outside.	La tienda de este Windows no se puede usar desde fuera.	此 Windows 的商店无法从外部使用。
+The store said:	La tienda dijo:	商店返回：
+The store took too long to answer.	La tienda tardó demasiado en contestar.	商店响应时间过长。
+There is no connection to the store.	No hay conexión con la tienda.	无法连接到商店。
+Travel	Viajes	旅行
+Words	Palabras	文字
+Bigger text	Texto más grande	放大文字
+Clear	Limpiar	清除
+Close the tab	Cerrar la pestaña	关闭标签页
+Close this pane	Cerrar este panel	关闭此窗格
+Colours	Colores	颜色
+Copy what the last command wrote	Copiar lo que escribió el último comando	复制上一条命令的输出
+Go to the next command	Ir al comando siguiente	转到下一条命令
+Go to the next pane	Ir al panel siguiente	切换到下一个窗格
+Go to the previous command	Ir al comando anterior	转到上一条命令
+More opaque	Más opaco	更不透明
+More transparent	Más transparente	更透明
+New tab with	Pestaña nueva con	新建标签页，使用
+New window	Ventana nueva	新建窗口
+Normal text size	Tamaño normal del texto	正常文字大小
+Open this folder in Files	Abrir esta carpeta en Files	在 Files 中打开此文件夹
+Smaller text	Texto más pequeño	缩小文字
+Split downwards	Dividir hacia abajo	向下拆分
+Split to the right	Dividir a la derecha	向右拆分
+Terminal settings	Configuración de la terminal	终端设置
+Close anyway	Cerrar de todos modos	仍要关闭
+Closing now will stop it.	Si cierras ahora, se detendrá.	现在关闭将停止它。
+Each one may run as soon as it is pasted.	Cada una puede ejecutarse nada más pegarla.	每一行粘贴后都可能立即运行。
+Everything else…	Todo lo demás…	其他…
+Paste {} line?	¿Pegar {} línea?	粘贴 {} 行？
+Paste {} lines?	¿Pegar {} líneas?	粘贴 {} 行？
+Something is still running	Todavía hay algo en marcha	仍有进程在运行
+Terminal	Terminal	终端
+What do you want to do?	¿Qué quieres hacer?	你想怎么做？

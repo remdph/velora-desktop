@@ -69,6 +69,12 @@ impl Component {
     }
 }
 
+/// The one of a program, by its file.
+pub fn of_program(path: &std::path::Path) -> Option<&'static Component> {
+    let name = path.file_name()?.to_string_lossy();
+    ALL.iter().find(|c| c.program.eq_ignore_ascii_case(&name))
+}
+
 pub fn find(id: &str) -> Option<&'static Component> {
     ALL.iter().find(|c| c.id == id)
 }
@@ -96,9 +102,11 @@ mod tests {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
         // The desktop itself, what is always on it, and what puts it there.
         const PARTS: [&str; 5] = ["velora-desktop", "velora-dock", "velora-keyboard", "velora-launcher", "velora-setup"];
+        // Other folders may live next to them.
+        let members = std::fs::read_to_string(root.join("Cargo.toml")).unwrap();
         for folder in std::fs::read_dir(root).unwrap().flatten() {
             let name = folder.file_name().to_string_lossy().into_owned();
-            let runs = name.starts_with("velora-") && folder.path().join("src/main.rs").exists();
+            let runs = members.contains(&format!("\"{name}\"")) && folder.path().join("src/main.rs").exists();
             if runs && !PARTS.contains(&name.as_str()) {
                 assert!(ALL.iter().any(|c| c.program == format!("{name}.exe")), "{name} is not in the launcher");
             }

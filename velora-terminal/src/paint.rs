@@ -387,6 +387,7 @@ impl Scene<'_> {
     fn caret(&self, c: &Canvas) {
         let Some((x, y)) = self.cursor else { return };
         let (cw, ch) = self.look.cell;
+        velora_core::ime::follow(x, y, ch);
         let term = &self.state.term;
         let point = term.grid().cursor.point;
         if let Some(ghost) = self.ghost {

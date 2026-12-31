@@ -16,7 +16,7 @@ use velora_core::field::Look;
 use velora_core::flyout::Flyout;
 use velora_core::frame;
 use velora_core::gfx::{self, Canvas, RectF, TextLayout, contains, rect};
-use velora_core::i18n::tr;
+use velora_core::i18n::{fill, tr};
 use velora_core::theme::Color;
 use velora_core::ui::{Align as Lean, Event, Ui, height, id, inset, on, width};
 use windows::Win32::Foundation::POINT;
@@ -328,8 +328,8 @@ impl Window {
         if self.is_pdf() || count > 1 {
             let label = self.labels.borrow().get(page.leaf.index as usize).cloned().flatten().filter(|_| page.leaf.source == 0 && self.is_pdf());
             let number = label.map_or_else(|| (current + 1).to_string(), |l| format!("{l} ({})", current + 1));
-            let what = if self.is_pdf() { tr("Page", "Página") } else { tr("Picture", "Imagen") };
-            parts.push(format!("{what} {number} {} {count}", tr("of", "de")));
+            let what = if self.is_pdf() { tr("Page {} of {}", "Página {} de {}") } else { tr("Picture {} of {}", "Imagen {} de {}") };
+            parts.push(fill(what, &[&number, &count.to_string()]));
         }
         if !self.is_pdf() {
             let (w, h) = page.pixels_wanted();
@@ -1221,7 +1221,7 @@ impl Window {
                 ui.fill(row, 5.0, ui.t.window.item_hover);
             }
             ui.fill(rect(row.left + 8.0 * s, row.top + 8.0 * s, 4.0 * s, height(&row) - 16.0 * s), 2.0, tint.map_or(color(crate::marks::YELLOW), color));
-            let head = format!("{} · {} {}", form.name(), tr("page", "página"), page + 1);
+            let head = format!("{} · {}", form.name(), fill(tr("page {}", "página {}"), &[&(page + 1).to_string()]));
             ui.text(&head, &ui.fonts.small, rect(row.left + 20.0 * s, row.top + 4.0 * s, width(&row) - 26.0 * s, 20.0 * s), colors.text_secondary, Lean::Left);
             if let Some(c) = ui.canvas {
                 c.clipped(RectF { bottom: row.bottom - 4.0 * s, ..row }, || c.text(&layout, row.left + 20.0 * s, row.top + 24.0 * s, colors.text));
@@ -1245,7 +1245,7 @@ impl Window {
         if list.is_empty() {
             let keys = Order::Bookmark.keys();
             if !keys.is_empty() {
-                self.nothing(ui, r, y, &format!("{keys} {}", tr("puts a bookmark on the page that is seen.", "pone un marcador en la página que se ve.")));
+                self.nothing(ui, r, y, &fill(tr("{} puts a bookmark on the page that is seen.", "{} pone un marcador en la página que se ve."), &[&keys]));
             }
         }
         for index in list {
@@ -1256,7 +1256,7 @@ impl Window {
                 out.push(Action::ForgetBookmark(index));
                 continue;
             }
-            let text = format!("{} {}", tr("Page", "Página"), index + 1);
+            let text = fill(tr("Page {}", "Página {}"), &[&(index + 1).to_string()]);
             if self.line_button(ui, id(("bookmark", index)), '\u{E8A4}', &text, row, self.stage.current() == index) {
                 out.push(Action::Page(index));
             }
@@ -1292,7 +1292,7 @@ impl Window {
             let text = self.page(*page).and_then(|p| self.content(&p)).map(|c| around_words(&c.letters, *a, *b)).unwrap_or_default();
             let line = rect(row.left + 10.0 * s, row.top + 3.0 * s, width(&row) - 18.0 * s, 20.0 * s);
             ui.text(&text, &ui.fonts.text, line, colors.text, Lean::Left);
-            ui.text(&format!("{} {}", tr("Page", "Página"), page + 1), &ui.fonts.small, RectF { top: line.bottom - 1.0 * s, bottom: line.bottom + 18.0 * s, ..line }, colors.text_secondary, Lean::Left);
+            ui.text(&fill(tr("Page {}", "Página {}"), &[&(page + 1).to_string()]), &ui.fonts.small, RectF { top: line.bottom - 1.0 * s, bottom: line.bottom + 18.0 * s, ..line }, colors.text_secondary, Lean::Left);
             if touch.clicked {
                 out.push(Action::Found(i));
             }

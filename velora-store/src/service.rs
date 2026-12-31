@@ -268,7 +268,7 @@ fn owned(value: &Value) -> Option<Owned> {
 }
 
 fn language() -> &'static str {
-    if velora_core::i18n::spanish() { "es" } else { "en" }
+    velora_core::i18n::known_as()
 }
 
 /// What someone writes must not be taken for an option.

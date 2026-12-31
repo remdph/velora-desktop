@@ -762,8 +762,11 @@ impl Builder<'_, '_> {
             (true, _) => tr("Looking for new versions. It takes a few seconds…", "Buscando versiones nuevas. Tarda unos segundos…").to_owned(),
             (_, 0) if updates.found.is_some() => tr("Everything is up to date.", "Todo está al día.").to_owned(),
             (_, 0) => String::new(),
-            (_, 1) => tr("One application has a newer version.", "Una aplicación tiene una versión más nueva.").to_owned(),
-            (_, n) => format!("{n} {}", tr("applications have a newer version.", "aplicaciones tienen una versión más nueva.")),
+            (_, n) => {
+                let one = ("One application has a newer version.", "Una aplicación tiene una versión más nueva.");
+                let many = ("{} applications have a newer version.", "{} aplicaciones tienen una versión más nueva.");
+                velora_core::i18n::fill(velora_core::i18n::plural(n as u64, one, many), &[&n.to_string()])
+            }
         };
         let r = self.row(36.0);
         self.ui.text(&text, &self.ui.fonts.text, r, self.ui.t.colors.text_secondary, Align::Left);

@@ -4,7 +4,7 @@ use crate::app::{self, Scene};
 use velora_core::backdrop::Monitor;
 use velora_core::dialog::{self, Question};
 use velora_core::flyout::Flyout;
-use velora_core::i18n::{spanish, tr};
+use velora_core::i18n::{fill, tr};
 use velora_core::shell::{self, Pidl};
 use velora_core::tasks::app_windows;
 use velora_core::win::{Handle, file_description, process_path, window_pid, window_text};
@@ -87,12 +87,12 @@ pub fn show(scene: &Scene, monitor: &Monitor, at: POINT) {
     }
     quit.separator().item(TASKS, '\u{E9D9}', tr("Task Manager", "Administrador de tareas")).hint("Ctrl+Shift+Esc");
 
-    let log_out_label = if spanish() { format!("Cerrar sesión de {}…", user()) } else { format!("Log Out {}…", user()) };
+    let log_out_label = fill(tr("Log Out {}…", "Cerrar sesión de {}…"), &[&user()]);
     let mut menu = Flyout::new();
     menu.item(ABOUT, '\u{E946}', tr("About This PC", "Acerca de este PC"))
         .separator()
         .item(SETTINGS, '\u{E713}', tr("System Settings…", "Configuración del sistema…"))
-        .item(STORE, '\u{E719}', "Store…")
+        .item(STORE, '\u{E719}', tr("Store…", "Store…"))
         .separator()
         .submenu('\u{E81C}', tr("Recent Items", "Elementos recientes"), items)
         .separator()
@@ -149,7 +149,7 @@ pub fn show(scene: &Scene, monitor: &Monitor, at: POINT) {
         }
         id if id >= QUIT => {
             let Some(program) = running.get((id - QUIT) as usize) else { return };
-            let title = format!("{} {}?", tr("Force quit", "¿Forzar el cierre de"), program.name);
+            let title = fill(tr("Force quit {}?", "¿Forzar el cierre de {}?"), &[&program.name]);
             let text = tr("You will lose any unsaved changes.", "Perderás los cambios que no hayas guardado.");
             if confirm('\u{E7BA}', &title, text, tr("Force Quit", "Forzar cierre"), true) {
                 program.pids.iter().for_each(|pid| kill(*pid, &program.path));

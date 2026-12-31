@@ -199,6 +199,8 @@ impl Window {
         }
         self.stale.set(false);
         let before = self.data.replace(Data::load());
+        // It may be another language.
+        let _ = unsafe { SetWindowTextW(self.hwnd, &HSTRING::from(tr("Settings", "Configuración"))) };
         {
             let mut data = self.data.borrow_mut();
             (data.accounts, data.keyboard, data.pictures) = (before.accounts, before.keyboard, before.pictures);
@@ -240,7 +242,7 @@ impl Window {
     /// On their page, finds out who the agents work for if it is not known or may have changed.
     /// Reads again what the page shows that is not in the configuration.
     fn look_outside(&self) {
-        self.data.borrow_mut().failures = reports::all().into_iter().map(|r| r.answer).collect();
+        self.data.borrow_mut().failures = reports::all();
         self.ask_accounts();
         self.find_pictures();
         if let Some(panel) = PAGES[self.page.get()].panel {
@@ -781,11 +783,11 @@ impl Window {
             let place = shortcuts::sections().iter().find(|s| s.items.iter().any(|i| i.path == other.path)).map_or("", |s| localized(s.title));
             let keys = chord.shown(shortcuts::is_mac(shortcuts::group(path)));
             let name = localized(other.label);
-            let question = if velora_core::i18n::spanish() {
-                format!("{keys} ya es de «{name}» ({place}).\n\n¿Usarla aquí y quitarla de allí?")
-            } else {
-                format!("{keys} already belongs to “{name}” ({place}).\n\nUse it here and take it away from there?")
-            };
+            let question = tr(
+                "{} already belongs to “{}” ({}).\n\nUse it here and take it away from there?",
+                "{} ya es de «{}» ({}).\n\n¿Usarla aquí y quitarla de allí?",
+            );
+            let question = velora_core::i18n::fill(question, &[&keys, name, place]);
             if !self.sure(&question) {
                 return;
             }
@@ -1122,7 +1124,7 @@ impl Window {
             PROBLEMS => self.complain(&problems.join("\n")),
             DELETE => {
                 let name = self.data.borrow().theme_name(theme_id);
-                let question = format!("{} \"{name}\"?", tr("Delete the theme", "¿Eliminar el tema"));
+                let question = velora_core::i18n::fill(tr("Delete the theme “{}”?", "¿Eliminar el tema «{}»?"), &[&name]);
                 let flags = MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON2;
                 let title = tr("Settings", "Configuración");
                 let answer = unsafe { MessageBoxW(Some(self.hwnd), &HSTRING::from(question), &HSTRING::from(title), flags) };

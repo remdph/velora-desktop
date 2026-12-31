@@ -1,7 +1,7 @@
 //! What this computer is, for the About page.
 
 use std::sync::OnceLock;
-use velora_core::i18n::tr;
+use velora_core::i18n::{fill, tr};
 use velora_core::reg;
 use windows::Win32::Storage::FileSystem::GetDiskFreeSpaceExW;
 use windows::Win32::System::Registry::HKEY_LOCAL_MACHINE;
@@ -85,10 +85,8 @@ fn disk() -> Option<String> {
     let (mut free, mut total) = (0, 0);
     unsafe { GetDiskFreeSpaceExW(&HSTRING::from(format!("{drive}\\")), Some(&mut free), Some(&mut total), None) }.ok()?;
     let (free, total) = (gigabytes(free), gigabytes(total));
-    Some(match tr("en", "es") {
-        "es" => format!("{free} GB libres de {total} GB ({drive})"),
-        _ => format!("{free} GB free of {total} GB ({drive})"),
-    })
+    let text = fill(tr("{} free of {}", "{} libres de {}"), &[&format!("{free} GB"), &format!("{total} GB")]);
+    Some(format!("{text} ({drive})"))
 }
 
 fn gigabytes(bytes: u64) -> u64 {

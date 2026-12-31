@@ -31,12 +31,12 @@ fn time(seconds: u32) -> String {
 pub fn describe(b: &Battery) -> String {
     let left = b.seconds.map(time);
     match (b.plugged, b.charging, left) {
-        (_, true, Some(left)) => format!("{} · {} {left}", tr("Charging", "Cargando"), tr("full in", "llena en")),
+        (_, true, Some(left)) => velora_core::i18n::fill(tr("Charging · full in {}", "Cargando · llena en {}"), &[&left]),
         (_, true, None) => tr("Charging", "Cargando").into(),
         (true, ..) if b.percent >= 99 => tr("Plugged in · Full", "Enchufada · Llena").into(),
         // Many computers stop before the end, so that it lasts more years.
         (true, ..) => tr("Plugged in · Not charging", "Enchufada · Sin cargar").into(),
-        (_, _, Some(left)) => format!("{} · {} {left}", tr("On battery", "Con batería"), tr("about", "quedan unas")),
+        (_, _, Some(left)) => velora_core::i18n::fill(tr("On battery · about {} left", "Con batería · quedan unas {}"), &[&left]),
         _ => tr("On battery", "Con batería").into(),
     }
 }

@@ -26,7 +26,7 @@ pub fn time(at: &SYSTEMTIME) -> String {
 pub fn moment(at: &SYSTEMTIME) -> String {
     let now = unsafe { GetLocalTime() };
     let same = (now.wYear, now.wMonth, now.wDay) == (at.wYear, at.wMonth, at.wDay);
-    if same { format!("{} {}", tr("today at", "hoy a las"), time(at)) } else { format!("{} {}", date(at), time(at)) }
+    if same { velora_core::i18n::fill(tr("today at {}", "hoy a las {}"), &[&time(at)]) } else { format!("{} {}", date(at), time(at)) }
 }
 
 /// From the dates of automation, in universal time. Zero is no date.
@@ -70,11 +70,6 @@ pub fn plain(text: BSTR) -> String {
 
 pub fn word(text: &HSTRING) -> String {
     String::from_utf16_lossy(text)
-}
-
-/// One or several of something.
-pub fn count(n: usize, one: &str, several: &str) -> String {
-    if n == 1 { format!("1 {one}") } else { format!("{n} {several}") }
 }
 
 #[cfg(test)]

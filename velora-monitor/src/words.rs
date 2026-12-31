@@ -1,11 +1,11 @@
 //! Amounts as people read them.
 
-use velora_core::i18n::spanish;
+use velora_core::i18n::marks;
 
 /// A number with its decimals, with the mark of each language.
 pub fn decimal(value: f64, digits: usize) -> String {
     let text = format!("{value:.digits$}");
-    if spanish() { text.replace('.', ",") } else { text }
+    text.replace('.', marks().0.encode_utf8(&mut [0; 4]))
 }
 
 /// A count, with its thousands apart.
@@ -14,7 +14,7 @@ pub fn thousands(count: u32) -> String {
     let mut text = String::new();
     for (i, digit) in digits.chars().enumerate() {
         if i > 0 && (digits.len() - i).is_multiple_of(3) {
-            text.push(if spanish() { '.' } else { ',' });
+            text.push(marks().1);
         }
         text.push(digit);
     }

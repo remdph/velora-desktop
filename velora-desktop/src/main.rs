@@ -30,6 +30,7 @@ mod status;
 mod switcher;
 mod sysmenu;
 mod takeover;
+mod terms;
 mod tray;
 mod watch;
 mod world;
@@ -72,6 +73,12 @@ fn main() {
         }
         return;
     }
+    // To look at them on a computer in use.
+    #[cfg(debug_assertions)]
+    if first == Some("--terms") {
+        log::init("desktop-preview");
+        return println!("accepted: {}", terms::ask() == terms::Answer::Accepted);
+    }
     let preview = first == Some("--preview");
     let command = match first {
         None => Some(Command::UseVelora),
@@ -103,6 +110,21 @@ fn main() {
         }
     }
     process::adopt_user_environment();
+    if !preview && !terms::are_accepted() {
+        // Until then nothing changes: they are read over the desktop of Windows, which may not be there yet.
+        if takeover::explorer_shell().is_none() {
+            takeover::start_explorer();
+        }
+        match terms::ask() {
+            terms::Answer::Accepted => {}
+            terms::Answer::Elsewhere => return,
+            terms::Answer::Refused => {
+                log!("the terms of use were not accepted");
+                velora_core::integration::step_back();
+                velora_core::win::end_with(velora_core::win::DESKTOP_LEFT);
+            }
+        }
+    }
     let alone = !preview && takeover::explorer_shell().is_none();
     if alone {
         // Windows opened it as the desktop. If it does not manage, someone has to bring Explorer.

@@ -82,7 +82,7 @@ impl Builder<'_, '_> {
         let (kw, bw) = (self.ui.button_width(keep), self.ui.button_width(back));
         let title = RectF { left: r.left + 18.0 * s, right: r.right - kw - bw - 50.0 * s, top: r.top + 11.0 * s, bottom: r.top + 33.0 * s };
         self.ui.text(tr("Can you see everything well?", "¿Lo ves todo bien?"), &self.ui.fonts.strong, title, self.ui.t.colors.text, Align::Left);
-        let text = format!("{} {left} s", tr("Otherwise it goes back in", "Si no contestas, vuelve a como estaba en"));
+        let text = velora_core::i18n::fill(tr("Otherwise it goes back in {} s", "Si no contestas, vuelve a como estaba en {} s"), &[&left.to_string()]);
         self.ui.text(&text, &self.ui.fonts.small, RectF { top: r.top + 34.0 * s, bottom: r.bottom, ..title }, self.ui.t.colors.text_secondary, Align::Left);
         let top = r.top + 16.0 * s;
         if self.ui.button(id("unsure-back"), back, rect(r.right - 16.0 * s - bw, top, bw, 32.0 * s), false) {

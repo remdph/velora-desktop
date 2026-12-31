@@ -1,10 +1,11 @@
-//! Asks whether to send what is known about a failure, one at a time, and shows all of it before the answer.
+//! Asks whether to send what is known about a failure, one at a time, and shows all of it before the answer. It also sends
+//! it, now or when it could not be sent before.
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::time::Duration;
 use velora_core::gfx::{RectF, rect};
-use velora_core::i18n::{spanish, tr};
+use velora_core::i18n::{fill, plural, tr};
 use velora_core::reports::{self, Answer, Kind as Failure, Report};
 use velora_core::ui::{Align, Ui, height, id, width};
 use velora_core::window::{self, App, Kind, TITLE, View, Window};
@@ -38,8 +39,17 @@ struct Asking {
     wanted: Cell<Option<Do>>,
 }
 
-/// Waits for a moment when it does not get in the way, and asks.
+/// Sends what has to be sent, and asks about the rest.
 pub fn run() {
+    let sending = std::thread::spawn(reports::send_accepted);
+    ask();
+    // The window is gone, but what was accepted in it still has to leave.
+    let _ = sending.join();
+    reports::send_accepted();
+}
+
+/// Waits for a moment when it does not get in the way, and asks.
+fn ask() {
     // One is enough, and it looks again before it closes.
     if velora_core::ipc::find(CLASS).is_some() || reports::waiting().is_empty() {
         return;
@@ -71,12 +81,11 @@ pub fn run() {
 
 fn headline(report: &Report) -> String {
     let name = report.name();
-    match (report.kind, spanish()) {
-        (Failure::Hang, true) => format!("{name}: dejó de responder"),
-        (Failure::Hang, false) => format!("{name} stopped answering"),
-        (_, true) => format!("{name}: se cerró por un error"),
-        (_, false) => format!("{name} closed because of an error"),
-    }
+    let what = match report.kind {
+        Failure::Hang => tr("{} stopped answering", "{}: dejó de responder"),
+        _ => tr("{} closed because of an error", "{}: se cerró por un error"),
+    };
+    fill(what, &[&name.to_string()])
 }
 
 impl Asking {
@@ -111,8 +120,8 @@ impl App for Asking {
             Self::paragraph(
                 ui,
                 tr(
-                    "The report is ready. There is nowhere to receive it yet, so it waits in this computer and will be sent when there is. If somebody of Velora asked you for it, it is in this folder.",
-                    "El informe está listo. Todavía no hay dónde recibirlo, así que espera en este equipo y se enviará cuando lo haya. Si alguien de Velora te lo ha pedido, está en esta carpeta.",
+                    "The report leaves when you close this window, and it helps to correct what failed. If there is no connection, it is sent the next time Velora starts. A copy stays in this folder.",
+                    "El informe sale al cerrar esta ventana, y ayuda a corregir lo que falló. Si no hay conexión, se envía la próxima vez que arranque Velora. En esta carpeta queda una copia.",
                 ),
                 left,
                 y,
@@ -145,8 +154,8 @@ impl App for Asking {
         y = Self::paragraph(
             ui,
             tr(
-                "Names of files, of people and of this computer are taken out. Nothing is sent unless you say so. There is nowhere to receive it yet: until there is, it waits in this computer.",
-                "Se quitan los nombres de archivos, de personas y de este equipo. No se envía nada si no lo dices tú. Todavía no hay dónde recibirlo: hasta que lo haya, espera en este equipo.",
+                "Names of files, of people and of this computer are taken out. It is used only to correct the failure, and it is deleted within 90 days. Nothing is sent unless you say so.",
+                "Se quitan los nombres de archivos, de personas y de este equipo. Solo se usa para corregir el fallo, y se borra antes de 90 días. No se envía nada si no lo dices tú.",
             ),
             left,
             y,
@@ -161,12 +170,7 @@ impl App for Asking {
         }
         if waiting.len() > 1 {
             let more = waiting.len() - 1;
-            let text = match (spanish(), more) {
-                (true, 1) => "Hay otro después de este".to_owned(),
-                (true, _) => format!("Hay {more} más después de este"),
-                (false, 1) => "There is another one after this".to_owned(),
-                (false, _) => format!("There are {more} more after this"),
-            };
+            let text = fill(plural(more as u64, ("There is another one after this", "Hay otro después de este"), ("There are {} more after this", "Hay {} más después de este")), &[&more.to_string()]);
             ui.text(&text, &ui.fonts.small, rect(left + bw + 14.0 * s, y, room - bw - 14.0 * s, 32.0 * s), ui.t.colors.text_secondary, Align::Left);
         }
         y += 42.0 * s;

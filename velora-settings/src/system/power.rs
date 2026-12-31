@@ -72,8 +72,8 @@ fn times(seconds: Option<u32>) -> Option<Control> {
     let now = seconds?.div_ceil(60);
     let name = |m: u32| match m {
         0 => tr("Never", "Nunca").to_owned(),
-        60.. if m.is_multiple_of(60) => super::text::count(m as usize / 60, tr("hour", "hora"), tr("hours", "horas")),
-        _ => super::text::count(m as usize, tr("minute", "minuto"), tr("minutes", "minutos")),
+        60.. if m.is_multiple_of(60) => velora_core::i18n::counted(m as u64 / 60, ("hour", "hora"), ("hours", "horas")),
+        _ => velora_core::i18n::counted(m as u64, ("minute", "minuto"), ("minutes", "minutos")),
     };
     let mut options: Vec<String> = TIMES.iter().map(|m| name(*m)).collect();
     let at = TIMES.iter().position(|m| *m == now).unwrap_or_else(|| {

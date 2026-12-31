@@ -38,6 +38,7 @@ fn main() {
         return;
     }
     log::init("setup");
+    velora_core::i18n::bring(include!(concat!(env!("OUT_DIR"), "/languages.rs")));
     let _ = unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED) };
 
     if args.first().is_some_and(|a| a == "--uninstall") {

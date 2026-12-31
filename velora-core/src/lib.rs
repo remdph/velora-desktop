@@ -18,6 +18,7 @@ pub mod formula;
 pub mod frame;
 pub mod gfx;
 pub mod i18n;
+pub mod ime;
 pub mod ink;
 pub mod integration;
 pub mod ipc;
